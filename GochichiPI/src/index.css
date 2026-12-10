@@ -2,91 +2,124 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta base - Modo Claro (por defecto) */
-  --bg-page: #F4F1EA;
-  --bg-surface: #FAF8F5;
-  --bg-subtle: #EAE5DA;
-  --text-main: #262926;
-  --text-muted: #555C54;
-  --border-retro: #5E8B64;
-  --accent-primary: #5E8B64;
-  --accent-secondary: #6B8E55;
-  --lcd-screen: #9BBC0F;
-  --lcd-ink: #0F380F;
+  /* Paleta base - Retro Pocket 90s (Modo Claro) */
+  --bg-page: #F5ECD8;
+  --bg-surface: #FFF9EE;
+  --bg-subtle: #EDE0C8;
+  --text-main: #2D1E16;
+  --text-muted: #6B5344;
+  --border-retro: #2D1E16;
+  --accent-primary: #C74322;
+  --accent-secondary: #F2C14E;
+  --accent-tertiary: #E86A92;
+  --accent-text: #FFF9EE;
+  --lcd-screen: #B6D8CE;
+  --lcd-ink: #1B2B25;
+  --dot-color: rgba(45, 30, 22, 0.08);
 
   /* Huevo 1 (Verde / Equilibrado) - Modo Claro */
-  --huevo1_mc_est: #4B7A2B;
-  --huevo1_mc_deu: #2E7EB2;
+  --huevo1_mc_est: #3D7A5A;
+  --huevo1_mc_deu: #1F6391;
   --huevo1_mc_pro: #155986;
   --huevo1_mc_tri: #006B4E;
 
   /* Huevo 1 (Verde / Equilibrado) - Modo Oscuro */
-  --huevo1_mo_est: #8BAC0F;
+  --huevo1_mo_est: #6FCF97;
   --huevo1_mo_deu: #56B4E9;
-  --huevo1_mo_pro: #0072B2;
-  --huevo1_mo_tri: #009E73;
+  --huevo1_mo_pro: #4DA3D9;
+  --huevo1_mo_tri: #00B88A;
 
   /* Huevo 2 (Rosa / Social) - Modo Claro */
-  --huevo2_mc_est: #A34978;
-  --huevo2_mc_deu: #B87600;
-  --huevo2_mc_pro: #C4B520;
+  --huevo2_mc_est: #B8426E;
+  --huevo2_mc_deu: #9C6400;
+  --huevo2_mc_pro: #7D6D1E;
   --huevo2_mc_tri: #A84200;
 
   /* Huevo 2 (Rosa / Social) - Modo Oscuro */
-  --huevo2_mo_est: #CC79A7;
+  --huevo2_mo_est: #FF7BA9;
   --huevo2_mo_deu: #E69F00;
   --huevo2_mo_pro: #F0E442;
-  --huevo2_mo_tri: #D55E00;
+  --huevo2_mo_tri: #E76F51;
 
   /* Huevo 3 (Azul / Explorador) - Modo Claro */
-  --huevo3_mc_est: #2B72A4;
+  --huevo3_mc_est: #246391;
   --huevo3_mc_deu: #555E1D;
   --huevo3_mc_pro: #635520;
-  --huevo3_mc_tri: #B8482E;
+  --huevo3_mc_tri: #A83E26;
 
   /* Huevo 3 (Azul / Explorador) - Modo Oscuro */
-  --huevo3_mo_est: #4EA8DE;
-  --huevo3_mo_deu: #798234;
-  --huevo3_mo_pro: #8C7A3E;
+  --huevo3_mo_est: #56B4E9;
+  --huevo3_mo_deu: #9EA842;
+  --huevo3_mo_pro: #B5A052;
   --huevo3_mo_tri: #E76F51;
 }
 
-/* Modo Oscuro */
+/* Modo Oscuro - Consola Nocturna */
 .dark-mode {
-  --bg-page: #1E2220;
-  --bg-surface: #2A302D;
-  --bg-subtle: #353C38;
-  --text-main: #E6E4DC;
-  --text-muted: #B2B8B0;
-  --border-retro: #6B8E55;
-  --accent-primary: #6B8E55;
-  --accent-secondary: #8BAC0F;
-  --lcd-screen: #8BAC0F;
-  --lcd-ink: #0F380F;
+  --bg-page: #1A120E;
+  --bg-surface: #261B16;
+  --bg-subtle: #352720;
+  --text-main: #FAF0DC;
+  --text-muted: #CBB7A4;
+  --border-retro: #F2C14E;
+  --accent-primary: #FF784F;
+  --accent-secondary: #D99B26;
+  --accent-tertiary: #FF7BA9;
+  --accent-text: #24140E;
+  --lcd-screen: #9AC6B8;
+  --lcd-ink: #16241F;
+  --dot-color: rgba(242, 193, 78, 0.08);
 }
 
-/* Ajustes cromáticos para perfiles de daltonismo en la interfaz */
+/* Ajustes cromáticos para perfiles de daltonismo en Modo Claro */
 [data-vision='deu'] {
-  --accent-primary: #2E7EB2;
-  --accent-secondary: #B87600;
-  --border-retro: #2E7EB2;
+  --accent-primary: #1F6391;
+  --accent-secondary: #E69F00;
+  --border-retro: #1B2838;
+  --accent-text: #FFF9EE;
 }
 
 [data-vision='pro'] {
   --accent-primary: #155986;
-  --accent-secondary: #8C7A3E;
-  --border-retro: #155986;
+  --accent-secondary: #D9C43B;
+  --border-retro: #1B2838;
+  --accent-text: #FFF9EE;
 }
 
 [data-vision='tri'] {
   --accent-primary: #006B4E;
-  --accent-secondary: #B8482E;
-  --border-retro: #006B4E;
+  --accent-secondary: #E76F51;
+  --border-retro: #162B24;
+  --accent-text: #FFF9EE;
+}
+
+/* Ajustes cromáticos para perfiles de daltonismo en Modo Oscuro */
+.dark-mode[data-vision='deu'] {
+  --accent-primary: #56B4E9;
+  --accent-secondary: #E69F00;
+  --border-retro: #56B4E9;
+  --accent-text: #0B192C;
+}
+
+.dark-mode[data-vision='pro'] {
+  --accent-primary: #4DA3D9;
+  --accent-secondary: #D9C43B;
+  --border-retro: #4DA3D9;
+  --accent-text: #0B192C;
+}
+
+.dark-mode[data-vision='tri'] {
+  --accent-primary: #00B88A;
+  --accent-secondary: #E76F51;
+  --border-retro: #00B88A;
+  --accent-text: #06241B;
 }
 
 @layer base {
   body {
     background-color: var(--bg-page);
+    background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+    background-size: 16px 16px;
     color: var(--text-main);
     font-family: 'Inter', system-ui, sans-serif;
     margin: 0;
@@ -104,17 +137,142 @@
 
 .retro-card {
   background-color: var(--bg-surface);
-  border: 2px solid var(--border-retro);
-  box-shadow: 4px 4px 0px color-mix(in srgb, var(--border-retro) 35%, transparent);
+  border: 3px solid var(--border-retro);
+  box-shadow: 5px 5px 0px var(--border-retro);
 }
 
 .retro-btn {
   border: 2px solid var(--border-retro);
-  box-shadow: 3px 3px 0px color-mix(in srgb, var(--border-retro) 40%, transparent);
+  box-shadow: 3px 3px 0px var(--border-retro);
   transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.retro-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--border-retro);
 }
 
 .retro-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px color-mix(in srgb, var(--border-retro) 40%, transparent);
+  box-shadow: 1px 1px 0px var(--border-retro);
+}
+
+.retro-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(27, 43, 37, 0.05) 3px,
+    rgba(27, 43, 37, 0.05) 4px
+  );
+}
+
+@keyframes tama-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes tama-jump {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  25% {
+    transform: translateY(-10px) scale(1.04);
+  }
+  50% {
+    transform: translateY(0px) scale(0.98);
+  }
+  75% {
+    transform: translateY(-7px) scale(1.03);
+  }
+}
+
+@keyframes tama-munch {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-3px) scaleY(0.93);
+  }
+}
+
+@keyframes tama-sleep-breathe {
+  0%, 100% {
+    transform: translateY(2px) scaleY(0.96);
+  }
+  50% {
+    transform: translateY(0px) scaleY(1);
+  }
+}
+
+@keyframes tama-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-12px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes tama-led-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(199, 67, 34, 0.55);
+  }
+  50% {
+    opacity: 0.72;
+    box-shadow: 0 0 6px 2px rgba(199, 67, 34, 0.35);
+  }
+}
+
+.animate-tama-bob {
+  animation: tama-bob 1.1s steps(2, end) infinite;
+}
+
+.animate-tama-jump {
+  animation: tama-jump 0.65s steps(4, end) infinite;
+}
+
+.animate-tama-munch {
+  animation: tama-munch 0.45s steps(2, end) infinite;
+}
+
+.animate-tama-sleep {
+  animation: tama-sleep-breathe 2.2s steps(2, end) infinite;
+}
+
+.animate-tama-float {
+  animation: tama-float-up 1.5s steps(4, end) infinite;
+}
+
+.animate-tama-led {
+  animation: tama-led-pulse 2s ease-in-out infinite;
+}
+
+.console-hw-btn {
+  border: 2px solid #2D1E16;
+  box-shadow: 0 3px 0 #2D1E16;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.console-hw-btn:hover {
+  filter: brightness(1.08);
+}
+
+.console-hw-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2D1E16;
 }

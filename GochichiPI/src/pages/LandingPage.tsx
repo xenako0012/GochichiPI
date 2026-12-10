@@ -6,30 +6,23 @@ import {
   Moon,
   Eye,
   Sparkles,
-  Egg,
   ArrowRight,
   Volume2,
   VolumeX,
   ExternalLink,
 } from "lucide-react";
+import { RetroConsole } from "../components/RetroConsole";
 import { fetchLandingData, type LandingDataResponse } from "../services/landingService";
 
 type AuthMode = "login" | "signup";
 type EggId = "huevo1" | "huevo2" | "huevo3";
 type VisionProfile = "est" | "deu" | "pro" | "tri";
 
-interface EggOption {
-  id: EggId;
-  label: string;
-  role: string;
-  symbol: string;
-}
-
-const EGG_OPTIONS: EggOption[] = [
-  { id: "huevo1", label: "HUEVO VERDE", role: "Equilibrado", symbol: "◆" },
-  { id: "huevo2", label: "HUEVO ROSA", role: "Social", symbol: "♥" },
-  { id: "huevo3", label: "HUEVO AZUL", role: "Explorador", symbol: "★" },
-];
+const EGG_COLOR_MAP: Record<"verde" | "rosa" | "azul", EggId> = {
+  verde: "huevo1",
+  rosa: "huevo2",
+  azul: "huevo3",
+};
 
 const VISION_OPTIONS: { value: VisionProfile; label: string; short: string }[] = [
   { value: "est", label: "Estándar", short: "EST" },
@@ -71,7 +64,6 @@ export function LandingPage() {
   const [vision, setVision] = useState<VisionProfile>("est");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
-  const [selectedEgg, setSelectedEgg] = useState<EggId>("huevo1");
 
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -128,8 +120,9 @@ export function LandingPage() {
     navigate("/mascota");
   };
 
-  const currentEggOption =
-    EGG_OPTIONS.find((item) => item.id === selectedEgg) ?? EGG_OPTIONS[0];
+  const showcaseEggId: EggId = data.showcasePet
+    ? EGG_COLOR_MAP[data.showcasePet.egg_type] ?? "huevo1"
+    : "huevo1";
 
   const eventProgressPercent =
     data.activeEvent && data.activeEvent.target_goal > 0
@@ -152,26 +145,21 @@ export function LandingPage() {
           borderColor: "var(--border-retro)",
         }}
       >
-        <div className="flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-lg flex items-center justify-center font-pixel-title text-sm border-2"
-            style={{
-              backgroundColor: "var(--lcd-screen)",
-              color: "var(--lcd-ink)",
-              borderColor: "var(--border-retro)",
-            }}
-          >
-            G
-          </div>
+        <div className="flex items-center gap-3.5">
+          <img
+            src="/LogoJPN.png"
+            alt="Logo de RelicPocket"
+            className="h-12 sm:h-14 w-auto object-contain select-none"
+          />
           <div>
             <span className="font-pixel-title text-base sm:text-lg tracking-wider block">
-              GOCHICHI
+              RELICPOCKET
             </span>
             <span
               className="font-pixel-ui text-xs uppercase tracking-wider"
               style={{ color: "var(--text-muted)" }}
             >
-              MASCOTAS VIRTUALES · RETRO COZY
+              MASCOTAS DE BOLSILLO · RETRO 90s
             </span>
           </div>
         </div>
@@ -274,7 +262,7 @@ export function LandingPage() {
               className="retro-btn w-full py-3 px-4 rounded-xl font-pixel-ui text-xs sm:text-sm flex items-center justify-center gap-2.5 cursor-pointer"
               style={{
                 backgroundColor: "var(--accent-primary)",
-                color: "#FAF8F5",
+                color: "var(--accent-text)",
               }}
             >
               <UserCheck className="w-4 h-4" />
@@ -386,15 +374,15 @@ export function LandingPage() {
                 borderColor: "var(--border-retro)",
               }}
             >
-              CRIANZA TRANQUILA · SIN PRESIONES
+              CRIANZA PIXEL · SIN PRESIONES
             </p>
           </div>
         </section>
 
         {/* ÁREA PRINCIPAL DERECHA: FORMULARIO + VISOR LCD */}
         <section className="lg:col-span-8 retro-card rounded-2xl p-6 sm:p-8 grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
-          {/* Formulario Login / Registro */}
-          <div className="xl:col-span-7 flex flex-col justify-between h-full">
+          {/* Formulario Login / Crear cuenta (sin selector de huevo aún) */}
+          <div className="xl:col-span-7 flex flex-col justify-center h-full">
             <div>
               <div
                 className="grid grid-cols-2 gap-2 p-1.5 rounded-xl border-2 mb-6"
@@ -410,7 +398,7 @@ export function LandingPage() {
                   style={{
                     backgroundColor:
                       authMode === "login" ? "var(--accent-primary)" : "transparent",
-                    color: authMode === "login" ? "#FAF8F5" : "var(--text-main)",
+                    color: authMode === "login" ? "var(--accent-text)" : "var(--text-main)",
                   }}
                 >
                   INICIAR SESIÓN
@@ -422,7 +410,7 @@ export function LandingPage() {
                   style={{
                     backgroundColor:
                       authMode === "signup" ? "var(--accent-primary)" : "transparent",
-                    color: authMode === "signup" ? "#FAF8F5" : "var(--text-main)",
+                    color: authMode === "signup" ? "var(--accent-text)" : "var(--text-main)",
                   }}
                 >
                   CREAR CUENTA
@@ -432,12 +420,12 @@ export function LandingPage() {
               <h1 className="font-pixel-title text-lg sm:text-xl leading-snug mb-2">
                 {authMode === "login"
                   ? "TE DAMOS LA BIENVENIDA"
-                  : "ADOPTA TU PRIMER GOCHICHI"}
+                  : "CREA TU CUENTA EN RELICPOCKET"}
               </h1>
               <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
                 {authMode === "login"
                   ? "Entra con tu cuenta para cuidar a tu mascota y visitar a tus amigos."
-                  : "Crea tu perfil y elige el huevo inicial que acompañará tu aventura."}
+                  : "Regístrate para empezar tu aventura retro en RelicPocket y conectar con tus amigos."}
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -452,7 +440,7 @@ export function LandingPage() {
                       placeholder="BelenRetro"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none"
+                      className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none focus:ring-2"
                       style={{
                         backgroundColor: "var(--bg-subtle)",
                         borderColor: "var(--border-retro)",
@@ -469,10 +457,10 @@ export function LandingPage() {
                   <input
                     type="email"
                     required
-                    placeholder="jugador@gochichi.app"
+                    placeholder="jugador@relicpocket.app"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none"
+                    className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none focus:ring-2"
                     style={{
                       backgroundColor: "var(--bg-subtle)",
                       borderColor: "var(--border-retro)",
@@ -491,7 +479,7 @@ export function LandingPage() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none"
+                    className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none focus:ring-2"
                     style={{
                       backgroundColor: "var(--bg-subtle)",
                       borderColor: "var(--border-retro)",
@@ -500,64 +488,16 @@ export function LandingPage() {
                   />
                 </div>
 
-                {/* Selector de los 3 huevos con variables CSS de accesibilidad */}
-                <div className="pt-1">
-                  <label className="block font-pixel-ui text-xs mb-2">
-                    HUEVO INICIAL · VISTA PREVIA
-                  </label>
-                  <div className="grid grid-cols-3 gap-3">
-                    {EGG_OPTIONS.map((egg) => {
-                      const active = selectedEgg === egg.id;
-                      const eggColor = getEggColorVar(egg.id);
-                      return (
-                        <button
-                          key={egg.id}
-                          type="button"
-                          onClick={() => setSelectedEgg(egg.id)}
-                          className="p-3 rounded-xl border-2 flex flex-col items-center gap-1.5 cursor-pointer transition"
-                          style={{
-                            backgroundColor: active
-                              ? "var(--bg-subtle)"
-                              : "var(--bg-surface)",
-                            borderColor: active ? eggColor : "var(--border-retro)",
-                            outline: active ? `2px solid ${eggColor}` : "none",
-                          }}
-                        >
-                          <span
-                            className="w-9 h-9 rounded-full flex items-center justify-center border-2"
-                            style={{
-                              backgroundColor: eggColor,
-                              borderColor: "var(--lcd-ink)",
-                              color: "#FAF8F5",
-                            }}
-                          >
-                            <Egg className="w-4 h-4" />
-                          </span>
-                          <span className="font-pixel-ui text-[11px] font-bold">
-                            {egg.symbol} {egg.label}
-                          </span>
-                          <span
-                            className="text-[11px]"
-                            style={{ color: "var(--text-muted)" }}
-                          >
-                            {egg.role}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
                 <button
                   type="submit"
                   className="retro-btn w-full mt-4 py-3.5 px-6 rounded-xl font-pixel-ui text-sm flex items-center justify-center gap-2 cursor-pointer"
                   style={{
                     backgroundColor: "var(--accent-primary)",
-                    color: "#FAF8F5",
+                    color: "var(--accent-text)",
                   }}
                 >
                   <span>
-                    {authMode === "login" ? "ENTRAR A GOCHICHI" : "CREAR MI GOCHICHI"}
+                    {authMode === "login" ? "ENTRAR A RELICPOCKET" : "CREAR MI CUENTA"}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -565,73 +505,12 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Visor LCD lateral */}
-          <div className="xl:col-span-5 flex flex-col items-center justify-center">
-            <div
-              className="w-full max-w-[340px] rounded-2xl p-4 border-4"
-              style={{
-                backgroundColor: "var(--accent-secondary)",
-                borderColor: "var(--lcd-ink)",
-              }}
-            >
-              <div
-                className="rounded-xl p-5 border-2 flex flex-col justify-between min-h-[320px]"
-                style={{
-                  backgroundColor: "var(--lcd-screen)",
-                  borderColor: "var(--lcd-ink)",
-                  color: "var(--lcd-ink)",
-                }}
-              >
-                <div className="flex items-center justify-between font-pixel-ui text-xs border-b border-[#0F380F]/30 pb-2">
-                  <span>
-                    {data.showcasePet
-                      ? `${data.showcasePet.name.toUpperCase()} · NV.${data.showcasePet.level}`
-                      : "GOCHICHI · NV.1"}
-                  </span>
-                  <span>
-                    {currentEggOption.symbol} {currentEggOption.role.toUpperCase()}
-                  </span>
-                </div>
-
-                <div className="my-5 flex flex-col items-center justify-center gap-3">
-                  <div
-                    className="w-24 h-28 rounded-full border-4 flex items-center justify-center"
-                    style={{
-                      backgroundColor: getEggColorVar(selectedEgg),
-                      borderColor: "var(--lcd-ink)",
-                    }}
-                  >
-                    <Egg className="w-12 h-12 text-[#FAF8F5]" />
-                  </div>
-                  <span className="font-pixel-ui text-xs tracking-wider">
-                    {currentEggOption.label}
-                  </span>
-                  {data.showcasePet && (
-                    <span className="font-pixel-ui text-[10px] opacity-80">
-                      CUIDADOR: @{data.showcasePet.owner_username}
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-1.5 border-t border-[#0F380F]/30 pt-3 font-pixel-ui text-[11px]">
-                  {data.showcasePet ? (
-                    <>
-                      <div className="flex justify-between">
-                        <span>HAMBRE: {data.showcasePet.hunger}%</span>
-                        <span>FELICIDAD: {data.showcasePet.happiness}%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>ENERGÍA: {data.showcasePet.energy}%</span>
-                        <span>HIGIENE: {data.showcasePet.hygiene}%</span>
-                      </div>
-                    </>
-                  ) : (
-                    <p className="text-center">¡HOLA! ELIGE TU HUEVO</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Consola Retro LCD lateral animada */}
+          <RetroConsole
+            pet={data.showcasePet}
+            eggColor={getEggColorVar(showcaseEggId)}
+            soundEnabled={soundEnabled}
+          />
         </section>
       </main>
 
@@ -645,12 +524,12 @@ export function LandingPage() {
         }}
       >
         <span className="font-pixel-ui">
-          GOCHICHI ·{" "}
+          RELICPOCKET ·{" "}
           {loading
             ? "SINCRONIZANDO CON MYSQL..."
             : offlineMode
               ? "MODO VISTA LOCAL (BACKEND APAGADO)"
-              : "CONECTADO A MYSQL (GOCHICHI)"}
+              : "CONECTADO A MYSQL (RELICPOCKET)"}
         </span>
         <span>
           Perfil activo: <strong>{isDark ? "Oscuro" : "Claro"}</strong> ·{" "}

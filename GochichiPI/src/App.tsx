@@ -9,7 +9,10 @@ export function App() {
         <Route
           path="/mascota"
           element={
-            <div className="min-h-screen bg-lcd-pale text-lcd-dark flex items-center justify-center font-pixel text-3xl">
+            <div
+              className="min-h-screen flex items-center justify-center font-pixel-title text-xl sm:text-2xl p-6 text-center"
+              style={{ backgroundColor: "var(--bg-page)", color: "var(--text-main)" }}
+            >
               PANTALLA MI MASCOTA (PRÓXIMO PASO)
             </div>
           }
