@@ -1,5 +1,7 @@
+// Hooks de React y navegación: permiten manejar estados y cambiar de página.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+// Iconos utilizados en botones, controles y encabezados de la interfaz.
 import {
   UserCheck,
   Sun,
@@ -11,19 +13,23 @@ import {
   VolumeX,
   ExternalLink,
 } from "lucide-react";
+// Componente reutilizable que muestra la consola LCD y el servicio que obtiene datos del servidor.
 import { RetroConsole } from "../components/RetroConsole";
 import { fetchLandingData, type LandingDataResponse } from "../services/landingService";
 
+// Tipos locales que restringen los valores admitidos por cada selección o estado.
 type AuthMode = "login" | "signup";
 type EggId = "huevo1" | "huevo2" | "huevo3";
 type VisionProfile = "est" | "deu" | "pro" | "tri";
 
+// Convierte el tipo de huevo recibido desde la API al identificador visual correspondiente.
 const EGG_COLOR_MAP: Record<"verde" | "rosa" | "azul", EggId> = {
   verde: "huevo1",
   rosa: "huevo2",
   azul: "huevo3",
 };
 
+// Opciones disponibles en el selector de perfiles de visión cromática.
 const VISION_OPTIONS: { value: VisionProfile; label: string; short: string }[] = [
   { value: "est", label: "Estándar", short: "EST" },
   { value: "deu", label: "Deuteranopia", short: "DEU" },
@@ -31,6 +37,7 @@ const VISION_OPTIONS: { value: VisionProfile; label: string; short: string }[] =
   { value: "tri", label: "Tritanopia", short: "TRI" },
 ];
 
+// Datos de respaldo: se muestran si el servidor no está disponible o la API no responde.
 const FALLBACK_DATA: LandingDataResponse = {
   activeEvent: {
     id: "fallback-event-1",
@@ -57,22 +64,28 @@ const FALLBACK_DATA: LandingDataResponse = {
   totalPlayers: 4,
 };
 
+// Componente principal de la página de inicio.
 export function LandingPage() {
+  // Permite navegar a otra ruta de la aplicación sin recargar el navegador.
   const navigate = useNavigate();
 
+  // Estados de preferencias visuales y modo de autenticación.
   const [isDark, setIsDark] = useState(false);
   const [vision, setVision] = useState<VisionProfile>("est");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
 
+  // Estados controlados para los campos del formulario de inicio de sesión o registro.
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // Datos remotos para eventos y mascota mostrada; incluyen estados de carga y conexión.
   const [data, setData] = useState<LandingDataResponse>(FALLBACK_DATA);
   const [loading, setLoading] = useState<boolean>(true);
   const [offlineMode, setOfflineMode] = useState<boolean>(false);
 
+  // Aplica las preferencias visuales al elemento raíz de la página.
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
@@ -83,9 +96,11 @@ export function LandingPage() {
     root.setAttribute("data-vision", vision);
   }, [isDark, vision]);
 
+  // Obtiene los datos de la página al cargar el componente y permite cancelar la petición al salir.
   useEffect(() => {
     const controller = new AbortController();
 
+    // Solicita evento, mascota destacada y número de jugadores al servicio del backend.
     async function loadLanding() {
       try {
         setLoading(true);
@@ -97,6 +112,7 @@ export function LandingPage() {
         });
         setOfflineMode(false);
       } catch (err) {
+        // Si la petición falla, conserva datos locales y activa el indicador de modo fuera de línea.
         if ((err as Error).name !== "AbortError") {
           setData(FALLBACK_DATA);
           setOfflineMode(true);
@@ -107,23 +123,28 @@ export function LandingPage() {
     }
 
     loadLanding();
+    // Cancela la consulta si el componente se desmonta antes de recibir una respuesta.
     return () => controller.abort();
   }, []);
 
+  // Construye la variable CSS del huevo según tema claro/oscuro y perfil de visión elegido.
   const getEggColorVar = (eggId: EggId) => {
     const modePrefix = isDark ? "mo" : "mc";
     return `var(--${eggId}_${modePrefix}_${vision})`;
   };
 
+  // Procesa el envío del formulario: evita recargar y entra directamente a la página de mascota.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     navigate("/mascota");
   };
 
+  // Traduce el color de huevo recibido a su identificador usado por las variables CSS.
   const showcaseEggId: EggId = data.showcasePet
     ? EGG_COLOR_MAP[data.showcasePet.egg_type] ?? "huevo1"
     : "huevo1";
 
+  // Calcula el porcentaje del evento sin superar el 100 % y evita una división entre cero.
   const eventProgressPercent =
     data.activeEvent && data.activeEvent.target_goal > 0
       ? Math.min(
@@ -137,7 +158,8 @@ export function LandingPage() {
       className="min-h-screen flex flex-col justify-between"
       style={{ backgroundColor: "var(--bg-page)", color: "var(--text-main)" }}
     >
-      {/* BARRA SUPERIOR */}
+      {/* Contenedor principal: distribuye encabezado, contenido central y pie de página. */}
+      {/* BARRA SUPERIOR: muestra la identidad del juego y los controles de accesibilidad. */}
       <header
         className="w-full px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b-2"
         style={{
@@ -145,6 +167,7 @@ export function LandingPage() {
           borderColor: "var(--border-retro)",
         }}
       >
+        {/* Identidad visual: logotipo y nombre de la aplicación. */}
         <div className="flex items-center gap-3.5">
           <img
             src="/LogoJPN.png"
@@ -164,8 +187,9 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* Controles de accesibilidad */}
+        {/* Controles de accesibilidad: tema, visión cromática y sonido. */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {/* Alterna el tema claro y oscuro actualizando el estado isDark. */}
           <button
             type="button"
             onClick={() => setIsDark((prev) => !prev)}
@@ -180,6 +204,7 @@ export function LandingPage() {
             <span>{isDark ? "MODO CLARO" : "MODO OSCURO"}</span>
           </button>
 
+          {/* Selector que guarda el perfil cromático elegido para todo el documento. */}
           <label
             className="retro-btn px-3 py-2 rounded-lg font-pixel-ui text-xs flex items-center gap-2"
             style={{
@@ -210,6 +235,7 @@ export function LandingPage() {
             </select>
           </label>
 
+          {/* Botón que activa o silencia los efectos de la consola retro. */}
           <button
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
@@ -230,10 +256,11 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* CUERPO PRINCIPAL A PANTALLA COMPLETA */}
+      {/* CUERPO PRINCIPAL: columnas de recursos, novedades, autenticación y consola. */}
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {/* COLUMNA IZQUIERDA: ACCESOS RÁPIDOS Y NOVEDADES */}
+        {/* COLUMNA IZQUIERDA: accesos rápidos externos, alternativas de acceso y novedades. */}
         <section className="lg:col-span-4 flex flex-col justify-between gap-6">
+          {/* Tarjeta con enlaces externos y acciones de entrada a la aplicación. */}
           <div className="retro-card rounded-2xl p-5 space-y-3">
             <p
               className="font-pixel-ui text-xs uppercase tracking-wider mb-2"
@@ -242,8 +269,9 @@ export function LandingPage() {
               ACCESO RÁPIDO Y RECURSOS
             </p>
 
+            {/* Enlace externo: abre el repositorio en una pestaña nueva. */}
             <a
-              href="https://github.com"
+              href="https://github.com/xenako0012/GochichiPI"
               target="_blank"
               rel="noreferrer"
               className="retro-btn w-full py-3 px-4 rounded-xl font-pixel-ui text-xs sm:text-sm flex items-center justify-center gap-2.5"
@@ -256,6 +284,7 @@ export function LandingPage() {
               REPO DE GITHUB
             </a>
 
+            {/* Acceso directo sin autenticación: navega a la vista de mascota. */}
             <button
               type="button"
               onClick={() => navigate("/mascota")}
@@ -269,6 +298,7 @@ export function LandingPage() {
               ACCEDER COMO INVITADO
             </button>
 
+            {/* Acciones visuales de inicio con proveedores externos; actualmente llevan a la vista de mascota. */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
@@ -317,6 +347,7 @@ export function LandingPage() {
                 </span>
               </div>
 
+              {/* Muestra el evento cooperativo activo y el progreso obtenido por los jugadores. */}
               {data.activeEvent && (
                 <div
                   className="p-3.5 rounded-xl border-2 mb-4 space-y-1.5"
@@ -339,6 +370,7 @@ export function LandingPage() {
                 </div>
               )}
 
+              {/* Lista de características destacadas de la plataforma. */}
               <ul className="space-y-2.5 text-xs">
                 <li
                   className="p-2.5 rounded-xl border"
@@ -379,11 +411,12 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ÁREA PRINCIPAL DERECHA: FORMULARIO + VISOR LCD */}
+        {/* ÁREA PRINCIPAL DERECHA: selección de autenticación, formulario y visor LCD. */}
         <section className="lg:col-span-8 retro-card rounded-2xl p-6 sm:p-8 grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
-          {/* Formulario Login / Crear cuenta (sin selector de huevo aún) */}
+          {/* Columna izquierda: alternador de modo y formulario Login / Crear cuenta. */}
           <div className="xl:col-span-7 flex flex-col justify-center h-full">
             <div>
+              {/* Tabs controlados: cambian el estado authMode entre inicio de sesión y registro. */}
               <div
                 className="grid grid-cols-2 gap-2 p-1.5 rounded-xl border-2 mb-6"
                 style={{
@@ -417,6 +450,7 @@ export function LandingPage() {
                 </button>
               </div>
 
+              {/* El título y texto explicativo cambian según el modo de autenticación activo. */}
               <h1 className="font-pixel-title text-lg sm:text-xl leading-snug mb-2">
                 {authMode === "login"
                   ? "TE DAMOS LA BIENVENIDA"
@@ -428,7 +462,9 @@ export function LandingPage() {
                   : "Regístrate para empezar tu aventura retro en RelicPocket y conectar con tus amigos."}
               </p>
 
+              {/* Formulario controlado: valida campos obligatorios y ejecuta handleSubmit al enviar. */}
               <form onSubmit={handleSubmit} className="space-y-4">
+                {/* El nombre de usuario solo se solicita cuando el usuario quiere crear una cuenta. */}
                 {authMode === "signup" && (
                   <div>
                     <label className="block font-pixel-ui text-xs mb-1.5">
@@ -450,6 +486,7 @@ export function LandingPage() {
                   </div>
                 )}
 
+                {/* Campo de correo controlado por el estado email. */}
                 <div>
                   <label className="block font-pixel-ui text-xs mb-1.5">
                     CORREO ELECTRÓNICO
@@ -469,6 +506,7 @@ export function LandingPage() {
                   />
                 </div>
 
+                {/* Campo de contraseña controlado por el estado password y ocultado visualmente. */}
                 <div>
                   <label className="block font-pixel-ui text-xs mb-1.5">
                     CONTRASEÑA
@@ -488,6 +526,7 @@ export function LandingPage() {
                   />
                 </div>
 
+                {/* Botón principal: su texto cambia según si se inicia sesión o se crea una cuenta. */}
                 <button
                   type="submit"
                   className="retro-btn w-full mt-4 py-3.5 px-6 rounded-xl font-pixel-ui text-sm flex items-center justify-center gap-2 cursor-pointer"
@@ -514,7 +553,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      {/* PIE DE PÁGINA */}
+      {/* PIE DE PÁGINA: muestra conexión del backend y preferencias visuales activas. */}
       <footer
         className="w-full px-6 py-3.5 border-t-2 flex flex-wrap items-center justify-between gap-2 text-xs"
         style={{
