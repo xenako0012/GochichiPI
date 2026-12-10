@@ -1,37 +1,120 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
 @import "tailwindcss";
 
-@theme {
-  --color-lcd-dark: #0f380f;
-  --color-lcd-mid: #306230;
-  --color-lcd-light: #8BAC0F;
-  --color-lcd-pale: #9BBC0f;
+:root {
+  /* Paleta base - Modo Claro (por defecto) */
+  --bg-page: #F4F1EA;
+  --bg-surface: #FAF8F5;
+  --bg-subtle: #EAE5DA;
+  --text-main: #262926;
+  --text-muted: #555C54;
+  --border-retro: #5E8B64;
+  --accent-primary: #5E8B64;
+  --accent-secondary: #6B8E55;
+  --lcd-screen: #9BBC0F;
+  --lcd-ink: #0F380F;
 
-  --font-pixel: 'VT323', monospace;
-  --font-mono-ui: 'Space Mono', monospace;
+  /* Huevo 1 (Verde / Equilibrado) - Modo Claro */
+  --huevo1_mc_est: #4B7A2B;
+  --huevo1_mc_deu: #2E7EB2;
+  --huevo1_mc_pro: #155986;
+  --huevo1_mc_tri: #006B4E;
+
+  /* Huevo 1 (Verde / Equilibrado) - Modo Oscuro */
+  --huevo1_mo_est: #8BAC0F;
+  --huevo1_mo_deu: #56B4E9;
+  --huevo1_mo_pro: #0072B2;
+  --huevo1_mo_tri: #009E73;
+
+  /* Huevo 2 (Rosa / Social) - Modo Claro */
+  --huevo2_mc_est: #A34978;
+  --huevo2_mc_deu: #B87600;
+  --huevo2_mc_pro: #C4B520;
+  --huevo2_mc_tri: #A84200;
+
+  /* Huevo 2 (Rosa / Social) - Modo Oscuro */
+  --huevo2_mo_est: #CC79A7;
+  --huevo2_mo_deu: #E69F00;
+  --huevo2_mo_pro: #F0E442;
+  --huevo2_mo_tri: #D55E00;
+
+  /* Huevo 3 (Azul / Explorador) - Modo Claro */
+  --huevo3_mc_est: #2B72A4;
+  --huevo3_mc_deu: #555E1D;
+  --huevo3_mc_pro: #635520;
+  --huevo3_mc_tri: #B8482E;
+
+  /* Huevo 3 (Azul / Explorador) - Modo Oscuro */
+  --huevo3_mo_est: #4EA8DE;
+  --huevo3_mo_deu: #798234;
+  --huevo3_mo_pro: #8C7A3E;
+  --huevo3_mo_tri: #E76F51;
+}
+
+/* Modo Oscuro */
+.dark-mode {
+  --bg-page: #1E2220;
+  --bg-surface: #2A302D;
+  --bg-subtle: #353C38;
+  --text-main: #E6E4DC;
+  --text-muted: #B2B8B0;
+  --border-retro: #6B8E55;
+  --accent-primary: #6B8E55;
+  --accent-secondary: #8BAC0F;
+  --lcd-screen: #8BAC0F;
+  --lcd-ink: #0F380F;
+}
+
+/* Ajustes cromáticos para perfiles de daltonismo en la interfaz */
+[data-vision='deu'] {
+  --accent-primary: #2E7EB2;
+  --accent-secondary: #B87600;
+  --border-retro: #2E7EB2;
+}
+
+[data-vision='pro'] {
+  --accent-primary: #155986;
+  --accent-secondary: #8C7A3E;
+  --border-retro: #155986;
+}
+
+[data-vision='tri'] {
+  --accent-primary: #006B4E;
+  --accent-secondary: #B8482E;
+  --border-retro: #006B4E;
 }
 
 @layer base {
   body {
-    background-color: var(--color-lcd-pale);
-    font-family: var(--font-mono-ui);
-    color: var(--color-lcd-dark);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-family: 'Inter', system-ui, sans-serif;
     margin: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
-.pixel-card {
-  border: 3px solid var(--color-lcd-dark);
-  box-shadow: 4px 4px 0 var(--color-lcd-dark);
+.font-pixel-title {
+  font-family: 'Press Start 2P', monospace;
 }
 
-.pixel-btn {
-  border: 3px solid var(--color-lcd-dark);
-  box-shadow: 3px 3px 0 var(--color-lcd-dark);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+.font-pixel-ui {
+  font-family: 'Silkscreen', monospace;
 }
 
-.pixel-btn:active {
+.retro-card {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-retro);
+  box-shadow: 4px 4px 0px color-mix(in srgb, var(--border-retro) 35%, transparent);
+}
+
+.retro-btn {
+  border: 2px solid var(--border-retro);
+  box-shadow: 3px 3px 0px color-mix(in srgb, var(--border-retro) 40%, transparent);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.retro-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--color-lcd-dark);
+  box-shadow: 1px 1px 0px color-mix(in srgb, var(--border-retro) 40%, transparent);
 }

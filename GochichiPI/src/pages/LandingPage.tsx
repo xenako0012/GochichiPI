@@ -1,213 +1,489 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { GitFork as Github, UserCheck, Sparkles, Egg, ArrowRight } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  UserCheck,
+  Sun,
+  Moon,
+  Eye,
+  Sparkles,
+  Egg,
+  ArrowRight,
+  Volume2,
+  VolumeX,
+  ExternalLink,
+} from "lucide-react";
+import { fetchLandingData, type LandingDataResponse } from "../services/landingService";
 
-type AuthMode = 'login' | 'signup';
-type EggColor = 'verde' | 'rosa' | 'azul';
+type AuthMode = "login" | "signup";
+type EggId = "huevo1" | "huevo2" | "huevo3";
+type VisionProfile = "est" | "deu" | "pro" | "tri";
 
-export default function LandingPage() {
+interface EggOption {
+  id: EggId;
+  label: string;
+  role: string;
+  symbol: string;
+}
+
+const EGG_OPTIONS: EggOption[] = [
+  { id: "huevo1", label: "HUEVO VERDE", role: "Equilibrado", symbol: "◆" },
+  { id: "huevo2", label: "HUEVO ROSA", role: "Social", symbol: "♥" },
+  { id: "huevo3", label: "HUEVO AZUL", role: "Explorador", symbol: "★" },
+];
+
+const VISION_OPTIONS: { value: VisionProfile; label: string; short: string }[] = [
+  { value: "est", label: "Estándar", short: "EST" },
+  { value: "deu", label: "Deuteranopia", short: "DEU" },
+  { value: "pro", label: "Protanopia", short: "PRO" },
+  { value: "tri", label: "Tritanopia", short: "TRI" },
+];
+
+const FALLBACK_DATA: LandingDataResponse = {
+  activeEvent: {
+    id: "fallback-event-1",
+    title: "Festival de Cosecha Digital",
+    description:
+      "Aporta orbes de energía cuidando mascotas y compartiendo visitas para desbloquear recompensas.",
+    target_goal: 100000,
+    current_progress: 14500,
+    reward_coins: 350,
+    end_date: "2026-12-24T23:59:59Z",
+  },
+  showcasePet: {
+    id: "fallback-pet-1",
+    name: "Chichipón",
+    egg_type: "verde",
+    stage: 3,
+    level: 12,
+    hunger: 85,
+    happiness: 95,
+    energy: 90,
+    hygiene: 80,
+    owner_username: "BelenRetro",
+  },
+  totalPlayers: 4,
+};
+
+export function LandingPage() {
   const navigate = useNavigate();
-  const [authMode, setAuthMode] = useState<AuthMode>('login');
-  const [selectedEgg, setSelectedEgg] = useState<EggColor>('verde');
 
-  // Estados del formulario
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [isDark, setIsDark] = useState(false);
+  const [vision, setVision] = useState<VisionProfile>("est");
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [selectedEgg, setSelectedEgg] = useState<EggId>("huevo1");
+
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [data, setData] = useState<LandingDataResponse>(FALLBACK_DATA);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [offlineMode, setOfflineMode] = useState<boolean>(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add("dark-mode");
+    } else {
+      root.classList.remove("dark-mode");
+    }
+    root.setAttribute("data-vision", vision);
+  }, [isDark, vision]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadLanding() {
+      try {
+        setLoading(true);
+        const apiData = await fetchLandingData(controller.signal);
+        setData({
+          activeEvent: apiData.activeEvent ?? FALLBACK_DATA.activeEvent,
+          showcasePet: apiData.showcasePet ?? FALLBACK_DATA.showcasePet,
+          totalPlayers: apiData.totalPlayers ?? FALLBACK_DATA.totalPlayers,
+        });
+        setOfflineMode(false);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          setData(FALLBACK_DATA);
+          setOfflineMode(true);
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadLanding();
+    return () => controller.abort();
+  }, []);
+
+  const getEggColorVar = (eggId: EggId) => {
+    const modePrefix = isDark ? "mo" : "mc";
+    return `var(--${eggId}_${modePrefix}_${vision})`;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Aquí irá la llamada a la API; por ahora redirige a la vista principal
-    navigate('/mascota');
+    navigate("/mascota");
   };
 
-  const handleGuestAccess = () => {
-    navigate('/mascota');
-  };
+  const currentEggOption =
+    EGG_OPTIONS.find((item) => item.id === selectedEgg) ?? EGG_OPTIONS[0];
+
+  const eventProgressPercent =
+    data.activeEvent && data.activeEvent.target_goal > 0
+      ? Math.min(
+          100,
+          Math.round((data.activeEvent.current_progress / data.activeEvent.target_goal) * 100)
+        )
+      : 0;
 
   return (
-    <div className="min-h-screen bg-lcd-pale text-lcd-dark flex flex-col">
-      {/* BARRA DE NAVEGACIÓN SUPERIOR */}
-      <header className="bg-lcd-dark text-lcd-pale px-6 py-3 flex items-center justify-between border-b-4 border-lcd-mid">
+    <div
+      className="min-h-screen flex flex-col justify-between"
+      style={{ backgroundColor: "var(--bg-page)", color: "var(--text-main)" }}
+    >
+      {/* BARRA SUPERIOR */}
+      <header
+        className="w-full px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b-2"
+        style={{
+          backgroundColor: "var(--bg-surface)",
+          borderColor: "var(--border-retro)",
+        }}
+      >
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-lcd-pale text-lcd-dark flex items-center justify-center font-pixel text-2xl font-bold rounded-sm border-2 border-lcd-light">
+          <div
+            className="w-10 h-10 rounded-lg flex items-center justify-center font-pixel-title text-sm border-2"
+            style={{
+              backgroundColor: "var(--lcd-screen)",
+              color: "var(--lcd-ink)",
+              borderColor: "var(--border-retro)",
+            }}
+          >
             G
           </div>
           <div>
-            <span className="font-pixel text-2xl tracking-wider uppercase leading-none block">
+            <span className="font-pixel-title text-base sm:text-lg tracking-wider block">
               GOCHICHI
             </span>
-            <span className="text-[10px] text-lcd-light uppercase tracking-widest">
-              LCD EDITION // 1996
+            <span
+              className="font-pixel-ui text-xs uppercase tracking-wider"
+              style={{ color: "var(--text-muted)" }}
+            >
+              MASCOTAS VIRTUALES · RETRO COZY
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-xs">
-          <span className="hidden sm:inline-block bg-lcd-mid/40 text-lcd-pale px-3 py-1 rounded-full border border-lcd-light/40">
-            ● SERVIDORES ONLINE
-          </span>
-          <span className="font-pixel text-lg text-lcd-light">v1.0-BETA</span>
+        {/* Controles de accesibilidad */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setIsDark((prev) => !prev)}
+            className="retro-btn px-3.5 py-2 rounded-lg font-pixel-ui text-xs flex items-center gap-2 cursor-pointer"
+            style={{
+              backgroundColor: "var(--bg-subtle)",
+              color: "var(--text-main)",
+            }}
+            aria-label="Cambiar entre modo claro y modo oscuro"
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <span>{isDark ? "MODO CLARO" : "MODO OSCURO"}</span>
+          </button>
+
+          <label
+            className="retro-btn px-3 py-2 rounded-lg font-pixel-ui text-xs flex items-center gap-2"
+            style={{
+              backgroundColor: "var(--bg-subtle)",
+              color: "var(--text-main)",
+            }}
+          >
+            <Eye className="w-4 h-4 shrink-0" />
+            <span className="hidden md:inline">VISIÓN:</span>
+            <select
+              value={vision}
+              onChange={(e) => setVision(e.target.value as VisionProfile)}
+              className="bg-transparent font-bold uppercase focus:outline-none cursor-pointer"
+              aria-label="Seleccionar perfil de color para daltonismo"
+            >
+              {VISION_OPTIONS.map((opt) => (
+                <option
+                  key={opt.value}
+                  value={opt.value}
+                  style={{
+                    backgroundColor: "var(--bg-surface)",
+                    color: "var(--text-main)",
+                  }}
+                >
+                  {opt.label} ({opt.short})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            type="button"
+            onClick={() => setSoundEnabled((prev) => !prev)}
+            className="retro-btn p-2 rounded-lg cursor-pointer"
+            style={{
+              backgroundColor: "var(--bg-subtle)",
+              color: "var(--text-main)",
+            }}
+            aria-label={soundEnabled ? "Silenciar sonido retro" : "Activar sonido retro"}
+            title={soundEnabled ? "Sonido activado" : "Sonido silenciado"}
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-4 h-4" />
+            ) : (
+              <VolumeX className="w-4 h-4" />
+            )}
+          </button>
         </div>
       </header>
 
-      {/* CONTENEDOR PRINCIPAL (ESTRUCTURA WIREFRAME + ESTILO COZY CARD) */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 flex items-center">
-        <div className="w-full bg-lcd-mid/25 border-4 border-lcd-dark rounded-2xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 shadow-[6px_6px_0px_#0F380F]">
-          
-          {/* COLUMNA IZQUIERDA (5 columnas en escritorio) */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-            
-            {/* Botones superiores: GitHub e Invitado */}
-            <div className="space-y-3">
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noreferrer"
-                className="pixel-btn w-full bg-lcd-mid text-lcd-pale hover:bg-lcd-dark py-3 px-5 rounded-full flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-wide"
-              >
-                <Github className="w-5 h-5" />
-                Repo de GitHub
-              </a>
+      {/* CUERPO PRINCIPAL A PANTALLA COMPLETA */}
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        {/* COLUMNA IZQUIERDA: ACCESOS RÁPIDOS Y NOVEDADES */}
+        <section className="lg:col-span-4 flex flex-col justify-between gap-6">
+          <div className="retro-card rounded-2xl p-5 space-y-3">
+            <p
+              className="font-pixel-ui text-xs uppercase tracking-wider mb-2"
+              style={{ color: "var(--text-muted)" }}
+            >
+              ACCESO RÁPIDO Y RECURSOS
+            </p>
 
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noreferrer"
+              className="retro-btn w-full py-3 px-4 rounded-xl font-pixel-ui text-xs sm:text-sm flex items-center justify-center gap-2.5"
+              style={{
+                backgroundColor: "var(--bg-subtle)",
+                color: "var(--text-main)",
+              }}
+            >
+              <ExternalLink className="w-4 h-4" />
+              REPO DE GITHUB
+            </a>
+
+            <button
+              type="button"
+              onClick={() => navigate("/mascota")}
+              className="retro-btn w-full py-3 px-4 rounded-xl font-pixel-ui text-xs sm:text-sm flex items-center justify-center gap-2.5 cursor-pointer"
+              style={{
+                backgroundColor: "var(--accent-primary)",
+                color: "#FAF8F5",
+              }}
+            >
+              <UserCheck className="w-4 h-4" />
+              ACCEDER COMO INVITADO
+            </button>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
-                onClick={handleGuestAccess}
-                className="pixel-btn w-full bg-lcd-mid text-lcd-pale hover:bg-lcd-dark py-3 px-5 rounded-full flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-wide cursor-pointer"
+                onClick={() => navigate("/mascota")}
+                className="retro-btn py-2.5 px-3 rounded-xl font-pixel-ui text-xs cursor-pointer"
+                style={{
+                  backgroundColor: "var(--bg-subtle)",
+                  color: "var(--text-main)",
+                }}
               >
-                <UserCheck className="w-5 h-5" />
-                Acceder como invitado
+                INICIAR CON APPLE
               </button>
-            </div>
-
-            {/* Tarjeta central: Últimas actualizaciones (inspirada en las tarjetas de Sherwood) */}
-            <div className="pixel-card bg-lcd-pale/90 rounded-2xl p-4 flex-1 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between border-b-2 border-lcd-dark/20 pb-2 mb-3">
-                  <h2 className="font-pixel text-2xl uppercase flex items-center gap-2">
-                    <Sparkles className="w-5 h-5" />
-                    Últimas actualizaciones
-                  </h2>
-                  <span className="text-[11px] font-bold bg-lcd-light px-2 py-0.5 rounded">
-                    DIC 2026
-                  </span>
-                </div>
-
-                <ul className="space-y-2.5 text-xs">
-                  <li className="bg-lcd-light/40 p-2.5 rounded-lg border border-lcd-dark/30">
-                    <span className="font-bold block">🥚 Nuevos huevos iniciales</span>
-                    <span className="opacity-85">Elige entre verde, rosa o azul al crear tu mascota.</span>
-                  </li>
-                  <li className="bg-lcd-light/40 p-2.5 rounded-lg border border-lcd-dark/30">
-                    <span className="font-bold block">🤝 Visitas cooperativas en vivo</span>
-                    <span className="opacity-85">Cuida y alimenta las mascotas de tus amigos en tiempo real.</span>
-                  </li>
-                  <li className="bg-lcd-light/40 p-2.5 rounded-lg border border-lcd-dark/30">
-                    <span className="font-bold block">🏆 Evento: Fiesta Pixel</span>
-                    <span className="opacity-85">Meta comunitaria activa con huevo dorado de premio.</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Botones inferiores: OAuth Apple y Google */}
-            <div className="space-y-3">
               <button
                 type="button"
-                onClick={() => navigate('/mascota')}
-                className="pixel-btn w-full bg-lcd-mid text-lcd-pale hover:bg-lcd-dark py-3 px-5 rounded-full flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-wide cursor-pointer"
+                onClick={() => navigate("/mascota")}
+                className="retro-btn py-2.5 px-3 rounded-xl font-pixel-ui text-xs cursor-pointer"
+                style={{
+                  backgroundColor: "var(--bg-subtle)",
+                  color: "var(--text-main)",
+                }}
               >
-                <span className="font-pixel text-xl"></span>
-                Iniciar sesión con Apple
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/mascota')}
-                className="pixel-btn w-full bg-lcd-mid text-lcd-pale hover:bg-lcd-dark py-3 px-5 rounded-full flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-wide cursor-pointer"
-              >
-                <span className="font-bold text-base">G</span>
-                Iniciar sesión con Google
+                INICIAR CON GOOGLE
               </button>
             </div>
           </div>
 
-          {/* COLUMNA DERECHA: FORMULARIO LOG IN / SIGN UP (7 columnas en escritorio) */}
-          <div className="lg:col-span-7 bg-lcd-light border-4 border-lcd-dark rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[4px_4px_0px_#0F380F]">
+          {/* Tarjeta de novedades + evento cooperativo */}
+          <div className="retro-card rounded-2xl p-5 flex-1 flex flex-col justify-between">
             <div>
-              {/* Selector de pestañas Log In / Sign Up */}
-              <div className="grid grid-cols-2 gap-2 bg-lcd-mid/40 p-1.5 rounded-xl border-2 border-lcd-dark mb-6">
+              <div
+                className="flex items-center justify-between border-b pb-3 mb-4"
+                style={{ borderColor: "var(--border-retro)" }}
+              >
+                <h2 className="font-pixel-ui text-sm sm:text-base flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  NOVEDADES Y EVENTO
+                </h2>
+                <span
+                  className="font-pixel-ui text-[11px] px-2.5 py-1 rounded-md border"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border-retro)",
+                  }}
+                >
+                  {data.totalPlayers} JUGADORES
+                </span>
+              </div>
+
+              {data.activeEvent && (
+                <div
+                  className="p-3.5 rounded-xl border-2 mb-4 space-y-1.5"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border-retro)",
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-sm">{data.activeEvent.title}</p>
+                    <span className="font-pixel-ui text-xs">{eventProgressPercent}%</span>
+                  </div>
+                  <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                    {data.activeEvent.description}
+                  </p>
+                  <p className="font-pixel-ui text-[11px]">
+                    {data.activeEvent.current_progress.toLocaleString()} /{" "}
+                    {data.activeEvent.target_goal.toLocaleString()} PTS
+                  </p>
+                </div>
+              )}
+
+              <ul className="space-y-2.5 text-xs">
+                <li
+                  className="p-2.5 rounded-xl border"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border-retro)",
+                  }}
+                >
+                  <p className="font-semibold">Salas de amigos en tiempo real</p>
+                  <p style={{ color: "var(--text-muted)" }}>
+                    Visita habitaciones compartidas, chatea y ayuda a cuidar mascotas.
+                  </p>
+                </li>
+                <li
+                  className="p-2.5 rounded-xl border"
+                  style={{
+                    backgroundColor: "var(--bg-subtle)",
+                    borderColor: "var(--border-retro)",
+                  }}
+                >
+                  <p className="font-semibold">Accesibilidad cromática adaptativa</p>
+                  <p style={{ color: "var(--text-muted)" }}>
+                    Perfiles para deuteranopia, protanopia y tritanopia en todo el sitio.
+                  </p>
+                </li>
+              </ul>
+            </div>
+
+            <p
+              className="font-pixel-ui text-xs mt-5 pt-3 border-t text-center"
+              style={{
+                color: "var(--text-muted)",
+                borderColor: "var(--border-retro)",
+              }}
+            >
+              CRIANZA TRANQUILA · SIN PRESIONES
+            </p>
+          </div>
+        </section>
+
+        {/* ÁREA PRINCIPAL DERECHA: FORMULARIO + VISOR LCD */}
+        <section className="lg:col-span-8 retro-card rounded-2xl p-6 sm:p-8 grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+          {/* Formulario Login / Registro */}
+          <div className="xl:col-span-7 flex flex-col justify-between h-full">
+            <div>
+              <div
+                className="grid grid-cols-2 gap-2 p-1.5 rounded-xl border-2 mb-6"
+                style={{
+                  backgroundColor: "var(--bg-subtle)",
+                  borderColor: "var(--border-retro)",
+                }}
+              >
                 <button
                   type="button"
-                  onClick={() => setAuthMode('login')}
-                  className={`py-2.5 rounded-lg font-pixel text-2xl uppercase tracking-wider transition cursor-pointer ${
-                    authMode === 'login'
-                      ? 'bg-lcd-dark text-lcd-pale shadow-sm'
-                      : 'text-lcd-dark hover:bg-lcd-pale/40'
-                  }`}
+                  onClick={() => setAuthMode("login")}
+                  className="py-2.5 rounded-lg font-pixel-ui text-xs sm:text-sm cursor-pointer transition"
+                  style={{
+                    backgroundColor:
+                      authMode === "login" ? "var(--accent-primary)" : "transparent",
+                    color: authMode === "login" ? "#FAF8F5" : "var(--text-main)",
+                  }}
                 >
-                  Iniciar sesión
+                  INICIAR SESIÓN
                 </button>
                 <button
                   type="button"
-                  onClick={() => setAuthMode('signup')}
-                  className={`py-2.5 rounded-lg font-pixel text-2xl uppercase tracking-wider transition cursor-pointer ${
-                    authMode === 'signup'
-                      ? 'bg-lcd-dark text-lcd-pale shadow-sm'
-                      : 'text-lcd-dark hover:bg-lcd-pale/40'
-                  }`}
+                  onClick={() => setAuthMode("signup")}
+                  className="py-2.5 rounded-lg font-pixel-ui text-xs sm:text-sm cursor-pointer transition"
+                  style={{
+                    backgroundColor:
+                      authMode === "signup" ? "var(--accent-primary)" : "transparent",
+                    color: authMode === "signup" ? "#FAF8F5" : "var(--text-main)",
+                  }}
                 >
-                  Crear cuenta
+                  CREAR CUENTA
                 </button>
               </div>
 
-              {/* Cabecera contextual */}
-              <div className="mb-6">
-                <h1 className="font-pixel text-4xl uppercase leading-none mb-1">
-                  {authMode === 'login' ? '¡Bienvenido de nuevo!' : 'Adopta tu primer Gochichi'}
-                </h1>
-                <p className="text-xs opacity-90">
-                  {authMode === 'login'
-                    ? 'Introduce tus datos para volver junto a tu mascota virtual.'
-                    : 'Crea tu perfil de cuidador y elige el huevo inicial que te acompañará.'}
-                </p>
-              </div>
+              <h1 className="font-pixel-title text-lg sm:text-xl leading-snug mb-2">
+                {authMode === "login"
+                  ? "TE DAMOS LA BIENVENIDA"
+                  : "ADOPTA TU PRIMER GOCHICHI"}
+              </h1>
+              <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
+                {authMode === "login"
+                  ? "Entra con tu cuenta para cuidar a tu mascota y visitar a tus amigos."
+                  : "Crea tu perfil y elige el huevo inicial que acompañará tu aventura."}
+              </p>
 
-              {/* Formulario */}
               <form onSubmit={handleSubmit} className="space-y-4">
-                {authMode === 'signup' && (
+                {authMode === "signup" && (
                   <div>
-                    <label className="block text-xs font-bold uppercase mb-1">
-                      Nombre de usuario
+                    <label className="block font-pixel-ui text-xs mb-1.5">
+                      NOMBRE DE USUARIO
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="AlexRetro"
+                      placeholder="BelenRetro"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      className="w-full bg-lcd-pale border-3 border-lcd-dark rounded-xl px-4 py-2.5 text-sm font-bold placeholder:text-lcd-mid/70 focus:outline-none focus:ring-2 focus:ring-lcd-dark"
+                      className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none"
+                      style={{
+                        backgroundColor: "var(--bg-subtle)",
+                        borderColor: "var(--border-retro)",
+                        color: "var(--text-main)",
+                      }}
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">
-                    Correo electrónico
+                  <label className="block font-pixel-ui text-xs mb-1.5">
+                    CORREO ELECTRÓNICO
                   </label>
                   <input
                     type="email"
                     required
-                    placeholder="jugador@email.com"
+                    placeholder="jugador@gochichi.app"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-lcd-pale border-3 border-lcd-dark rounded-xl px-4 py-2.5 text-sm font-bold placeholder:text-lcd-mid/70 focus:outline-none focus:ring-2 focus:ring-lcd-dark"
+                    className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--border-retro)",
+                      color: "var(--text-main)",
+                    }}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase mb-1">
-                    Contraseña
+                  <label className="block font-pixel-ui text-xs mb-1.5">
+                    CONTRASEÑA
                   </label>
                   <input
                     type="password"
@@ -215,76 +491,174 @@ export default function LandingPage() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-lcd-pale border-3 border-lcd-dark rounded-xl px-4 py-2.5 text-sm font-bold placeholder:text-lcd-mid/70 focus:outline-none focus:ring-2 focus:ring-lcd-dark"
+                    className="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--border-retro)",
+                      color: "var(--text-main)",
+                    }}
                   />
                 </div>
 
-                {/* Selector de huevo inicial solo en modo Registro */}
-                {authMode === 'signup' && (
-                  <div className="pt-1">
-                    <label className="block text-xs font-bold uppercase mb-2">
-                      Elige tu huevo inicial
-                    </label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {(['verde', 'rosa', 'azul'] as EggColor[]).map((egg) => (
+                {/* Selector de los 3 huevos con variables CSS de accesibilidad */}
+                <div className="pt-1">
+                  <label className="block font-pixel-ui text-xs mb-2">
+                    HUEVO INICIAL · VISTA PREVIA
+                  </label>
+                  <div className="grid grid-cols-3 gap-3">
+                    {EGG_OPTIONS.map((egg) => {
+                      const active = selectedEgg === egg.id;
+                      const eggColor = getEggColorVar(egg.id);
+                      return (
                         <button
-                          key={egg}
+                          key={egg.id}
                           type="button"
-                          onClick={() => setSelectedEgg(egg)}
-                          className={`py-3 px-2 rounded-xl border-3 border-lcd-dark flex flex-col items-center gap-1 uppercase text-xs font-bold cursor-pointer transition ${
-                            selectedEgg === egg
-                              ? 'bg-lcd-dark text-lcd-pale shadow-[3px_3px_0px_#306230]'
-                              : 'bg-lcd-pale text-lcd-dark hover:bg-lcd-pale/80'
-                          }`}
+                          onClick={() => setSelectedEgg(egg.id)}
+                          className="p-3 rounded-xl border-2 flex flex-col items-center gap-1.5 cursor-pointer transition"
+                          style={{
+                            backgroundColor: active
+                              ? "var(--bg-subtle)"
+                              : "var(--bg-surface)",
+                            borderColor: active ? eggColor : "var(--border-retro)",
+                            outline: active ? `2px solid ${eggColor}` : "none",
+                          }}
                         >
-                          <Egg className="w-6 h-6" />
-                          <span>{egg}</span>
+                          <span
+                            className="w-9 h-9 rounded-full flex items-center justify-center border-2"
+                            style={{
+                              backgroundColor: eggColor,
+                              borderColor: "var(--lcd-ink)",
+                              color: "#FAF8F5",
+                            }}
+                          >
+                            <Egg className="w-4 h-4" />
+                          </span>
+                          <span className="font-pixel-ui text-[11px] font-bold">
+                            {egg.symbol} {egg.label}
+                          </span>
+                          <span
+                            className="text-[11px]"
+                            style={{ color: "var(--text-muted)" }}
+                          >
+                            {egg.role}
+                          </span>
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-                )}
+                </div>
 
                 <button
                   type="submit"
-                  className="pixel-btn w-full mt-4 bg-lcd-dark text-lcd-pale hover:bg-lcd-mid py-3.5 px-6 rounded-xl font-pixel text-2xl uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                  className="retro-btn w-full mt-4 py-3.5 px-6 rounded-xl font-pixel-ui text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  style={{
+                    backgroundColor: "var(--accent-primary)",
+                    color: "#FAF8F5",
+                  }}
                 >
-                  {authMode === 'login' ? 'Entrar a mi sala' : 'Crear mascota'}
-                  <ArrowRight className="w-5 h-5" />
+                  <span>
+                    {authMode === "login" ? "ENTRAR A GOCHICHI" : "CREAR MI GOCHICHI"}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
             </div>
-
-            {/* Pie del formulario para alternar modo rápidamente */}
-            <div className="mt-6 pt-4 border-t-2 border-lcd-dark/20 text-center text-xs">
-              {authMode === 'login' ? (
-                <p>
-                  ¿Aún no tienes mascota?{' '}
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode('signup')}
-                    className="font-bold underline hover:text-lcd-mid cursor-pointer"
-                  >
-                    Regístrate aquí
-                  </button>
-                </p>
-              ) : (
-                <p>
-                  ¿Ya tienes una cuenta creada?{' '}
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode('login')}
-                    className="font-bold underline hover:text-lcd-mid cursor-pointer"
-                  >
-                    Inicia sesión
-                  </button>
-                </p>
-              )}
-            </div>
           </div>
 
-        </div>
+          {/* Visor LCD lateral */}
+          <div className="xl:col-span-5 flex flex-col items-center justify-center">
+            <div
+              className="w-full max-w-[340px] rounded-2xl p-4 border-4"
+              style={{
+                backgroundColor: "var(--accent-secondary)",
+                borderColor: "var(--lcd-ink)",
+              }}
+            >
+              <div
+                className="rounded-xl p-5 border-2 flex flex-col justify-between min-h-[320px]"
+                style={{
+                  backgroundColor: "var(--lcd-screen)",
+                  borderColor: "var(--lcd-ink)",
+                  color: "var(--lcd-ink)",
+                }}
+              >
+                <div className="flex items-center justify-between font-pixel-ui text-xs border-b border-[#0F380F]/30 pb-2">
+                  <span>
+                    {data.showcasePet
+                      ? `${data.showcasePet.name.toUpperCase()} · NV.${data.showcasePet.level}`
+                      : "GOCHICHI · NV.1"}
+                  </span>
+                  <span>
+                    {currentEggOption.symbol} {currentEggOption.role.toUpperCase()}
+                  </span>
+                </div>
+
+                <div className="my-5 flex flex-col items-center justify-center gap-3">
+                  <div
+                    className="w-24 h-28 rounded-full border-4 flex items-center justify-center"
+                    style={{
+                      backgroundColor: getEggColorVar(selectedEgg),
+                      borderColor: "var(--lcd-ink)",
+                    }}
+                  >
+                    <Egg className="w-12 h-12 text-[#FAF8F5]" />
+                  </div>
+                  <span className="font-pixel-ui text-xs tracking-wider">
+                    {currentEggOption.label}
+                  </span>
+                  {data.showcasePet && (
+                    <span className="font-pixel-ui text-[10px] opacity-80">
+                      CUIDADOR: @{data.showcasePet.owner_username}
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-1.5 border-t border-[#0F380F]/30 pt-3 font-pixel-ui text-[11px]">
+                  {data.showcasePet ? (
+                    <>
+                      <div className="flex justify-between">
+                        <span>HAMBRE: {data.showcasePet.hunger}%</span>
+                        <span>FELICIDAD: {data.showcasePet.happiness}%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>ENERGÍA: {data.showcasePet.energy}%</span>
+                        <span>HIGIENE: {data.showcasePet.hygiene}%</span>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-center">¡HOLA! ELIGE TU HUEVO</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
+
+      {/* PIE DE PÁGINA */}
+      <footer
+        className="w-full px-6 py-3.5 border-t-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+        style={{
+          backgroundColor: "var(--bg-surface)",
+          borderColor: "var(--border-retro)",
+          color: "var(--text-muted)",
+        }}
+      >
+        <span className="font-pixel-ui">
+          GOCHICHI ·{" "}
+          {loading
+            ? "SINCRONIZANDO CON MYSQL..."
+            : offlineMode
+              ? "MODO VISTA LOCAL (BACKEND APAGADO)"
+              : "CONECTADO A MYSQL (GOCHICHI)"}
+        </span>
+        <span>
+          Perfil activo: <strong>{isDark ? "Oscuro" : "Claro"}</strong> ·{" "}
+          <strong>{VISION_OPTIONS.find((v) => v.value === vision)?.label}</strong>
+        </span>
+      </footer>
     </div>
   );
 }
+
+export default LandingPage;
