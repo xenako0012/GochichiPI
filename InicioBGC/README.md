@@ -1,59 +1,26 @@
 # InicioBGC
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
+Web de documentación del proceso de diseño de RelicPocket, creada con Angular CLI 22 y renderizado SSR. La interfaz inicial usa una dirección visual Frutiger Aero: cielos azules, superficies translúcidas y detalles acuáticos.
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- Node.js compatible con Angular 22
+- npm 11.20.0 (indicado en `package.json`)
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Desarrollo
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+La aplicación estará disponible en `http://localhost:4200/`.
+
+## Compilar y probar
 
 ```bash
-ng generate --help
+npm run build
+npm test
 ```
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+La bitácora contiene dos entradas: **Gochichi - V1** (3 de diciembre de 2026) y **RelicPocket - V2** (10 de diciembre de 2026), que documenta el cambio de nombre y los avances posteriores. Cada entrada tiene una página de detalle y conserva su PDF fuente en `public/documentos/` como material complementario.

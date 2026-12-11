@@ -1,8 +1,8 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
-  {
-    path: '**',
-    renderMode: RenderMode.Prerender
-  }
+  { path: '', renderMode: RenderMode.Server },
+  { path: 'bitacora/gochichi-v1', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v2', renderMode: RenderMode.Server },
+  { path: '**', renderMode: RenderMode.Server },
 ];

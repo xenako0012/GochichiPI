@@ -1,0 +1,99 @@
+<a class="skip-link" href="#contenido-v2">Saltar al contenido</a>
+
+<div class="v2-shell">
+  <header class="v2-header">
+    <a class="brand" routerLink="/" aria-label="Documentación RelicPocket, inicio"><span class="brand-icon" aria-hidden="true">◈</span><span><strong>RelicPocket</strong><small>archivo de diseño</small></span></a>
+    <nav class="breadcrumb" aria-label="Ruta de navegación"><a routerLink="/">Inicio</a><span aria-hidden="true">/</span><a routerLink="/" fragment="avances">Bitácora</a><span aria-hidden="true">/</span><span aria-current="page">RelicPocket - V2</span></nav>
+    <a class="back-link" routerLink="/" fragment="avances"><span aria-hidden="true">←</span> Volver a la bitácora</a>
+  </header>
+
+  <main id="contenido-v2">
+    <section class="v2-hero" aria-labelledby="v2-title">
+      <div class="hero-scene" aria-hidden="true"><span class="scene-sun"></span><span class="scene-cloud scene-cloud-a"></span><span class="scene-cloud scene-cloud-b"></span><span class="scene-hill scene-hill-a"></span><span class="scene-hill scene-hill-b"></span><span class="scene-lake"></span><span class="scene-console"><span class="console-screen"><i></i><b>♥</b><em></em></span><span class="console-buttons"></span></span></div>
+      <div class="hero-copy">
+        <p class="hero-overline"><span aria-hidden="true">✦</span> ENTRADA 02 · CONTINUACIÓN DE GOCHICHI - V1</p>
+        <h1 id="v2-title">RelicPocket <span>- V2</span></h1>
+        <p class="hero-lede">El siguiente avance cambia el nombre y la identidad visual: Gochichi evoluciona a RelicPocket, con una consola portátil dorada, un nuevo logotipo y una base de producto más concreta.</p>
+        <div class="hero-meta"><time datetime="2026-12-10">Jueves, 10 de diciembre de 2026</time><span aria-hidden="true">•</span><span>Memoria técnica y registro de avances</span><span aria-hidden="true">•</span><span>5 páginas</span></div>
+        <a class="hero-button" href="#cambios">Ver qué cambió <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-sticker" aria-hidden="true"><span>NAME<br>UPDATE</span><strong>RP</strong><i>V2</i></div>
+    </section>
+
+    <section id="cambios" class="section-block" aria-labelledby="change-title">
+      <div class="section-heading"><div><p class="section-kicker">01 — EVOLUCIÓN DE MARCA</p><h2 id="change-title">De Gochichi a RelicPocket</h2></div><span class="section-decoration" aria-hidden="true">✧</span></div>
+      <div class="rename-card">
+        <div class="rename-before"><span class="rename-label">VERSIÓN ANTERIOR</span><strong>Gochichi / TamaPals</strong><small>Carpeta del proyecto: GochichiPI</small></div>
+        <span class="rename-arrow" aria-hidden="true">⟶</span>
+        <div class="rename-after"><span class="rename-label">NUEVA IDENTIDAD</span><strong>RelicPocket</strong><small>Con logotipo ilustrado oficial LogoJPN.png</small></div>
+      </div>
+      <div class="change-summary glass-card"><span class="summary-icon" aria-hidden="true">✦</span><p>La idea principal se mantiene —mascotas virtuales retro, cuidado compartido y eventos cooperativos—, pero la interfaz adopta una identidad propia. El documento describe el logotipo LogoJPN.png como eje visual y armoniza la paleta con la mascota pixelada y la carcasa amarilla dorada de la consola. El PDF menciona «Yan Studio» en la identidad del avance anterior y TamaPals en el primer mock-up; esta V2 fija <strong>RelicPocket</strong> como nombre del proyecto.</p></div>
+    </section>
+
+    <section class="section-block" aria-labelledby="state-title">
+      <div class="section-heading"><div><p class="section-kicker">02 — ESTADO DEL PRODUCTO</p><h2 id="state-title">Qué está hecho y qué sigue</h2></div><p class="section-note">Estados copiados del registro técnico V2; distinguen UI terminada de funcionalidades todavía pendientes.</p></div>
+      <div class="status-grid">@for (item of statusItems; track item.area) {<article class="status-card"><div class="status-top"><span class="status-area">{{ item.label }}</span><span class="status-pill" [class.done]="item.status.startsWith('Implementado')" [class.pending]="item.status.startsWith('Pendiente')" [class.planned]="item.status.startsWith('Planificado')">{{ item.status }}</span></div><h3>{{ item.area }}</h3><p>{{ item.detail }}</p></article>}</div>
+    </section>
+
+    <section class="section-block" aria-labelledby="access-title">
+      <div class="section-heading"><div><p class="section-kicker">03 — ACCESO Y SEGURIDAD</p><h2 id="access-title">Dos caminos de entrada, sin elegir huevo aún</h2></div></div>
+      <div class="auth-grid">
+        <article class="auth-card"><span class="auth-index">01</span><div><h3>Iniciar sesión</h3><p>Acceso para cuentas existentes con correo y contraseña. En la futura fase de autenticación se contempla también OAuth.</p></div><span class="auth-tag">LOGIN</span></article>
+        <article class="auth-card"><span class="auth-index">02</span><div><h3>Crear cuenta</h3><p>Formulario con usuario, correo y contraseña. La selección del huevo inicial se mueve a después del registro, evitando pedirla antes de tiempo en la landing.</p></div><span class="auth-tag">REGISTRO</span></article>
+      </div>
+      <div class="auth-note"><span aria-hidden="true">i</span><p>El envío de los formularios todavía redirige a <code>/mascota</code> como puente mientras se conectan los endpoints reales de autenticación.</p></div>
+    </section>
+
+    <section class="section-block" aria-labelledby="console-title">
+      <div class="section-heading"><div><p class="section-kicker">04 — COMPONENTE INTERACTIVO</p><h2 id="console-title">La nueva consola Tamagotchi</h2></div><span class="chip-label">RetroConsole · PixelMascot</span></div>
+      <div class="console-card">
+        <div class="console-visual" aria-hidden="true"><div class="toy-device"><div class="toy-screen"><span class="toy-sun"></span><span class="toy-mascot"><i></i><i></i><b></b></span><span class="toy-ground"></span><span class="scanlines"></span></div><span class="toy-light"></span><span class="toy-btn btn-one">A</span><span class="toy-btn btn-two">B</span><span class="toy-btn btn-three">C</span></div><span class="visual-caption">PIXEL · 16 × 16</span></div>
+        <div class="console-description"><p class="section-kicker">LO QUE DOCUMENTA EL MOCK-UP</p><h3>Un juguete digital que responde al toque</h3><p>RetroConsole integra un sprite pixel art SVG de 16 × 16 con parpadeo periódico de 3,2 segundos y estados idle, happy, feed y sleep. La máquina combina animaciones por pasos, pantalla LCD con scanlines y sonidos chiptune generados en el navegador.</p><div class="control-list">@for (control of controls; track control.key) {<div class="control-row"><span class="physical-key" [class.key-b]="control.key === 'B'" [class.key-c]="control.key === 'C'">{{ control.key }}</span><div><strong>{{ control.label }}</strong><p>{{ control.state }}</p></div></div>}</div><p class="state-caveat">Los porcentajes de felicidad, hambre y energía descritos en esta consola son feedback visual de la demo; la persistencia de cuidados aparece como siguiente fase.</p></div>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="visual-title">
+      <div class="section-heading"><div><p class="section-kicker">05 — IDENTIDAD VISUAL Y ACCESIBILIDAD</p><h2 id="visual-title">Una consola japonesa retro, clara y oscura</h2></div></div>
+      <div class="visual-intro glass-card"><p>La interfaz deja atrás el LCD monocromático verde como sistema completo y adopta una estética de consola portátil japonesa de los 90, basada en el sticker de LogoJPN. Se documentan tokens emparejados para modo claro y modo oscuro.</p><div class="font-specimens"><span class="pixel-font">PRESS START 2P <small>TÍTULOS</small></span><span class="screen-font">SILKSCREEN <small>UI / BOTONES</small></span><span class="body-font">Inter <small>LECTURA</small></span></div></div>
+      <div class="palette-panel"><div class="palette-header"><div><p class="section-kicker">TOKENS DE COLOR</p><h3>Paleta base · claro / oscuro</h3></div><span class="palette-key"><i class="light-key"></i> Claro <i class="dark-key"></i> Oscuro</span></div><div class="palette-grid">@for (color of palette; track color.token) {<article class="palette-item"><div class="swatch-pair"><span [style.backgroundColor]="color.light" [attr.aria-label]="'Modo claro ' + color.light"></span><span [style.backgroundColor]="color.dark" [attr.aria-label]="'Modo oscuro ' + color.dark"></span></div><div class="palette-copy"><strong>{{ color.token }}</strong><code>{{ color.light }} <span>/</span> {{ color.dark }}</code><p>{{ color.use }}</p></div></article>}</div></div>
+      <div class="finish-grid"><article class="finish-card"><span class="finish-symbol" aria-hidden="true">▦</span><div><h3>Textura y tactilidad</h3><p>Tarjetas de borde sólido de 3 px, sombra dura de 5 px, fondo con trama de puntos cada 16 px y líneas de exploración en la pantalla LCD.</p></div></article><article class="finish-card"><span class="finish-symbol contrast" aria-hidden="true">◐</span><div><h3>Contraste para 8 combinaciones</h3><p>El registro describe una corrección de especificidad CSS para los selectores de visión junto al modo oscuro, y una variable dinámica <code>--accent-text</code> para mantener texto legible.</p></div></article></div>
+      <div class="vision-grid">@for (profile of visionProfiles; track profile.code) {<article class="vision-card"><span class="vision-code">{{ profile.code }}</span><div><h3>{{ profile.name }}</h3><p>{{ profile.change }}</p><small>{{ profile.eggs }}</small></div></article>}</div>
+    </section>
+
+    <section class="section-block" aria-labelledby="architecture-title">
+      <div class="section-heading"><div><p class="section-kicker">06 — ARQUITECTURA ACTUAL</p><h2 id="architecture-title">Tecnologías reales registradas en GochichiPI</h2></div></div>
+      <div class="migration-note"><span class="migration-mark" aria-hidden="true">↗</span><p><strong>Snapshot de V2:</strong> el PDF describe una aplicación de juego hecha con React, TypeScript y Vite. Esta web de documentación continúa en Angular. Son dos productos/capas distintos: la bitácora registra la tecnología del juego según el documento, no cambia el framework de este workspace.</p></div>
+      <div class="stack-grid">@for (item of stack; track item.layer) {<article class="stack-card"><span class="stack-dot" aria-hidden="true"></span><p class="stack-layer">{{ item.layer }}</p><h3>{{ item.tools }}</h3><p class="stack-detail">{{ item.detail }}</p></article>}</div>
+      <div class="api-card"><div class="api-heading"><span class="api-icon" aria-hidden="true">⇄</span><div><p class="section-kicker">PRIMER ENDPOINT CONECTADO</p><h3>/api/landing</h3></div></div><p>La landing consulta un evento cooperativo activo, la mascota destacada y el recuento de jugadores desde MySQL. Si la API no responde, el documento indica que usa un fallback local.</p><span class="api-status">Express · puerto 3001 · fallback local</span></div>
+    </section>
+
+    <section class="section-block" aria-labelledby="blocks-title">
+      <div class="section-heading"><div><p class="section-kicker">07 — DESGLOSE DE LA LANDING</p><h2 id="blocks-title">Los bloques de la pantalla actual</h2></div></div>
+      <div class="block-grid">@for (block of interfaceBlocks; track block.title) {<article class="block-card"><span class="block-marker" aria-hidden="true">✦</span><p class="block-order">BLOQUE {{ ($index + 1).toString().padStart(2, '0') }}</p><h3>{{ block.title }}</h3><p>{{ block.detail }}</p></article>}</div>
+    </section>
+
+    <section class="section-block" aria-labelledby="capture-title">
+      <div class="section-heading"><div><p class="section-kicker">08 — REFERENCIAS VISUALES DEL PDF</p><h2 id="capture-title">La landing y el logotipo documentados</h2></div></div>
+      <div class="capture-grid">
+        <figure class="capture-figure"><div class="capture-image-frame"><img ngSrc="/documentos/imagenes/relicpocket-v2-landing.png" width="583" height="372" alt="Captura de la landing RelicPocket en modo claro: panel de accesos y evento, pestañas de inicio de sesión y registro, y consola Tamagotchi interactiva." /></div><figcaption><strong>Pantalla 1 actual · Landing RelicPocket</strong><span>Modo claro · perfil estándar · captura incluida en la memoria V2.</span></figcaption></figure>
+        <figure class="logo-figure"><div class="logo-image-frame"><img ngSrc="/documentos/imagenes/relicpocket-logo.png" width="281" height="187" alt="Logotipo ilustrado japonés LogoJPN: letras pixeladas, mascota rosa y una pequeña consola amarilla sobre fondo oscuro." /></div><figcaption><strong>LogoJPN.png</strong><span>Logotipo descrito como eje de la nueva identidad visual.</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="files-title">
+      <div class="section-heading"><div><p class="section-kicker">09 — INVENTARIO DEL CAMBIO</p><h2 id="files-title">Archivos destacados en esta iteración</h2></div><p class="section-note">Nombres y acciones resumidos según la memoria técnica recibida.</p></div>
+      <div class="file-list">@for (file of fileChanges; track file.file) {<article class="file-row"><span class="file-status" aria-hidden="true">✓</span><div><h3>{{ file.file }}</h3><p>{{ file.change }}</p></div><span class="file-action">{{ file.action }}</span></article>}</div>
+    </section>
+
+    <section class="section-block" aria-labelledby="roadmap-title">
+      <div class="section-heading"><div><p class="section-kicker">10 — VERIFICACIÓN Y SIGUIENTE HITO</p><h2 id="roadmap-title">Qué se probó y qué viene después</h2></div></div>
+      <div class="verified-grid"><article><span class="verified-icon" aria-hidden="true">✓</span><div><h3>Build y TypeScript</h3><p>El PDF registra <code>npm run build</code> (tsc -b + Vite build) aprobado sin errores en la última revisión.</p></div></article><article><span class="verified-icon" aria-hidden="true">✓</span><div><h3>ESLint</h3><p>La memoria informa <code>npm run lint</code> completado con código 0 y sin advertencias.</p></div></article><article><span class="verified-icon" aria-hidden="true">✓</span><div><h3>Pruebas manuales</h3><p>Se anotan pruebas de logo, cambio Login / Registro, modo claro/oscuro y acciones A, B y C en el navegador.</p></div></article></div>
+      <div class="next-milestone"><span class="milestone-number">NEXT</span><div><p class="section-kicker">FASE 2 · SIGUIENTE HITO INDICADO</p><h3>Conectar autenticación y ciclo de mascota</h3><p>Implementar endpoints de autenticación en Express + MySQL, seleccionar el huevo inicial después del registro y construir una vista funcional de <code>/mascota</code>.</p></div></div>
+      <p class="source-caveat">Las verificaciones anteriores se citan como resultados consignados en el PDF compartido; no son una compilación independiente de este workspace Angular.</p>
+    </section>
+
+    <section class="source-panel" aria-labelledby="source-title"><div><p class="section-kicker">DOCUMENTO FUENTE</p><h2 id="source-title">Memoria técnica y registro de avances</h2><p>El contenido de esta página organiza los cinco folios del PDF compartido. Conservamos el archivo original como anexo visual.</p></div><a class="source-button" href="/documentos/RelicPocket-V2.pdf" target="_blank" rel="noopener">Abrir PDF original <span aria-hidden="true">↗</span></a></section>
+
+    <footer class="v2-footer"><a routerLink="/bitacora/gochichi-v1">← Revisar Gochichi - V1</a><span>RelicPocket · registro de avances</span><a routerLink="/" fragment="avances">Volver a la bitácora ↑</a></footer>
+  </main>
+</div>
