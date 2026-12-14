@@ -16,14 +16,13 @@ import {
 // Componente reutilizable que muestra la consola LCD y el servicio que obtiene datos del servidor.
 import { RetroConsole } from "../components/RetroConsole";
 import { fetchLandingData, type LandingDataResponse } from "../services/landingService";
+import type { EggId, EggType, VisionProfile } from "../types/game";
 
-// Tipos locales que restringen los valores admitidos por cada selección o estado.
+// Modo del formulario que determina la ruta posterior al envío.
 type AuthMode = "login" | "signup";
-type EggId = "huevo1" | "huevo2" | "huevo3";
-type VisionProfile = "est" | "deu" | "pro" | "tri";
 
 // Convierte el tipo de huevo recibido desde la API al identificador visual correspondiente.
-const EGG_COLOR_MAP: Record<"verde" | "rosa" | "azul", EggId> = {
+const EGG_COLOR_MAP: Record<EggType, EggId> = {
   verde: "huevo1",
   rosa: "huevo2",
   azul: "huevo3",
@@ -69,10 +68,20 @@ export function LandingPage() {
   // Permite navegar a otra ruta de la aplicación sin recargar el navegador.
   const navigate = useNavigate();
 
-  // Estados de preferencias visuales y modo de autenticación.
-  const [isDark, setIsDark] = useState(false);
-  const [vision, setVision] = useState<VisionProfile>("est");
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  // Las preferencias se leen del documento para conservarlas al navegar entre páginas.
+  const [isDark, setIsDark] = useState(
+    () => typeof document !== "undefined" && document.documentElement.classList.contains("dark-mode"),
+  );
+  const [vision, setVision] = useState<VisionProfile>(() => {
+    const currentVision =
+      typeof document === "undefined" ? null : document.documentElement.getAttribute("data-vision");
+    return VISION_OPTIONS.some((option) => option.value === currentVision)
+      ? (currentVision as VisionProfile)
+      : "est";
+  });
+  const [soundEnabled, setSoundEnabled] = useState(
+    () => typeof document === "undefined" || document.documentElement.dataset.soundEnabled !== "false",
+  );
   const [authMode, setAuthMode] = useState<AuthMode>("login");
 
   // Estados controlados para los campos del formulario de inicio de sesión o registro.
@@ -85,16 +94,13 @@ export function LandingPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [offlineMode, setOfflineMode] = useState<boolean>(false);
 
-  // Aplica las preferencias visuales al elemento raíz de la página.
+  // Aplica tema, visión cromática y sonido al elemento raíz para compartirlos entre rutas.
   useEffect(() => {
     const root = document.documentElement;
-    if (isDark) {
-      root.classList.add("dark-mode");
-    } else {
-      root.classList.remove("dark-mode");
-    }
+    root.classList.toggle("dark-mode", isDark);
     root.setAttribute("data-vision", vision);
-  }, [isDark, vision]);
+    root.dataset.soundEnabled = String(soundEnabled);
+  }, [isDark, vision, soundEnabled]);
 
   // Obtiene los datos de la página al cargar el componente y permite cancelar la petición al salir.
   useEffect(() => {
@@ -127,16 +133,13 @@ export function LandingPage() {
     return () => controller.abort();
   }, []);
 
-  // Construye la variable CSS del huevo según tema claro/oscuro y perfil de visión elegido.
-  const getEggColorVar = (eggId: EggId) => {
-    const modePrefix = isDark ? "mo" : "mc";
-    return `var(--${eggId}_${modePrefix}_${vision})`;
-  };
+  // La mascota usa tintas propias por tipo de huevo para destacar sobre cualquier pantalla LCD.
+  const getMascotColorVar = (eggId: EggId) => `var(--mascota-${eggId})`;
 
-  // Procesa el envío del formulario: evita recargar y entra directamente a la página de mascota.
+  // Evita recargar la página y dirige el registro a la elección de huevo; login conserva su ruta.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate("/mascota");
+    navigate(authMode === "signup" ? "/seleccion-huevo" : "/mascota");
   };
 
   // Traduce el color de huevo recibido a su identificador usado por las variables CSS.
@@ -547,7 +550,7 @@ export function LandingPage() {
           {/* Consola Retro LCD lateral animada */}
           <RetroConsole
             pet={data.showcasePet}
-            eggColor={getEggColorVar(showcaseEggId)}
+            eggColor={getMascotColorVar(showcaseEggId)}
             soundEnabled={soundEnabled}
           />
         </section>

@@ -1,0 +1,811 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  ForestCanvas,
+  type CanvasParticleType,
+  type ForestRuntimeState,
+} from "../components/ForestCanvas";
+import {
+  PET_SPECIES,
+  STARTER_EGGS,
+  type PocketBookState,
+  type VisionProfile,
+} from "../types/game";
+import {
+  readPocketState,
+  readStarterSelection,
+  savePocketState,
+} from "../utils/gameStorage";
+import { ForestSoundFX } from "../utils/retroSound";
+
+type HeaderModalKind = "eventos" | "creditos" | "notificaciones" | "cuenta" | null;
+
+const VISION_MODES: ReadonlyArray<{
+  id: VisionProfile;
+  label: string;
+  className: string;
+  toastName: string;
+}> = [
+  { id: "est", label: "NORM", className: "", toastName: "NORMAL" },
+  { id: "pro", label: "PROT", className: "vision-protanopia", toastName: "PROTANOPIA" },
+  { id: "deu", label: "DEUT", className: "vision-deuteranopia", toastName: "DEUTERANOPIA" },
+  { id: "tri", label: "TRIT", className: "vision-tritanopia", toastName: "TRITANOPIA" },
+];
+
+function readInitialVision(): VisionProfile {
+  if (typeof document === "undefined") return "est";
+  const attr = document.documentElement.getAttribute("data-vision");
+  return VISION_MODES.some((m) => m.id === attr) ? (attr as VisionProfile) : "est";
+}
+
+function SegmentedBar({ value }: { value: number }) {
+  const rounded = Math.round(value);
+  const filledCount = Math.round((rounded / 100) * 20);
+  const levelClass = rounded <= 30 ? " low" : rounded <= 60 ? " warn" : "";
+
+  return (
+    <div
+      className="segmented-track"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={rounded}
+    >
+      {Array.from({ length: 20 }, (_, i) => (
+        <div
+          key={i}
+          className={`segment-cell${i < filledCount ? ` filled${levelClass}` : ""}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Pantalla principal del hábitat del bosque con libro de bolsillo cerrado y vínculo bloqueado. */
+export function PetPage() {
+  const navigate = useNavigate();
+  const [savedSelection] = useState(() => readStarterSelection());
+
+  const [isDark, setIsDark] = useState(
+    () => typeof document !== "undefined" && document.documentElement.classList.contains("dark-mode"),
+  );
+  const [lightsOn, setLightsOn] = useState(true);
+  const [vision, setVision] = useState<VisionProfile>(() => readInitialVision());
+  const [soundEnabled, setSoundEnabled] = useState(
+    () => typeof document === "undefined" || document.documentElement.dataset.soundEnabled !== "false",
+  );
+
+  const [pocket, setPocket] = useState<PocketBookState>(() =>
+    readPocketState(savedSelection?.eggId ?? "huevo1"),
+  );
+  const [hasUnreadNotifs, setHasUnreadNotifs] = useState(true);
+  const [isOpeningBook, setIsOpeningBook] = useState(false);
+  const [openModal, setOpenModal] = useState<HeaderModalKind>(null);
+  const [toast, setToast] = useState<{ icon: string; text: string } | null>(null);
+
+  const selectedEgg =
+    STARTER_EGGS.find((egg) => egg.id === savedSelection?.eggId) ?? STARTER_EGGS[0];
+
+  const runtimeRef = useRef<ForestRuntimeState>({
+    pet: {
+      x: 0.5,
+      y: 0.62,
+      vy: 0,
+      state: "idle",
+      stateTimer: 0,
+      blinkTimer: 0,
+      isBlinking: false,
+      activeSnack: null,
+    },
+    particles: [],
+  });
+
+  // Si aún no hay huevo elegido en /seleccion-huevo, redirige para elegirlo y nombrarlo.
+  useEffect(() => {
+    if (!savedSelection) {
+      navigate("/seleccion-huevo", { replace: true });
+    }
+  }, [navigate, savedSelection]);
+
+  // Sincroniza modo oscuro, visión cromática y audio con el documento raíz.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark-mode", isDark);
+    root.setAttribute("data-vision", vision);
+    root.dataset.soundEnabled = String(soundEnabled);
+  }, [isDark, vision, soundEnabled]);
+
+  // Persiste cualquier cambio de monedas, inventario o estadísticas en localStorage.
+  useEffect(() => {
+    savePocketState(pocket);
+  }, [pocket]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timeoutId = window.setTimeout(() => setToast(null), 3200);
+    return () => window.clearTimeout(timeoutId);
+  }, [toast]);
+
+  // Al pulsar el libro cerrado, ejecuta la animación de apertura y navega a /libro.
+  useEffect(() => {
+    if (!isOpeningBook) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(
+      () => navigate("/libro"),
+      reduced ? 40 : 560,
+    );
+    return () => window.clearTimeout(timer);
+  }, [isOpeningBook, navigate]);
+
+  const showForestToast = useCallback((icon: string, text: string) => {
+    setToast({ icon, text });
+  }, []);
+
+  const spawnParticles = useCallback((type: CanvasParticleType, count = 6) => {
+    const pet = runtimeRef.current.pet;
+    for (let i = 0; i < count; i += 1) {
+      runtimeRef.current.particles.push({
+        type,
+        x: pet.x + (Math.random() - 0.5) * 0.08,
+        y: pet.y - 0.04 + (Math.random() - 0.5) * 0.04,
+        vx: (Math.random() - 0.5) * 0.07,
+        vy: -0.05 - Math.random() * 0.05,
+        life: 0.9 + Math.random() * 0.5,
+      });
+    }
+  }, []);
+
+  const handleEnergyTick = useCallback(() => {
+    setPocket((prev) =>
+      prev.stats.energia < 100
+        ? {
+            ...prev,
+            stats: { ...prev.stats, energia: Math.min(100, prev.stats.energia + 1) },
+          }
+        : prev,
+    );
+  }, []);
+
+  if (!savedSelection) return null;
+
+  const species = PET_SPECIES[selectedEgg.id];
+  const petName = savedSelection.petName;
+  const visionConfig = VISION_MODES.find((m) => m.id === vision) ?? VISION_MODES[0];
+  const { stats, coins, decorations } = pocket;
+
+  const avgStat = (stats.hambre + stats.felicidad + stats.energia + stats.higiene) / 4;
+  const moodLabel = !lightsOn
+    ? `${species.name.toUpperCase()} · DURMIENDO ZZZ`
+    : avgStat >= 90
+      ? `${species.name.toUpperCase()} · RADIANTE Y ${selectedEgg.archetype.toUpperCase()}`
+      : avgStat >= 65
+        ? `${species.name.toUpperCase()} · TRANQUILO`
+        : `${species.name.toUpperCase()} · NECESITA MIMOS`;
+
+  const handleOpenBook = () => {
+    if (isOpeningBook) return;
+    ForestSoundFX.bookOpen(soundEnabled);
+    setIsOpeningBook(true);
+  };
+
+  const triggerCareAction = (
+    action: "comer" | "jugar" | "limpiar" | "mimar" | "luz",
+    fromDirectPet = false,
+  ) => {
+    if (action === "luz") {
+      const nextLights = !lightsOn;
+      setLightsOn(nextLights);
+      ForestSoundFX.sleepToggle(nextLights, soundEnabled);
+      showForestToast(
+        nextLights ? "☀️" : "🌙",
+        nextLights
+          ? `Amanece en el claro. ¡${petName} despierta con energía!`
+          : "Cae la noche en el bosque. Las luciérnagas iluminan el claro.",
+      );
+      return;
+    }
+
+    if (!lightsOn) {
+      setLightsOn(true);
+    }
+
+    const pet = runtimeRef.current.pet;
+
+    if (action === "comer") {
+      ForestSoundFX.eat(soundEnabled);
+      setPocket((prev) => ({
+        ...prev,
+        stats: {
+          ...prev.stats,
+          hambre: Math.min(100, prev.stats.hambre + 15),
+          felicidad: Math.min(100, prev.stats.felicidad + 4),
+        },
+      }));
+      pet.state = "eating";
+      pet.stateTimer = 2.0;
+      pet.activeSnack = "berry";
+      spawnParticles("heart", 4);
+      showForestToast("🍓", `¡Ñam! ${petName} disfruta de una baya fresca del bosque.`);
+    } else if (action === "jugar") {
+      ForestSoundFX.playJump(soundEnabled);
+      setPocket((prev) => ({
+        ...prev,
+        stats: {
+          ...prev.stats,
+          felicidad: Math.min(100, prev.stats.felicidad + 12),
+          energia: Math.max(15, prev.stats.energia - 6),
+        },
+      }));
+      pet.state = "happy";
+      pet.stateTimer = 2.0;
+      spawnParticles("star", 8);
+      showForestToast("✨", `¡${petName} da saltitos de alegría por el césped!`);
+    } else if (action === "limpiar") {
+      ForestSoundFX.clean(soundEnabled);
+      setPocket((prev) => ({
+        ...prev,
+        stats: {
+          ...prev.stats,
+          higiene: 100,
+          felicidad: Math.min(100, prev.stats.felicidad + 5),
+        },
+      }));
+      pet.state = "happy";
+      pet.stateTimer = 1.6;
+      spawnParticles("water", 9);
+      showForestToast("💧", `¡Brillante! ${petName} reluce con rocío fresco del bosque.`);
+    } else {
+      ForestSoundFX.love(soundEnabled);
+      setPocket((prev) => ({
+        ...prev,
+        stats: {
+          ...prev.stats,
+          felicidad: Math.min(100, prev.stats.felicidad + 10),
+        },
+      }));
+      pet.state = "happy";
+      pet.stateTimer = 1.7;
+      spawnParticles("heart", 7);
+      showForestToast(
+        "💚",
+        fromDirectPet
+          ? `Acaricias a ${petName}. ¡Se sonroja feliz!`
+          : `¡${petName} salta de cariño en el claro!`,
+      );
+    }
+  };
+
+  const handleCanvasClick = (nx: number, ny: number) => {
+    const pet = runtimeRef.current.pet;
+    const distToPet = Math.hypot(nx - pet.x, ny - pet.y);
+    if (distToPet < 0.11) {
+      triggerCareAction("mimar", true);
+      return;
+    }
+
+    if (nx < 0.24 && ny > 0.44 && ny < 0.72) {
+      ForestSoundFX.blip(soundEnabled);
+      showForestToast("🪵", "Tronco hueco: ¡Un pequeño escarabajo brillante te saluda!");
+    } else if (nx > 0.52 && nx < 0.68 && ny > 0.76) {
+      ForestSoundFX.blip(soundEnabled);
+      showForestToast("🌸", `Flores silvestres: Desprenden un aroma dulce que alegra a ${petName}.`);
+    } else if (nx > 0.7 && nx < 0.86 && ny > 0.34 && ny < 0.52) {
+      ForestSoundFX.blip(soundEnabled);
+      setPocket((prev) => ({ ...prev, coins: prev.coins + 5 }));
+      showForestToast("🍄", "Setas del bosque: ¡Has encontrado +5 monedas de bolsillo!");
+    } else if (ny > 0.45 && ny < 0.85 && nx > 0.25 && nx < 0.75) {
+      pet.x = Math.max(0.32, Math.min(0.68, nx));
+      pet.y = Math.max(0.52, Math.min(0.74, ny));
+      ForestSoundFX.blip(soundEnabled);
+    }
+  };
+
+  const handleCycleVision = () => {
+    const currentIndex = VISION_MODES.findIndex((m) => m.id === vision);
+    const next = VISION_MODES[(currentIndex + 1) % VISION_MODES.length];
+    setVision(next.id);
+    ForestSoundFX.blip(soundEnabled);
+    showForestToast("👁️", `Modo de visión cambiado a: ${next.toastName}`);
+  };
+
+  const modalHeader =
+    openModal === "eventos"
+      ? { sub: "TEMPORADA 90s", title: "SALÓN DE EVENTOS DEL BOSQUE" }
+      : openModal === "creditos"
+        ? { sub: "MONEDERO Y EQUIPO", title: "CRÉDITOS DE BOLSILLO" }
+        : openModal === "notificaciones"
+          ? { sub: "AVISOS DEL BOLSILLO", title: "NOTIFICACIONES" }
+          : { sub: "PERFIL DE CUIDADOR", title: "CUENTA · RELICPOCKET" };
+
+  return (
+    <div className={`forest-hud-root${isDark ? " dark-hud" : ""}`}>
+      {/* Filtros SVG para accesibilidad visual */}
+      <svg className="hidden" aria-hidden="true">
+        <defs>
+          <filter id="protanopia-filter">
+            <feColorMatrix
+              type="matrix"
+              values="0.567, 0.433, 0,     0, 0
+                      0.558, 0.442, 0,     0, 0
+                      0,     0.242, 0.758, 0, 0
+                      0,     0,     0,     1, 0"
+            />
+          </filter>
+          <filter id="deuteranopia-filter">
+            <feColorMatrix
+              type="matrix"
+              values="0.625, 0.375, 0,   0, 0
+                      0.7,   0.3,   0,   0, 0
+                      0,     0.3,   0.7, 0, 0
+                      0,     0,     0,   1, 0"
+            />
+          </filter>
+          <filter id="tritanopia-filter">
+            <feColorMatrix
+              type="matrix"
+              values="0.95, 0.05,  0,     0, 0
+                      0,    0.433, 0.567, 0, 0
+                      0,    0.475, 0.525, 0, 0
+                      0,    0,     0,     1, 0"
+            />
+          </filter>
+        </defs>
+      </svg>
+
+      <div
+        id="appRoot"
+        className={`relative w-screen h-screen overflow-hidden ${visionConfig.className}`}
+      >
+        <ForestCanvas
+          eggId={selectedEgg.id}
+          isNight={!lightsOn || isDark}
+          decorations={decorations}
+          runtimeRef={runtimeRef}
+          onEnergyTick={handleEnergyTick}
+          onCanvasClick={handleCanvasClick}
+        />
+
+        <div className="relative z-10 w-full h-full flex flex-col justify-between p-2.5 sm:p-4 pointer-events-none">
+          {/* 1. BARRA SUPERIOR FLOTANTE */}
+          <header className="forest-panel pointer-events-auto px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/LogoJPN.png"
+                alt="Logo de RelicPocket"
+                className="h-9 sm:h-10 w-auto object-contain select-none shrink-0"
+              />
+              <div>
+                <div className="font-pixel-ui font-bold text-sm sm:text-base tracking-wider leading-none">
+                  RELICPOCKET
+                </div>
+                <div className="text-[9px] sm:text-[10px] tracking-widest uppercase opacity-75 mt-0.5">
+                  MASCOTAS DE BOLSILLO · 90s
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsDark((prev) => !prev);
+                  ForestSoundFX.blip(soundEnabled);
+                }}
+                className="forest-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-pixel-ui font-bold flex items-center gap-1.5"
+              >
+                <span>{isDark ? "☀️" : "🌙"}</span>
+                <span>{isDark ? "MODO DÍA" : "MODO OSCURO"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCycleVision}
+                className="forest-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-pixel-ui font-bold flex items-center gap-1.5"
+              >
+                <span>👁️</span>
+                <span>
+                  VISIÓN{" "}
+                  <span className="text-[var(--hud-accent)] underline">{visionConfig.label}</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !soundEnabled;
+                  setSoundEnabled(next);
+                  if (next) ForestSoundFX.blip(true);
+                }}
+                className="forest-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-pixel-ui font-bold flex items-center gap-1.5"
+              >
+                <span>{soundEnabled ? "🔊" : "🔇"}</span>
+                <span>{soundEnabled ? "SONIDO" : "MUDO"}</span>
+              </button>
+            </div>
+
+            <nav className="hidden md:flex items-center gap-1.5" aria-label="Navegación de RelicPocket">
+              <button
+                type="button"
+                onClick={() => {
+                  ForestSoundFX.blip(soundEnabled);
+                  setOpenModal("eventos");
+                }}
+                className="forest-btn forest-btn-primary px-3 py-1.5 text-[11px] font-pixel-ui font-bold flex items-center gap-1.5"
+              >
+                <span>🎮</span>
+                <span>SALÓN DE EVENTOS</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  ForestSoundFX.blip(soundEnabled);
+                  setOpenModal("creditos");
+                }}
+                className="forest-btn px-2.5 py-1.5 text-[11px] font-pixel-ui font-bold flex items-center gap-1"
+              >
+                <span>🪙</span>
+                <span>{coins}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  ForestSoundFX.blip(soundEnabled);
+                  setHasUnreadNotifs(false);
+                  setOpenModal("notificaciones");
+                }}
+                className="forest-btn relative px-2.5 py-1.5 text-[11px] font-pixel-ui font-bold flex items-center gap-1"
+              >
+                <span>🔔</span>
+                <span className="hidden lg:inline">AVISOS</span>
+                {hasUnreadNotifs && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#e63946] border border-[var(--hud-border)]" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  ForestSoundFX.blip(soundEnabled);
+                  setOpenModal("cuenta");
+                }}
+                className="forest-btn px-2.5 py-1.5 text-[11px] font-pixel-ui font-bold flex items-center gap-1.5"
+              >
+                <span>👤</span>
+                <span>CUENTA</span>
+              </button>
+            </nav>
+          </header>
+
+          {/* ÁREA CENTRAL: LIBRO CERRADO IZQUIERDA + CLARO ABIERTO + ESTADÍSTICAS DERECHA */}
+          <main className="flex-1 flex items-stretch justify-between gap-3 py-2.5 min-h-0">
+            {/* 2. LATERAL IZQUIERDO: LIBRO DE BOLSILLO CERRADO */}
+            <aside className="hidden lg:flex flex-col justify-center w-56 xl:w-64 shrink-0 pointer-events-none">
+              <div className="flex flex-col gap-2 pointer-events-auto">
+                <span className="text-[10px] font-bold tracking-widest uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] px-1">
+                  01 · BOLSILLO
+                </span>
+
+                <button
+                  type="button"
+                  onClick={handleOpenBook}
+                  className={`pocket-book-closed${isOpeningBook ? " is-opening" : ""}`}
+                  aria-label="Abrir Libro de Bolsillo (Tienda, Amigos e Inventario)"
+                >
+                  <span className="pocket-book-closed__spine" aria-hidden="true" />
+                  <span className="pocket-book-closed__cover">
+                    <span className="pocket-book-closed__clasp pocket-book-closed__clasp--top" aria-hidden="true" />
+                    <span className="pocket-book-closed__clasp pocket-book-closed__clasp--bottom" aria-hidden="true" />
+                    <span className="pocket-book-closed__badge font-pixel-ui">📖 BOLSILLO</span>
+                    <strong className="pocket-book-closed__title font-pixel-title">
+                      LIBRO
+                    </strong>
+                    <span className="pocket-book-closed__sub">
+                      Tienda · Amigos · Mochila
+                    </span>
+                    <span className="pocket-book-closed__cta font-pixel-ui">
+                      {isOpeningBook ? "ABRIENDO..." : "ABRIR LIBRO"}
+                    </span>
+                  </span>
+                  <span className="pocket-book-closed__pages" aria-hidden="true" />
+                  <span className="pocket-book-closed__ribbon" aria-hidden="true" />
+                </button>
+              </div>
+            </aside>
+
+            {/* 3. CENTRO: CLARO DEL BOSQUE ABIERTO */}
+            <section className="flex-1 flex flex-col justify-between items-center min-w-0 pointer-events-none">
+              <div className="forest-panel pointer-events-auto w-full max-w-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[9px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded bg-[var(--hud-accent)] text-white">
+                      02 · HÁBITAT EN VIVO
+                    </span>
+                    <span className="text-[10px] font-pixel-ui opacity-75">
+                      CLARO DEL BOSQUE · NV. 01
+                    </span>
+                  </div>
+                  <h1 className="font-pixel-title text-xs sm:text-sm md:text-base tracking-wide mt-1.5 leading-snug">
+                    HABITACIÓN DE {petName.toUpperCase()}
+                  </h1>
+                  <p className="text-[11px] opacity-80 truncate mt-0.5">
+                    {species.trait}. Toca el claro o a {petName}.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+                  <span className="px-2.5 py-1 rounded-lg border-2 border-[var(--hud-border)] bg-[var(--hud-accent-soft)] font-pixel-ui text-[10px] font-bold flex items-center gap-1">
+                    🔒 VÍNCULO FIJADO
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-2 my-auto">
+                <div
+                  className={`transition-all duration-300 pointer-events-none forest-panel px-3.5 py-1.5 text-xs font-medium flex items-center gap-2 ${
+                    toast ? "opacity-100" : "opacity-0"
+                  }`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span>{toast?.icon ?? "🌿"}</span>
+                  <span>{toast?.text ?? ""}</span>
+                </div>
+              </div>
+
+              <div className="w-full max-w-2xl flex flex-col items-center gap-2 pointer-events-auto">
+                <div className="forest-card px-4 py-1 text-center animate-bob">
+                  <div className="font-pixel-ui font-bold text-xs sm:text-sm tracking-wider">
+                    {petName}
+                  </div>
+                  <div className="text-[9px] font-bold tracking-widest uppercase text-[var(--hud-accent)]">
+                    {moodLabel}
+                  </div>
+                </div>
+
+                <div className="forest-panel w-full p-2 grid grid-cols-5 gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    onClick={() => triggerCareAction("comer")}
+                    className="forest-btn py-2 px-1 flex flex-col items-center justify-center gap-1"
+                  >
+                    <span className="text-base sm:text-lg leading-none">🍴</span>
+                    <span className="font-pixel-ui text-[9px] sm:text-[10px] font-bold tracking-wider">
+                      COMER
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => triggerCareAction("jugar")}
+                    className="forest-btn py-2 px-1 flex flex-col items-center justify-center gap-1"
+                  >
+                    <span className="text-base sm:text-lg leading-none">✨</span>
+                    <span className="font-pixel-ui text-[9px] sm:text-[10px] font-bold tracking-wider">
+                      JUGAR
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => triggerCareAction("limpiar")}
+                    className="forest-btn py-2 px-1 flex flex-col items-center justify-center gap-1"
+                  >
+                    <span className="text-base sm:text-lg leading-none">💧</span>
+                    <span className="font-pixel-ui text-[9px] sm:text-[10px] font-bold tracking-wider">
+                      LIMPIAR
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => triggerCareAction("mimar")}
+                    className="forest-btn py-2 px-1 flex flex-col items-center justify-center gap-1"
+                  >
+                    <span className="text-base sm:text-lg leading-none">💚</span>
+                    <span className="font-pixel-ui text-[9px] sm:text-[10px] font-bold tracking-wider">
+                      MIMAR
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => triggerCareAction("luz")}
+                    className="forest-btn forest-btn-primary py-2 px-1 flex flex-col items-center justify-center gap-1"
+                  >
+                    <span className="text-base sm:text-lg leading-none">
+                      {lightsOn ? "☀️" : "🌙"}
+                    </span>
+                    <span className="font-pixel-ui text-[9px] sm:text-[10px] font-bold tracking-wider">
+                      {lightsOn ? "LUZ ON" : "LUZ OFF"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* 4. LATERAL DERECHO: SOLO ESTADÍSTICAS + VÍNCULO ACTIVO */}
+            <aside className="hidden md:flex flex-col justify-end w-64 xl:w-72 shrink-0 pointer-events-none">
+              <div className="forest-panel pointer-events-auto p-3 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-[9px] font-bold tracking-widest uppercase text-[var(--hud-accent)]">
+                      03 · ESTADO DE MASCOTA
+                    </div>
+                    <div className="font-pixel-ui font-bold text-xs tracking-wide">
+                      ESTADÍSTICAS
+                    </div>
+                  </div>
+                  <span className="w-6 h-6 rounded border border-[var(--hud-border)] flex items-center justify-center text-xs bg-black/5">
+                    🔒
+                  </span>
+                </div>
+
+                <div className="forest-card p-2 flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-lg border-2 border-[var(--hud-border)] bg-[var(--hud-accent)] text-white font-pixel-ui font-bold text-sm flex items-center justify-center shrink-0">
+                    {petName.slice(0, 1).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-xs leading-tight truncate">{petName}</div>
+                    <div className="text-[9px] tracking-wider uppercase opacity-75 mt-0.5">
+                      {species.name.toUpperCase()} · EN CRIANZA
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2 text-xs">
+                  <div>
+                    <div className="flex justify-between items-center mb-0.5">
+                      <span className="font-medium flex items-center gap-1 text-[11px]">🍴 Hambre</span>
+                      <span className="font-pixel-ui font-bold text-[11px]">{Math.round(stats.hambre)}%</span>
+                    </div>
+                    <SegmentedBar value={stats.hambre} />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between items-center mb-0.5">
+                      <span className="font-medium flex items-center gap-1 text-[11px]">💚 Felicidad</span>
+                      <span className="font-pixel-ui font-bold text-[11px]">{Math.round(stats.felicidad)}%</span>
+                    </div>
+                    <SegmentedBar value={stats.felicidad} />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between items-center mb-0.5">
+                      <span className="font-medium flex items-center gap-1 text-[11px]">⚡ Energía</span>
+                      <span className="font-pixel-ui font-bold text-[11px]">{Math.round(stats.energia)}%</span>
+                    </div>
+                    <SegmentedBar value={stats.energia} />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between items-center mb-0.5">
+                      <span className="font-medium flex items-center gap-1 text-[11px]">💧 Higiene</span>
+                      <span className="font-pixel-ui font-bold text-[11px]">{Math.round(stats.higiene)}%</span>
+                    </div>
+                    <SegmentedBar value={stats.higiene} />
+                  </div>
+                </div>
+
+                <div className="rounded-xl border-2 border-[var(--hud-accent)] bg-[var(--hud-accent-soft)] p-2">
+                  <div className="text-[9px] font-bold tracking-wider uppercase text-[var(--hud-accent)] flex items-center gap-1">
+                    🛡️ VÍNCULO ACTIVO · BLOQUEADO
+                  </div>
+                  <p className="text-[10px] leading-snug opacity-85 mt-0.5">
+                    Asignada desde {selectedEgg.title}. No se puede cambiar.
+                  </p>
+                </div>
+              </div>
+            </aside>
+          </main>
+
+          {/* Barra inferior móvil para abrir el Libro de Bolsillo */}
+          <div className="flex lg:hidden justify-center pointer-events-auto">
+            <button
+              type="button"
+              onClick={handleOpenBook}
+              className="forest-btn forest-btn-primary px-4 py-1.5 text-[11px] font-pixel-ui font-bold"
+            >
+              📖 ABRIR LIBRO DE BOLSILLO
+            </button>
+          </div>
+        </div>
+
+        {/* MODAL DE CABECERA (SALÓN DE EVENTOS, CRÉDITOS, AVISOS, CUENTA) */}
+        {openModal && (
+          <div
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                ForestSoundFX.blip(soundEnabled);
+                setOpenModal(null);
+              }
+            }}
+            className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[2px] flex items-center justify-center p-4 pointer-events-auto"
+          >
+            <div className="forest-panel animate-pop w-full max-w-md p-4 flex flex-col gap-3 max-h-[82vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b-2 border-[var(--hud-border)] pb-2">
+                <div>
+                  <div className="text-[9px] font-bold tracking-widest uppercase text-[var(--hud-accent)]">
+                    {modalHeader.sub}
+                  </div>
+                  <h2 className="font-pixel-ui font-bold text-sm sm:text-base">{modalHeader.title}</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    ForestSoundFX.blip(soundEnabled);
+                    setOpenModal(null);
+                  }}
+                  className="forest-btn w-8 h-8 flex items-center justify-center font-pixel-ui font-bold text-xs"
+                  aria-label="Cerrar ventana"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-2.5 text-xs">
+                {openModal === "eventos" && (
+                  <>
+                    <div className="forest-card p-3 bg-[var(--hud-accent-soft)]">
+                      <div className="font-pixel-ui font-bold text-xs text-[var(--hud-accent)]">
+                        FESTIVAL DE LUCIÉRNAGAS
+                      </div>
+                      <p className="mt-1 opacity-85">
+                        Apaga la luz del claro por la noche para observar el baile de las luciérnagas con {petName}.
+                      </p>
+                    </div>
+                    <div className="forest-card p-3">
+                      <div className="font-pixel-ui font-bold text-xs">RECOLECCIÓN DE BAYAS</div>
+                      <p className="mt-1 opacity-85">
+                        Haz clic sobre las setas y flores del claro para descubrir monedas ocultas.
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {openModal === "creditos" && (
+                  <div className="forest-card p-3 text-center">
+                    <div className="font-pixel-title text-lg text-[var(--hud-accent)]">🪙 {coins}</div>
+                    <p className="mt-2 opacity-80">
+                      Gana más monedas cuidando a {petName} y explorando el claro del bosque.
+                    </p>
+                    <p className="mt-2 text-[11px] opacity-70">
+                      Créditos de RelicPocket: Yan Studio · Belén Gutiérrez
+                    </p>
+                  </div>
+                )}
+
+                {openModal === "notificaciones" && (
+                  <>
+                    <div className="forest-card p-2.5">
+                      💚 <b>LunaPixel</b> ha acariciado a {petName} hace 5 min.
+                    </div>
+                    <div className="forest-card p-2.5">
+                      🌱 <b>{petName}</b> ha alcanzado armonía en su claro del bosque.
+                    </div>
+                  </>
+                )}
+
+                {openModal === "cuenta" && (
+                  <div className="forest-card p-3 flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg border-2 border-[var(--hud-border)] bg-[var(--hud-accent)] text-white font-pixel-ui font-bold flex items-center justify-center">
+                      90s
+                    </div>
+                    <div>
+                      <div className="font-bold">Guardián del Claro #0412</div>
+                      <div className="text-[11px] opacity-75">
+                        Vínculo activo: {petName} ({selectedEgg.title})
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default PetPage;

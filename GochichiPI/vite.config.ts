@@ -2,11 +2,12 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
+// Vite usa esta configuración para servir la web en desarrollo y generar la compilación.
 export default defineConfig({
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
-  },
+  // React aporta el transformado JSX y la recarga rápida; Tailwind integra sus utilidades CSS.
   plugins: [react(), tailwindcss()],
+  // Permite el host del preview de Arena además del acceso local con --host 0.0.0.0.
+  server: {
+    allowedHosts: ['.e2b.app'],
+  },
 })

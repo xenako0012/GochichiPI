@@ -1,0 +1,175 @@
+import {
+  STARTER_EGGS,
+  type PocketBookState,
+  type StarterEggSelection,
+} from "../types/game";
+
+// Claves compartidas por el flujo de selección e introducción del juego.
+export const STARTER_SELECTION_STORAGE_KEY = "relicpocket.starter-selection";
+export const FIRST_RUN_TUTORIAL_STORAGE_KEY = "relicpocket.tutorial-seen";
+export const POCKET_STATE_STORAGE_KEY = "relicpocket.pocket-state";
+
+/** Lee una elección guardada y comprueba que siga coincidiendo con un huevo existente. */
+export function readStarterSelection(): StarterEggSelection | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const storedValue = window.localStorage.getItem(STARTER_SELECTION_STORAGE_KEY);
+    if (!storedValue) return null;
+
+    const parsedValue: unknown = JSON.parse(storedValue);
+    if (typeof parsedValue !== "object" || parsedValue === null) return null;
+
+    const selection = parsedValue as Partial<StarterEggSelection>;
+    const matchingEgg = STARTER_EGGS.find(
+      (egg) => egg.id === selection.eggId && egg.eggType === selection.eggType,
+    );
+    if (!matchingEgg || typeof selection.petName !== "string") return null;
+
+    const trimmedName = selection.petName.trim();
+    if (!trimmedName) return null;
+
+    return {
+      eggId: matchingEgg.id,
+      eggType: matchingEgg.eggType,
+      petName: trimmedName,
+    };
+  } catch {
+    // Puede fallar si el navegador bloquea el almacenamiento local.
+    return null;
+  }
+}
+
+/** Indica si el jugador ya tiene una mascota inicial asignada y bloqueada. */
+export function hasLockedStarterPet(): boolean {
+  return readStarterSelection() !== null;
+}
+
+/**
+ * Guarda la elección inicial por primera vez; impide sobrescribir si ya existe
+ * una mascota activa o si el navegador bloquea localStorage.
+ */
+export function saveStarterSelection(selection: StarterEggSelection): boolean {
+  if (typeof window === "undefined") return false;
+  if (readStarterSelection() !== null) return false;
+
+  try {
+    window.localStorage.setItem(STARTER_SELECTION_STORAGE_KEY, JSON.stringify(selection));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Indica si ya se completó o se saltó la intro en este navegador. */
+export function hasSeenFirstRunTutorial(): boolean {
+  if (typeof window === "undefined") return false;
+
+  try {
+    return window.localStorage.getItem(FIRST_RUN_TUTORIAL_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Marca la intro como vista para que no vuelva a aparecer tras futuras elecciones. */
+export function markFirstRunTutorialSeen(): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.setItem(FIRST_RUN_TUTORIAL_STORAGE_KEY, "true");
+  } catch {
+    // La navegación continúa aunque el navegador no permita persistir esta preferencia.
+  }
+}
+
+export function createDefaultPocketState(eggId: StarterEggSelection["eggId"] = "huevo1"): PocketBookState {
+  const starter = STARTER_EGGS.find((egg) => egg.id === eggId) ?? STARTER_EGGS[0];
+  return {
+    coins: 240,
+    decorations: {
+      lantern: true,
+      picnic: false,
+      signpost: false,
+    },
+    snacks: [
+      {
+        id: "baya_roja",
+        name: "Baya del Claro",
+        icon: "🍓",
+        count: 4,
+        price: 15,
+        hunger: 15,
+        happy: 5,
+        description: "Fruta silvestre dulce recogida junto al claro del bosque.",
+      },
+      {
+        id: "pastel_musgo",
+        name: "Pastelito Dulce",
+        icon: "🍰",
+        count: 2,
+        price: 30,
+        hunger: 25,
+        happy: 15,
+        description: "Bizcocho esponjoso horneado con miel de trébol.",
+      },
+      {
+        id: "te_hojas",
+        name: "Té de Rocío",
+        icon: "🍵",
+        count: 3,
+        price: 20,
+        hunger: 10,
+        happy: 10,
+        description: "Infusión tibia que reconforta a tu criatura tras jugar.",
+      },
+    ],
+    stats: {
+      hambre: Math.min(100, starter.baseStats.hunger + 18),
+      felicidad: Math.min(100, starter.baseStats.happiness + 18),
+      energia: starter.baseStats.energy,
+      higiene: Math.min(100, starter.baseStats.hygiene + 18),
+    },
+  };
+}
+
+/** Lee monedas, decoraciones, snacks y estadísticas compartidas entre /mascota y /libro. */
+export function readPocketState(eggId: StarterEggSelection["eggId"] = "huevo1"): PocketBookState {
+  const fallback = createDefaultPocketState(eggId);
+  if (typeof window === "undefined") return fallback;
+
+  try {
+    const raw = window.localStorage.getItem(POCKET_STATE_STORAGE_KEY);
+    if (!raw) return fallback;
+
+    const parsed = JSON.parse(raw) as Partial<PocketBookState>;
+    return {
+      coins: typeof parsed.coins === "number" ? Math.max(0, parsed.coins) : fallback.coins,
+      decorations: {
+        lantern: parsed.decorations?.lantern ?? fallback.decorations.lantern,
+        picnic: parsed.decorations?.picnic ?? fallback.decorations.picnic,
+        signpost: parsed.decorations?.signpost ?? fallback.decorations.signpost,
+      },
+      snacks: Array.isArray(parsed.snacks) && parsed.snacks.length > 0 ? parsed.snacks : fallback.snacks,
+      stats: {
+        hambre: typeof parsed.stats?.hambre === "number" ? parsed.stats.hambre : fallback.stats.hambre,
+        felicidad: typeof parsed.stats?.felicidad === "number" ? parsed.stats.felicidad : fallback.stats.felicidad,
+        energia: typeof parsed.stats?.energia === "number" ? parsed.stats.energia : fallback.stats.energia,
+        higiene: typeof parsed.stats?.higiene === "number" ? parsed.stats.higiene : fallback.stats.higiene,
+      },
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+/** Persiste monedas, decoraciones, snacks y estadísticas en localStorage. */
+export function savePocketState(state: PocketBookState): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.setItem(POCKET_STATE_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Continúa sin persistencia si el navegador restringe el almacenamiento.
+  }
+}

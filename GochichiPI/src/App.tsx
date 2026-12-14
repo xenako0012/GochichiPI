@@ -1,22 +1,29 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BookPage } from './pages/BookPage';
+import { EggSelectionPage } from './pages/EggSelectionPage';
+import { IntroTutorialPage } from './pages/IntroTutorialPage';
 import { LandingPage } from './pages/LandingPage';
+import { PetPage } from './pages/PetPage';
+import { TamagotchiLoadingPage } from './pages/TamagotchiLoadingPage';
 
+/** Define las rutas disponibles y el contenedor de navegación de la web. */
 export function App() {
   return (
+    // BrowserRouter permite cambiar de página sin recargar todo el documento.
     <BrowserRouter>
       <Routes>
+        {/* Página pública de inicio, acceso y presentación del juego. */}
         <Route path="/" element={<LandingPage />} />
-        <Route
-          path="/mascota"
-          element={
-            <div
-              className="min-h-screen flex items-center justify-center font-pixel-title text-xl sm:text-2xl p-6 text-center"
-              style={{ backgroundColor: "var(--bg-page)", color: "var(--text-main)" }}
-            >
-              PANTALLA MI MASCOTA (PRÓXIMO PASO)
-            </div>
-          }
-        />
+        {/* Selección de huevo inicial que se muestra tras enviar el formulario de registro. */}
+        <Route path="/seleccion-huevo" element={<EggSelectionPage />} />
+        {/* Mini tutorial animado que se muestra una sola vez al confirmar el primer huevo. */}
+        <Route path="/intro" element={<IntroTutorialPage />} />
+        {/* Zoom del Tamagotchi y apagado de la LCD antes de entrar a la futura pantalla de mascota. */}
+        <Route path="/entrada-tamagotchi" element={<TamagotchiLoadingPage />} />
+        {/* Maquetación base de la habitación, variantes y estadísticas de la mascota. */}
+        <Route path="/mascota" element={<PetPage />} />
+        {/* Libro de Bolsillo abierto: tienda, inventario y grupo de amigos. */}
+        <Route path="/libro" element={<BookPage />} />
       </Routes>
     </BrowserRouter>
   );
