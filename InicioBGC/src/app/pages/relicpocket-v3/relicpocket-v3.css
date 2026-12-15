@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+.forest-stage {
+  background: linear-gradient(180deg, #6dc9ff 0%, #86df7b 42%, #4eb348 100%);
+}
+
+.forest-night {
+  background: linear-gradient(180deg, #0d2140 0%, #17403e 46%, #132d25 100%);
+}
+
+.picnic-blanket {
+  background-image:
+    linear-gradient(90deg, rgba(220, 38, 38, 0.72) 50%, rgba(254, 243, 199, 0.88) 50%),
+    linear-gradient(rgba(220, 38, 38, 0.72) 50%, rgba(254, 243, 199, 0.88) 50%);
+  background-size: 12px 12px;
+}

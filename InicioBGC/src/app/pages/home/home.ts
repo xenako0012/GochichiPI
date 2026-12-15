@@ -1,6 +1,16 @@
-import { isPlatformBrowser } from '@angular/common';
-import { afterNextRender, Component, computed, DestroyRef, inject, PLATFORM_ID, signal } from '@angular/core';
+import { isPlatformBrowser, NgOptimizedImage } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AeroAudioService } from '../../shared/aero-audio.service';
+import { AeroPortalShell } from '../../shared/aero-shell/aero-shell';
 
 interface Bubble {
   id: number;
@@ -12,182 +22,160 @@ interface Bubble {
   popped: boolean;
 }
 
+type VersionFilter = 'all' | 'v4' | 'v3' | 'v2' | 'v1';
+
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, NgOptimizedImage, AeroPortalShell],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   private readonly destroyRef = inject(DestroyRef);
-  private audioContext: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private ambientOscillators: OscillatorNode[] = [];
-  private readonly bubbleTimers = new Map<number, ReturnType<typeof setTimeout>>();
-  private readonly clockNow = signal<Date | null>(null);
+  private readonly platformId = inject(PLATFORM_ID);
+  protected readonly audio = inject(AeroAudioService);
 
-  protected readonly isPlaying = signal(false);
-  protected readonly audioMessage = signal('Pulsa play para generar un paisaje sonoro relajante.');
-  protected readonly bubbles = signal<Bubble[]>([
-    { id: 1, left: 5, bottom: 4, size: 28, duration: 4.3, delay: 0.2, popped: false },
-    { id: 2, left: 20, bottom: 6, size: 18, duration: 3.6, delay: 1.1, popped: false },
-    { id: 3, left: 95, bottom: 5, size: 26, duration: 4.9, delay: 0.5, popped: false },
-    { id: 4, left: 84, bottom: 8, size: 15, duration: 3.9, delay: 1.7, popped: false },
+  private readonly bubbleTimers = new Map<number, ReturnType<typeof setTimeout>>();
+  private petPulseTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private readonly clockNow = signal<Date | null>(null);
+  protected readonly versionFilter = signal<VersionFilter>('all');
+  protected readonly searchTerm = signal('');
+
+  protected readonly petHappiness = signal(95);
+  protected readonly petSprite = signal('💧');
+  protected readonly petStatusText = signal('¡Broti explora el archivo!');
+  protected readonly petPulsing = signal(false);
+
+  protected readonly heroBubbles = signal<Bubble[]>([
+    { id: 1, left: 10, bottom: 12, size: 22, duration: 5.2, delay: 0.1, popped: false },
+    { id: 2, left: 32, bottom: 18, size: 16, duration: 4.5, delay: 1.0, popped: false },
+    { id: 3, left: 68, bottom: 14, size: 24, duration: 5.8, delay: 0.6, popped: false },
+    { id: 4, left: 88, bottom: 16, size: 18, duration: 4.8, delay: 1.4, popped: false },
   ]);
 
-  protected readonly timeString = computed(() => {
+  protected readonly timeHoursMinutes = computed(() => {
     const now = this.clockNow();
-    return now
-      ? new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' }).format(now)
-      : '--:--';
+    if (!now) return '--:--';
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  });
+
+  protected readonly timeSeconds = computed(() => {
+    const now = this.clockNow();
+    return now ? String(now.getSeconds()).padStart(2, '0') : '--';
   });
 
   protected readonly dateString = computed(() => {
     const now = this.clockNow();
     return now
-      ? new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: '2-digit', month: 'short' }).format(now)
-      : 'Sincronizando hora local';
+      ? new Intl.DateTimeFormat('es-ES', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+        }).format(now)
+      : 'Sincronizando...';
   });
 
-  protected readonly hourHandTransform = computed(() => {
-    const now = this.clockNow();
-    if (!now) return 'rotate(0deg)';
-    const angle = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
-    return `rotate(${angle}deg)`;
+  protected readonly showV4 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v4';
+    const queryOk =
+      !q || 'relicpocket v4 mysql jwt sprites minijuegos salto simon momo lunapixel'.includes(q);
+    return filterOk && queryOk;
   });
 
-  protected readonly minuteHandTransform = computed(() => {
-    const now = this.clockNow();
-    return `rotate(${now ? now.getMinutes() * 6 : 0}deg)`;
+  protected readonly showV3 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v3';
+    const queryOk =
+      !q || 'relicpocket v3 bosque libro mascota brotito orejitas cometin'.includes(q);
+    return filterOk && queryOk;
+  });
+
+  protected readonly showV2 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v2';
+    const queryOk =
+      !q || 'relicpocket v2 landing mysql retroconsole daltonismo logojpn'.includes(q);
+    return filterOk && queryOk;
+  });
+
+  protected readonly showV1 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v1';
+    const queryOk =
+      !q || 'gochichi v1 tamapals 14 pantallas lcd pixel mockup'.includes(q);
+    return filterOk && queryOk;
   });
 
   constructor() {
     let clockTimer: ReturnType<typeof setInterval> | undefined;
 
-    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+    if (isPlatformBrowser(this.platformId)) {
       afterNextRender(() => {
         this.clockNow.set(new Date());
-        clockTimer = setInterval(() => this.clockNow.set(new Date()), 15_000);
+        clockTimer = setInterval(() => this.clockNow.set(new Date()), 1000);
       });
     }
 
     this.destroyRef.onDestroy(() => {
       if (clockTimer !== undefined) clearInterval(clockTimer);
+      if (this.petPulseTimer !== undefined) clearTimeout(this.petPulseTimer);
       for (const timer of this.bubbleTimers.values()) clearTimeout(timer);
       this.bubbleTimers.clear();
-      if (this.audioContext && this.audioContext.state !== 'closed') {
-        void this.audioContext.close();
-      }
     });
   }
 
-  protected toggleMusic(): void {
-    if (this.isPlaying()) {
-      this.stopAmbient();
-      return;
-    }
-
-    this.startAmbient();
+  protected setVersionFilter(filter: VersionFilter): void {
+    this.versionFilter.set(filter);
   }
 
-  protected popBubble(id: number): void {
-    this.bubbles.update((bubbles) =>
-      bubbles.map((bubble) => (bubble.id === id ? { ...bubble, popped: true } : bubble)),
-    );
-    this.playBubbleSound();
+  protected updateSearch(value: string): void {
+    this.searchTerm.set(value);
+  }
 
-    const previousTimer = this.bubbleTimers.get(id);
-    if (previousTimer !== undefined) clearTimeout(previousTimer);
+  protected interactPet(action: 'feed' | 'play' | 'docs'): void {
+    this.petHappiness.update((value) => Math.min(100, value + 2));
+    this.petPulsing.set(true);
+    if (this.petPulseTimer !== undefined) clearTimeout(this.petPulseTimer);
+    this.petPulseTimer = setTimeout(() => this.petPulsing.set(false), 300);
+
+    if (action === 'feed') {
+      this.petSprite.set('🫧');
+      this.petStatusText.set('¡Gotita fresca! +Energía');
+      this.audio.playBubblePop(540, 860);
+    } else if (action === 'play') {
+      this.petSprite.set('💚');
+      this.petStatusText.set('¡Broti está feliz contigo!');
+      this.audio.playBubblePop(660, 980);
+    } else {
+      this.petSprite.set('📖');
+      this.petStatusText.set('Libro de Bolsillo al día');
+      this.audio.playBubblePop(440, 680);
+    }
+  }
+
+  protected popHeroBubble(id: number): void {
+    this.heroBubbles.update((bubbles) =>
+      bubbles.map((b) => (b.id === id ? { ...b, popped: true } : b)),
+    );
+    this.audio.playBubblePop(660, 260);
+
+    const prev = this.bubbleTimers.get(id);
+    if (prev !== undefined) clearTimeout(prev);
 
     const timer = setTimeout(() => {
-      this.bubbles.update((bubbles) =>
-        bubbles.map((bubble) => (bubble.id === id ? { ...bubble, popped: false } : bubble)),
+      this.heroBubbles.update((bubbles) =>
+        bubbles.map((b) => (b.id === id ? { ...b, popped: false } : b)),
       );
       this.bubbleTimers.delete(id);
     }, 650);
     this.bubbleTimers.set(id, timer);
-  }
-
-  private startAmbient(): void {
-    try {
-      const context = this.getAudioContext();
-      void context.resume().catch(() => {
-        this.audioMessage.set('El navegador no ha permitido iniciar el audio.');
-      });
-
-      const master = context.createGain();
-      master.gain.setValueAtTime(0.001, context.currentTime);
-      master.gain.exponentialRampToValueAtTime(0.075, context.currentTime + 1.2);
-      master.connect(context.destination);
-      this.masterGain = master;
-      this.ambientOscillators = [];
-
-      for (const frequency of [174.61, 220, 261.63]) {
-        const oscillator = context.createOscillator();
-        const toneGain = context.createGain();
-        oscillator.type = 'sine';
-        oscillator.frequency.value = frequency;
-        toneGain.gain.value = 0.22;
-        oscillator.connect(toneGain);
-        toneGain.connect(master);
-        oscillator.start();
-        this.ambientOscillators.push(oscillator);
-      }
-
-      this.isPlaying.set(true);
-      this.audioMessage.set('Paisaje sonoro activo · generado en este dispositivo.');
-    } catch {
-      this.audioMessage.set('El audio ambiental no está disponible en este navegador.');
-    }
-  }
-
-  private stopAmbient(): void {
-    const context = this.audioContext;
-    const master = this.masterGain;
-    if (context && master && context.state !== 'closed') {
-      master.gain.setTargetAtTime(0.001, context.currentTime, 0.09);
-      for (const oscillator of this.ambientOscillators) {
-        oscillator.stop(context.currentTime + 0.35);
-        oscillator.onended = () => oscillator.disconnect();
-      }
-      setTimeout(() => master.disconnect(), 600);
-    }
-
-    this.ambientOscillators = [];
-    this.masterGain = null;
-    this.isPlaying.set(false);
-    this.audioMessage.set('Música ambiental pausada.');
-  }
-
-  private playBubbleSound(): void {
-    try {
-      const context = this.getAudioContext();
-      void context.resume().catch(() => undefined);
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      const startAt = context.currentTime;
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(660, startAt);
-      oscillator.frequency.exponentialRampToValueAtTime(260, startAt + 0.16);
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.exponentialRampToValueAtTime(0.09, startAt + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.2);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(startAt);
-      oscillator.stop(startAt + 0.21);
-      oscillator.onended = () => {
-        oscillator.disconnect();
-        gain.disconnect();
-      };
-    } catch {
-      // La burbuja sigue respondiendo visualmente si Web Audio no está disponible.
-    }
-  }
-
-  private getAudioContext(): AudioContext {
-    if (this.audioContext && this.audioContext.state !== 'closed') return this.audioContext;
-    this.audioContext = new AudioContext();
-    return this.audioContext;
   }
 }

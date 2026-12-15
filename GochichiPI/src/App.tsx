@@ -3,8 +3,10 @@ import { BookPage } from './pages/BookPage';
 import { EggSelectionPage } from './pages/EggSelectionPage';
 import { IntroTutorialPage } from './pages/IntroTutorialPage';
 import { LandingPage } from './pages/LandingPage';
+import { MultiplayerLobbyPage } from './pages/MultiplayerLobbyPage';
 import { PetPage } from './pages/PetPage';
 import { TamagotchiLoadingPage } from './pages/TamagotchiLoadingPage';
+import { VillageMapPage } from './pages/VillageMapPage';
 
 /** Define las rutas disponibles y el contenedor de navegación de la web. */
 export function App() {
@@ -24,6 +26,10 @@ export function App() {
         <Route path="/mascota" element={<PetPage />} />
         {/* Libro de Bolsillo abierto: tienda, inventario y grupo de amigos. */}
         <Route path="/libro" element={<BookPage />} />
+        {/* Salones multijugador: crear código, unirse a grupos y ver jugadores. */}
+        <Route path="/salones" element={<MultiplayerLobbyPage />} />
+        {/* Mapa interactivo del poblado: casas de tus amigos de grupo e interior decorable. */}
+        <Route path="/mapa" element={<VillageMapPage />} />
       </Routes>
     </BrowserRouter>
   );

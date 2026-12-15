@@ -1,6 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AeroPortalShell } from '../../shared/aero-shell/aero-shell';
 
 interface StatusItem {
   area: string;
@@ -11,7 +12,7 @@ interface StatusItem {
 
 @Component({
   selector: 'app-relicpocket-v2',
-  imports: [RouterLink, NgOptimizedImage],
+  imports: [RouterLink, NgOptimizedImage, AeroPortalShell],
   templateUrl: './relicpocket-v2.html',
   styleUrl: './relicpocket-v2.css',
 })

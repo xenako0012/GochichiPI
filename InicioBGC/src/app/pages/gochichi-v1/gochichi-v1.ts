@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AeroPortalShell } from '../../shared/aero-shell/aero-shell';
 
 interface ScreenSpec {
   number: number;
@@ -12,7 +13,7 @@ interface ScreenSpec {
 
 @Component({
   selector: 'app-gochichi-v1',
-  imports: [RouterLink],
+  imports: [RouterLink, AeroPortalShell],
   templateUrl: './gochichi-v1.html',
   styleUrl: './gochichi-v1.css',
 })

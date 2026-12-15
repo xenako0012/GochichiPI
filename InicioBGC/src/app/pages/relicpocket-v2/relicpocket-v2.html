@@ -1,99 +1,219 @@
-<a class="skip-link" href="#contenido-v2">Saltar al contenido</a>
-
-<div class="v2-shell">
-  <header class="v2-header">
-    <a class="brand" routerLink="/" aria-label="Documentación RelicPocket, inicio"><span class="brand-icon" aria-hidden="true"><img src="/documentos/imagenes/DocsBGC.png" alt="" /></span></a>
-    <nav class="breadcrumb" aria-label="Ruta de navegación"><a routerLink="/">Inicio</a><span aria-hidden="true">/</span><a routerLink="/" fragment="avances">Bitácora</a><span aria-hidden="true">/</span><span aria-current="page">RelicPocket - V2</span></nav>
-    <a class="back-link" routerLink="/" fragment="avances"><span aria-hidden="true">←</span> Volver a la bitácora</a>
-  </header>
-
-  <main id="contenido-v2">
-    <section class="v2-hero" aria-labelledby="v2-title">
-      <div class="hero-scene" aria-hidden="true"><span class="scene-sun"></span><span class="scene-cloud scene-cloud-a"></span><span class="scene-cloud scene-cloud-b"></span><span class="scene-hill scene-hill-a"></span><span class="scene-hill scene-hill-b"></span><span class="scene-lake"></span><span class="scene-console"><span class="console-screen"><i></i><b>♥</b><em></em></span><span class="console-buttons"></span></span></div>
-      <div class="hero-copy">
-        <p class="hero-overline"><span aria-hidden="true">✦</span> ENTRADA 02 · CONTINUACIÓN DE GOCHICHI - V1</p>
-        <h1 id="v2-title">RelicPocket <span>- V2</span></h1>
-        <p class="hero-lede">El siguiente avance cambia el nombre y la identidad visual: Gochichi evoluciona a RelicPocket, con una consola portátil dorada, un nuevo logotipo y una base de producto más concreta.</p>
-        <div class="hero-meta"><time datetime="2026-12-10">Jueves, 10 de diciembre de 2026</time><span aria-hidden="true">•</span><span>Memoria técnica y registro de avances</span><span aria-hidden="true">•</span><span>5 páginas</span></div>
-        <a class="hero-button" href="#cambios">Ver qué cambió <span aria-hidden="true">↓</span></a>
+<app-aero-shell activeSection="v2" motto="cuaderno 02 · evolución a relicpocket y consola retro">
+  <div class="space-y-3">
+    <!-- CABECERA DEL CUADERNO V2 -->
+    <section class="aero-winbox" aria-labelledby="v2-title">
+      <div class="aero-winbar-blue">
+        <span>ENTRADA 02 · MEMORIA TÉCNICA · RELICPOCKET - V2</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
       </div>
-      <div class="hero-sticker" aria-hidden="true"><span>NAME<br>UPDATE</span><strong>RP</strong><i>V2</i></div>
-    </section>
 
-    <section id="cambios" class="section-block" aria-labelledby="change-title">
-      <div class="section-heading"><div><p class="section-kicker">01 — EVOLUCIÓN DE MARCA</p><h2 id="change-title">De Gochichi a RelicPocket</h2></div><span class="section-decoration" aria-hidden="true">✧</span></div>
-      <div class="rename-card">
-        <div class="rename-before"><span class="rename-label">VERSIÓN ANTERIOR</span><strong>Gochichi / TamaPals</strong><small>Carpeta del proyecto: GochichiPI</small></div>
-        <span class="rename-arrow" aria-hidden="true">⟶</span>
-        <div class="rename-after"><span class="rename-label">NUEVA IDENTIDAD</span><strong>RelicPocket</strong><small>Con logotipo ilustrado oficial LogoJPN.png</small></div>
-      </div>
-      <div class="change-summary glass-card"><span class="summary-icon" aria-hidden="true">✦</span><p>La idea principal se mantiene —mascotas virtuales retro, cuidado compartido y eventos cooperativos—, pero la interfaz adopta una identidad propia. El documento describe el logotipo LogoJPN.png como eje visual y armoniza la paleta con la mascota pixelada y la carcasa amarilla dorada de la consola. El PDF menciona «Yan Studio» en la identidad del avance anterior y TamaPals en el primer mock-up; esta V2 fija <strong>RelicPocket</strong> como nombre del proyecto.</p></div>
-    </section>
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-[#effaff] via-[#ffffff] to-[#f1fce8]">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-800 font-bold mb-3">
+          <span><a routerLink="/" class="hover:underline">Inicio</a> / <a routerLink="/" fragment="avances" class="hover:underline">Bitácora</a> / RelicPocket - V2</span>
+          <span class="aero-badge-lime">Jueves, 10 de diciembre de 2026</span>
+        </div>
 
-    <section class="section-block" aria-labelledby="state-title">
-      <div class="section-heading"><div><p class="section-kicker">02 — ESTADO DEL PRODUCTO</p><h2 id="state-title">Qué está hecho y qué sigue</h2></div><p class="section-note">Estados copiados del registro técnico V2; distinguen UI terminada de funcionalidades todavía pendientes.</p></div>
-      <div class="status-grid">@for (item of statusItems; track item.area) {<article class="status-card"><div class="status-top"><span class="status-area">{{ item.label }}</span><span class="status-pill" [class.done]="item.status.startsWith('Implementado')" [class.pending]="item.status.startsWith('Pendiente')" [class.planned]="item.status.startsWith('Planificado')">{{ item.status }}</span></div><h3>{{ item.area }}</h3><p>{{ item.detail }}</p></article>}</div>
-    </section>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-8 space-y-2.5">
+            <h1 id="v2-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold text-[#0b3e66] m-0">
+              RelicPocket <span class="text-sky-600">- V2</span>
+            </h1>
+            <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed m-0">
+              Continuación de Gochichi - V1: cambio de nombre e identidad, consola portátil dorada con chiptune 8-bit, accesibilidad visual en 8 combinaciones y primer endpoint <code>/api/landing</code> conectado a MySQL.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a href="/documentos/RelicPocket-V2.pdf" target="_blank" rel="noopener" class="aero-gloss-btn-primary">
+                <span>Abrir PDF original (5 págs.)</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a routerLink="/bitacora/gochichi-v1" class="aero-gloss-btn">← Ver V1</a>
+              <a routerLink="/bitacora/relicpocket-v3" class="aero-gloss-btn">Continuar a V3 →</a>
+            </div>
+          </div>
 
-    <section class="section-block" aria-labelledby="access-title">
-      <div class="section-heading"><div><p class="section-kicker">03 — ACCESO Y SEGURIDAD</p><h2 id="access-title">Dos caminos de entrada, sin elegir huevo aún</h2></div></div>
-      <div class="auth-grid">
-        <article class="auth-card"><span class="auth-index">01</span><div><h3>Iniciar sesión</h3><p>Acceso para cuentas existentes con correo y contraseña. En la futura fase de autenticación se contempla también OAuth.</p></div><span class="auth-tag">LOGIN</span></article>
-        <article class="auth-card"><span class="auth-index">02</span><div><h3>Crear cuenta</h3><p>Formulario con usuario, correo y contraseña. La selección del huevo inicial se mueve a después del registro, evitando pedirla antes de tiempo en la landing.</p></div><span class="auth-tag">REGISTRO</span></article>
-      </div>
-      <div class="auth-note"><span aria-hidden="true">i</span><p>El envío de los formularios todavía redirige a <code>/mascota</code> como puente mientras se conectan los endpoints reales de autenticación.</p></div>
-    </section>
-
-    <section class="section-block" aria-labelledby="console-title">
-      <div class="section-heading"><div><p class="section-kicker">04 — COMPONENTE INTERACTIVO</p><h2 id="console-title">La nueva consola Tamagotchi</h2></div><span class="chip-label">RetroConsole · PixelMascot</span></div>
-      <div class="console-card">
-        <div class="console-visual" aria-hidden="true"><div class="toy-device"><div class="toy-screen"><span class="toy-sun"></span><span class="toy-mascot"><i></i><i></i><b></b></span><span class="toy-ground"></span><span class="scanlines"></span></div><span class="toy-light"></span><span class="toy-btn btn-one">A</span><span class="toy-btn btn-two">B</span><span class="toy-btn btn-three">C</span></div><span class="visual-caption">PIXEL · 16 × 16</span></div>
-        <div class="console-description"><p class="section-kicker">LO QUE DOCUMENTA EL MOCK-UP</p><h3>Un juguete digital que responde al toque</h3><p>RetroConsole integra un sprite pixel art SVG de 16 × 16 con parpadeo periódico de 3,2 segundos y estados idle, happy, feed y sleep. La máquina combina animaciones por pasos, pantalla LCD con scanlines y sonidos chiptune generados en el navegador.</p><div class="control-list">@for (control of controls; track control.key) {<div class="control-row"><span class="physical-key" [class.key-b]="control.key === 'B'" [class.key-c]="control.key === 'C'">{{ control.key }}</span><div><strong>{{ control.label }}</strong><p>{{ control.state }}</p></div></div>}</div><p class="state-caveat">Los porcentajes de felicidad, hambre y energía descritos en esta consola son feedback visual de la demo; la persistencia de cuidados aparece como siguiente fase.</p></div>
+          <div class="md:col-span-4 rounded border border-[#8cc4e2] bg-white p-4 text-center space-y-2">
+            <img
+              ngSrc="/documentos/imagenes/relicpocket-logo.png"
+              width="281"
+              height="187"
+              alt="LogoJPN de RelicPocket"
+              class="h-24 w-auto mx-auto object-contain"
+            />
+            <span class="block text-[11.5px] font-bold text-sky-800">Nueva identidad · LogoJPN.png</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="section-block" aria-labelledby="visual-title">
-      <div class="section-heading"><div><p class="section-kicker">05 — IDENTIDAD VISUAL Y ACCESIBILIDAD</p><h2 id="visual-title">Una consola japonesa retro, clara y oscura</h2></div></div>
-      <div class="visual-intro glass-card"><p>La interfaz deja atrás el LCD monocromático verde como sistema completo y adopta una estética de consola portátil japonesa de los 90, basada en el sticker de LogoJPN. Se documentan tokens emparejados para modo claro y modo oscuro.</p><div class="font-specimens"><span class="pixel-font">PRESS START 2P <small>TÍTULOS</small></span><span class="screen-font">SILKSCREEN <small>UI / BOTONES</small></span><span class="body-font">Inter <small>LECTURA</small></span></div></div>
-      <div class="palette-panel"><div class="palette-header"><div><p class="section-kicker">TOKENS DE COLOR</p><h3>Paleta base · claro / oscuro</h3></div><span class="palette-key"><i class="light-key"></i> Claro <i class="dark-key"></i> Oscuro</span></div><div class="palette-grid">@for (color of palette; track color.token) {<article class="palette-item"><div class="swatch-pair"><span [style.backgroundColor]="color.light" [attr.aria-label]="'Modo claro ' + color.light"></span><span [style.backgroundColor]="color.dark" [attr.aria-label]="'Modo oscuro ' + color.dark"></span></div><div class="palette-copy"><strong>{{ color.token }}</strong><code>{{ color.light }} <span>/</span> {{ color.dark }}</code><p>{{ color.use }}</p></div></article>}</div></div>
-      <div class="finish-grid"><article class="finish-card"><span class="finish-symbol" aria-hidden="true">▦</span><div><h3>Textura y tactilidad</h3><p>Tarjetas de borde sólido de 3 px, sombra dura de 5 px, fondo con trama de puntos cada 16 px y líneas de exploración en la pantalla LCD.</p></div></article><article class="finish-card"><span class="finish-symbol contrast" aria-hidden="true">◐</span><div><h3>Contraste para 8 combinaciones</h3><p>El registro describe una corrección de especificidad CSS para los selectores de visión junto al modo oscuro, y una variable dinámica <code>--accent-text</code> para mantener texto legible.</p></div></article></div>
-      <div class="vision-grid">@for (profile of visionProfiles; track profile.code) {<article class="vision-card"><span class="vision-code">{{ profile.code }}</span><div><h3>{{ profile.name }}</h3><p>{{ profile.change }}</p><small>{{ profile.eggs }}</small></div></article>}</div>
-    </section>
+    <!-- 01 EVOLUCIÓN DE MARCA + 03 ACCESO -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <section class="lg:col-span-6 aero-winbox" aria-labelledby="change-title">
+        <div class="aero-winbar-green">
+          <span id="change-title">01 · DE GOCHICHI A RELICPOCKET</span>
+          <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span></span>
+        </div>
+        <div class="p-4 space-y-3 text-[13px] text-sky-950/90">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded border border-[#bde0f2] bg-[#f7fcff]">
+            <div>
+              <span class="block text-[9.5px] font-extrabold text-sky-700">VERSIÓN ANTERIOR</span>
+              <strong>Gochichi / TamaPals</strong>
+              <small class="block text-sky-800/75">Carpeta: GochichiPI</small>
+            </div>
+            <span class="text-sky-600 font-extrabold text-lg" aria-hidden="true">⟶</span>
+            <div class="text-right">
+              <span class="block text-[9.5px] font-extrabold text-emerald-700">NUEVA IDENTIDAD</span>
+              <strong>RelicPocket</strong>
+              <small class="block text-sky-800/75">Logotipo LogoJPN.png</small>
+            </div>
+          </div>
+          <p class="m-0 leading-relaxed">
+            La idea principal se mantiene —mascotas virtuales retro, cuidado compartido y eventos cooperativos—, pero la interfaz adopta una identidad propia inspirada en consolas japonesas de los 90.
+          </p>
+        </div>
+      </section>
 
-    <section class="section-block" aria-labelledby="architecture-title">
-      <div class="section-heading"><div><p class="section-kicker">06 — ARQUITECTURA ACTUAL</p><h2 id="architecture-title">Tecnologías reales registradas en GochichiPI</h2></div></div>
-      <div class="migration-note"><span class="migration-mark" aria-hidden="true">↗</span><p><strong>Snapshot de V2:</strong> el PDF describe una aplicación de juego hecha con React, TypeScript y Vite. Esta web de documentación continúa en Angular. Son dos productos/capas distintos: la bitácora registra la tecnología del juego según el documento, no cambia el framework de este workspace.</p></div>
-      <div class="stack-grid">@for (item of stack; track item.layer) {<article class="stack-card"><span class="stack-dot" aria-hidden="true"></span><p class="stack-layer">{{ item.layer }}</p><h3>{{ item.tools }}</h3><p class="stack-detail">{{ item.detail }}</p></article>}</div>
-      <div class="api-card"><div class="api-heading"><span class="api-icon" aria-hidden="true">⇄</span><div><p class="section-kicker">PRIMER ENDPOINT CONECTADO</p><h3>/api/landing</h3></div></div><p>La landing consulta un evento cooperativo activo, la mascota destacada y el recuento de jugadores desde MySQL. Si la API no responde, el documento indica que usa un fallback local.</p><span class="api-status">Express · puerto 3001 · fallback local</span></div>
-    </section>
+      <section class="lg:col-span-6 aero-winbox" aria-labelledby="console-title">
+        <div class="aero-winbar-blue">
+          <span id="console-title">02 · CONSOLA RETROCONSOLE &amp; ACCESO DUAL</span>
+          <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
+        </div>
+        <div class="p-4 space-y-2.5 text-[12.5px] text-sky-950/90">
+          <p class="m-0">
+            <code>RetroConsole</code> integra un sprite SVG de <code>16 × 16</code> con parpadeo cada 3,2 s, scanlines LCD y tonos chiptune 8-bit (<code>retroSound.ts</code>):
+          </p>
+          <div class="space-y-1.5">
+            @for (control of controls; track control.key) {
+              <div class="flex items-center gap-2 p-1.5 rounded border border-[#cbe6f5] bg-[#f8fdff]">
+                <span class="w-5 h-5 rounded-full bg-amber-300 border border-[#2d1e16] text-[#2d1e16] font-extrabold text-[10px] flex items-center justify-center flex-shrink-0">
+                  {{ control.key }}
+                </span>
+                <div>
+                  <strong class="text-sky-950">{{ control.label }}:</strong> {{ control.state }}
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
 
-    <section class="section-block" aria-labelledby="blocks-title">
-      <div class="section-heading"><div><p class="section-kicker">07 — DESGLOSE DE LA LANDING</p><h2 id="blocks-title">Los bloques de la pantalla actual</h2></div></div>
-      <div class="block-grid">@for (block of interfaceBlocks; track block.title) {<article class="block-card"><span class="block-marker" aria-hidden="true">✦</span><p class="block-order">BLOQUE {{ ($index + 1).toString().padStart(2, '0') }}</p><h3>{{ block.title }}</h3><p>{{ block.detail }}</p></article>}</div>
-    </section>
-
-    <section class="section-block" aria-labelledby="capture-title">
-      <div class="section-heading"><div><p class="section-kicker">08 — REFERENCIAS VISUALES DEL PDF</p><h2 id="capture-title">La landing y el logotipo documentados</h2></div></div>
-      <div class="capture-grid">
-        <figure class="capture-figure"><div class="capture-image-frame"><img ngSrc="/documentos/imagenes/relicpocket-v2-landing.png" width="583" height="372" alt="Captura de la landing RelicPocket en modo claro: panel de accesos y evento, pestañas de inicio de sesión y registro, y consola Tamagotchi interactiva." /></div><figcaption><strong>Pantalla 1 actual · Landing RelicPocket</strong><span>Modo claro · perfil estándar · captura incluida en la memoria V2.</span></figcaption></figure>
-        <figure class="logo-figure"><div class="logo-image-frame"><img ngSrc="/documentos/imagenes/relicpocket-logo.png" width="281" height="187" alt="Logotipo ilustrado japonés LogoJPN: letras pixeladas, mascota rosa y una pequeña consola amarilla sobre fondo oscuro." /></div><figcaption><strong>LogoJPN.png</strong><span>Logotipo descrito como eje de la nueva identidad visual.</span></figcaption></figure>
+    <!-- 03 ESTADO DEL PRODUCTO -->
+    <section class="aero-winbox" aria-labelledby="state-title">
+      <div class="aero-winbar-blue">
+        <span id="state-title">03 · ESTADO DEL PRODUCTO EN V2</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
+      </div>
+      <div class="p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        @for (item of statusItems; track item.area) {
+          <article class="rounded border border-[#bde0f2] bg-[#f9fdff] p-3 space-y-1.5 text-[12.5px]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10.5px] font-bold text-sky-700">{{ item.label }}</span>
+              <span
+                class="px-2 py-0.5 rounded text-[10px] font-extrabold"
+                [class.bg-emerald-100]="item.status.startsWith('Implementado')"
+                [class.text-emerald-900]="item.status.startsWith('Implementado')"
+                [class.bg-amber-100]="item.status.startsWith('Pendiente')"
+                [class.text-amber-900]="item.status.startsWith('Pendiente')"
+                [class.bg-sky-100]="item.status.startsWith('Planificado')"
+                [class.text-sky-900]="item.status.startsWith('Planificado')"
+              >
+                {{ item.status }}
+              </span>
+            </div>
+            <strong class="block text-sky-950">{{ item.area }}</strong>
+            <p class="m-0 text-sky-900/80 leading-snug">{{ item.detail }}</p>
+          </article>
+        }
       </div>
     </section>
 
-    <section class="section-block" aria-labelledby="files-title">
-      <div class="section-heading"><div><p class="section-kicker">09 — INVENTARIO DEL CAMBIO</p><h2 id="files-title">Archivos destacados en esta iteración</h2></div><p class="section-note">Nombres y acciones resumidos según la memoria técnica recibida.</p></div>
-      <div class="file-list">@for (file of fileChanges; track file.file) {<article class="file-row"><span class="file-status" aria-hidden="true">✓</span><div><h3>{{ file.file }}</h3><p>{{ file.change }}</p></div><span class="file-action">{{ file.action }}</span></article>}</div>
+    <!-- 04 PALETA & PERFILES + 05 STACK -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <section class="lg:col-span-7 aero-winbox" aria-labelledby="visual-title">
+        <div class="aero-winbar-green">
+          <span id="visual-title">04 · PALETA CLARO / OSCURO Y PERFILES DE VISIÓN</span>
+          <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span></span>
+        </div>
+        <div class="p-4 space-y-3 text-[12.5px]">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            @for (color of palette; track color.token) {
+              <div class="rounded border border-[#bde0f2] bg-white p-2 space-y-1">
+                <div class="flex gap-1">
+                  <span class="w-5 h-5 rounded border border-slate-300" [style.backgroundColor]="color.light"></span>
+                  <span class="w-5 h-5 rounded border border-slate-300" [style.backgroundColor]="color.dark"></span>
+                </div>
+                <strong class="block text-[10px] text-sky-950 truncate">{{ color.token }}</strong>
+                <span class="block text-[9.5px] text-sky-800/80 leading-tight">{{ color.use }}</span>
+              </div>
+            }
+          </div>
+
+          <hr class="aero-dashed-hr" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            @for (profile of visionProfiles; track profile.code) {
+              <div class="rounded border border-[#c5e5f6] bg-[#f7fcff] p-2">
+                <strong class="text-sky-950">{{ profile.code }} · {{ profile.name }}</strong>
+                <p class="m-0 mt-0.5 text-sky-900/85">{{ profile.change }}</p>
+                <small class="text-sky-700">{{ profile.eggs }}</small>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="lg:col-span-5 aero-winbox" aria-labelledby="architecture-title">
+        <div class="aero-winbar-blue">
+          <span id="architecture-title">05 · ARQUITECTURA &amp; /API/LANDING</span>
+          <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
+        </div>
+        <div class="p-4 space-y-2.5 text-[12.5px]">
+          @for (item of stack; track item.layer) {
+            <div class="p-2 rounded border border-[#cbe6f5] bg-[#f8fdff]">
+              <span class="text-[9.5px] font-extrabold uppercase text-sky-700">{{ item.layer }}</span>
+              <strong class="block text-sky-950">{{ item.tools }}</strong>
+              <p class="m-0 text-sky-900/85">{{ item.detail }}</p>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- 06 CAPTURAS + INVENTARIO DE ARCHIVOS -->
+    <section class="aero-winbox" aria-labelledby="capture-title">
+      <div class="aero-winbar-blue">
+        <span id="capture-title">06 · REFERENCIAS VISUALES DEL PDF &amp; ARCHIVOS DESTACADOS</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
+      </div>
+      <div class="p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <figure class="lg:col-span-6 m-0 space-y-1.5">
+          <div class="rounded border border-[#8cc4e2] bg-white p-1.5">
+            <img
+              ngSrc="/documentos/imagenes/relicpocket-v2-landing.png"
+              width="583"
+              height="372"
+              alt="Captura de la landing RelicPocket en modo claro"
+              class="w-full h-auto rounded"
+            />
+          </div>
+          <figcaption class="text-[11px] text-sky-900">
+            <strong>Pantalla 1 · Landing RelicPocket</strong> (modo claro · perfil estándar)
+          </figcaption>
+        </figure>
+
+        <div class="lg:col-span-6 space-y-2.5 text-[12.5px]">
+          <strong class="block text-sky-950 text-sm">Inventario de cambios V2</strong>
+          @for (file of fileChanges; track file.file) {
+            <div class="p-2 rounded border border-[#cbe6f5] bg-[#f8fdff] flex items-start justify-between gap-2">
+              <div>
+                <code class="font-bold text-sky-900">{{ file.file }}</code>
+                <p class="m-0 text-sky-900/85">{{ file.change }}</p>
+              </div>
+              <span class="aero-badge-sky flex-shrink-0">{{ file.action }}</span>
+            </div>
+          }
+        </div>
+      </div>
     </section>
-
-    <section class="section-block" aria-labelledby="roadmap-title">
-      <div class="section-heading"><div><p class="section-kicker">10 — VERIFICACIÓN Y SIGUIENTE HITO</p><h2 id="roadmap-title">Qué se probó y qué viene después</h2></div></div>
-      <div class="verified-grid"><article><span class="verified-icon" aria-hidden="true">✓</span><div><h3>Build y TypeScript</h3><p>El PDF registra <code>npm run build</code> (tsc -b + Vite build) aprobado sin errores en la última revisión.</p></div></article><article><span class="verified-icon" aria-hidden="true">✓</span><div><h3>ESLint</h3><p>La memoria informa <code>npm run lint</code> completado con código 0 y sin advertencias.</p></div></article><article><span class="verified-icon" aria-hidden="true">✓</span><div><h3>Pruebas manuales</h3><p>Se anotan pruebas de logo, cambio Login / Registro, modo claro/oscuro y acciones A, B y C en el navegador.</p></div></article></div>
-      <div class="next-milestone"><span class="milestone-number">NEXT</span><div><p class="section-kicker">FASE 2 · SIGUIENTE HITO INDICADO</p><h3>Conectar autenticación y ciclo de mascota</h3><p>Implementar endpoints de autenticación en Express + MySQL, seleccionar el huevo inicial después del registro y construir una vista funcional de <code>/mascota</code>.</p></div></div>
-      <p class="source-caveat">Las verificaciones anteriores se citan como resultados consignados en el PDF compartido; no son una compilación independiente de este workspace Angular.</p>
-    </section>
-
-    <section class="source-panel" aria-labelledby="source-title"><div><p class="section-kicker">DOCUMENTO FUENTE</p><h2 id="source-title">Memoria técnica y registro de avances</h2><p>El contenido de esta página organiza los cinco folios del PDF compartido. Conservamos el archivo original como anexo visual.</p></div><a class="source-button" href="/documentos/RelicPocket-V2.pdf" target="_blank" rel="noopener">Abrir PDF original <span aria-hidden="true">↗</span></a></section>
-
-    <footer class="v2-footer"><a routerLink="/bitacora/gochichi-v1">← Revisar Gochichi - V1</a><span>RelicPocket · registro de avances</span><a routerLink="/" fragment="avances">Volver a la bitácora ↑</a></footer>
-  </main>
-</div>
+  </div>
+</app-aero-shell>

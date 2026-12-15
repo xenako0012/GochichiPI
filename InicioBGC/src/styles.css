@@ -2,7 +2,8 @@
 
 :root {
   color-scheme: light;
-  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -18,25 +19,211 @@ body {
   min-height: 100%;
   margin: 0;
   scroll-behavior: smooth;
+  color: #163d57;
 }
 
 body {
   min-width: 320px;
+  background: #dff5ff;
 }
 
-/* Scrollbar estilo Aqua / Aero */
+/* Scrollbar estilo Windows Aero / Aqua */
 ::-webkit-scrollbar {
   width: 11px;
   height: 11px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(215, 240, 255, 0.75);
-  border-radius: 999px;
+  background: #e8f8ff;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #6cc8ff 0%, #1994eb 50%, #0976cb 100%);
+  background: linear-gradient(180deg, #8ed7ff 0%, #3aa2e8 50%, #2384d1 100%);
   border-radius: 999px;
-  border: 2px solid rgba(235, 248, 255, 0.9);
+  border: 2px solid #e8f8ff;
+}
+
+/* =========================================================
+   SISTEMA COMPARTIDO DE VENTANAS FRUTIGER AERO (ESTILO 2006)
+   ========================================================= */
+.aero-winbox {
+  background: #ffffff;
+  border: 1px solid #7fb9d9;
+  border-radius: 6px;
+  box-shadow:
+    0 4px 14px rgba(34, 118, 170, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+}
+
+.aero-winbox-lime {
+  background: #f5fce9;
+  border: 1px solid #86c94c;
+  border-radius: 6px;
+  box-shadow:
+    0 4px 14px rgba(72, 148, 30, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+}
+
+.aero-winbar-blue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 30px;
+  padding: 5px 8px 5px 11px;
+  background: linear-gradient(180deg, #a8e2ff 0%, #57b5f3 48%, #2e98e6 52%, #74cbfb 100%);
+  border-bottom: 1px solid #59a6d4;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 1px rgba(10, 68, 118, 0.55);
+  user-select: none;
+}
+
+.aero-winbar-green {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 30px;
+  padding: 5px 8px 5px 11px;
+  background: linear-gradient(180deg, #d7fc8a 0%, #86df30 48%, #63c616 52%, #97ed46 100%);
+  border-bottom: 1px solid #6ab92a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 1px rgba(28, 86, 5, 0.55);
+  user-select: none;
+}
+
+.aero-winctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.aero-winbtn {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 800;
+  color: #164b70;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, #ffffff 0%, #d4eeff 50%, #b5dffa 100%);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.aero-winbtn-green {
+  color: #215709;
+  background: linear-gradient(180deg, #ffffff 0%, #e4fac9 50%, #c8f19a 100%);
+}
+
+.aero-dashed-hr {
+  border: 0;
+  border-top: 1px dashed #b9d9ea;
+  margin: 0.8rem 0;
+}
+
+.aero-gloss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.46rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid #6db2db;
+  background: linear-gradient(180deg, #ffffff 0%, #e9f7ff 49%, #cfeafd 51%, #eef9ff 100%);
+  box-shadow:
+    0 2px 4px rgba(31, 108, 160, 0.16),
+    inset 0 1px 0 #ffffff;
+  color: #0d4b77;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.aero-gloss-btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.aero-gloss-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.48rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid #2b7eb9;
+  background: linear-gradient(180deg, #86d6ff 0%, #3aa3eb 49%, #1981d4 51%, #3ca7ef 100%);
+  box-shadow:
+    0 2px 7px rgba(18, 98, 160, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(8, 56, 98, 0.65);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.aero-gloss-btn-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.aero-badge-lime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #75c734;
+  background: linear-gradient(180deg, #e2fcb4 0%, #a4e84c 50%, #86d92c 100%);
+  color: #164404;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.aero-badge-sky {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #7cbbe0;
+  background: linear-gradient(180deg, #ffffff 0%, #dff4ff 50%, #c6e9fc 100%);
+  color: #0e4a73;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.aero-lcd-font {
+  font-family: 'Orbitron', ui-monospace, monospace;
+}
+
+.aero-font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #0b5a96;
+  outline-offset: 2px;
 }

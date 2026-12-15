@@ -9,18 +9,28 @@ import {
   type VisionProfile,
 } from "../types/game";
 import {
+  buyPocketItemOnServer,
+  fetchPetFromServer,
+  fetchPocketFromServer,
+  getAuthToken,
+  togglePocketDecorationOnServer,
+  consumePocketSnackOnServer,
+} from "../services/api";
+import {
+  PENDING_SNACK_ANIM_KEY,
   readPocketState,
   readStarterSelection,
   savePocketState,
 } from "../utils/gameStorage";
 import { ForestSoundFX } from "../utils/retroSound";
 
-type RibbonFilter = "all" | "active" | "featured" | "bag";
+type RibbonFilter = "all" | "active" | "featured";
 
 interface DecorCatalogItem {
   key: keyof ForestDecorations;
   name: string;
   icon: string;
+  imageSrc?: string;
   price: number;
   desc: string;
   featured?: boolean;
@@ -42,6 +52,7 @@ const DECOR_CATALOG: readonly DecorCatalogItem[] = [
     key: "lantern",
     name: "Farolillo de Bosque",
     icon: "🏮",
+    imageSrc: "/items/lantern.png",
     price: 0,
     desc: "Ilumina el claro con una luz cálida de luciérnagas.",
     featured: true,
@@ -50,6 +61,7 @@ const DECOR_CATALOG: readonly DecorCatalogItem[] = [
     key: "picnic",
     name: "Manta de Picnic",
     icon: "🧺",
+    imageSrc: "/items/picnic.png",
     price: 45,
     desc: "Manta a cuadros rojos con tetera tibia sobre el césped.",
     featured: true,
@@ -58,8 +70,35 @@ const DECOR_CATALOG: readonly DecorCatalogItem[] = [
     key: "signpost",
     name: "Cartel de Madera",
     icon: "🪧",
+    imageSrc: "/items/signpost.png",
     price: 25,
     desc: "Señal rústica tallada junto al sendero del claro.",
+  },
+  {
+    key: "apple_basket",
+    name: "Cesta de Manzanas",
+    icon: "🍏",
+    imageSrc: "/items/apple_basket.png",
+    price: 55,
+    desc: "Decoración del claro: cesta rústica con manzanas frescas y una abejita animada.",
+    featured: true,
+  },
+  {
+    key: "cheese_table",
+    name: "Tabla de Quesos",
+    icon: "🧀",
+    imageSrc: "/items/cheese_table.png",
+    price: 65,
+    desc: "Decoración gourmet: rueda de queso dorado sobre tabla de madera junto al picnic.",
+  },
+  {
+    key: "honey_jar",
+    name: "Tarro de Miel",
+    icon: "🍯",
+    imageSrc: "/items/honey_jar.png",
+    price: 50,
+    desc: "Decoración dulce: tarrito de cristal con miel tibia y lazo de tela.",
+    featured: true,
   },
 ];
 
@@ -102,16 +141,13 @@ const TOP_TABS: ReadonlyArray<{ id: PocketBookTab; icon: string; label: string }
   { id: "amigos", icon: "👥", label: "Amigos" },
 ];
 
-const RIBBONS: ReadonlyArray<{
+const FILTER_PILLS: ReadonlyArray<{
   id: RibbonFilter;
-  icon: string;
-  title: string;
-  colorClass: string;
+  label: string;
 }> = [
-  { id: "all", icon: "📖", title: "Ver todo", colorClass: "book-ribbon--red" },
-  { id: "active", icon: "💬", title: "Activos / En línea", colorClass: "book-ribbon--blue" },
-  { id: "featured", icon: "🎁", title: "Destacados", colorClass: "book-ribbon--green" },
-  { id: "bag", icon: "🎒", title: "Ir a Mochila", colorClass: "book-ribbon--gold" },
+  { id: "all", label: "Todo" },
+  { id: "active", label: "Activos" },
+  { id: "featured", label: "Destacados" },
 ];
 
 const VALID_TABS: readonly PocketBookTab[] = ["objetos", "comida", "inventario", "amigos"];
@@ -165,6 +201,66 @@ export function BookPage() {
     savePocketState(pocket);
   }, [pocket]);
 
+  // Hidrata monedero, inventario y estadísticas desde MySQL si hay sesión iniciada.
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    let active = true;
+
+    async function syncBookFromServer() {
+      try {
+        const [petRes, pocketRes] = await Promise.all([
+          fetchPetFromServer(),
+          fetchPocketFromServer(),
+        ]);
+        if (!active) return;
+
+        setPocket((prev) => {
+          const invMap = new Map(pocketRes.inventory.map((i) => [i.item_id, i]));
+          const foodCatalog = pocketRes.catalog.filter((c) => c.category === "food");
+          return {
+            coins: pocketRes.coins,
+            decorations: {
+              lantern: invMap.get("lantern")?.is_placed ?? prev.decorations.lantern,
+              picnic: invMap.get("picnic")?.is_placed ?? prev.decorations.picnic,
+              signpost: invMap.get("signpost")?.is_placed ?? prev.decorations.signpost,
+              apple_basket: invMap.get("apple_basket")?.is_placed ?? prev.decorations.apple_basket,
+              cheese_table: invMap.get("cheese_table")?.is_placed ?? prev.decorations.cheese_table,
+              honey_jar: invMap.get("honey_jar")?.is_placed ?? prev.decorations.honey_jar,
+            },
+            snacks:
+              foodCatalog.length > 0
+                ? foodCatalog.map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    icon: item.icon,
+                    count: invMap.get(item.id)?.quantity ?? 0,
+                    price: item.price,
+                    hunger: item.hunger_boost,
+                    happy: item.happy_boost,
+                    description: item.description,
+                  }))
+                : prev.snacks,
+            stats: petRes.pet
+              ? {
+                  hambre: petRes.pet.hunger ?? prev.stats.hambre,
+                  felicidad: petRes.pet.happiness ?? prev.stats.felicidad,
+                  energia: petRes.pet.energy ?? prev.stats.energia,
+                  higiene: petRes.pet.hygiene ?? prev.stats.higiene,
+                }
+              : prev.stats,
+          };
+        });
+      } catch {
+        // Conserva el estado local si el servidor no está disponible.
+      }
+    }
+
+    syncBookFromServer();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (!bookNotice) return;
     const t = window.setTimeout(() => setBookNotice(null), 3000);
@@ -194,12 +290,8 @@ export function BookPage() {
     navigate("/mascota");
   };
 
-  const handleRibbonClick = (id: RibbonFilter) => {
+  const handleFilterClick = (id: RibbonFilter) => {
     ForestSoundFX.pageTurn(soundEnabled);
-    if (id === "bag") {
-      switchTab("inventario");
-      return;
-    }
     setRibbonFilter(id);
   };
 
@@ -207,6 +299,7 @@ export function BookPage() {
   interface GridEntry {
     id: string;
     icon: string;
+    imageSrc?: string;
     label: string;
     badge?: string;
     description: string;
@@ -222,6 +315,7 @@ export function BookPage() {
     }).map((d) => ({
       id: d.key,
       icon: d.icon,
+      imageSrc: d.imageSrc,
       label: d.name,
       badge: pocket.decorations[d.key] ? "ON" : d.price > 0 ? `${d.price}🪙` : "FREE",
       description: d.desc,
@@ -232,6 +326,7 @@ export function BookPage() {
       .map((s) => ({
         id: s.id,
         icon: s.icon,
+        imageSrc: s.imageSrc,
         label: s.name,
         badge: `${s.price}🪙`,
         description: s.description,
@@ -241,6 +336,7 @@ export function BookPage() {
       {
         id: "shell",
         icon: "🥚",
+        imageSrc: "/items/shell.png",
         label: `Cáscara ${selectedEgg.title}`,
         badge: "FIJA",
         description: `Recuerdo del huevo inicial con el que nació ${petName}.`,
@@ -248,6 +344,7 @@ export function BookPage() {
       {
         id: "compass",
         icon: "🌿",
+        imageSrc: "/items/compass.png",
         label: "Hoja Brújula",
         badge: "90s",
         description: "Guía del claro del bosque entregada al iniciar tu aventura.",
@@ -258,6 +355,7 @@ export function BookPage() {
       .map((s) => ({
         id: s.id,
         icon: s.icon,
+        imageSrc: s.imageSrc,
         label: s.name,
         badge: `x${s.count}`,
         description: s.description,
@@ -281,18 +379,19 @@ export function BookPage() {
 
   const handleToggleDecor = (key: keyof ForestDecorations) => {
     ForestSoundFX.blip(soundEnabled);
-    setPocket((prev) => {
-      const nextPlaced = !prev.decorations[key];
-      setBookNotice(
-        nextPlaced
-          ? "Decoración colocada en el claro de " + petName + "."
-          : "Decoración guardada en tu mochila.",
-      );
-      return {
-        ...prev,
-        decorations: { ...prev.decorations, [key]: nextPlaced },
-      };
-    });
+    const nextPlaced = !pocket.decorations[key];
+    setBookNotice(
+      nextPlaced
+        ? "Decoración colocada en el claro de " + petName + "."
+        : "Decoración guardada en tu mochila.",
+    );
+    setPocket((prev) => ({
+      ...prev,
+      decorations: { ...prev.decorations, [key]: nextPlaced },
+    }));
+    if (getAuthToken()) {
+      void togglePocketDecorationOnServer(key, nextPlaced).catch(() => {});
+    }
   };
 
   const handleBuySnack = (snackId: string) => {
@@ -312,6 +411,9 @@ export function BookPage() {
       ),
     }));
     setBookNotice(`Compraste +1 ${snack.name}.`);
+    if (getAuthToken()) {
+      void buyPocketItemOnServer(snackId, 1).catch(() => {});
+    }
   };
 
   const handleFeedSnack = (snackId: string) => {
@@ -328,9 +430,21 @@ export function BookPage() {
         ...prev.stats,
         hambre: Math.min(100, prev.stats.hambre + snack.hunger),
         felicidad: Math.min(100, prev.stats.felicidad + snack.happy),
+        energia: Math.min(100, prev.stats.energia + (snack.energy ?? 0)),
       },
     }));
-    setBookNotice(`¡${petName} se ha comido un ${snack.name}!`);
+    try {
+      window.localStorage.setItem(
+        PENDING_SNACK_ANIM_KEY,
+        JSON.stringify({ id: snack.id, name: snack.name, icon: snack.icon }),
+      );
+    } catch {
+      // Ignora restricciones de almacenamiento.
+    }
+    setBookNotice(`¡${petName} se ha comido un ${snack.name}! Vuelve al claro para ver su animación.`);
+    if (getAuthToken()) {
+      void consumePocketSnackOnServer(snackId).catch(() => {});
+    }
   };
 
   const handleVisitFriend = (friend: FriendEntry) => {
@@ -398,24 +512,6 @@ export function BookPage() {
             ✕
           </button>
 
-          {/* Marcapáginas laterales de colores */}
-          <div className="book-ribbons" aria-label="Filtros rápidos del libro">
-            {RIBBONS.map((ribbon) => (
-              <button
-                key={ribbon.id}
-                type="button"
-                onClick={() => handleRibbonClick(ribbon.id)}
-                title={ribbon.title}
-                aria-label={ribbon.title}
-                className={`book-ribbon ${ribbon.colorClass}${
-                  ribbonFilter === ribbon.id ? " is-active" : ""
-                }`}
-              >
-                <span>{ribbon.icon}</span>
-              </button>
-            ))}
-          </div>
-
           {/* Cubierta de cuero y doble página de pergamino */}
           <div className="book-cover">
             <div className="book-spread">
@@ -430,6 +526,22 @@ export function BookPage() {
                   </div>
                   <span className="book-coin-pill font-pixel-ui">🪙 {pocket.coins}</span>
                 </header>
+
+                {/* Filtros rápidos integrados dentro de la página */}
+                <div className="book-filter-pills" role="group" aria-label="Filtros del capítulo">
+                  {FILTER_PILLS.map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => handleFilterClick(pill.id)}
+                      className={`book-filter-pill font-pixel-ui${
+                        ribbonFilter === pill.id ? " is-active" : ""
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
 
                 <div className="book-slots-grid" role="grid" aria-label="Ranuras disponibles">
                   {Array.from({ length: 12 }, (_, idx) => {
@@ -450,7 +562,15 @@ export function BookPage() {
                         aria-pressed={isSelected}
                         title={entry.label}
                       >
-                        <span className="book-slot__icon">{entry.icon}</span>
+                        {entry.imageSrc ? (
+                          <img
+                            src={entry.imageSrc}
+                            alt={entry.label}
+                            className="book-slot__img"
+                          />
+                        ) : (
+                          <span className="book-slot__icon">{entry.icon}</span>
+                        )}
                         <span className="book-slot__name font-pixel-ui">{entry.label}</span>
                         {entry.badge && (
                           <span className="book-slot__badge font-pixel-ui">{entry.badge}</span>
@@ -496,7 +616,15 @@ export function BookPage() {
                   {selectedDecor && (
                     <>
                       <div className="book-detail-box__head">
-                        <span className="book-detail-box__emoji">{selectedDecor.icon}</span>
+                        {selectedDecor.imageSrc ? (
+                          <img
+                            src={selectedDecor.imageSrc}
+                            alt={selectedDecor.name}
+                            className="book-detail-box__img"
+                          />
+                        ) : (
+                          <span className="book-detail-box__emoji">{selectedDecor.icon}</span>
+                        )}
                         <div>
                           <h2 className="font-pixel-ui">{selectedDecor.name}</h2>
                           <small>
@@ -514,7 +642,15 @@ export function BookPage() {
                   {selectedSnack && (
                     <>
                       <div className="book-detail-box__head">
-                        <span className="book-detail-box__emoji">{selectedSnack.icon}</span>
+                        {selectedSnack.imageSrc ? (
+                          <img
+                            src={selectedSnack.imageSrc}
+                            alt={selectedSnack.name}
+                            className="book-detail-box__img"
+                          />
+                        ) : (
+                          <span className="book-detail-box__emoji">{selectedSnack.icon}</span>
+                        )}
                         <div>
                           <h2 className="font-pixel-ui">{selectedSnack.name}</h2>
                           <small>
@@ -531,7 +667,15 @@ export function BookPage() {
                   {activeTab === "inventario" && !selectedSnack && activeEntry && (
                     <>
                       <div className="book-detail-box__head">
-                        <span className="book-detail-box__emoji">{activeEntry.icon}</span>
+                        {activeEntry.imageSrc ? (
+                          <img
+                            src={activeEntry.imageSrc}
+                            alt={activeEntry.label}
+                            className="book-detail-box__img"
+                          />
+                        ) : (
+                          <span className="book-detail-box__emoji">{activeEntry.icon}</span>
+                        )}
                         <div>
                           <h2 className="font-pixel-ui">{activeEntry.label}</h2>
                           <small>Objeto especial del vínculo</small>

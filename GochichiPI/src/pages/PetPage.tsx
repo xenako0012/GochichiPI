@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ForestCanvas,
   type CanvasParticleType,
   type ForestRuntimeState,
 } from "../components/ForestCanvas";
+import { MinigameOverlay } from "../components/MinigameOverlay";
 import {
   PET_SPECIES,
   STARTER_EGGS,
@@ -12,6 +13,21 @@ import {
   type VisionProfile,
 } from "../types/game";
 import {
+  PARTY_MINIGAMES,
+  PLAYABLE_MINIGAMES,
+  type MinigameId,
+  type MinigameResult,
+} from "../types/minigames";
+import {
+  consumePocketSnackOnServer,
+  discoverPocketCoinOnServer,
+  fetchPetFromServer,
+  fetchPocketFromServer,
+  getAuthToken,
+  sendPetCareAction,
+} from "../services/api";
+import {
+  PENDING_SNACK_ANIM_KEY,
   readPocketState,
   readStarterSelection,
   savePocketState,
@@ -64,12 +80,13 @@ function SegmentedBar({ value }: { value: number }) {
 /** Pantalla principal del hábitat del bosque con libro de bolsillo cerrado y vínculo bloqueado. */
 export function PetPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [savedSelection] = useState(() => readStarterSelection());
 
   const [isDark, setIsDark] = useState(
     () => typeof document !== "undefined" && document.documentElement.classList.contains("dark-mode"),
   );
-  const [lightsOn, setLightsOn] = useState(true);
+  const [lightsOn, setLightsOn] = useState(() => searchParams.get("minigame") !== "lights");
   const [vision, setVision] = useState<VisionProfile>(() => readInitialVision());
   const [soundEnabled, setSoundEnabled] = useState(
     () => typeof document === "undefined" || document.documentElement.dataset.soundEnabled !== "false",
@@ -81,6 +98,22 @@ export function PetPage() {
   const [hasUnreadNotifs, setHasUnreadNotifs] = useState(true);
   const [isOpeningBook, setIsOpeningBook] = useState(false);
   const [openModal, setOpenModal] = useState<HeaderModalKind>(null);
+  const activeRoomCode = searchParams.get("room");
+  const activeSeed = Number(searchParams.get("seed")) || 12345;
+  const [activeMinigame, setActiveMinigame] = useState<MinigameId | null>(() => {
+    const mg = searchParams.get("minigame");
+    const valid: MinigameId[] = [
+      "rhythm",
+      "harvest",
+      "lights",
+      "spa_clean",
+      "look_away",
+      "bowser_boom",
+      "buffet_frenzy",
+      "bobomb_golf",
+    ];
+    return valid.includes(mg as MinigameId) ? (mg as MinigameId) : null;
+  });
   const [toast, setToast] = useState<{ icon: string; text: string } | null>(null);
 
   const selectedEgg =
@@ -120,11 +153,101 @@ export function PetPage() {
     savePocketState(pocket);
   }, [pocket]);
 
+  // Si hay sesión iniciada con JWT, hidrata monedas, inventario, decoraciones y mascota desde MySQL.
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    let active = true;
+
+    async function syncFromServer() {
+      try {
+        const [petRes, pocketRes] = await Promise.all([
+          fetchPetFromServer(),
+          fetchPocketFromServer(),
+        ]);
+        if (!active) return;
+
+        if (petRes.pet?.isLightOn !== undefined) {
+          setLightsOn(petRes.pet.isLightOn);
+        }
+
+        setPocket((prev) => {
+          const invMap = new Map(pocketRes.inventory.map((i) => [i.item_id, i]));
+          const foodCatalog = pocketRes.catalog.filter((c) => c.category === "food");
+          return {
+            coins: pocketRes.coins,
+            decorations: {
+              lantern: invMap.get("lantern")?.is_placed ?? prev.decorations.lantern,
+              picnic: invMap.get("picnic")?.is_placed ?? prev.decorations.picnic,
+              signpost: invMap.get("signpost")?.is_placed ?? prev.decorations.signpost,
+              apple_basket: invMap.get("apple_basket")?.is_placed ?? prev.decorations.apple_basket,
+              cheese_table: invMap.get("cheese_table")?.is_placed ?? prev.decorations.cheese_table,
+              honey_jar: invMap.get("honey_jar")?.is_placed ?? prev.decorations.honey_jar,
+            },
+            snacks:
+              foodCatalog.length > 0
+                ? foodCatalog.map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    icon: item.icon,
+                    count: invMap.get(item.id)?.quantity ?? 0,
+                    price: item.price,
+                    hunger: item.hunger_boost,
+                    happy: item.happy_boost,
+                    description: item.description,
+                  }))
+                : prev.snacks,
+            stats: petRes.pet
+              ? {
+                  hambre: petRes.pet.hunger ?? prev.stats.hambre,
+                  felicidad: petRes.pet.happiness ?? prev.stats.felicidad,
+                  energia: petRes.pet.energy ?? prev.stats.energia,
+                  higiene: petRes.pet.hygiene ?? prev.stats.higiene,
+                }
+              : prev.stats,
+          };
+        });
+      } catch {
+        // Si el backend no responde, conserva el estado local sin interrumpir el juego.
+      }
+    }
+
+    syncFromServer();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (!toast) return;
     const timeoutId = window.setTimeout(() => setToast(null), 3200);
     return () => window.clearTimeout(timeoutId);
   }, [toast]);
+
+  // Si el jugador dio un alimento desde /libro, reproduce su animación al entrar al claro.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(PENDING_SNACK_ANIM_KEY);
+      if (!raw) return;
+      window.localStorage.removeItem(PENDING_SNACK_ANIM_KEY);
+      const pending = JSON.parse(raw) as { id?: string; name?: string; icon?: string };
+      if (!pending.id) return;
+
+      const pet = runtimeRef.current.pet;
+      pet.state = "eating";
+      pet.stateTimer = 2.2;
+      pet.activeSnack = pending.id;
+      ForestSoundFX.eat(soundEnabled);
+      const timerId = window.setTimeout(() => {
+        setToast({
+          icon: pending.icon ?? "🍓",
+          text: `¡Ñam! ${savedSelection?.petName ?? "Tu mascota"} saborea ${pending.name ?? "su merienda"} en el claro.`,
+        });
+      }, 60);
+      return () => window.clearTimeout(timerId);
+    } catch {
+      // Ignora JSON inválido.
+    }
+  }, [savedSelection?.petName, soundEnabled]);
 
   // Al pulsar el libro cerrado, ejecuta la animación de apertura y navega a /libro.
   useEffect(() => {
@@ -132,7 +255,7 @@ export function PetPage() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(
       () => navigate("/libro"),
-      reduced ? 40 : 560,
+      reduced ? 40 : 620,
     );
     return () => window.clearTimeout(timer);
   }, [isOpeningBook, navigate]);
@@ -196,6 +319,9 @@ export function PetPage() {
       const nextLights = !lightsOn;
       setLightsOn(nextLights);
       ForestSoundFX.sleepToggle(nextLights, soundEnabled);
+      if (getAuthToken()) {
+        void sendPetCareAction("toggle_light").catch(() => {});
+      }
       showForestToast(
         nextLights ? "☀️" : "🌙",
         nextLights
@@ -213,35 +339,62 @@ export function PetPage() {
 
     if (action === "comer") {
       ForestSoundFX.eat(soundEnabled);
-      setPocket((prev) => ({
-        ...prev,
-        stats: {
-          ...prev.stats,
-          hambre: Math.min(100, prev.stats.hambre + 15),
-          felicidad: Math.min(100, prev.stats.felicidad + 4),
-        },
-      }));
-      pet.state = "eating";
-      pet.stateTimer = 2.0;
-      pet.activeSnack = "berry";
-      spawnParticles("heart", 4);
-      showForestToast("🍓", `¡Ñam! ${petName} disfruta de una baya fresca del bosque.`);
+      const nextSnack = pocket.snacks.find((s) => s.count > 0);
+      if (nextSnack) {
+        if (getAuthToken()) {
+          void consumePocketSnackOnServer(nextSnack.id).catch(() => {});
+        }
+        setPocket((prev) => ({
+          ...prev,
+          snacks: prev.snacks.map((s) =>
+            s.id === nextSnack.id ? { ...s, count: Math.max(0, s.count - 1) } : s,
+          ),
+          stats: {
+            ...prev.stats,
+            hambre: Math.min(100, prev.stats.hambre + nextSnack.hunger),
+            felicidad: Math.min(100, prev.stats.felicidad + nextSnack.happy),
+            energia: Math.min(100, prev.stats.energia + (nextSnack.energy ?? 0)),
+          },
+        }));
+        pet.state = "eating";
+        pet.stateTimer = 2.2;
+        pet.activeSnack = nextSnack.id;
+        spawnParticles("heart", 5);
+        showForestToast(nextSnack.icon, `¡Ñam! ${petName} disfruta de ${nextSnack.name} en el claro.`);
+      } else {
+        if (getAuthToken()) {
+          void sendPetCareAction("feed").catch(() => {});
+        }
+        setPocket((prev) => ({
+          ...prev,
+          stats: {
+            ...prev.stats,
+            hambre: Math.min(100, prev.stats.hambre + 15),
+            felicidad: Math.min(100, prev.stats.felicidad + 4),
+          },
+        }));
+        pet.state = "eating";
+        pet.stateTimer = 2.0;
+        pet.activeSnack = "baya_roja";
+        spawnParticles("heart", 4);
+        showForestToast("🍓", `¡Ñam! ${petName} disfruta de una baya silvestre del bosque.`);
+      }
     } else if (action === "jugar") {
+      if (pocket.stats.energia <= 10) {
+        ForestSoundFX.blip(soundEnabled);
+        showForestToast(
+          "🌙",
+          `${petName} está cansada (${Math.round(pocket.stats.energia)}%). Activa LUZ OFF para descansar antes de jugar.`,
+        );
+        return;
+      }
       ForestSoundFX.playJump(soundEnabled);
-      setPocket((prev) => ({
-        ...prev,
-        stats: {
-          ...prev.stats,
-          felicidad: Math.min(100, prev.stats.felicidad + 12),
-          energia: Math.max(15, prev.stats.energia - 6),
-        },
-      }));
-      pet.state = "happy";
-      pet.stateTimer = 2.0;
-      spawnParticles("star", 8);
-      showForestToast("✨", `¡${petName} da saltitos de alegría por el césped!`);
+      setActiveMinigame("rhythm");
     } else if (action === "limpiar") {
       ForestSoundFX.clean(soundEnabled);
+      if (getAuthToken()) {
+        void sendPetCareAction("clean").catch(() => {});
+      }
       setPocket((prev) => ({
         ...prev,
         stats: {
@@ -256,6 +409,9 @@ export function PetPage() {
       showForestToast("💧", `¡Brillante! ${petName} reluce con rocío fresco del bosque.`);
     } else {
       ForestSoundFX.love(soundEnabled);
+      if (getAuthToken()) {
+        void sendPetCareAction("pet").catch(() => {});
+      }
       setPocket((prev) => ({
         ...prev,
         stats: {
@@ -292,6 +448,9 @@ export function PetPage() {
     } else if (nx > 0.7 && nx < 0.86 && ny > 0.34 && ny < 0.52) {
       ForestSoundFX.blip(soundEnabled);
       setPocket((prev) => ({ ...prev, coins: prev.coins + 5 }));
+      if (getAuthToken()) {
+        void discoverPocketCoinOnServer(5).catch(() => {});
+      }
       showForestToast("🍄", "Setas del bosque: ¡Has encontrado +5 monedas de bolsillo!");
     } else if (ny > 0.45 && ny < 0.85 && nx > 0.25 && nx < 0.75) {
       pet.x = Math.max(0.32, Math.min(0.68, nx));
@@ -358,8 +517,9 @@ export function PetPage() {
       >
         <ForestCanvas
           eggId={selectedEgg.id}
-          isNight={!lightsOn || isDark}
+          isNight={!lightsOn}
           decorations={decorations}
+          hidePet={activeMinigame !== null}
           runtimeRef={runtimeRef}
           onEnergyTick={handleEnergyTick}
           onCanvasClick={handleCanvasClick}
@@ -367,7 +527,11 @@ export function PetPage() {
 
         <div className="relative z-10 w-full h-full flex flex-col justify-between p-2.5 sm:p-4 pointer-events-none">
           {/* 1. BARRA SUPERIOR FLOTANTE */}
-          <header className="forest-panel pointer-events-auto px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <header
+            className={`forest-panel pointer-events-auto px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 transition-all duration-300${
+              activeMinigame ? " hud-retract-top" : ""
+            }`}
+          >
             <div className="flex items-center gap-2.5">
               <img
                 src="/LogoJPN.png"
@@ -481,7 +645,11 @@ export function PetPage() {
           {/* ÁREA CENTRAL: LIBRO CERRADO IZQUIERDA + CLARO ABIERTO + ESTADÍSTICAS DERECHA */}
           <main className="flex-1 flex items-stretch justify-between gap-3 py-2.5 min-h-0">
             {/* 2. LATERAL IZQUIERDO: LIBRO DE BOLSILLO CERRADO */}
-            <aside className="hidden lg:flex flex-col justify-center w-56 xl:w-64 shrink-0 pointer-events-none">
+            <aside
+              className={`hidden lg:flex flex-col justify-center w-56 xl:w-64 shrink-0 pointer-events-none transition-all duration-300${
+                activeMinigame ? " hud-retract-left" : ""
+              }`}
+            >
               <div className="flex flex-col gap-2 pointer-events-auto">
                 <span className="text-[10px] font-bold tracking-widest uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] px-1">
                   01 · BOLSILLO
@@ -494,6 +662,11 @@ export function PetPage() {
                   aria-label="Abrir Libro de Bolsillo (Tienda, Amigos e Inventario)"
                 >
                   <span className="pocket-book-closed__spine" aria-hidden="true" />
+                  <span className="pocket-book-closed__inner" aria-hidden="true">
+                    <span className="pocket-book-closed__inner-sheet">
+                      <span className="pocket-book-closed__inner-lines" />
+                    </span>
+                  </span>
                   <span className="pocket-book-closed__cover">
                     <span className="pocket-book-closed__clasp pocket-book-closed__clasp--top" aria-hidden="true" />
                     <span className="pocket-book-closed__clasp pocket-book-closed__clasp--bottom" aria-hidden="true" />
@@ -511,12 +684,42 @@ export function PetPage() {
                   <span className="pocket-book-closed__pages" aria-hidden="true" />
                   <span className="pocket-book-closed__ribbon" aria-hidden="true" />
                 </button>
+
+                {/* Botón del Mapa del Poblado con icono de brújula pixel-art */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    ForestSoundFX.playJump(soundEnabled);
+                    navigate("/mapa");
+                  }}
+                  className="forest-panel pointer-events-auto mt-2 px-3 py-2.5 flex items-center gap-2.5 text-left hover:-translate-y-0.5 transition-transform cursor-pointer"
+                  aria-label="Abrir Mapa del Poblado y casas de amigos"
+                >
+                  <img
+                    src="/map/compass-icon.png"
+                    alt="Mapa del Poblado"
+                    className="w-10 h-10 object-contain shrink-0"
+                    style={{ imageRendering: "pixelated" }}
+                  />
+                  <div className="min-w-0">
+                    <div className="font-pixel-ui text-[10px] font-bold text-[var(--hud-accent)]">
+                      MAPA DEL POBLADO
+                    </div>
+                    <div className="text-[10px] opacity-80 leading-tight">
+                      Visita a tu grupo y decora tu casa
+                    </div>
+                  </div>
+                </button>
               </div>
             </aside>
 
             {/* 3. CENTRO: CLARO DEL BOSQUE ABIERTO */}
             <section className="flex-1 flex flex-col justify-between items-center min-w-0 pointer-events-none">
-              <div className="forest-panel pointer-events-auto w-full max-w-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div
+                className={`forest-panel pointer-events-auto w-full max-w-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all duration-300${
+                  activeMinigame ? " hud-retract-top" : ""
+                }`}
+              >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[9px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded bg-[var(--hud-accent)] text-white">
@@ -553,7 +756,11 @@ export function PetPage() {
                 </div>
               </div>
 
-              <div className="w-full max-w-2xl flex flex-col items-center gap-2 pointer-events-auto">
+              <div
+                className={`w-full max-w-2xl flex flex-col items-center gap-2 pointer-events-auto transition-all duration-300${
+                  activeMinigame ? " hud-retract-bottom" : ""
+                }`}
+              >
                 <div className="forest-card px-4 py-1 text-center animate-bob">
                   <div className="font-pixel-ui font-bold text-xs sm:text-sm tracking-wider">
                     {petName}
@@ -625,7 +832,11 @@ export function PetPage() {
             </section>
 
             {/* 4. LATERAL DERECHO: SOLO ESTADÍSTICAS + VÍNCULO ACTIVO */}
-            <aside className="hidden md:flex flex-col justify-end w-64 xl:w-72 shrink-0 pointer-events-none">
+            <aside
+              className={`hidden md:flex flex-col justify-end w-64 xl:w-72 shrink-0 pointer-events-none transition-all duration-300${
+                activeMinigame ? " hud-retract-right" : ""
+              }`}
+            >
               <div className="forest-panel pointer-events-auto p-3 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <div>
@@ -699,14 +910,22 @@ export function PetPage() {
             </aside>
           </main>
 
-          {/* Barra inferior móvil para abrir el Libro de Bolsillo */}
-          <div className="flex lg:hidden justify-center pointer-events-auto">
+          {/* Barra inferior móvil para abrir el Libro de Bolsillo o el Mapa */}
+          <div className="flex lg:hidden justify-center gap-2 pointer-events-auto">
             <button
               type="button"
               onClick={handleOpenBook}
               className="forest-btn forest-btn-primary px-4 py-1.5 text-[11px] font-pixel-ui font-bold"
             >
-              📖 ABRIR LIBRO DE BOLSILLO
+              📖 LIBRO
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/mapa")}
+              className="forest-btn px-4 py-1.5 text-[11px] font-pixel-ui font-bold flex items-center gap-1.5"
+            >
+              <img src="/map/compass-icon.png" alt="" className="w-4 h-4 object-contain" />
+              <span>MAPA</span>
             </button>
           </div>
         </div>
@@ -746,19 +965,92 @@ export function PetPage() {
               <div className="flex flex-col gap-2.5 text-xs">
                 {openModal === "eventos" && (
                   <>
-                    <div className="forest-card p-3 bg-[var(--hud-accent-soft)]">
-                      <div className="font-pixel-ui font-bold text-xs text-[var(--hud-accent)]">
-                        FESTIVAL DE LUCIÉRNAGAS
+                    <div className="forest-card p-3 bg-[var(--hud-accent-soft)] flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-pixel-ui font-bold text-xs text-[var(--hud-accent)]">
+                          SALONES MULTIJUGADOR CON CÓDIGO
+                        </span>
+                        <span className="forest-pill text-[9px]">EN VIVO</span>
                       </div>
-                      <p className="mt-1 opacity-85">
-                        Apaga la luz del claro por la noche para observar el baile de las luciérnagas con {petName}.
+                      <p className="opacity-85 leading-snug">
+                        Genera un código de 6 caracteres para crear un grupo de amigos, únete a otros salones y mira qué jugadores están en línea.
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenModal(null);
+                          navigate("/salones");
+                        }}
+                        className="forest-btn forest-btn-primary w-full py-2 font-pixel-ui text-[10px] font-bold"
+                      >
+                        ABRIR SALONES MULTIJUGADOR →
+                      </button>
                     </div>
-                    <div className="forest-card p-3">
-                      <div className="font-pixel-ui font-bold text-xs">RECOLECCIÓN DE BAYAS</div>
-                      <p className="mt-1 opacity-85">
-                        Haz clic sobre las setas y flores del claro para descubrir monedas ocultas.
-                      </p>
+
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--hud-accent)] pt-1">
+                      ACTIVIDADES DISPONIBLES EN EL CLARO
+                    </div>
+                    {PLAYABLE_MINIGAMES.map((mg) => (
+                      <div key={mg.id} className="forest-card p-3 flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-pixel-ui font-bold text-xs text-[var(--hud-accent)]">
+                            {mg.title}
+                          </span>
+                          <span className="forest-pill text-[9px]">{mg.players}</span>
+                        </div>
+                        <p className="opacity-85 leading-snug">{mg.description}</p>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="text-[10px] font-semibold opacity-75">
+                            Premio: {mg.rewardLabel}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenModal(null);
+                              if (mg.id === "lights") {
+                                setLightsOn(false);
+                              }
+                              setActiveMinigame(mg.id);
+                              ForestSoundFX.playJump(soundEnabled);
+                            }}
+                            className="forest-btn forest-btn-primary px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
+                          >
+                            JUGAR AHORA
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--hud-accent)] pt-2">
+                      MINIJUEGOS PARTY MULTIJUGADOR
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {PARTY_MINIGAMES.map((party) => (
+                        <div key={party.id} className="forest-card p-2.5 flex flex-col justify-between gap-2">
+                          <div>
+                            <div className="flex items-center justify-between gap-1">
+                              <strong className="font-pixel-ui text-[10px] text-[var(--hud-accent)]">
+                                {party.title}
+                              </strong>
+                              <span className="text-[9px] font-bold opacity-70">{party.players}</span>
+                            </div>
+                            <p className="mt-1 text-[11px] leading-snug opacity-80">
+                              {party.description}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenModal(null);
+                              setActiveMinigame(party.id);
+                              ForestSoundFX.playJump(soundEnabled);
+                            }}
+                            className="forest-btn forest-btn-primary w-full py-1.5 font-pixel-ui text-[9px] font-bold"
+                          >
+                            JUGAR AHORA
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   </>
                 )}
@@ -804,6 +1096,47 @@ export function PetPage() {
           </div>
         )}
       </div>
+      {activeMinigame && (
+        <MinigameOverlay
+          gameId={activeMinigame}
+          petName={petName}
+          eggId={selectedEgg.id}
+          coins={coins}
+          energy={stats.energia}
+          happiness={stats.felicidad}
+          soundEnabled={soundEnabled}
+          roomCode={activeRoomCode}
+          seed={activeSeed}
+          onSpendCoins={(amount) => {
+            if (pocket.coins < amount) return false;
+            setPocket((prev) => ({ ...prev, coins: Math.max(0, prev.coins - amount) }));
+            return true;
+          }}
+          onComplete={(result: MinigameResult) => {
+            setPocket((prev) => ({
+              ...prev,
+              coins: prev.coins + result.coinsEarned,
+              stats: {
+                ...prev.stats,
+                felicidad: Math.min(100, prev.stats.felicidad + result.happinessDelta),
+                energia: Math.max(10, Math.min(100, prev.stats.energia + result.energyDelta)),
+                higiene: result.gameId === "spa_clean" ? 100 : prev.stats.higiene,
+              },
+            }));
+            if (getAuthToken()) {
+              void discoverPocketCoinOnServer(Math.min(10, result.coinsEarned)).catch(() => {});
+              void sendPetCareAction(result.gameId === "spa_clean" ? "clean" : "play").catch(() => {});
+            }
+            setActiveMinigame(null);
+            spawnParticles(result.gameId === "spa_clean" ? "water" : "star", 8);
+            showForestToast("🏆", `${result.summary} (+${result.coinsEarned} monedas)`);
+          }}
+          onExit={() => setActiveMinigame(null)}
+        />
+      )}
+      {isOpeningBook && (
+        <div className="pocket-book-transition-backdrop" aria-hidden="true" />
+      )}
     </div>
   );
 }

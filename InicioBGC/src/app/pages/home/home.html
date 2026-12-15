@@ -1,164 +1,688 @@
-<a class="skip-link" href="#contenido">Saltar al contenido</a>
-
-<div class="site-shell" id="inicio">
-  <header class="site-header">
-    <a class="brand" href="#inicio" aria-label="RelicPocket, ir al inicio">
-      <span class="brand-mark" aria-hidden="true">
-        <img src="/documentos/imagenes/DocsBGC.png" alt="" />
-      </span>
-    </a>
-
-    <nav class="main-nav" aria-label="Navegación principal">
-      <a class="nav-link active" href="#inicio" aria-current="page"><span aria-hidden="true">⌂</span> Inicio</a>
-      <a class="nav-link" href="#avances"><span aria-hidden="true">▤</span> Cuaderno de Bitácora</a>
-      <a class="nav-link" href="#funciones"><span aria-hidden="true">✿</span> Funciones Principales</a>
-      <a class="nav-link" href="#pruebas"><span aria-hidden="true">♫</span> Proceso de Pruebas</a>
-    </nav>
-
-    <span class="header-status"><span class="status-dot" aria-hidden="true"></span> Documentación en desarrollo</span>
-  </header>
-
-  <main id="contenido" class="page-content">
-    <section class="hero" aria-labelledby="page-title">
-      <svg class="landscape" viewBox="0 0 1600 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="sky" x1="800" y1="0" x2="800" y2="680" gradientUnits="userSpaceOnUse"><stop stop-color="#078de8"/><stop offset=".42" stop-color="#43c8f0"/><stop offset=".7" stop-color="#a5f0f6"/><stop offset="1" stop-color="#bff8e5"/></linearGradient>
-          <linearGradient id="water" x1="800" y1="405" x2="800" y2="680" gradientUnits="userSpaceOnUse"><stop stop-color="#79e6ee"/><stop offset=".45" stop-color="#30b8df"/><stop offset="1" stop-color="#087cbf"/></linearGradient>
-          <linearGradient id="hill-back" x1="760" y1="320" x2="760" y2="594" gradientUnits="userSpaceOnUse"><stop stop-color="#a7ee63"/><stop offset="1" stop-color="#43bf69"/></linearGradient>
-          <linearGradient id="hill-front" x1="750" y1="420" x2="750" y2="660" gradientUnits="userSpaceOnUse"><stop stop-color="#67d759"/><stop offset="1" stop-color="#1eaa5f"/></linearGradient>
-          <radialGradient id="flare"><stop stop-color="#fffde0" stop-opacity=".94"/><stop offset=".2" stop-color="#fff7af" stop-opacity=".46"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-          <filter id="cloud-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.5"/></filter>
-        </defs>
-        <path fill="url(#sky)" d="M0 0h1600v680H0z"/>
-        <circle class="sun-glow" cx="1266" cy="130" r="152" fill="url(#flare)"/>
-        <circle class="sun-disc" cx="1266" cy="130" r="43" fill="#fff8bd" opacity=".95"/>
-        <circle class="sun-outline" cx="1266" cy="130" r="62" stroke="#fff9d4" stroke-opacity=".48" stroke-width="2"/>
-        <g fill="#fff" opacity=".77" filter="url(#cloud-blur)">
-          <ellipse cx="284" cy="178" rx="112" ry="31"/><ellipse cx="251" cy="158" rx="62" ry="42"/><ellipse cx="315" cy="148" rx="70" ry="54"/><ellipse cx="374" cy="170" rx="64" ry="34"/>
-          <ellipse cx="1010" cy="238" rx="112" ry="27" opacity=".66"/><ellipse cx="982" cy="222" rx="60" ry="38" opacity=".66"/><ellipse cx="1041" cy="216" rx="59" ry="43" opacity=".66"/>
-          <ellipse cx="1430" cy="265" rx="110" ry="27" opacity=".48"/><ellipse cx="1400" cy="246" rx="62" ry="39" opacity=".48"/><ellipse cx="1461" cy="244" rx="64" ry="40" opacity=".48"/>
-        </g>
-        <path d="M0 413c156-39 243-99 396-86 140 12 188 75 323 67 141-8 216-88 371-76 164 13 269 97 510 36v326H0V413Z" fill="url(#hill-back)"/>
-        <path d="M0 480c150-31 222-93 366-93 145 0 218 88 357 91 177 4 245-112 430-97 166 14 271 80 447 56v243H0V480Z" fill="url(#hill-front)"/>
-        <path d="M0 520c177-56 294-31 442-22 134 9 232 1 344-12 135-16 251-22 390 16 143 39 273 20 424-17v195H0V520Z" fill="url(#water)"/>
-        <path d="M0 548c179-40 290-18 428-10 140 8 214-9 338-12 144-3 252 27 397 20 172-8 267-26 437-4" stroke="#d5ffff" stroke-opacity=".68" stroke-width="5" fill="none"/>
-        <path d="M180 592c95-14 172-10 256 0m357-22c84-11 160-9 236 1m280 32c67-8 129-8 196-2M42 634c92-8 169-6 235 0m740-23c55-7 106-5 158 1" stroke="#d6ffff" stroke-opacity=".48" stroke-width="3" stroke-linecap="round"/>
-        <path d="M84 434c31-37 76-51 111-50m1100 48c34-39 77-47 122-43" stroke="#eaffcf" stroke-opacity=".64" stroke-width="5" stroke-linecap="round"/>
-        <g fill="#fff" opacity=".58"><circle cx="162" cy="306" r="3"/><circle cx="192" cy="328" r="2"/><circle cx="809" cy="155" r="3"/><circle cx="850" cy="177" r="2"/><circle cx="1367" cy="360" r="3"/><circle cx="1393" cy="381" r="2"/></g>
-      </svg>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="sparkle" aria-hidden="true">✦</span> UNA BITÁCORA DIGITAL EN EVOLUCIÓN</p>
-        <h1 id="page-title">La desinformación no será la causa si suspendo.</h1>
-        <p class="hero-intro"><strong>Documentación RelicPocket</strong> reúne el recorrido del diseño web: ideas, referencias y cambios, guardados como pequeñas piezas de un archivo vivo. Contamos con las fechas y el proyecto original, no solo con archivos de Github.</p>
-        <div class="hero-actions">
-          <a class="gel-button" href="#avances"><span class="button-icon" aria-hidden="true">✧</span> Explorar los avances <span class="button-arrow" aria-hidden="true">↘</span></a>
-          <a class="soft-link" href="#funciones">Conocer las funciones principales <span aria-hidden="true">→</span></a>
+<app-aero-shell activeSection="inicio" motto="una bitácora viva · estética frutiger aero 2006">
+  <!-- GRID PRINCIPAL DE 3 COLUMNAS ESTILO AEROLOG. -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- ===================================================
+         COLUMNA IZQUIERDA (ABOUT ME, STACK, ARCHIVO, BUSCAR)
+         =================================================== -->
+    <aside class="lg:col-span-3 space-y-4 order-2 lg:order-1" aria-label="Panel lateral izquierdo">
+      <!-- VENTANA 1: ABOUT ME -->
+      <section class="aero-winbox" aria-labelledby="about-win-title">
+        <div class="aero-winbar-blue">
+          <span id="about-win-title">ABOUT ME</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn">_</span>
+            <span class="aero-winbtn">□</span>
+            <span class="aero-winbtn">×</span>
+          </span>
         </div>
-        <p class="hero-footnote"><span class="tiny-check" aria-hidden="true">✓</span> Porque la documentación si es importante.</p>
-      </div>
 
-      <div class="hero-widgets">
-        <section class="glass-widget clock-widget" aria-labelledby="clock-title">
-          <div class="clock-face" aria-hidden="true"><span class="clock-marker m12"></span><span class="clock-marker m3"></span><span class="clock-marker m6"></span><span class="clock-marker m9"></span><span class="clock-hand hour-hand" [style.transform]="hourHandTransform()"></span><span class="clock-hand minute-hand" [style.transform]="minuteHandTransform()"></span><span class="clock-pin"></span></div>
-          <div class="clock-copy"><p class="widget-label">HORA LOCAL</p><h2 id="clock-title">{{ timeString() }}</h2><p>No importa la hora, importa el momento.</p><span class="clock-date">{{ dateString() }}</span></div>
-          <span class="weather-spark" aria-hidden="true">☼</span>
-        </section>
-      </div>
+        <div class="p-4 text-center space-y-3">
+          <!-- Marco grande para logotipo DocsBGC -->
+          <div class="mx-auto w-full max-w-[210px] h-32 rounded-md border border-[#8cc4e2] bg-gradient-to-b from-[#ffffff] via-[#eef9ff] to-[#d4f0fd] p-2.5 flex items-center justify-center shadow-inner">
+            <img
+              ngSrc="/documentos/imagenes/DocsBGC.png"
+              width="1280"
+              height="909"
+              alt="Logotipo DocsBGC de Belén Gutiérrez"
+              class="w-full h-full object-contain drop-shadow-sm"
+            />
+          </div>
 
-      <div class="bubble-field" role="group" aria-label="Burbujas interactivas de jabón">
-        @for (bubble of bubbles(); track bubble.id) {
-          <button class="bubble-particle" type="button" [class.popped]="bubble.popped" [style.left.%]="bubble.left" [style.bottom.%]="bubble.bottom" [style.--bubble-size]="bubble.size + 'px'" [style.--bubble-duration]="bubble.duration + 's'" [style.--bubble-delay]="bubble.delay + 's'" (click)="popBubble(bubble.id)" [attr.aria-label]="bubble.popped ? 'Burbuja explotada' : 'Hacer explotar burbuja de jabón'"></button>
-        }
-      </div>
-    </section>
+          <div class="rounded border border-[#a5d86e] bg-[#f3fde4] px-2.5 py-2 text-[12px] font-bold text-[#275e0a]">
+            ✦ «La desinformación no será la causa si suspendo.»
+          </div>
 
-    <section class="intro-strip glass-panel" aria-label="Presentación del archivo">
-      <span class="intro-symbol" aria-hidden="true">◈</span>
-      <p>La estética <strong>Frutiger Aero</strong> es algo que me pareció una buena idea para usar como base de diseño. A decir verdad, me encantó la idea de combinar elementos naturales con una estética moderna y minimalista, no quiero que me complique tanto la vida.</p>
-      <span class="intro-sparkle" aria-hidden="true">✧</span>
-    </section>
+          <p class="text-[13px] text-sky-950/90 leading-relaxed m-0">
+            <strong>Belén Gutiérrez</strong> · Bitácora viva de diseño web para <strong>RelicPocket</strong> (base GochichiPI). Fechas reales, capturas y archivos originales.
+          </p>
 
-    <section id="pilares" class="pillars-section" aria-labelledby="pillars-title">
-      <div class="section-heading">
-        <div><p class="eyebrow section-eyebrow">TRES IDEAS, UN MISMO HORIZONTE</p><h2 id="pillars-title">El espíritu Frutiger Aero</h2></div>
-        <p class="section-aside">Un juego contra la lógica del mundo actual.</p>
-      </div>
-      <div class="pillar-grid">
-        <article class="pillar-card nature-card">
-          <div class="pillar-art nature-art" aria-hidden="true"><span class="art-sun-small"></span><span class="art-hill hill-a"></span><span class="art-hill hill-b"></span><span class="art-waterline"></span><span class="art-glint">✦</span></div>
-          <div class="pillar-content"><span class="card-index">PILAR 01 <span>•</span> LA DIGITALIZACIÓN</span><h3>Inteligencia Artificial</h3><p>El uso de la inteligencia artificial era algo que estaba permitido, no solo lo he usado en <strong>Relic Pocket</strong>, sino que aquí también y creo que es algo que se nota. Principalmente, he usado <i>ArenaAI</i>.</p></div>
-        </article>
-        <article class="pillar-card glass-card">
-          <div class="pillar-art glass-art" aria-hidden="true"><span class="glass-orb orb-large"></span><span class="glass-orb orb-small"></span><span class="glass-drop">✧</span><span class="glass-highlight"></span></div>
-          <div class="pillar-content"><span class="card-index">PILAR 02 <span>•</span> TAMAGOTCHI</span><h3>Mi Inspiración</h3><p>De niña siempre fui una chica de Tamagotchi, incluso a día de hoy lo tengo en un armario, el pobre esta muerto, pero aún así me recuerda a mi infancia, con que, ¿por qué no?</p></div>
-        </article>
-        <article class="pillar-card optimism-card">
-          <div class="pillar-art optimism-art" aria-hidden="true"><span class="optimism-sun"></span><span class="optimism-ray ray-one"></span><span class="optimism-ray ray-two"></span><span class="optimism-cloud"></span><span class="optimism-spark">✦</span></div>
-          <div class="pillar-content"><span class="card-index">PILAR 03 <span>•</span> RELIC POCKET</span><h3>Mi Mundo Digital</h3><p>Si bien a lo mejor es una idea que a futuro es muy loca, a mi es una idea que me encanta, no solo porque puedo jugar y disfrutar de esas cosas, sino porque puedo crear cosas que una IA no me va a hacer.</p></div>
-        </article>
-      </div>
-    </section>
+          <!-- 4 mini botones glossy -->
+          <div class="flex items-center justify-center gap-2" aria-hidden="true">
+            <span class="mini-square-badge">🫧</span>
+            <span class="mini-square-badge">🌿</span>
+            <span class="mini-square-badge">💧</span>
+            <span class="mini-square-badge">✦</span>
+          </div>
 
-    <section id="avances" class="archive-section glass-panel" aria-labelledby="archive-title">
-      <div class="archive-heading">
-        <div><p class="eyebrow section-eyebrow">VERSIONES REGISTRADAS</p><h2 id="archive-title">Bitácora de avances</h2></div>
-        <span class="entry-count"><span class="count-dot" aria-hidden="true"></span> 02 documentos</span>
-      </div>
-      <p class="archive-intro">Cada entrada conserva el contexto de una versión y enlaza su material de referencia. La V2 registra el cambio de nombre y los avances técnicos posteriores a la primera propuesta de Gochichi.</p>
+          <hr class="aero-dashed-hr" />
 
-      <article class="entry-card latest-entry" aria-labelledby="entry-relicpocket-title">
-        <div class="entry-topline">
-          <span class="entry-number" aria-hidden="true">02</span>
-          <div class="entry-date"><span class="entry-type">MEMORIA TÉCNICA · VERSIÓN 2</span><time datetime="2026-12-10">Jueves, 10 de diciembre de 2026</time></div>
-          <span class="entry-badge"><span aria-hidden="true">✦</span> Avance posterior</span>
-        </div>
-        <div class="entry-body">
-          <div class="entry-copy">
-            <h3 id="entry-relicpocket-title">RelicPocket - V2</h3>
-            <p>El siguiente paso tras <strong>Gochichi - V1</strong>: cambio de nombre e identidad, nueva consola Tamagotchi animada y avances en accesibilidad, landing y conexión con datos.</p>
-            <div class="entry-actions">
-              <a class="pdf-link" routerLink="/bitacora/relicpocket-v2">Leer la documentación completa <span aria-hidden="true">↗</span></a>
-              <a class="pdf-secondary" href="/documentos/RelicPocket-V2.pdf" target="_blank" rel="noopener">Consultar PDF original <span aria-hidden="true">↗</span></a>
+          <div class="grid grid-cols-2 gap-2 text-[12px]">
+            <div class="border-r border-dashed border-sky-200 pr-2">
+              <span class="block text-sky-700 text-[10.5px] uppercase font-bold">Entradas</span>
+              <strong class="text-sky-950 font-extrabold text-base">04</strong>
+            </div>
+            <div>
+              <span class="block text-sky-700 text-[10.5px] uppercase font-bold">Módulos MVP</span>
+              <strong class="text-emerald-700 font-extrabold text-base">5 / 6</strong>
             </div>
           </div>
-          <div class="entry-highlights" aria-label="Resumen de la versión 2">
-            <div><span class="highlight-icon gold" aria-hidden="true">◈</span><p><strong>Nuevo nombre e identidad</strong><span>RelicPocket y logotipo oficial para la consola retro.</span></p></div>
-            <div><span class="highlight-icon blue" aria-hidden="true">◐</span><p><strong>Accesibilidad visual</strong><span>Modo claro/oscuro y cuatro perfiles de visión con contraste revisado.</span></p></div>
-            <div><span class="highlight-icon green" aria-hidden="true">⌁</span><p><strong>Avance técnico</strong><span>Consola interactiva y primer endpoint de landing conectado a MySQL.</span></p></div>
-          </div>
         </div>
-        <div class="entry-footer"><span>RELICPOCKET <i>·</i> GOCHICHIPI</span><span>CONTINUACIÓN DE GOCHICHI - V1</span></div>
-      </article>
+      </section>
 
-      <article class="entry-card" aria-labelledby="entry-gochichi-title">
-        <div class="entry-topline">
-          <span class="entry-number" aria-hidden="true">01</span>
-          <div class="entry-date"><span class="entry-type">MOCK-UP UI/UX · VERSIÓN 1</span><time datetime="2026-12-03">Jueves, 3 de diciembre de 2026</time></div>
-          <span class="entry-badge"><span aria-hidden="true">✦</span> Primera entrada</span>
+      <!-- VENTANA 2: CLIQUES & STACK -->
+      <section class="aero-winbox" aria-labelledby="stack-win-title">
+        <div class="aero-winbar-green">
+          <span id="stack-win-title">CLIQUES &amp; STACK</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn aero-winbtn-green">_</span>
+            <span class="aero-winbtn aero-winbtn-green">□</span>
+            <span class="aero-winbtn aero-winbtn-green">×</span>
+          </span>
         </div>
-        <div class="entry-body">
-          <div class="entry-copy">
-            <h3 id="entry-gochichi-title">Gochichi - V1</h3>
-            <p>Primera memoria de proyecto y mock-up de <strong>Gochichi (TamaPals)</strong>: un juego web de mascotas virtuales donde cuidar, visitar y ayudar a las mascotas de tus amistades forma parte de la experiencia.</p>
-            <div class="entry-actions">
-              <a class="pdf-link" routerLink="/bitacora/gochichi-v1">Leer la documentación completa <span aria-hidden="true">↗</span></a>
-              <a class="pdf-secondary" href="/documentos/Gochichi-V1.pdf" target="_blank" rel="noopener">Consultar PDF original <span aria-hidden="true">↗</span></a>
+
+        <div class="p-3 divide-y divide-dashed divide-sky-200 text-[12.5px]">
+          <div class="py-2 flex items-center gap-2.5">
+            <span class="stack-dot bg-sky-500" aria-hidden="true"></span>
+            <div>
+              <strong class="block text-sky-950">Angular 22 · Docs</strong>
+              <span class="text-[11.5px] text-sky-800/80">Portal de bitácora viva</span>
             </div>
           </div>
-          <div class="entry-highlights" aria-label="Resumen de la versión">
-            <div><span class="highlight-icon green" aria-hidden="true">▦</span><p><strong>14 pantallas</strong><span>Del splash y registro a mascotas, amistades, visitas y eventos.</span></p></div>
-            <div><span class="highlight-icon blue" aria-hidden="true">✿</span><p><strong>Estilo LCD retro</strong><span>Pixel art y una paleta de cuatro tonos verdes inspirada en los Tamagotchi.</span></p></div>
-            <div><span class="highlight-icon gold" aria-hidden="true">◎</span><p><strong>Cuidado compartido</strong><span>Visitas entre amistades y eventos con objetivos cooperativos.</span></p></div>
+          <div class="py-2 flex items-center gap-2.5">
+            <span class="stack-dot bg-emerald-500" aria-hidden="true"></span>
+            <div>
+              <strong class="block text-sky-950">React + Vite + TS</strong>
+              <span class="text-[11.5px] text-sky-800/80">Juego GochichiPI</span>
+            </div>
+          </div>
+          <div class="py-2 flex items-center gap-2.5">
+            <span class="stack-dot bg-amber-500" aria-hidden="true"></span>
+            <div>
+              <strong class="block text-sky-950">Express + MySQL</strong>
+              <span class="text-[11.5px] text-sky-800/80">Landing y futura auth</span>
+            </div>
+          </div>
+          <div class="py-2 flex items-center gap-2.5">
+            <span class="stack-dot bg-cyan-500" aria-hidden="true"></span>
+            <div>
+              <strong class="block text-sky-950">Canvas 16-bit + SVG</strong>
+              <span class="text-[11.5px] text-sky-800/80">Daltonismo en vivo</span>
+            </div>
           </div>
         </div>
-        <div class="entry-footer"><span>GOCHICHI <i>·</i> TAMAPALS</span><span>DOCUMENTACIÓN + PROTOTIPO VISUAL</span></div>
-      </article>
-      <a class="archive-link" href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a>
-    </section>
+      </section>
 
-    <section id="sobre" class="about-note" aria-label="Acerca de la documentación"><span class="about-leaf" aria-hidden="true">❋</span><p><strong>Una documentación viva.</strong> La estructura está lista para recibir nuevas referencias, capturas y decisiones de diseño. Cada siguiente entrega podrá convertirse en una nueva entrada.</p></section>
+      <!-- VENTANA 3: CATEGORÍAS / ACCESOS -->
+      <section class="aero-winbox" aria-labelledby="cat-win-title">
+        <div class="aero-winbar-blue">
+          <span id="cat-win-title">CATEGORIES</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn">_</span>
+            <span class="aero-winbtn">□</span>
+            <span class="aero-winbtn">×</span>
+          </span>
+        </div>
+        <div class="p-3 space-y-1">
+          <button
+            type="button"
+            (click)="setVersionFilter('all')"
+            class="cat-row"
+            [class.cat-active]="versionFilter() === 'all'"
+          >
+            <span>Ver todas las versiones</span>
+            <span>(4)</span>
+          </button>
+          <button
+            type="button"
+            (click)="setVersionFilter('v4')"
+            class="cat-row"
+            [class.cat-active]="versionFilter() === 'v4'"
+          >
+            <span>V4 · MySQL &amp; Minijuegos</span>
+            <span>(15 dic)</span>
+          </button>
+          <button
+            type="button"
+            (click)="setVersionFilter('v3')"
+            class="cat-row"
+            [class.cat-active]="versionFilter() === 'v3'"
+          >
+            <span>V3 · Bosque &amp; Libro</span>
+            <span>(14 dic)</span>
+          </button>
+          <button
+            type="button"
+            (click)="setVersionFilter('v2')"
+            class="cat-row"
+            [class.cat-active]="versionFilter() === 'v2'"
+          >
+            <span>V2 · RelicPocket</span>
+            <span>(10 dic)</span>
+          </button>
+          <button
+            type="button"
+            (click)="setVersionFilter('v1')"
+            class="cat-row"
+            [class.cat-active]="versionFilter() === 'v1'"
+          >
+            <span>V1 · Gochichi</span>
+            <span>(03 dic)</span>
+          </button>
+        </div>
+      </section>
 
-    <footer class="site-footer"><span>RelicPocket <span aria-hidden="true">·</span> Documentación de diseño</span><span class="footer-motto">Hecho con un poco de cielo y mucho optimismo <span aria-hidden="true">✦</span></span><a href="#inicio">Volver arriba ↑</a></footer>
-  </main>
-</div>
+      <!-- VENTANA 4: SEARCH BOX -->
+      <section class="aero-winbox" aria-labelledby="search-win-title">
+        <div class="aero-winbar-blue">
+          <span id="search-win-title">SEARCH BOX</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn">_</span>
+            <span class="aero-winbtn">□</span>
+            <span class="aero-winbtn">×</span>
+          </span>
+        </div>
+        <div class="p-3 flex items-center gap-2">
+          <label for="archive-search" class="sr-only">Buscar en la bitácora</label>
+          <input
+            id="archive-search"
+            type="search"
+            [value]="searchTerm()"
+            (input)="updateSearch($any($event.target).value)"
+            placeholder="Brotito, libro, mysql..."
+            class="w-full px-2.5 py-1.5 text-[12.5px] rounded border border-[#8cc4e2] bg-[#f8fdff] text-sky-950 focus:outline-none focus:border-sky-600"
+          />
+          <button
+            type="button"
+            (click)="updateSearch('')"
+            class="aero-gloss-btn !py-1.5 !px-3 !text-[12px] flex-shrink-0"
+            title="Limpiar filtro"
+          >
+            OK
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ===================================================
+         COLUMNA CENTRAL (HERO BANNER, NOTA, BITÁCORA, PILARES)
+         =================================================== -->
+    <div class="lg:col-span-6 space-y-4 order-1 lg:order-2">
+      <!-- VENTANA CENTRAL 1: HERO BANNER TIPO NAVEGADOR AERO -->
+      <section class="aero-winbox" aria-labelledby="page-title">
+        <div class="bg-gradient-to-b from-[#f3fbff] to-[#d9f1fd] px-3 py-2 border-b border-[#88c2e2] flex items-center justify-between gap-2 text-[12px]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-3 h-3 rounded-full bg-sky-500 border border-white flex-shrink-0" aria-hidden="true"></span>
+            <span class="truncate font-semibold text-sky-900">
+              Bienvenido a la documentación viva de RelicPocket ~
+            </span>
+          </div>
+          <span class="aero-badge-lime flex-shrink-0">2006 AERO</span>
+        </div>
+
+        <!-- Imagen Frutiger Aero + placa translúcida -->
+        <div class="relative h-[290px] sm:h-[330px] overflow-hidden border-b border-[#88c2e2]">
+          <img
+            ngSrc="/documentos/imagenes/aero-hero-bg.jpg"
+            width="1344"
+            height="756"
+            priority
+            alt="Paisaje Frutiger Aero con cielo azul, torres ecológicas de cristal, colinas verdes, agua cristalina y burbujas"
+            class="w-full h-full object-cover"
+          />
+          <div class="hero-scrim" aria-hidden="true"></div>
+
+          <!-- Burbujas interactivas sobre el banner -->
+          <div class="absolute inset-0 z-10 pointer-events-none" role="group" aria-label="Burbujas interactivas">
+            @for (bubble of heroBubbles(); track bubble.id) {
+              <button
+                type="button"
+                class="hero-bubble"
+                [class.popped]="bubble.popped"
+                [style.left.%]="bubble.left"
+                [style.bottom.%]="bubble.bottom"
+                [style.width.px]="bubble.size"
+                [style.height.px]="bubble.size"
+                [style.animationDuration]="bubble.duration + 's'"
+                [style.animationDelay]="bubble.delay + 's'"
+                (click)="popHeroBubble(bubble.id)"
+                [attr.aria-label]="bubble.popped ? 'Burbuja explotada' : 'Explotar burbuja'"
+              ></button>
+            }
+          </div>
+
+          <!-- Placa de cristal izquierda -->
+          <div class="relative z-20 h-full p-5 sm:p-6 flex flex-col justify-between">
+            <div class="max-w-[440px] rounded-md border border-white/85 bg-white/78 backdrop-blur-md p-4 shadow-md space-y-2">
+              <div class="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase text-sky-800">
+                <span>✦ UNA BITÁCORA DIGITAL EN EVOLUCIÓN</span>
+              </div>
+              <h1 id="page-title" class="aero-font-display text-xl sm:text-2xl font-extrabold text-[#0b3e66] leading-tight m-0">
+                La desinformación no será la causa si suspendo.
+              </h1>
+              <p class="text-[13px] text-sky-950/90 leading-snug m-0">
+                <strong>Documentación RelicPocket</strong> conserva fechas, capturas y el proyecto original (GochichiPI), no solo archivos de GitHub.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a routerLink="/bitacora/relicpocket-v4" class="aero-gloss-btn-primary">
+                <span>Ver último avance (V4)</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="#avances" class="aero-gloss-btn">
+                <span>Explorar bitácora</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#f4fbff] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-900">
+          <span>✓ Porque la documentación sí es importante.</span>
+          <span class="font-bold text-sky-800">✦ 04 versiones registradas · Archivo vivo</span>
+        </div>
+      </section>
+
+      <!-- VENTANA CENTRAL 2: + UNA NOTA SOBRE EL DISEÑO -->
+      <section class="aero-winbox" aria-label="Nota sobre la estética Frutiger Aero">
+        <div class="px-4 py-3 flex items-start gap-3 text-[13px] text-sky-950/90 leading-relaxed">
+          <span class="text-sky-500 text-lg flex-shrink-0" aria-hidden="true">💧</span>
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 mb-0.5">
+              + UNA NOTA SOBRE EL DISEÑO
+            </div>
+            <p class="m-0">
+              La estética <strong>Frutiger Aero</strong> es algo que me pareció una buena idea para usar como base de diseño: combinar elementos naturales, agua y ventanas cristalinas de los 2000 con una interfaz clara y original.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VENTANA CENTRAL 3: BITÁCORA DE AVANCES (MAIN POSTS) -->
+      <section id="avances" class="aero-winbox" aria-labelledby="archive-title">
+        <div class="aero-winbar-blue">
+          <span id="archive-title">MAIN POSTS · BITÁCORA DE AVANCES</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn">_</span>
+            <span class="aero-winbtn">□</span>
+            <span class="aero-winbtn">×</span>
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-sky-900/90">
+            <span>Entradas cronológicas desde la propuesta inicial hasta MySQL y los minijuegos en el claro.</span>
+            <span class="aero-badge-lime">04 documentos</span>
+          </div>
+
+          <!-- ENTRADA 04: RELICPOCKET - V4 -->
+          @if (showV4()) {
+            <article class="post-entry" aria-labelledby="entry-v4-title">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="entry-num-pill">04</span>
+                  <div>
+                    <span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-sky-700">
+                      MEMORIA TÉCNICA · VERSIÓN 4
+                    </span>
+                    <time datetime="2026-12-15" class="text-[13px] font-bold text-sky-950">
+                      Martes, 15 de diciembre de 2026
+                    </time>
+                  </div>
+                </div>
+                <span class="aero-badge-lime">✦ Último avance</span>
+              </div>
+
+              <h2 id="entry-v4-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
+                RelicPocket - V4 · MySQL, 17 Sprites PNG &amp; Minijuegos
+              </h2>
+              <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
+                Backend funcional conectado a <strong>MySQL</strong> (<code>localhost:3307</code>), autenticación JWT con <code>bcryptjs</code>, compras SQL transaccionales, <strong>17 sprites PNG transparentes</strong> en <code>/libro</code> y los tres primeros <strong>minijuegos interactivos</strong> integrados en el claro de <code>/mascota</code>.
+              </p>
+
+              <ul class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[12px] text-sky-900">
+                <li class="p-2.5 rounded bg-[#f4fbff] border border-[#cde8f7]">
+                  <strong class="block text-sky-950">🗄 Express + MySQL</strong>
+                  JWT, bloqueo 409 y transacciones SQL atómicas.
+                </li>
+                <li class="p-2.5 rounded bg-[#f4fbff] border border-[#cde8f7]">
+                  <strong class="block text-sky-950">🍎 17 Sprites PNG</strong>
+                  9 alimentos, 6 decoraciones y 2 recuerdos sin emojis.
+                </li>
+                <li class="p-2.5 rounded bg-[#f4fbff] border border-[#cde8f7]">
+                  <strong class="block text-sky-950">🎮 3 Minijuegos</strong>
+                  Salto Rítmico, Recolección con Momo y Simon Retro.
+                </li>
+              </ul>
+
+              <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <a routerLink="/bitacora/relicpocket-v4" class="aero-gloss-btn-primary">
+                  <span>Abrir cuaderno V4</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a href="/documentos/RelicPocket-V4.pdf" target="_blank" rel="noopener" class="aero-gloss-btn">
+                  <span>Consultar PDF original</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          }
+
+          @if (showV4() && (showV3() || showV2() || showV1())) {
+            <hr class="aero-dashed-hr" />
+          }
+
+          <!-- ENTRADA 03: RELICPOCKET - V3 -->
+          @if (showV3()) {
+            <article class="post-entry" aria-labelledby="entry-v3-title">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="entry-num-pill">03</span>
+                  <div>
+                    <span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-sky-700">
+                      INFORME DE AVANCES · VERSIÓN 3
+                    </span>
+                    <time datetime="2026-12-14" class="text-[13px] font-bold text-sky-950">
+                      Lunes, 14 de diciembre de 2026
+                    </time>
+                  </div>
+                </div>
+                <span class="aero-badge-sky">✦ Hábitat y Libro</span>
+              </div>
+
+              <h2 id="entry-v3-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
+                RelicPocket - V3 · Claro del Bosque &amp; Libro de Bolsillo
+              </h2>
+              <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
+                Flujo inicial completo operativo en frontend: selección obligatoria con vínculo bloqueado (<code>/seleccion-huevo</code>), tutorial y transición cinemática, hábitat en Canvas 16-bit (<code>/mascota</code>) con 3 especies (<strong>Brotito</strong>, <strong>Orejitas</strong>, <strong>Cometín</strong>) y el nuevo <strong>Libro de Bolsillo</strong> (<code>/libro</code>).
+              </p>
+
+              <ul class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[12px] text-sky-900">
+                <li class="p-2.5 rounded bg-[#f4fbff] border border-[#cde8f7]">
+                  <strong class="block text-sky-950">🌿 Hábitat /mascota</strong>
+                  Día/Noche, 5 cuidados y setas con +5 créditos.
+                </li>
+                <li class="p-2.5 rounded bg-[#f4fbff] border border-[#cde8f7]">
+                  <strong class="block text-sky-950">📖 Libro (/libro)</strong>
+                  Tienda, Inventario, Amigos y Manta de Picnic.
+                </li>
+                <li class="p-2.5 rounded bg-[#f4fbff] border border-[#cde8f7]">
+                  <strong class="block text-sky-950">✓ Pruebas 1440×900</strong>
+                  Filtros SVG en Canvas y 0 errores de consola.
+                </li>
+              </ul>
+
+              <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <a routerLink="/bitacora/relicpocket-v3" class="aero-gloss-btn-primary">
+                  <span>Abrir cuaderno V3</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a href="/documentos/RelicPocket-V3.pdf" target="_blank" rel="noopener" class="aero-gloss-btn">
+                  <span>Consultar PDF original</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          }
+
+          @if (showV3() && (showV2() || showV1())) {
+            <hr class="aero-dashed-hr" />
+          }
+
+          <!-- ENTRADA 02: RELICPOCKET - V2 -->
+          @if (showV2()) {
+            <article class="post-entry" aria-labelledby="entry-v2-title">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="entry-num-pill">02</span>
+                  <div>
+                    <span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-sky-700">
+                      MEMORIA TÉCNICA · VERSIÓN 2
+                    </span>
+                    <time datetime="2026-12-10" class="text-[13px] font-bold text-sky-950">
+                      Jueves, 10 de diciembre de 2026
+                    </time>
+                  </div>
+                </div>
+                <span class="aero-badge-sky">✦ Avance posterior</span>
+              </div>
+
+              <h2 id="entry-v2-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
+                RelicPocket - V2 · Rebranding &amp; Consola Tamagotchi
+              </h2>
+              <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
+                Evolución desde <strong>Gochichi - V1</strong>: nuevo logotipo <code>LogoJPN.png</code>, consola interactiva con sonido chiptune 8-bit, accesibilidad visual en 8 combinaciones y primer endpoint <code>/api/landing</code> conectado a MySQL.
+              </p>
+
+              <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <a routerLink="/bitacora/relicpocket-v2" class="aero-gloss-btn-primary">
+                  <span>Abrir cuaderno V2</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a href="/documentos/RelicPocket-V2.pdf" target="_blank" rel="noopener" class="aero-gloss-btn">
+                  <span>Consultar PDF original</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          }
+
+          @if (showV2() && showV1()) {
+            <hr class="aero-dashed-hr" />
+          }
+
+          <!-- ENTRADA 01: GOCHICHI - V1 -->
+          @if (showV1()) {
+            <article class="post-entry" aria-labelledby="entry-v1-title">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="entry-num-pill">01</span>
+                  <div>
+                    <span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-sky-700">
+                      MOCK-UP UI/UX · VERSIÓN 1
+                    </span>
+                    <time datetime="2026-12-03" class="text-[13px] font-bold text-sky-950">
+                      Jueves, 3 de diciembre de 2026
+                    </time>
+                  </div>
+                </div>
+                <span class="aero-badge-sky">✦ Primera entrada</span>
+              </div>
+
+              <h2 id="entry-v1-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
+                Gochichi - V1 · TamaPals &amp; 14 Pantallas LCD
+              </h2>
+              <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
+                Propuesta fundacional de juego web multijugador de mascotas virtuales con paleta LCD retro de 4 tonos verdes, 14 pantallas diseñadas y cuidado compartido entre amistades.
+              </p>
+
+              <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <a routerLink="/bitacora/gochichi-v1" class="aero-gloss-btn-primary">
+                  <span>Abrir cuaderno V1</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a href="/documentos/Gochichi-V1.pdf" target="_blank" rel="noopener" class="aero-gloss-btn">
+                  <span>Consultar PDF original</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          }
+
+          @if (!showV4() && !showV3() && !showV2() && !showV1()) {
+            <div class="p-4 text-center text-sm text-sky-900 bg-[#f4fbff] rounded border border-dashed border-sky-300">
+              No hay entradas que coincidan con «{{ searchTerm() }}».
+              <button type="button" (click)="updateSearch(''); setVersionFilter('all')" class="underline font-bold ml-1 cursor-pointer bg-transparent border-0 text-sky-700">
+                Mostrar todas
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- VENTANA CENTRAL 4: EL ESPÍRITU FRUTIGER AERO (3 PILARES) -->
+      <section id="pilares" class="aero-winbox" aria-labelledby="pillars-title">
+        <div class="aero-winbar-green">
+          <span id="pillars-title">EL ESPÍRITU FRUTIGER AERO · 3 PILARES</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn aero-winbtn-green">_</span>
+            <span class="aero-winbtn aero-winbtn-green">□</span>
+            <span class="aero-winbtn aero-winbtn-green">×</span>
+          </span>
+        </div>
+
+        <div class="p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px]">
+          <article class="rounded border border-[#bfe0f2] bg-[#f7fcff] p-3 space-y-1">
+            <span class="text-[10.5px] font-extrabold text-sky-700 uppercase">01 · DIGITALIZACIÓN</span>
+            <h3 class="font-extrabold text-sky-950 text-sm m-0">Inteligencia Artificial</h3>
+            <p class="text-sky-900/85 leading-snug m-0">
+              Uso transparente de IA (<i>ArenaAI</i>) como herramienta de apoyo y exploración creativa en el desarrollo.
+            </p>
+          </article>
+          <article class="rounded border border-[#bfe0f2] bg-[#f7fcff] p-3 space-y-1">
+            <span class="text-[10.5px] font-extrabold text-sky-700 uppercase">02 · TAMAGOTCHI</span>
+            <h3 class="font-extrabold text-sky-950 text-sm m-0">Mi Inspiración</h3>
+            <p class="text-sky-900/85 leading-snug m-0">
+              Traer a la web la nostalgia del Tamagotchi de infancia con una mascota viva que responde al cuidado.
+            </p>
+          </article>
+          <article class="rounded border border-[#bfe0f2] bg-[#f7fcff] p-3 space-y-1">
+            <span class="text-[10.5px] font-extrabold text-sky-700 uppercase">03 · RELIC POCKET</span>
+            <h3 class="font-extrabold text-sky-950 text-sm m-0">Mi Mundo Digital</h3>
+            <p class="text-sky-900/85 leading-snug m-0">
+              Un universo propio para jugar, documentar decisiones reales y construir algo único.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================
+         COLUMNA DERECHA (MUSIC PLAYER, CONSOLA & RELOJ, DEAR VISITOR)
+         =================================================== -->
+    <aside class="lg:col-span-3 space-y-4 order-3" aria-label="Panel lateral derecho">
+      <!-- VENTANA 1: NOW PLAYING · MUSIC PLAYER -->
+      <section class="aero-winbox" aria-labelledby="music-win-title">
+        <div class="aero-winbar-blue">
+          <span id="music-win-title">NOW PLAYING</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn">_</span>
+            <span class="aero-winbtn">□</span>
+            <span class="aero-winbtn">×</span>
+          </span>
+        </div>
+
+        <div class="p-3 space-y-2.5">
+          <div class="player-screen">
+            <div class="player-disc" [class.disc-spinning]="audio.isPlaying()" aria-hidden="true">
+              <span class="disc-hole"></span>
+            </div>
+            <div class="text-[12px] font-bold text-cyan-100 mt-2 truncate">
+              Crystal Horizon (Aero).wav
+            </div>
+            <div class="text-[10.5px] text-sky-200/90">
+              {{ audio.isPlaying() ? 'Reproduciendo en vivo' : 'En pausa · Web Audio' }}
+            </div>
+
+            <div class="eq-bars" [class.eq-active]="audio.isPlaying()" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-2">
+            <button type="button" (click)="audio.playBubblePop(500, 720)" class="aero-gloss-btn !px-2.5 !py-1.5 !text-[11px]" aria-label="Sonido de burbuja">
+              ⏮
+            </button>
+            <button
+              type="button"
+              (click)="audio.toggleAmbient()"
+              class="aero-gloss-btn-primary !px-4 !py-1.5 !text-[12px]"
+              [attr.aria-pressed]="audio.isPlaying()"
+            >
+              {{ audio.isPlaying() ? '⏸ PAUSE' : '▶ PLAY' }}
+            </button>
+            <button type="button" (click)="audio.playBubblePop(720, 460)" class="aero-gloss-btn !px-2.5 !py-1.5 !text-[11px]" aria-label="Efecto chispa">
+              ⏭
+            </button>
+          </div>
+          <p class="text-[11px] text-center text-sky-900/80 m-0">
+            {{ audio.statusMessage() }}
+          </p>
+        </div>
+      </section>
+
+      <!-- VENTANA 2: HORA LOCAL + MINI CONSOLA RELICPOCKET -->
+      <section class="aero-winbox" aria-labelledby="clock-win-title">
+        <div class="aero-winbar-blue">
+          <span id="clock-win-title">CLOCK &amp; PET</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn">_</span>
+            <span class="aero-winbtn">□</span>
+            <span class="aero-winbtn">×</span>
+          </span>
+        </div>
+
+        <div class="p-3 space-y-3">
+          <div class="rounded border border-[#8cc85a] bg-[#ebfbe0] px-3 py-2 flex items-baseline justify-between shadow-inner">
+            <span class="aero-lcd-font text-2xl font-extrabold text-[#1c7b08]">
+              {{ timeHoursMinutes() }}
+            </span>
+            <div class="text-right leading-none">
+              <span class="aero-lcd-font text-[11px] font-bold text-[#2b6b12] block">{{ timeSeconds() }}s</span>
+              <span class="text-[10.5px] font-bold text-sky-900">{{ dateString() }}</span>
+            </div>
+          </div>
+
+          <div class="rounded border-2 border-[#306230]/45 bg-[#9bbc0f] p-2.5 text-[#0f380f] text-center shadow-inner">
+            <div class="flex justify-between text-[10.5px] font-extrabold opacity-80">
+              <span>♥ {{ petHappiness() }}%</span>
+              <span>BROTI</span>
+            </div>
+            <div class="text-3xl my-1.5 transition-transform duration-200 select-none" [class.scale-125]="petPulsing()">
+              {{ petSprite() }}
+            </div>
+            <div class="text-[11.5px] font-extrabold leading-tight">
+              {{ petStatusText() }}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-1.5">
+            <button type="button" (click)="interactPet('feed')" class="aero-gloss-btn !px-2.5 !py-1 !text-[11px]" title="Alimentar">
+              💧 Comida
+            </button>
+            <button type="button" (click)="interactPet('play')" class="aero-gloss-btn !px-2.5 !py-1 !text-[11px]" title="Mimar">
+              ♥ Mimar
+            </button>
+            <button type="button" (click)="interactPet('docs')" class="aero-gloss-btn !px-2.5 !py-1 !text-[11px]" title="Libro">
+              📖 Libro
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VENTANA 3: DEAR VISITOR (con logotipo grande LogoJPN) -->
+      <section class="aero-winbox-lime" aria-labelledby="visitor-win-title">
+        <div class="aero-winbar-green">
+          <span id="visitor-win-title">DEAR VISITOR</span>
+          <span class="aero-winctrls" aria-hidden="true">
+            <span class="aero-winbtn aero-winbtn-green">_</span>
+            <span class="aero-winbtn aero-winbtn-green">□</span>
+            <span class="aero-winbtn aero-winbtn-green">×</span>
+          </span>
+        </div>
+
+        <div class="p-3.5 space-y-3 text-[12.5px] text-[#224710] leading-relaxed">
+          <div class="rounded border border-[#a8d876] bg-white/80 p-2.5 flex items-center justify-center">
+            <img
+              ngSrc="/documentos/imagenes/relicpocket-logo.png"
+              width="281"
+              height="187"
+              alt="LogoJPN RelicPocket"
+              class="h-16 w-auto object-contain"
+            />
+          </div>
+
+          <p class="m-0">
+            <strong>Una documentación viva.</strong> Cada cuaderno (V1, V2, V3 y V4) conserva el proceso completo manteniendo la estética de escritorio y consola 2000s.
+          </p>
+
+          <div class="flex items-center justify-end pt-1 border-t border-dashed border-[#a6d973]">
+            <a routerLink="/bitacora/relicpocket-v4" class="text-[12px] font-extrabold text-[#1c5e05] hover:underline">
+              Explorar informe V4 →
+            </a>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</app-aero-shell>

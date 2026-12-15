@@ -4,11 +4,8 @@ import type { EggId } from "../types/game";
 export type CanvasPetState = "idle" | "happy" | "eating" | "sleeping";
 export type CanvasParticleType = "heart" | "star" | "water";
 
-export interface ForestDecorations {
-  lantern: boolean;
-  picnic: boolean;
-  signpost: boolean;
-}
+export type { ForestDecorations } from "../types/game";
+import type { ForestDecorations } from "../types/game";
 
 export interface CanvasParticle {
   type: CanvasParticleType;
@@ -37,6 +34,7 @@ interface ForestCanvasProps {
   eggId: EggId;
   isNight: boolean;
   decorations: ForestDecorations;
+  hidePet?: boolean;
   runtimeRef: React.MutableRefObject<ForestRuntimeState>;
   onEnergyTick: () => void;
   onCanvasClick: (nx: number, ny: number) => void;
@@ -66,16 +64,17 @@ export function ForestCanvas({
   eggId,
   isNight,
   decorations,
+  hidePet = false,
   runtimeRef,
   onEnergyTick,
   onCanvasClick,
 }: ForestCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const propsRef = useRef({ eggId, isNight, decorations, onEnergyTick });
+  const propsRef = useRef({ eggId, isNight, decorations, hidePet, onEnergyTick });
 
   useEffect(() => {
-    propsRef.current = { eggId, isNight, decorations, onEnergyTick };
-  }, [eggId, isNight, decorations, onEnergyTick]);
+    propsRef.current = { eggId, isNight, decorations, hidePet, onEnergyTick };
+  }, [eggId, isNight, decorations, hidePet, onEnergyTick]);
 
   useEffect(() => {
     const canvasEl = canvasRef.current;
@@ -345,6 +344,54 @@ export function ForestCanvas({
         px(sx, sy - 8, 11, 5, "#a47148");
         px(sx + 2, sy - 6, 7, 1, "#4f2e24");
       }
+
+      if (dec.apple_basket) {
+        const ax = Math.round(W * 0.36);
+        const ay = Math.round(H * 0.71);
+        // Cesta tejida
+        px(ax, ay, 12, 6, "#8c583a");
+        px(ax + 1, ay + 1, 10, 4, "#b87a4b");
+        px(ax + 3, ay - 3, 6, 1, "#8c583a");
+        px(ax + 2, ay - 2, 1, 2, "#8c583a");
+        px(ax + 9, ay - 2, 1, 2, "#8c583a");
+        // Manzanas rojas y verdes
+        px(ax + 2, ay - 2, 3, 3, "#e63946");
+        px(ax + 5, ay - 3, 3, 3, "#52b788");
+        px(ax + 7, ay - 2, 3, 3, "#e63946");
+        // Abejita animada orbitando la cesta
+        const bx = ax + 6 + Math.round(Math.cos(t * 3.6) * 5);
+        const by = ay - 7 + Math.round(Math.sin(t * 6.2) * 2);
+        px(bx, by, 3, 2, "#ffd166");
+        px(bx + 1, by, 1, 2, "#2a1810");
+        px(bx + 1, by - 1, 2, 1, "#f1faee");
+      }
+
+      if (dec.cheese_table) {
+        const qx = Math.round(W * 0.59);
+        const qy = Math.round(H * 0.71);
+        // Tabla de madera
+        px(qx, qy + 2, 13, 3, "#a47148");
+        px(qx + 1, qy + 4, 11, 1, "#693f31");
+        // Rueda de queso dorado + cuña
+        px(qx + 2, qy - 2, 7, 5, "#f4a261");
+        px(qx + 2, qy - 3, 7, 2, "#ffd166");
+        px(qx + 4, qy - 1, 1, 1, "#d97706");
+        px(qx + 7, qy, 1, 1, "#d97706");
+        px(qx + 10, qy, 3, 3, "#ffd166");
+      }
+
+      if (dec.honey_jar) {
+        const hx = Math.round(W * 0.72);
+        const hy = Math.round(H * 0.67);
+        // Tarro de miel con tapa de tela
+        px(hx + 1, hy - 5, 5, 2, "#fff6e6");
+        px(hx + 1, hy - 3, 5, 1, "#e63946");
+        px(hx, hy - 2, 7, 6, "#f4a261");
+        px(hx + 1, hy - 1, 5, 4, "#ffd166");
+        if (Math.sin(t * 5) > 0.2) {
+          px(hx + 2, hy - 1, 1, 1, "#ffffff");
+        }
+      }
     };
 
     const drawCreature = (t: number, speciesId: EggId) => {
@@ -475,11 +522,79 @@ export function ForestCanvas({
       px(cx + 6, cy + 1, 2, 1, "#e56b6f");
 
       if (pet.activeSnack) {
-        const sx = cx + 15;
-        const sy = baseCy + 9;
-        px(sx, sy, 5, 5, "#e63946");
-        px(sx + 1, sy - 1, 3, 1, "#2a9d8f");
-        px(sx + 1, sy + 1, 1, 1, "#ffd166");
+        const sx = cx + 14;
+        const chewBob = pet.state === "eating" ? Math.round(Math.sin(t * 14) * 1) : 0;
+        const sy = baseCy + 7 + chewBob;
+        const timer = pet.stateTimer;
+
+        if (pet.activeSnack === "manzana_claro") {
+          // 3 etapas de mordisco: entera -> mordida -> corazón
+          if (timer > 1.35) {
+            px(sx, sy, 6, 6, "#e63946");
+            px(sx + 2, sy - 2, 2, 2, "#52b788");
+            px(sx + 1, sy + 1, 1, 1, "#ffb3c1");
+          } else if (timer > 0.65) {
+            px(sx, sy, 5, 6, "#e63946");
+            px(sx + 3, sy + 1, 3, 3, "#fae4c2");
+            px(sx + 2, sy - 2, 2, 2, "#52b788");
+          } else {
+            px(sx + 1, sy, 3, 1, "#e63946");
+            px(sx + 2, sy + 1, 1, 4, "#fae4c2");
+            px(sx + 1, sy + 5, 3, 1, "#e63946");
+            px(sx + 2, sy - 2, 1, 2, "#52b788");
+          }
+        } else if (pet.activeSnack === "platano_dulce") {
+          // 3 etapas: plátano entero -> pelado -> cáscara
+          if (timer > 1.35) {
+            px(sx, sy + 2, 2, 4, "#ffd166");
+            px(sx + 2, sy, 3, 4, "#ffd166");
+            px(sx + 4, sy - 1, 1, 2, "#52b788");
+          } else if (timer > 0.65) {
+            px(sx + 1, sy, 3, 4, "#fff6e6");
+            px(sx, sy + 3, 5, 3, "#ffd166");
+          } else {
+            px(sx, sy + 4, 6, 2, "#ffd166");
+            px(sx + 2, sy + 2, 2, 2, "#e09f3e");
+          }
+        } else if (pet.activeSnack === "onigiri_bosque") {
+          px(sx + 2, sy - 1, 3, 2, "#fff8f0");
+          px(sx + 1, sy + 1, 5, 2, "#fff8f0");
+          px(sx, sy + 3, 7, 3, "#fff8f0");
+          px(sx + 2, sy + 4, 3, 2, "#1d2d44");
+        } else if (pet.activeSnack === "sopa_letras") {
+          px(sx, sy + 2, 8, 4, "#c8401e");
+          px(sx + 1, sy + 1, 6, 2, "#ffd166");
+          px(sx + 2, sy + 1, 1, 1, "#e63946");
+          px(sx + 5, sy + 1, 1, 1, "#2a9d8f");
+          const steamY = sy - 2 - Math.round((t * 4) % 3);
+          px(sx + 2, steamY, 1, 2, "#ffffff");
+          px(sx + 5, steamY - 1, 1, 2, "#ffffff");
+        } else if (pet.activeSnack === "tortitas_miel") {
+          px(sx, sy + 4, 7, 2, "#d97706");
+          px(sx, sy + 2, 7, 2, "#f4a261");
+          px(sx, sy, 7, 2, "#e9c46a");
+          px(sx + 2, sy - 1, 3, 1, "#fff6cc");
+        } else if (pet.activeSnack === "burger_estrella") {
+          px(sx + 3, sy - 3, 1, 2, "#ffd166");
+          px(sx + 1, sy - 1, 5, 2, "#e09f3e");
+          px(sx, sy + 1, 7, 1, "#52b788");
+          px(sx, sy + 2, 7, 2, "#6f1d1b");
+          px(sx + 1, sy + 2, 5, 1, "#ffd166");
+          px(sx + 1, sy + 4, 5, 2, "#e09f3e");
+        } else if (pet.activeSnack === "te_hojas") {
+          px(sx + 1, sy + 1, 5, 5, "#f1faee");
+          px(sx + 2, sy + 1, 3, 2, "#52b788");
+          px(sx + 6, sy + 2, 1, 3, "#f1faee");
+          px(sx + 3, sy - 2 - Math.round((t * 3) % 2), 1, 2, "#ffffff");
+        } else if (pet.activeSnack === "pastel_musgo") {
+          px(sx, sy + 2, 7, 4, "#f4a261");
+          px(sx, sy, 7, 2, "#fff6e6");
+          px(sx + 2, sy - 1, 2, 2, "#e63946");
+        } else {
+          px(sx, sy, 5, 5, "#e63946");
+          px(sx + 1, sy - 1, 3, 1, "#2a9d8f");
+          px(sx + 1, sy + 1, 1, 1, "#ffd166");
+        }
       }
     };
 
@@ -565,8 +680,13 @@ export function ForestCanvas({
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const t = now / 1000;
-      const { eggId: currentEggId, isNight: night, decorations: dec, onEnergyTick: tickEnergy } =
-        propsRef.current;
+      const {
+        eggId: currentEggId,
+        isNight: night,
+        decorations: dec,
+        hidePet: shouldHidePet,
+        onEnergyTick: tickEnergy,
+      } = propsRef.current;
 
       const pet = runtimeRef.current.pet;
       pet.blinkTimer += dt;
@@ -599,7 +719,9 @@ export function ForestCanvas({
       bctx.clearRect(0, 0, pixelW, pixelH);
       drawForestBackground(t, night);
       drawDecorations(t, night, dec);
-      drawCreature(t, currentEggId);
+      if (!shouldHidePet) {
+        drawCreature(t, currentEggId);
+      }
       updateAndDrawLife(dt, t, night);
 
       ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);

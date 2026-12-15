@@ -20,6 +20,7 @@ import {
   type StarterEggSelection,
   type VisionProfile,
 } from "../types/game";
+import { getAuthToken, selectStarterPetOnServer } from "../services/api";
 import { hasSeenFirstRunTutorial, readStarterSelection, saveStarterSelection } from "../utils/gameStorage";
 import { playRetroBeep } from "../utils/retroSound";
 
@@ -97,7 +98,7 @@ export function EggSelectionPage() {
   };
 
   // Guarda una elección tipada por primera vez; impide sobrescribir si ya existe mascota activa.
-  const handleConfirm = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleConfirm = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isPetLocked && savedSelection) {
@@ -120,6 +121,23 @@ export function EggSelectionPage() {
       eggType: selectedEgg.eggType,
       petName: trimmedName,
     };
+
+    if (getAuthToken()) {
+      try {
+        await selectStarterPetOnServer({
+          eggId: selection.eggId,
+          petName: selection.petName,
+        });
+      } catch (error) {
+        playRetroBeep("locked", soundEnabled);
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "No se pudo guardar la mascota en el servidor.",
+        );
+        return;
+      }
+    }
 
     playRetroBeep("wake", soundEnabled);
     if (!saveStarterSelection(selection)) {

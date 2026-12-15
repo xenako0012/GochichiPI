@@ -15,8 +15,13 @@ import {
 } from "lucide-react";
 // Componente reutilizable que muestra la consola LCD y el servicio que obtiene datos del servidor.
 import { RetroConsole } from "../components/RetroConsole";
+import { loginAccount, registerAccount, saveAuthSession } from "../services/api";
 import { fetchLandingData, type LandingDataResponse } from "../services/landingService";
 import type { EggId, EggType, VisionProfile } from "../types/game";
+import {
+  FIRST_RUN_TUTORIAL_STORAGE_KEY,
+  STARTER_SELECTION_STORAGE_KEY,
+} from "../utils/gameStorage";
 
 // Modo del formulario que determina la ruta posterior al envío.
 type AuthMode = "login" | "signup";
@@ -88,6 +93,8 @@ export function LandingPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authSubmitting, setAuthSubmitting] = useState<boolean>(false);
 
   // Datos remotos para eventos y mascota mostrada; incluyen estados de carga y conexión.
   const [data, setData] = useState<LandingDataResponse>(FALLBACK_DATA);
@@ -136,10 +143,47 @@ export function LandingPage() {
   // La mascota usa tintas propias por tipo de huevo para destacar sobre cualquier pantalla LCD.
   const getMascotColorVar = (eggId: EggId) => `var(--mascota-${eggId})`;
 
-  // Evita recargar la página y dirige el registro a la elección de huevo; login conserva su ruta.
-  const handleSubmit = (e: React.FormEvent) => {
+  // Autentica o registra al jugador en el backend y sincroniza su mascota/tutorial.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    navigate(authMode === "signup" ? "/seleccion-huevo" : "/mascota");
+    setAuthError(null);
+    setAuthSubmitting(true);
+
+    try {
+      const response =
+        authMode === "signup"
+          ? await registerAccount({ username, email, password })
+          : await loginAccount({ identifier: email, password });
+
+      saveAuthSession(response.token, response.user);
+
+      if (response.user.tutorialSeen) {
+        window.localStorage.setItem(FIRST_RUN_TUTORIAL_STORAGE_KEY, "true");
+      } else {
+        window.localStorage.removeItem(FIRST_RUN_TUTORIAL_STORAGE_KEY);
+      }
+
+      if (response.pet) {
+        window.localStorage.setItem(
+          STARTER_SELECTION_STORAGE_KEY,
+          JSON.stringify({
+            eggId: response.pet.eggId,
+            eggType: response.pet.eggType,
+            petName: response.pet.name,
+          }),
+        );
+        navigate("/mascota");
+      } else {
+        window.localStorage.removeItem(STARTER_SELECTION_STORAGE_KEY);
+        navigate("/seleccion-huevo");
+      }
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "No se pudo conectar con el servidor.",
+      );
+    } finally {
+      setAuthSubmitting(false);
+    }
   };
 
   // Traduce el color de huevo recibido a su identificador usado por las variables CSS.
@@ -529,17 +573,37 @@ export function LandingPage() {
                   />
                 </div>
 
+                {/* Mensaje de error si falla el inicio de sesión o el registro. */}
+                {authError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border-2 px-3.5 py-2.5 text-xs font-medium"
+                    style={{
+                      backgroundColor: "var(--bg-subtle)",
+                      borderColor: "var(--accent-primary)",
+                      color: "var(--accent-primary)",
+                    }}
+                  >
+                    {authError}
+                  </div>
+                )}
+
                 {/* Botón principal: su texto cambia según si se inicia sesión o se crea una cuenta. */}
                 <button
                   type="submit"
-                  className="retro-btn w-full mt-4 py-3.5 px-6 rounded-xl font-pixel-ui text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  disabled={authSubmitting}
+                  className="retro-btn w-full mt-4 py-3.5 px-6 rounded-xl font-pixel-ui text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   style={{
                     backgroundColor: "var(--accent-primary)",
                     color: "var(--accent-text)",
                   }}
                 >
                   <span>
-                    {authMode === "login" ? "ENTRAR A RELICPOCKET" : "CREAR MI CUENTA"}
+                    {authSubmitting
+                      ? "CONECTANDO..."
+                      : authMode === "login"
+                        ? "ENTRAR A RELICPOCKET"
+                        : "CREAR MI CUENTA"}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>

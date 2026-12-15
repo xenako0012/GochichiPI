@@ -1,0 +1,277 @@
+<a class="skip-link" href="#contenido-portal">Saltar al contenido</a>
+
+<div class="aerolog-desktop">
+  <!-- PATRÓN SUTIL DE FONDO FRUTIGER AERO (alrededor del portal) -->
+  <svg class="aerolog-bg-pattern" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="aerolog-grid-bubbles" width="160" height="160" patternUnits="userSpaceOnUse">
+        <path
+          d="M0 80 L80 0 M80 160 L160 80"
+          stroke="rgba(122, 195, 232, 0.14)"
+          stroke-width="1"
+          fill="none"
+        />
+        <circle cx="42" cy="44" r="18" fill="rgba(255,255,255,0.22)" stroke="rgba(142,212,245,0.35)" stroke-width="1" />
+        <circle cx="126" cy="118" r="11" fill="rgba(255,255,255,0.18)" stroke="rgba(142,212,245,0.3)" stroke-width="1" />
+        <path d="M122 30 L124 35 L129 37 L124 39 L122 44 L120 39 L115 37 L120 35 Z" fill="rgba(255,255,255,0.55)" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#aerolog-grid-bubbles)" />
+  </svg>
+
+  <!-- BURBUJAS FLOTANTES EN LOS MÁRGENES (estilo aerolog.) -->
+  @if (bubblesVisible()) {
+    <div class="aerolog-outer-orbs" aria-hidden="true">
+      <span class="outer-orb orb-tl"></span>
+      <span class="outer-orb orb-tr"></span>
+      <span class="outer-orb orb-bl"></span>
+      <span class="outer-orb orb-br"></span>
+    </div>
+  }
+
+  <!-- MICRO-BARRA SUPERIOR -->
+  <div class="aerolog-shell-wrap">
+    <div class="aerolog-microbar">
+      <span>YOUR LITTLE INTERNET ESCAPE · RELICPOCKET ARCHIVE 2026</span>
+      <span><i class="micro-dot" aria-hidden="true"></i> espacio personal · documentación viva</span>
+    </div>
+
+    <!-- ESTRUCTURA DE ESCRITORIO CON GADGETS LATERALES (estilo aerolog.) -->
+    <div class="aerolog-stage">
+      <!-- GADGET IZQUIERDO: MINI CALENDAR -->
+      @if (showSideGadgets()) {
+        <aside class="aerolog-gadget-left" aria-label="Calendario de avances">
+          <div class="aero-winbox">
+            <div class="aero-winbar-blue">
+              <span>MINI CALENDAR</span>
+              <span class="aero-winctrls" aria-hidden="true">
+                <span class="aero-winbtn">_</span>
+                <span class="aero-winbtn">□</span>
+                <span class="aero-winbtn">×</span>
+              </span>
+            </div>
+            <div class="p-3 text-[12px] text-sky-950 space-y-2">
+              <div class="flex items-center justify-between font-bold border-b border-dashed border-sky-200 pb-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800">DIC</span>
+                <span class="text-sky-900">2026 · 15</span>
+                <span class="px-1.5 py-0.5 rounded bg-lime-50 border border-lime-300 text-lime-800">HOY</span>
+              </div>
+              <div class="grid grid-cols-7 gap-0.5 text-center text-[10.5px] font-bold text-sky-700">
+                <span>D</span><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span>
+              </div>
+              <div class="grid grid-cols-7 gap-0.5 text-center text-[11px]">
+                @for (cell of decCalendar; track $index) {
+                  @if (cell.day === null) {
+                    <span class="py-0.5"></span>
+                  } @else if (cell.route) {
+                    <a
+                      [routerLink]="cell.route"
+                      [title]="'Ir a ' + cell.label + ' (' + cell.day + ' dic)'"
+                      class="cal-day-link"
+                      [class.cal-today]="cell.isToday"
+                    >
+                      {{ cell.day }}
+                    </a>
+                  } @else {
+                    <span class="py-0.5 text-sky-900/75">{{ cell.day }}</span>
+                  }
+                }
+              </div>
+              <hr class="aero-dashed-hr" />
+              <div class="space-y-1 text-[11px] text-sky-900/85">
+                <div class="flex items-center justify-between">
+                  <span>03 dic · Gochichi</span>
+                  <a routerLink="/bitacora/gochichi-v1" class="font-bold text-sky-700 hover:underline">V1</a>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span>10 dic · RelicPocket</span>
+                  <a routerLink="/bitacora/relicpocket-v2" class="font-bold text-sky-700 hover:underline">V2</a>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span>14 dic · Bosque/Libro</span>
+                  <a routerLink="/bitacora/relicpocket-v3" class="font-bold text-sky-700 hover:underline">V3</a>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span>15 dic · Minijuegos</span>
+                  <a routerLink="/bitacora/relicpocket-v4" class="font-bold text-emerald-700 hover:underline">V4</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      }
+
+      <!-- PORTAL CENTRAL UNIFICADO -->
+      <div class="aerolog-portal-frame">
+        <!-- CABECERA DE MARCA -->
+        <header class="aerolog-brand-header">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <a routerLink="/" class="flex items-center gap-2.5 no-underline group" aria-label="RelicPocket, ir al inicio">
+              <span class="portal-orb-icon" aria-hidden="true"></span>
+              <span class="portal-wordmark">relicpocket<span class="text-sky-500">.</span></span>
+            </a>
+            <div class="hidden sm:flex items-center px-2.5 py-1 rounded-md border border-[#a5d3ea] bg-white/90 shadow-sm">
+              <img
+                ngSrc="/documentos/imagenes/DocsBGC.png"
+                width="1280"
+                height="909"
+                priority
+                alt="DocsBGC"
+                class="h-11 w-auto object-contain"
+              />
+            </div>
+            <span class="hidden md:inline-block text-[13px] font-medium text-sky-900/85 border-l border-sky-300/80 pl-3 truncate">
+              {{ motto() }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              (click)="toggleBubbles()"
+              class="aero-gloss-btn !py-1.5 !px-3.5 !text-[12px]"
+              [attr.aria-pressed]="bubblesVisible()"
+            >
+              <span>{{ bubblesVisible() ? '🫧 Burbujas ON' : '🫧 Burbujas OFF' }}</span>
+            </button>
+            <button
+              type="button"
+              (click)="audio.toggleAmbient()"
+              class="aero-gloss-btn !py-1.5 !px-3.5 !text-[12px]"
+              [attr.aria-pressed]="audio.isPlaying()"
+            >
+              <span>{{ audio.isPlaying() ? '♫ BGM ON' : '♫ BGM OFF' }}</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- BARRA DE NAVEGACIÓN OVALADA GLOSSY (estilo aerolog.) -->
+        <nav class="aerolog-pill-nav" aria-label="Navegación principal del archivo">
+          <a
+            routerLink="/"
+            class="nav-home-circle"
+            aria-label="Inicio rápido"
+            title="Inicio"
+          >
+            ⌂
+          </a>
+
+          <a
+            routerLink="/"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'inicio'"
+            [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null"
+          >
+            <span class="pill-orb orb-sky" aria-hidden="true"></span>
+            <span>INICIO</span>
+          </a>
+
+          <a
+            routerLink="/"
+            fragment="avances"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'bitacora'"
+          >
+            <span class="pill-orb orb-mint" aria-hidden="true"></span>
+            <span>BITÁCORA</span>
+          </a>
+
+          <a
+            routerLink="/bitacora/gochichi-v1"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v1'"
+            [attr.aria-current]="activeSection() === 'v1' ? 'page' : null"
+          >
+            <span class="pill-orb orb-lime" aria-hidden="true"></span>
+            <span>V1 · GOCHICHI</span>
+          </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v2"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v2'"
+            [attr.aria-current]="activeSection() === 'v2' ? 'page' : null"
+          >
+            <span class="pill-orb orb-amber" aria-hidden="true"></span>
+            <span>V2 · RELICPOCKET</span>
+          </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v3"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v3'"
+            [attr.aria-current]="activeSection() === 'v3' ? 'page' : null"
+          >
+            <span class="pill-orb orb-aqua" aria-hidden="true"></span>
+            <span>V3 · BOSQUE &amp; LIBRO</span>
+          </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v4"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v4'"
+            [attr.aria-current]="activeSection() === 'v4' ? 'page' : null"
+          >
+            <span class="pill-orb orb-rose" aria-hidden="true"></span>
+            <span>V4 · MINIJUEGOS</span>
+          </a>
+        </nav>
+
+        <!-- CUERPO DEL PORTAL -->
+        <main id="contenido-portal" class="pt-3">
+          <ng-content />
+        </main>
+
+        <!-- PIE DE PORTAL -->
+        <footer class="aerolog-footer">
+          <span>© 2026 RelicPocket · GochichiPI</span>
+          <span>Hecho con un poco de cielo y mucho optimismo ✦</span>
+          <button type="button" (click)="scrollToTop()" class="text-sky-800 hover:underline font-bold cursor-pointer bg-transparent border-0 p-0 text-[10.5px]">
+            Subir ↑
+          </button>
+        </footer>
+      </div>
+
+      <!-- GADGET DERECHO: AQUARIUM -->
+      @if (showSideGadgets()) {
+        <aside class="aerolog-gadget-right" aria-label="Acuario interactivo Frutiger Aero">
+          <div class="aero-winbox">
+            <div class="aero-winbar-blue">
+              <span>AQUARIUM</span>
+              <span class="aero-winctrls" aria-hidden="true">
+                <span class="aero-winbtn">_</span>
+                <span class="aero-winbtn">□</span>
+                <span class="aero-winbtn">×</span>
+              </span>
+            </div>
+            <div class="p-2">
+              <button
+                type="button"
+                (click)="feedAquarium()"
+                class="aquarium-tank w-full text-left cursor-pointer"
+                [class.aquarium-excited]="aquariumExcited()"
+                aria-label="Alimentar a los peces del acuario"
+              >
+                <span class="tank-bubble b1" aria-hidden="true"></span>
+                <span class="tank-bubble b2" aria-hidden="true"></span>
+                <span class="tank-bubble b3" aria-hidden="true"></span>
+                <span class="tank-fish f1" aria-hidden="true">🐠</span>
+                <span class="tank-fish f2" aria-hidden="true">🐟</span>
+                <span class="tank-fish f3" aria-hidden="true">🐡</span>
+                <span class="tank-sand" aria-hidden="true"></span>
+              </button>
+              <p class="mt-2 text-[11px] text-center text-sky-900/80 leading-tight">
+                {{ aquariumMessage() }}
+              </p>
+              <div class="mt-2 flex justify-center">
+                <button type="button" (click)="feedAquarium()" class="aero-gloss-btn !py-1 !px-3 !text-[11px]">
+                  Dar comida
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      }
+    </div>
+  </div>
+</div>

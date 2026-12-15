@@ -4,5 +4,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Server },
   { path: 'bitacora/gochichi-v1', renderMode: RenderMode.Server },
   { path: 'bitacora/relicpocket-v2', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v3', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v4', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server },
 ];

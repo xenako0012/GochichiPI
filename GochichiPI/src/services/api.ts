@@ -1,2 +1,329 @@
-// Espacio reservado para centralizar llamadas HTTP reutilizables a la API.
-// Por ahora la consulta de la landing vive en landingService.ts.
+import type { EggId, EggType } from "../types/game";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
+
+export const AUTH_TOKEN_STORAGE_KEY = "relicpocket.auth-token";
+export const AUTH_USER_STORAGE_KEY = "relicpocket.auth-user";
+
+export interface AuthUser {
+  id: string;
+  username: string;
+  email: string;
+  coins: number;
+  tutorialSeen: boolean;
+}
+
+export interface ServerPet {
+  id: string;
+  name: string;
+  eggId: EggId;
+  eggType: EggType;
+  stage?: number;
+  level?: number;
+  xp?: number;
+  hunger?: number;
+  happiness?: number;
+  energy?: number;
+  hygiene?: number;
+  isLightOn?: boolean;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+  pet: ServerPet | null;
+}
+
+export interface PocketCatalogItem {
+  id: string;
+  category: "food" | "decoration";
+  name: string;
+  icon: string;
+  description: string;
+  price: number;
+  hunger_boost: number;
+  happy_boost: number;
+}
+
+export interface PocketInventoryItem extends PocketCatalogItem {
+  item_id: string;
+  quantity: number;
+  is_placed: boolean;
+}
+
+export interface PocketFriendItem {
+  id: string;
+  username: string;
+  pet_name: string | null;
+  egg_type: EggType | null;
+  status: "pending" | "accepted";
+}
+
+export interface PocketServerResponse {
+  coins: number;
+  catalog: PocketCatalogItem[];
+  inventory: PocketInventoryItem[];
+  friends: PocketFriendItem[];
+}
+
+export function getAuthToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveAuthSession(token: string, user: AuthUser): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    window.localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(user));
+  } catch {
+    // Si el navegador restringe localStorage, mantiene sesión en memoria de la pestaña.
+  }
+}
+
+export function readStoredAuthUser(): AuthUser | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(AUTH_USER_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearAuthSession(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    window.localStorage.removeItem(AUTH_USER_STORAGE_KEY);
+  } catch {
+    // Ignora restricciones de almacenamiento local.
+  }
+}
+
+async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getAuthToken();
+  const headers = new Headers(options.headers);
+  if (!headers.has("Content-Type") && options.body) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers,
+  });
+
+  const data = (await response.json().catch(() => ({}))) as { message?: string };
+  if (!response.ok) {
+    throw new Error(data.message || `Error HTTP ${response.status}`);
+  }
+
+  return data as T;
+}
+
+export function registerAccount(payload: {
+  username: string;
+  email: string;
+  password: string;
+}): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function loginAccount(payload: {
+  identifier: string;
+  password: string;
+}): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchCurrentSession(): Promise<{ user: AuthUser; pet: ServerPet | null }> {
+  return apiRequest<{ user: AuthUser; pet: ServerPet | null }>("/auth/me");
+}
+
+export function markTutorialSeenOnServer(): Promise<{ tutorialSeen: boolean }> {
+  return apiRequest<{ tutorialSeen: boolean }>("/auth/tutorial", {
+    method: "PATCH",
+  });
+}
+
+export function fetchPetFromServer(): Promise<{ pet: ServerPet | null }> {
+  return apiRequest<{ pet: ServerPet | null }>("/pet");
+}
+
+export function selectStarterPetOnServer(payload: {
+  eggId: EggId;
+  petName: string;
+}): Promise<{ pet: ServerPet }> {
+  return apiRequest<{ pet: ServerPet }>("/pet/select", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function sendPetCareAction(
+  action: "feed" | "play" | "clean" | "pet" | "toggle_light",
+): Promise<{ pet: ServerPet }> {
+  return apiRequest<{ pet: ServerPet }>("/pet/care", {
+    method: "POST",
+    body: JSON.stringify({ action }),
+  });
+}
+
+export function fetchPocketFromServer(): Promise<PocketServerResponse> {
+  return apiRequest<PocketServerResponse>("/pocket");
+}
+
+export function buyPocketItemOnServer(
+  itemId: string,
+  quantity = 1,
+): Promise<{ coins: number; purchasedItemId: string }> {
+  return apiRequest<{ coins: number; purchasedItemId: string }>("/pocket/buy", {
+    method: "POST",
+    body: JSON.stringify({ itemId, quantity }),
+  });
+}
+
+export function consumePocketSnackOnServer(
+  itemId: string,
+): Promise<{ usedItemId: string; remainingQuantity: number }> {
+  return apiRequest<{ usedItemId: string; remainingQuantity: number }>("/pocket/use-snack", {
+    method: "POST",
+    body: JSON.stringify({ itemId }),
+  });
+}
+
+export function togglePocketDecorationOnServer(
+  itemId: string,
+  isPlaced: boolean,
+): Promise<{ itemId: string; isPlaced: boolean }> {
+  return apiRequest<{ itemId: string; isPlaced: boolean }>("/pocket/decoration", {
+    method: "PATCH",
+    body: JSON.stringify({ itemId, isPlaced }),
+  });
+}
+
+export function discoverPocketCoinOnServer(amount = 5): Promise<{ coins: number }> {
+  return apiRequest<{ coins: number }>("/pocket/discover-coin", {
+    method: "POST",
+    body: JSON.stringify({ amount }),
+  });
+}
+
+export interface RoomMemberInfo {
+  userId: string;
+  username: string;
+  isHost: boolean;
+  joinedAt: string;
+  pet: {
+    name: string;
+    eggId: EggId;
+    eggType: EggType;
+    level: number;
+    stage: number;
+    hunger: number;
+    happiness: number;
+    energy: number;
+    hygiene: number;
+  } | null;
+}
+
+export interface RoomDetailInfo {
+  id: string;
+  code: string;
+  name: string;
+  hostUserId: string;
+  maxMembers: number;
+  createdAt: string;
+  members: RoomMemberInfo[];
+}
+
+export interface MyRoomSummary {
+  code: string;
+  name: string;
+  isHost: boolean;
+  memberCount: number;
+}
+
+export interface DirectoryPlayerInfo {
+  userId: string;
+  username: string;
+  isSelf: boolean;
+  isOnline: boolean;
+  pet: {
+    name: string;
+    eggId: EggId;
+    eggType: EggType;
+    level: number;
+  } | null;
+}
+
+export function fetchMyRooms(): Promise<{ rooms: MyRoomSummary[] }> {
+  return apiRequest<{ rooms: MyRoomSummary[] }>("/rooms/mine");
+}
+
+export function fetchDirectoryPlayers(): Promise<{ players: DirectoryPlayerInfo[] }> {
+  return apiRequest<{ players: DirectoryPlayerInfo[] }>("/rooms/players");
+}
+
+export function createMultiplayerRoom(name: string): Promise<{ room: RoomDetailInfo }> {
+  return apiRequest<{ room: RoomDetailInfo }>("/rooms", {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
+}
+
+export function joinMultiplayerRoom(code: string): Promise<{ room: RoomDetailInfo; joined: boolean }> {
+  return apiRequest<{ room: RoomDetailInfo; joined: boolean }>("/rooms/join", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+}
+
+export function fetchRoomDetail(code: string): Promise<{ room: RoomDetailInfo }> {
+  return apiRequest<{ room: RoomDetailInfo }>(`/rooms/${encodeURIComponent(code)}`);
+}
+
+export function leaveMultiplayerRoom(code: string): Promise<{ left: boolean }> {
+  return apiRequest<{ left: boolean }>(`/rooms/${encodeURIComponent(code)}/leave`, {
+    method: "POST",
+  });
+}
+
+export function fetchUserHouse(
+  userId: string,
+): Promise<{ userId: string; furniture: Record<string, boolean> }> {
+  return apiRequest<{ userId: string; furniture: Record<string, boolean> }>(
+    `/house/${encodeURIComponent(userId)}`,
+  );
+}
+
+export function saveMyHouseInterior(
+  furniture: Record<string, boolean>,
+): Promise<{ userId: string; furniture: Record<string, boolean> }> {
+  return apiRequest<{ userId: string; furniture: Record<string, boolean> }>("/house/interior", {
+    method: "PUT",
+    body: JSON.stringify({ furniture }),
+  });
+}
+
+export function waterHouseGardenOnServer(
+  userId: string,
+): Promise<{ coins: number; reward: number }> {
+  return apiRequest<{ coins: number; reward: number }>(
+    `/house/${encodeURIComponent(userId)}/water`,
+    { method: "POST" },
+  );
+}

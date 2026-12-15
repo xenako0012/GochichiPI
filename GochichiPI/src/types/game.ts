@@ -64,22 +64,27 @@ export interface StarterEggSelection {
 /** Pestañas principales del libro de bolsillo (/libro). */
 export type PocketBookTab = "objetos" | "comida" | "inventario" | "amigos";
 
-/** Decoraciones colocables en el claro del bosque. */
+/** Decoraciones colocables en el claro del bosque (no comestibles). */
 export interface ForestDecorations {
   lantern: boolean;
   picnic: boolean;
   signpost: boolean;
+  apple_basket: boolean;
+  cheese_table: boolean;
+  honey_jar: boolean;
 }
 
-/** Snack disponible en tienda e inventario. */
+/** Snack disponible en tienda e inventario (con efectos y animación propia). */
 export interface PocketSnack {
   id: string;
   name: string;
   icon: string;
+  imageSrc?: string;
   count: number;
   price: number;
   hunger: number;
   happy: number;
+  energy?: number;
   description: string;
 }
 

@@ -1,0 +1,1162 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { RoomMemberInfo } from "../services/api";
+import { getRealtimeSocket } from "../services/socket";
+import type { EggId } from "../types/game";
+import type { MinigameId, MinigameResult } from "../types/minigames";
+import { ForestSoundFX } from "../utils/retroSound";
+import { PetSprite } from "./PetSprite";
+
+export type PartyMinigameId = Extract<
+  MinigameId,
+  "spa_clean" | "look_away" | "bowser_boom" | "buffet_frenzy" | "bobomb_golf"
+>;
+
+export interface LivePlayerScore {
+  userId: string;
+  username: string;
+  score: number;
+  combo: number;
+  status?: string;
+}
+
+interface PartyProps {
+  gameId: PartyMinigameId;
+  petName: string;
+  eggId: EggId;
+  soundEnabled: boolean;
+  roomCode: string | null;
+  roomMembers: RoomMemberInfo[];
+  currentUserId: string | null;
+  seed: number;
+  liveScores: LivePlayerScore[];
+  onPublishScore: (score: number, combo?: number, status?: string) => void;
+  onComplete: (result: MinigameResult) => void;
+  onExit: () => void;
+}
+
+function seededIndex(seed: number, step: number, mod: number): number {
+  const n = Math.abs(Math.sin(seed * 0.001 + step * 12.9898) * 43758.5453);
+  return Math.floor((n - Math.floor(n)) * mod);
+}
+
+/* ============================================================================
+   0. LIMPIEZA Y SPA DEL CLARO (CO-OP RÁPIDO · BURBUJAS INTERACTIVAS)
+   ============================================================================ */
+interface MudSpot {
+  id: number;
+  x: number;
+  y: number;
+  kind: "mud" | "leaf";
+  cleaned: boolean;
+}
+
+function SpaCleanGame({
+  petName,
+  eggId,
+  soundEnabled,
+  roomCode,
+  liveScores,
+  onPublishScore,
+  onComplete,
+  onExit,
+}: PartyProps) {
+  const [timeLeft, setTimeLeft] = useState(15);
+  const [spots, setSpots] = useState<MudSpot[]>(() =>
+    Array.from({ length: 12 }, (_, idx) => ({
+      id: idx,
+      x: 16 + ((idx * 23) % 68),
+      y: 18 + ((idx * 29) % 62),
+      kind: idx % 3 === 0 ? "leaf" : "mud",
+      cleaned: false,
+    })),
+  );
+  const [bubbles, setBubbles] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  const [cleanedByMe, setCleanedByMe] = useState(0);
+  const bubbleIdRef = useRef(1);
+  const finishedRef = useRef(false);
+
+  const cleanedCount = spots.filter((s) => s.cleaned).length;
+  const percent = Math.round((cleanedCount / spots.length) * 100);
+
+  // Recibe limpieza cooperativa de otros jugadores del salón en vivo.
+  useEffect(() => {
+    if (!roomCode) return;
+    const socket = getRealtimeSocket();
+    if (!socket) return;
+    const onAction = (payload: {
+      gameId?: string;
+      action?: string;
+      data?: { spotId?: number };
+    }) => {
+      if (payload.gameId !== "spa_clean" || payload.action !== "scrub") return;
+      const spotId = payload.data?.spotId;
+      if (typeof spotId !== "number") return;
+      setSpots((prev) => prev.map((s) => (s.id === spotId ? { ...s, cleaned: true } : s)));
+    };
+    socket.on("room:game-action", onAction);
+    return () => {
+      socket.off("room:game-action", onAction);
+    };
+  }, [roomCode]);
+
+  const scrubSpot = (spot: MudSpot) => {
+    if (spot.cleaned || finishedRef.current) return;
+    ForestSoundFX.clean(soundEnabled);
+    setSpots((prev) => prev.map((s) => (s.id === spot.id ? { ...s, cleaned: true } : s)));
+    const nextMe = cleanedByMe + 1;
+    setCleanedByMe(nextMe);
+    onPublishScore(nextMe * 60, nextMe, `${nextMe} manchas`);
+
+    if (roomCode) {
+      getRealtimeSocket()?.emit("room:game-action", {
+        code: roomCode,
+        gameId: "spa_clean",
+        action: "scrub",
+        data: { spotId: spot.id },
+      });
+    }
+
+    const bid = bubbleIdRef.current++;
+    setBubbles((prev) => [...prev.slice(-10), { id: bid, x: spot.x, y: spot.y }]);
+    window.setTimeout(() => {
+      setBubbles((prev) => prev.filter((b) => b.id !== bid));
+    }, 650);
+  };
+
+  useEffect(() => {
+    if (percent >= 100 && !finishedRef.current) {
+      finishedRef.current = true;
+      const pts = 400 + timeLeft * 30;
+      window.setTimeout(() => {
+        onComplete({
+          gameId: "spa_clean",
+          score: pts,
+          coinsEarned: 28 + timeLeft,
+          happinessDelta: 20,
+          energyDelta: 4,
+          summary: `¡Spa completado al 100%! ${petName} brilla con rocío del bosque.`,
+        });
+      }, 450);
+    }
+  }, [onComplete, percent, petName, timeLeft]);
+
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(t);
+          if (!finishedRef.current) {
+            finishedRef.current = true;
+            const pts = cleanedCount * 40;
+            onComplete({
+              gameId: "spa_clean",
+              score: pts,
+              coinsEarned: Math.max(10, cleanedCount * 2),
+              happinessDelta: 12,
+              energyDelta: 0,
+              summary: `Limpieza al ${percent}%: ¡${petName} quedó mucho más fresca!`,
+            });
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [cleanedCount, onComplete, percent, petName]);
+
+  return (
+    <div className="minigame-stage">
+      <div className="minigame-top-row">
+        <div className="forest-card px-3.5 py-2">
+          <div className="font-pixel-ui text-[10px] font-bold">
+            LIMPIEZA Y SPA · 00:{String(timeLeft).padStart(2, "0")}
+          </div>
+          <div className="text-[11px] opacity-80">
+            {roomCode ? `Salón ${roomCode} (Co-op en vivo)` : "Modo Solitario"} · Limpieza {percent}%
+          </div>
+        </div>
+        {liveScores.length > 0 && (
+          <div className="forest-card px-3 py-1.5 flex gap-2 font-pixel-ui text-[9px]">
+            {liveScores.map((ls) => (
+              <span key={ls.userId} className="forest-pill">
+                {ls.username}: {ls.score}
+              </span>
+            ))}
+          </div>
+        )}
+        <button type="button" onClick={onExit} className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold">
+          SALIR
+        </button>
+      </div>
+
+      <div className="minigame-center-banner font-pixel-ui text-xs">
+        ¡PASA EL RATÓN O PULSA SOBRE EL BARRO Y HOJAS PARA HACER BURBUJAS! ({cleanedCount}/{spots.length})
+      </div>
+
+      <div className="spa-board forest-panel relative flex-1 overflow-hidden flex items-center justify-center">
+        <div className="pointer-events-none flex flex-col items-center gap-2">
+          <PetSprite eggId={eggId} mood={percent > 60 ? "happy" : "idle"} className="w-40 h-40 animate-bob" label={petName} />
+          <span className="forest-pill font-pixel-ui text-[10px]">
+            HIGIENE EN PROGRESO: {percent}%
+          </span>
+        </div>
+
+        {spots.map(
+          (spot) =>
+            !spot.cleaned && (
+              <button
+                key={spot.id}
+                type="button"
+                onMouseEnter={() => scrubSpot(spot)}
+                onClick={() => scrubSpot(spot)}
+                className="spa-spot-btn"
+                style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                aria-label="Limpiar mancha"
+              >
+                {spot.kind === "leaf" ? "🍂" : "🟤"}
+              </button>
+            ),
+        )}
+
+        {bubbles.map((b) => (
+          <span
+            key={b.id}
+            className="spa-bubble-pop"
+            style={{ left: `${b.x}%`, top: `${b.y}%` }}
+            aria-hidden="true"
+          >
+            🫧✨
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   1. ¡MIRA FUERA! (1 vs 3 · ANIMACIÓN DE GIRO + MULTIJUGADOR EN SALA)
+   ============================================================================ */
+type LookDir = "up" | "down" | "left" | "right";
+const DIR_META: Record<LookDir, { arrow: string; label: string; transform: string }> = {
+  up: { arrow: "⬆️", label: "ARRIBA", transform: "translateY(-10px) scale(1.06)" },
+  down: { arrow: "⬇️", label: "ABAJO", transform: "translateY(10px) scale(0.95)" },
+  left: { arrow: "⬅️", label: "IZQUIERDA", transform: "translateX(-12px) rotate(-14deg)" },
+  right: { arrow: "➡️", label: "DERECHA", transform: "translateX(12px) rotate(14deg)" },
+};
+const ALL_DIRS: readonly LookDir[] = ["up", "down", "left", "right"];
+
+function LookAwayGame({
+  petName,
+  eggId,
+  soundEnabled,
+  roomCode,
+  roomMembers,
+  currentUserId,
+  seed,
+  onPublishScore,
+  onComplete,
+  onExit,
+}: PartyProps) {
+  const isLiveRoom = Boolean(roomCode && roomMembers.length > 1);
+  const [round, setRound] = useState(1);
+  const [playerDir, setPlayerDir] = useState<LookDir>("up");
+  const [rivalDir, setRivalDir] = useState<LookDir | null>(null);
+  const [phase, setPhase] = useState<"choose" | "reveal">("choose");
+  const [countdown, setCountdown] = useState(4);
+  const remoteDirsRef = useRef<Record<string, LookDir>>({});
+
+  const [members, setMembers] = useState(() => {
+    if (isLiveRoom) {
+      return roomMembers.map((m) => ({
+        id: m.userId,
+        name: m.pet?.name ?? m.username,
+        username: m.username,
+        egg: (m.pet?.eggId ?? "huevo1") as EggId,
+        isYou: m.userId === currentUserId,
+        alive: true,
+        dir: "up" as LookDir,
+      }));
+    }
+    return [
+      { id: "you", name: petName, username: "Tú", egg: eggId, isYou: true, alive: true, dir: "up" as LookDir },
+      { id: "luna", name: "LunaPixel", username: "CPU", egg: "huevo2" as EggId, isYou: false, alive: true, dir: "left" as LookDir },
+      { id: "kiko", name: "Kiko.exe", username: "CPU", egg: "huevo3" as EggId, isYou: false, alive: true, dir: "right" as LookDir },
+    ];
+  });
+  const [banner, setBanner] = useState(
+    isLiveRoom
+      ? `¡Salón ${roomCode} en vivo! Elige dirección antes de que gire el rival.`
+      : "¡Elige hacia dónde mirar antes de que acabe el tiempo!",
+  );
+
+  // Recibe la dirección elegida por otros jugadores humanos en el mismo salón.
+  useEffect(() => {
+    if (!roomCode) return;
+    const socket = getRealtimeSocket();
+    if (!socket) return;
+    const onAction = (payload: {
+      gameId?: string;
+      action?: string;
+      userId?: string;
+      data?: { dir?: LookDir };
+    }) => {
+      if (payload.gameId !== "look_away" || payload.action !== "pick" || !payload.userId) return;
+      const d = payload.data?.dir;
+      if (d && ALL_DIRS.includes(d)) {
+        remoteDirsRef.current[payload.userId] = d;
+      }
+    };
+    socket.on("room:game-action", onAction);
+    return () => {
+      socket.off("room:game-action", onAction);
+    };
+  }, [roomCode]);
+
+  const sendDirection = useCallback(
+    (dir: LookDir) => {
+      setPlayerDir(dir);
+      if (roomCode) {
+        getRealtimeSocket()?.emit("room:game-action", {
+          code: roomCode,
+          gameId: "look_away",
+          action: "pick",
+          data: { dir },
+        });
+      }
+    },
+    [roomCode],
+  );
+
+  const resolveRound = useCallback(
+    (chosen: LookDir) => {
+      if (phase !== "choose") return;
+      const rival = ALL_DIRS[seededIndex(seed, round, ALL_DIRS.length)];
+      setRivalDir(rival);
+      setPhase("reveal");
+
+      const updated = members.map((m) => {
+        if (!m.alive) return m;
+        const dir = m.isYou
+          ? chosen
+          : remoteDirsRef.current[m.id] ?? ALL_DIRS[seededIndex(seed + m.id.length, round, 4)];
+        return { ...m, dir, alive: dir !== rival };
+      });
+      setMembers(updated);
+
+      const me = updated.find((m) => m.isYou);
+      const aliveCount = updated.filter((m) => m.alive).length;
+      if (!me?.alive) {
+        ForestSoundFX.blip(soundEnabled);
+        setBanner(`¡Coincidiste con el rival (${DIR_META[rival].label})! Eliminado en ronda ${round}.`);
+        const pts = (round - 1) * 140;
+        onPublishScore(pts, round - 1, "Eliminado");
+        window.setTimeout(() => {
+          onComplete({
+            gameId: "look_away",
+            score: pts,
+            coinsEarned: Math.max(10, Math.round(pts / 22)),
+            happinessDelta: 12,
+            energyDelta: -6,
+            summary: `¡Mira Fuera! Sobreviviste hasta la ronda ${round}/5.`,
+          });
+        }, 1250);
+        return;
+      }
+
+      ForestSoundFX.playJump(soundEnabled);
+      onPublishScore(round * 150, round, `Ronda ${round} superada`);
+
+      if (round >= 5) {
+        setBanner("🎉 ¡VICTORIA! Sobreviviste las 5 rondas.");
+        window.setTimeout(() => {
+          onComplete({
+            gameId: "look_away",
+            score: 650 + aliveCount * 100,
+            coinsEarned: 50,
+            happinessDelta: 22,
+            energyDelta: -8,
+            summary: `¡Victoria en ¡Mira Fuera!! ${petName} esquivó las 5 miradas.`,
+          });
+        }, 1250);
+        return;
+      }
+
+      setBanner(`✨ ¡Salvado! El rival miró ${DIR_META[rival].label}. Siguiente ronda...`);
+      window.setTimeout(() => {
+        remoteDirsRef.current = {};
+        setRound((r) => r + 1);
+        setRivalDir(null);
+        setCountdown(4);
+        setPhase("choose");
+        setBanner("¡Rápido! Elige nueva dirección.");
+      }, 1250);
+    },
+    [members, onComplete, onPublishScore, petName, phase, round, seed, soundEnabled],
+  );
+
+  useEffect(() => {
+    if (phase !== "choose") return;
+    const t = window.setInterval(() => {
+      setCountdown((c) => {
+        if (c <= 1) {
+          resolveRound(playerDir);
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [phase, playerDir, resolveRound]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (phase !== "choose") return;
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") sendDirection("up");
+      else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") sendDirection("down");
+      else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") sendDirection("left");
+      else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") sendDirection("right");
+      else if (e.code === "Space" || e.key === "Enter") {
+        e.preventDefault();
+        if (!isLiveRoom) resolveRound(playerDir);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isLiveRoom, phase, playerDir, resolveRound, sendDirection]);
+
+  return (
+    <div className="minigame-stage">
+      <div className="minigame-top-row">
+        <div className="forest-card px-3.5 py-2">
+          <div className="font-pixel-ui text-[10px] font-bold">
+            ¡MIRA FUERA! · RONDA {round}/5 {isLiveRoom ? `· SALÓN ${roomCode}` : ""}
+          </div>
+          <div className="text-[11px] opacity-80">Cuenta atrás: {countdown}s</div>
+        </div>
+        <div
+          className={`forest-card px-4 py-2 font-pixel-ui text-[10px] transition-transform duration-300 ${
+            phase === "reveal" ? "scale-110 ring-2 ring-amber-400" : ""
+          }`}
+        >
+          RIVAL SEÑALA: {rivalDir ? `${DIR_META[rivalDir].arrow} ${DIR_META[rivalDir].label}` : "👀 PENSANDO..."}
+        </div>
+        <button type="button" onClick={onExit} className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold">
+          SALIR
+        </button>
+      </div>
+
+      <div className="minigame-center-banner font-pixel-ui text-xs">{banner}</div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 my-auto">
+        {members.map((m) => {
+          const activeTransform =
+            phase === "reveal"
+              ? DIR_META[m.dir].transform
+              : m.isYou
+                ? DIR_META[playerDir].transform
+                : undefined;
+          return (
+            <div
+              key={m.id}
+              className={`forest-panel p-4 flex flex-col items-center gap-2 text-center transition-all duration-300 ${
+                !m.alive ? "opacity-40 grayscale scale-95" : ""
+              }`}
+            >
+              <div
+                className="transition-transform duration-300"
+                style={{ transform: activeTransform }}
+              >
+                <PetSprite eggId={m.egg} mood={m.alive ? "happy" : "sleep"} className="w-24 h-24" label={m.name} />
+              </div>
+              <strong className="font-pixel-ui text-xs">
+                {m.name} <span className="opacity-65 text-[9px]">({m.username})</span>
+              </strong>
+              <span className="forest-pill font-pixel-ui text-[10px]">
+                {!m.alive
+                  ? "💥 ELIMINADO"
+                  : phase === "reveal"
+                    ? `${DIR_META[m.dir].arrow} ${DIR_META[m.dir].label}`
+                    : m.isYou
+                      ? `MIRANDO: ${DIR_META[playerDir].arrow}`
+                      : "ELIGIENDO..."}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="minigame-bottom-row">
+        <div className="flex flex-wrap gap-2">
+          {ALL_DIRS.map((d) => (
+            <button
+              key={d}
+              type="button"
+              disabled={phase !== "choose"}
+              onClick={() => {
+                sendDirection(d);
+                if (!isLiveRoom) resolveRound(d);
+              }}
+              className={`forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold ${
+                playerDir === d ? "forest-btn-primary" : ""
+              }`}
+            >
+              {DIR_META[d].arrow} {DIR_META[d].label}
+            </button>
+          ))}
+        </div>
+        <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
+          {isLiveRoom ? "MODO MULTIJUGADOR EN VIVO: TODOS REVELAN A LA VEZ" : "FLECHAS O CLIC DIRECTO"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   2. EXPLOSIÓN DE BOWSER (TURNOS REALES MULTIJUGADOR + TENSIÓN ANIMADA)
+   ============================================================================ */
+function BowserBoomGame({
+  petName,
+  soundEnabled,
+  roomCode,
+  roomMembers,
+  currentUserId,
+  seed,
+  onComplete,
+  onExit,
+}: PartyProps) {
+  const isLiveRoom = Boolean(roomCode && roomMembers.length > 1);
+  const [round, setRound] = useState(1);
+  const bombIdx = seededIndex(seed, round * 7, 5);
+  const [pressedBtns, setPressedBtns] = useState<number[]>([]);
+  const [players, setPlayers] = useState(() => {
+    if (isLiveRoom) {
+      return roomMembers.map((m) => ({
+        id: m.userId,
+        name: m.username,
+        alive: true,
+        isYou: m.userId === currentUserId,
+      }));
+    }
+    return [
+      { id: "you", name: petName, alive: true, isYou: true },
+      { id: "luna", name: "LunaPixel", alive: true, isYou: false },
+      { id: "momo", name: "Momo", alive: true, isYou: false },
+      { id: "kiko", name: "Kiko.exe", alive: true, isYou: false },
+    ];
+  });
+  const [turnIdx, setTurnIdx] = useState(0);
+  const [status, setStatus] = useState("¡Tensión máxima! 4 botones de humo y 1 detonador.");
+  const [exploded, setExploded] = useState(false);
+
+  const applyButtonPress = useCallback(
+    (btnIdx: number) => {
+      if (exploded || pressedBtns.includes(btnIdx)) return;
+      const current = players[turnIdx];
+      if (!current?.alive) return;
+
+      const nextPressed = [...pressedBtns, btnIdx];
+      setPressedBtns(nextPressed);
+
+      if (btnIdx === bombIdx) {
+        setExploded(true);
+        ForestSoundFX.blip(soundEnabled);
+        const updated = players.map((p, idx) => (idx === turnIdx ? { ...p, alive: false } : p));
+        setPlayers(updated);
+
+        if (current.isYou) {
+          setStatus("💥 ¡BUM! Detonaste la bomba de Bowser.");
+          window.setTimeout(() => {
+            const pts = (round - 1) * 150;
+            onComplete({
+              gameId: "bowser_boom",
+              score: pts,
+              coinsEarned: Math.max(12, round * 9),
+              happinessDelta: 12,
+              energyDelta: -6,
+              summary: `Explosión de Bowser: aguantaste ${round - 1} rondas.`,
+            });
+          }, 1250);
+          return;
+        }
+
+        const aliveAfter = updated.filter((p) => p.alive);
+        if (aliveAfter.length <= 1) {
+          setStatus(`🏆 ¡${current.name} explotó! ¡${petName} es el último superviviente!`);
+          window.setTimeout(() => {
+            onComplete({
+              gameId: "bowser_boom",
+              score: 800,
+              coinsEarned: 60,
+              happinessDelta: 24,
+              energyDelta: -8,
+              summary: `¡Campeón! ${petName} ganó Explosión de Bowser.`,
+            });
+          }, 1300);
+          return;
+        }
+
+        setStatus(`💥 ¡${current.name} explotó! Nueva ronda con 5 botones.`);
+        window.setTimeout(() => {
+          setRound((r) => r + 1);
+          setPressedBtns([]);
+          setExploded(false);
+          const nextAlive = updated.findIndex((p) => p.alive);
+          setTurnIdx(nextAlive >= 0 ? nextAlive : 0);
+          setStatus(`Ronda ${round + 1}: turno de ${updated[nextAlive]?.name ?? petName}.`);
+        }, 1250);
+        return;
+      }
+
+      ForestSoundFX.eat(soundEnabled);
+      let nextTurn = (turnIdx + 1) % players.length;
+      while (!players[nextTurn].alive) {
+        nextTurn = (nextTurn + 1) % players.length;
+      }
+      setTurnIdx(nextTurn);
+      setStatus(`💨 ¡Solo humo! Ahora le toca a ${players[nextTurn].name}.`);
+    },
+    [bombIdx, exploded, onComplete, petName, players, pressedBtns, round, soundEnabled, turnIdx],
+  );
+
+  // Recibe pulsaciones reales de los demás miembros del salón vía Socket.IO.
+  useEffect(() => {
+    if (!isLiveRoom || !roomCode) return;
+    const socket = getRealtimeSocket();
+    if (!socket) return;
+    const onAction = (payload: {
+      gameId?: string;
+      action?: string;
+      data?: { btnIdx?: number };
+    }) => {
+      if (payload.gameId !== "bowser_boom" || payload.action !== "press") return;
+      if (typeof payload.data?.btnIdx === "number") {
+        applyButtonPress(payload.data.btnIdx);
+      }
+    };
+    socket.on("room:game-action", onAction);
+    return () => {
+      socket.off("room:game-action", onAction);
+    };
+  }, [applyButtonPress, isLiveRoom, roomCode]);
+
+  // Turno automático solo en modo solitario (cuando no hay sala real).
+  useEffect(() => {
+    if (isLiveRoom) return;
+    const current = players[turnIdx];
+    if (exploded || !current || current.isYou || !current.alive) return;
+    const available = [0, 1, 2, 3, 4].filter((i) => !pressedBtns.includes(i));
+    if (available.length === 0) return;
+    const t = window.setTimeout(() => {
+      const pick = available[Math.floor(Math.random() * available.length)];
+      applyButtonPress(pick);
+    }, 900);
+    return () => window.clearTimeout(t);
+  }, [applyButtonPress, exploded, isLiveRoom, players, pressedBtns, turnIdx]);
+
+  const handleMyPress = (idx: number) => {
+    if (isLiveRoom && roomCode) {
+      getRealtimeSocket()?.emit("room:game-action", {
+        code: roomCode,
+        gameId: "bowser_boom",
+        action: "press",
+        data: { btnIdx: idx },
+      });
+    } else {
+      applyButtonPress(idx);
+    }
+  };
+
+  const isYourTurn = players[turnIdx]?.isYou && !exploded;
+  const tensionScale = 1 + pressedBtns.length * 0.1;
+
+  return (
+    <div className="minigame-stage">
+      <div className="minigame-top-row">
+        <div className="forest-card px-3.5 py-2">
+          <div className="font-pixel-ui text-[10px] font-bold">
+            EXPLOSIÓN DE BOWSER · RONDA {round} {isLiveRoom ? `· SALÓN ${roomCode}` : ""}
+          </div>
+          <div className="text-[11px] opacity-80">
+            Quedan {5 - pressedBtns.length} botones · Riesgo: {Math.round(100 / Math.max(1, 5 - pressedBtns.length))}%
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {players.map((p, idx) => (
+            <span
+              key={p.id}
+              className={`forest-pill font-pixel-ui text-[9px] ${
+                !p.alive ? "opacity-40 line-through" : idx === turnIdx ? "ring-2 ring-amber-400" : ""
+              }`}
+            >
+              {p.name}
+            </span>
+          ))}
+        </div>
+        <button type="button" onClick={onExit} className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold">
+          SALIR
+        </button>
+      </div>
+
+      <div className="minigame-center-banner font-pixel-ui text-xs">{status}</div>
+
+      <div
+        className={`forest-panel p-6 max-w-2xl w-full mx-auto my-auto text-center space-y-5 transition-all duration-300 ${
+          exploded ? "bowser-shake ring-4 ring-red-500" : ""
+        }`}
+      >
+        <div
+          className="text-5xl transition-transform duration-300 inline-block"
+          style={{ transform: `scale(${exploded ? 1.45 : tensionScale})` }}
+        >
+          {exploded ? "💥🔥💥" : pressedBtns.length >= 3 ? "😡💨💨" : "🐲💨"}
+        </div>
+        <div className="grid grid-cols-5 gap-3">
+          {[0, 1, 2, 3, 4].map((idx) => {
+            const used = pressedBtns.includes(idx);
+            const isBomb = used && idx === bombIdx;
+            return (
+              <button
+                key={idx}
+                type="button"
+                disabled={!isYourTurn || used}
+                onClick={() => handleMyPress(idx)}
+                className={`forest-btn py-5 font-pixel-ui text-sm font-bold flex flex-col items-center gap-1 ${
+                  isBomb
+                    ? "bg-red-600 text-white"
+                    : used
+                      ? "opacity-45"
+                      : "forest-btn-primary"
+                }`}
+              >
+                <span className="text-xl">{isBomb ? "💥" : used ? "💨" : "🔴"}</span>
+                <span>[{idx + 1}]</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="minigame-bottom-row">
+        <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
+          {isYourTurn ? "¡ES TU TURNO! PULSA UN BOTÓN" : `TURNO EN VIVO DE ${players[turnIdx]?.name.toUpperCase()}...`}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   3. BUFÉ FRENÉTICO (COCINA CON MODO FIEBRE ×2 + MARCADOR DE SALÓN EN VIVO)
+   ============================================================================ */
+const BUFFET_STATIONS = [
+  { id: "baya_roja", name: "Baya del Claro", icon: "/items/baya_roja.png", x: 0, y: 0 },
+  { id: "manzana_claro", name: "Manzana", icon: "/items/manzana_claro.png", x: 3, y: 0 },
+  { id: "platano_dulce", name: "Plátano", icon: "/items/platano_dulce.png", x: 0, y: 2 },
+  { id: "burger_estrella", name: "Burger", icon: "/items/burger_estrella.png", x: 3, y: 2 },
+] as const;
+
+const BUFFET_SERVE_POS = { x: 2, y: 0 };
+
+function BuffetFrenzyGame({
+  petName,
+  eggId,
+  soundEnabled,
+  roomCode,
+  liveScores,
+  onPublishScore,
+  onComplete,
+  onExit,
+}: PartyProps) {
+  const [timeLeft, setTimeLeft] = useState(35);
+  const [playerDishes, setPlayerDishes] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [rivalDishes, setRivalDishes] = useState(0);
+  const [holding, setHolding] = useState<string | null>(null);
+  const [playerPos, setPlayerPos] = useState({ x: 1, y: 1 });
+  const [toadPos, setToadPos] = useState({ x: 2, y: 1 });
+  const [order, setOrder] = useState({ id: "baya_roja", name: "Baya del Claro", icon: "/items/baya_roja.png" });
+  const [banner, setBanner] = useState("¡Recoge el ingrediente pedido y llévalo al MOSTRADOR!");
+
+  const feverActive = streak >= 2;
+
+  const movePlayer = useCallback(
+    (dx: number, dy: number) => {
+      setPlayerPos((prev) => {
+        const nx = Math.max(0, Math.min(3, prev.x + dx));
+        const ny = Math.max(0, Math.min(2, prev.y + dy));
+        if (nx === toadPos.x && ny === toadPos.y) {
+          ForestSoundFX.blip(soundEnabled);
+          setStreak(0);
+          setBanner("¡Chocaste con un Toad ayudante! Racha reiniciada.");
+          return prev;
+        }
+        const station = BUFFET_STATIONS.find((s) => s.x === nx && s.y === ny);
+        if (station) {
+          setHolding(station.id);
+          ForestSoundFX.blip(soundEnabled);
+          setBanner(`Llevas ${station.name}. ¡Entrega en el Mostrador!`);
+        } else if (nx === BUFFET_SERVE_POS.x && ny === BUFFET_SERVE_POS.y && holding) {
+          if (holding === order.id) {
+            const nextStreak = streak + 1;
+            const gained = nextStreak >= 2 ? 2 : 1;
+            const nextTotal = playerDishes + gained;
+            setStreak(nextStreak);
+            setPlayerDishes(nextTotal);
+            onPublishScore(nextTotal * 120, nextStreak, `${nextTotal} platillos`);
+            ForestSoundFX.eat(soundEnabled);
+            const nextOrder = BUFFET_STATIONS[Math.floor(Math.random() * BUFFET_STATIONS.length)];
+            setOrder({ id: nextOrder.id, name: nextOrder.name, icon: nextOrder.icon });
+            setBanner(
+              nextStreak >= 2
+                ? `🔥 ¡FIEBRE ×2! +2 platillos. Siguiente: ${nextOrder.name}.`
+                : `¡Platillo entregado! Siguiente pedido: ${nextOrder.name}.`,
+            );
+          } else {
+            ForestSoundFX.blip(soundEnabled);
+            setStreak(0);
+            setBanner(`Pedido incorrecto: necesitaban ${order.name}.`);
+          }
+          setHolding(null);
+        }
+        return { x: nx, y: ny };
+      });
+    },
+    [holding, onPublishScore, order.id, order.name, playerDishes, soundEnabled, streak, toadPos.x, toadPos.y],
+  );
+
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(t);
+          return 0;
+        }
+        return prev - 1;
+      });
+      setToadPos((p) => ({ x: p.x === 2 ? 1 : 2, y: Math.floor(Math.random() * 3) }));
+      if (!roomCode && Math.random() < 0.25) setRivalDishes((r) => r + 1);
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [roomCode]);
+
+  useEffect(() => {
+    if (timeLeft > 0) return;
+    const pts = playerDishes * 120;
+    onComplete({
+      gameId: "buffet_frenzy",
+      score: pts,
+      coinsEarned: Math.max(12, playerDishes * 10),
+      happinessDelta: 18,
+      energyDelta: -10,
+      summary: `Bufé Frenético: ${petName} entregó ${playerDishes} platillos.`,
+    });
+  }, [onComplete, petName, playerDishes, timeLeft]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        movePlayer(0, -1);
+      } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        movePlayer(0, 1);
+      } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        e.preventDefault();
+        movePlayer(-1, 0);
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        e.preventDefault();
+        movePlayer(1, 0);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [movePlayer]);
+
+  const carriedStation = BUFFET_STATIONS.find((s) => s.id === holding);
+
+  return (
+    <div className="minigame-stage">
+      <div className="minigame-top-row">
+        <div className="forest-card px-3.5 py-2">
+          <div className="font-pixel-ui text-[10px] font-bold">
+            BUFÉ FRENÉTICO · 00:{String(timeLeft).padStart(2, "0")} {feverActive ? "🔥 FIEBRE ×2" : ""}
+          </div>
+          <div className="text-[11px] opacity-80">
+            {petName}: {playerDishes} platillos {!roomCode ? `· Rival CPU: ${rivalDishes}` : ""}
+          </div>
+        </div>
+        <div className="forest-card px-4 py-2 font-pixel-ui text-[10px] flex items-center gap-2">
+          <span>PEDIDO:</span>
+          <img src={order.icon} alt={order.name} className="w-5 h-5 object-contain" />
+          <strong>{order.name}</strong>
+        </div>
+        <button type="button" onClick={onExit} className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold">
+          SALIR
+        </button>
+      </div>
+
+      <div className="minigame-center-banner font-pixel-ui text-xs">{banner}</div>
+
+      <div className={`forest-panel p-4 max-w-2xl w-full mx-auto my-auto ${feverActive ? "ring-4 ring-amber-400" : ""}`}>
+        <div className="grid grid-cols-4 gap-2.5">
+          {Array.from({ length: 12 }, (_, idx) => {
+            const x = idx % 4;
+            const y = Math.floor(idx / 4);
+            const station = BUFFET_STATIONS.find((s) => s.x === x && s.y === y);
+            const isServe = x === BUFFET_SERVE_POS.x && y === BUFFET_SERVE_POS.y;
+            const isPlayer = x === playerPos.x && y === playerPos.y;
+            const isToad = x === toadPos.x && y === toadPos.y;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => movePlayer(Math.sign(x - playerPos.x), Math.sign(y - playerPos.y))}
+                className={`forest-card h-24 flex flex-col items-center justify-center gap-1 relative ${
+                  isServe ? "bg-amber-100" : isPlayer ? "ring-2 ring-[var(--hud-accent)]" : ""
+                }`}
+              >
+                {station && <img src={station.icon} alt={station.name} className="w-9 h-9 object-contain" />}
+                {isServe && <span className="font-pixel-ui text-[9px] font-bold">🍽️ MOSTRADOR</span>}
+                {isPlayer && (
+                  <div className="flex items-center gap-1">
+                    <PetSprite eggId={eggId} mood="happy" className="w-9 h-9" label={petName} />
+                    {carriedStation && (
+                      <img src={carriedStation.icon} alt={carriedStation.name} className="w-6 h-6 object-contain animate-bob" />
+                    )}
+                  </div>
+                )}
+                {isToad && !isPlayer && <span className="text-xl animate-bob" title="Toad ayudante">🍄</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="minigame-bottom-row">
+        <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
+          FLECHAS / WASD O CLIC · 2 ENTREGAS SEGUIDAS = FIEBRE ×2
+        </div>
+        {liveScores.length > 0 && (
+          <div className="forest-card px-3 py-1.5 flex gap-2 font-pixel-ui text-[9px]">
+            {liveScores.map((ls) => (
+              <span key={ls.userId} className="forest-pill">
+                {ls.username}: {ls.score}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   4. GOLF A PRUEBA DE BOB-OMBA (ANIMACIÓN DE TIRO + ZONA DORADA + MULTIJUGADOR)
+   ============================================================================ */
+function BobombGolfGame({
+  petName,
+  soundEnabled,
+  roomCode,
+  seed,
+  liveScores,
+  onPublishScore,
+  onComplete,
+  onExit,
+}: PartyProps) {
+  const [ballIndex, setBallIndex] = useState(1);
+  const [score, setScore] = useState(0);
+  const [power, setPower] = useState(50);
+  const [shotAnim, setShotAnim] = useState<"idle" | "fly" | "boom">("idle");
+  const [banner, setBanner] = useState("¡Busca la zona dorada (82–96%) para HOYO EN UNO y esquiva los Bob-omb!");
+  const dirRef = useRef(1);
+
+  const isBobomb = ballIndex > 1 && seededIndex(seed, ballIndex * 13, 10) < 3;
+
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      setPower((p) => {
+        if (p >= 98) dirRef.current = -1;
+        else if (p <= 4) dirRef.current = 1;
+        return p + dirRef.current * 4;
+      });
+    }, 32);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const advanceBall = useCallback(
+    (nextScore: number) => {
+      onPublishScore(nextScore, ballIndex, `Pelota ${ballIndex}/10`);
+      window.setTimeout(() => {
+        setShotAnim("idle");
+        if (ballIndex >= 10) {
+          onComplete({
+            gameId: "bobomb_golf",
+            score: Math.max(0, nextScore),
+            coinsEarned: Math.max(12, Math.round(Math.max(0, nextScore) / 32)),
+            happinessDelta: 18,
+            energyDelta: -8,
+            summary: `Golf a prueba de Bob-omba: ${petName} logró ${Math.max(0, nextScore)} puntos.`,
+          });
+          return;
+        }
+        setBallIndex((i) => i + 1);
+      }, 420);
+    },
+    [ballIndex, onComplete, onPublishScore, petName],
+  );
+
+  const handleSwing = useCallback(() => {
+    if (shotAnim !== "idle") return;
+    if (isBobomb) {
+      setShotAnim("boom");
+      ForestSoundFX.blip(soundEnabled);
+      const next = Math.max(0, score - 120);
+      setScore(next);
+      setBanner("💣💥 ¡GOLPEASTE UN BOB-OMB! -120 puntos.");
+      advanceBall(next);
+      return;
+    }
+    setShotAnim("fly");
+    ForestSoundFX.playJump(soundEnabled);
+    const isSweetSpot = power >= 82 && power <= 96;
+    const pts = isSweetSpot ? 300 : 80 + Math.round(power * 1.6);
+    const next = score + pts;
+    setScore(next);
+    setBanner(
+      isSweetSpot
+        ? `🌟 ¡HOYO EN UNO (${power}%)! +300 PTS.`
+        : `⛳ ¡Buen golpe al ${power}%! +${pts} pts.`,
+    );
+    advanceBall(next);
+  }, [advanceBall, isBobomb, power, score, shotAnim, soundEnabled]);
+
+  const handleSkip = useCallback(() => {
+    if (shotAnim !== "idle") return;
+    ForestSoundFX.blip(soundEnabled);
+    if (isBobomb) {
+      const next = score + 80;
+      setScore(next);
+      setBanner("🛡️ ¡Esquivaste el Bob-omb! +80 pts de reflejos.");
+      advanceBall(next);
+    } else {
+      setBanner("Dejaste pasar una pelota normal (+0 pts).");
+      advanceBall(score);
+    }
+  }, [advanceBall, isBobomb, score, shotAnim, soundEnabled]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        handleSwing();
+      } else if (e.key === "Shift" || e.key === "ArrowDown") {
+        e.preventDefault();
+        handleSkip();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [handleSkip, handleSwing]);
+
+  return (
+    <div className="minigame-stage">
+      <div className="minigame-top-row">
+        <div className="forest-card px-3.5 py-2">
+          <div className="font-pixel-ui text-[10px] font-bold">
+            GOLF A PRUEBA DE BOB-OMBA {roomCode ? `· SALÓN ${roomCode}` : ""}
+          </div>
+          <div className="text-[11px] opacity-80">Pelota {ballIndex}/10</div>
+        </div>
+        <div className="forest-card px-4 py-2 font-pixel-ui text-xs font-bold">{score} PTS</div>
+        <button type="button" onClick={onExit} className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold">
+          SALIR
+        </button>
+      </div>
+
+      <div className="minigame-center-banner font-pixel-ui text-xs">{banner}</div>
+
+      <div className={`forest-panel p-5 max-w-xl w-full mx-auto my-auto text-center space-y-4 ${shotAnim === "boom" ? "bowser-shake ring-4 ring-red-500" : ""}`}>
+        {/* Campo animado con bandera y trayectoria */}
+        <div className="golf-fairway relative h-28 rounded-xl border-2 border-[var(--hud-border)] overflow-hidden flex items-end justify-between px-6 pb-3">
+          <span
+            className={`text-4xl transition-all duration-300 ${
+              shotAnim === "fly" ? "translate-x-52 -translate-y-12 scale-75 opacity-30" : ""
+            }`}
+          >
+            {shotAnim === "boom" ? "💥" : isBobomb ? "💣" : "⚪"}
+          </span>
+          <span className="text-4xl">🚩</span>
+        </div>
+
+        <div className="space-y-1.5 text-left">
+          <div className="flex justify-between font-pixel-ui text-[10px]">
+            <span>FUERZA (ZONA DORADA 82–96%)</span>
+            <strong>{power}%</strong>
+          </div>
+          <div className="relative h-5 rounded-full border-2 border-[var(--hud-border)] bg-slate-800 overflow-hidden">
+            <div
+              className="absolute top-0 bottom-0 bg-amber-400/35 border-x-2 border-amber-300"
+              style={{ left: "82%", width: "14%" }}
+            />
+            <div
+              className="h-full transition-none"
+              style={{
+                width: `${power}%`,
+                backgroundColor: power >= 82 && power <= 96 ? "#facc15" : "#4ade80",
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={handleSwing}
+            className="forest-btn forest-btn-primary py-3 font-pixel-ui text-xs font-bold"
+          >
+            🏌️ GOLPEAR (ESPACIO)
+          </button>
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="forest-btn py-3 font-pixel-ui text-xs font-bold"
+          >
+            🛡️ DEJAR PASAR
+          </button>
+        </div>
+      </div>
+
+      <div className="minigame-bottom-row">
+        <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
+          ESPACIO: GOLPEAR · SHIFT / ↓: ESQUIVAR BOB-OMB
+        </div>
+        {liveScores.length > 0 && (
+          <div className="forest-card px-3 py-1.5 flex gap-2 font-pixel-ui text-[9px]">
+            {liveScores.map((ls) => (
+              <span key={ls.userId} className="forest-pill">
+                {ls.username}: {ls.score}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function PartyMinigameRouter(props: PartyProps) {
+  switch (props.gameId) {
+    case "spa_clean":
+      return <SpaCleanGame {...props} />;
+    case "look_away":
+      return <LookAwayGame {...props} />;
+    case "bowser_boom":
+      return <BowserBoomGame {...props} />;
+    case "buffet_frenzy":
+      return <BuffetFrenzyGame {...props} />;
+    case "bobomb_golf":
+      return <BobombGolfGame {...props} />;
+  }
+}
