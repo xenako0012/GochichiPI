@@ -22,7 +22,7 @@ interface Bubble {
   popped: boolean;
 }
 
-type VersionFilter = 'all' | 'v4' | 'v3' | 'v2' | 'v1';
+type VersionFilter = 'all' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
 
 @Component({
   selector: 'app-home',
@@ -76,6 +76,18 @@ export class Home {
           month: 'short',
         }).format(now)
       : 'Sincronizando...';
+  });
+
+  protected readonly showV5 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v5';
+    const queryOk =
+      !q ||
+      'relicpocket v5 evolucion florabrote arboris lunareja celestina astrolin cosmorion mapa poblado seguridad pr1 mysql'.includes(
+        q,
+      );
+    return filterOk && queryOk;
   });
 
   protected readonly showV4 = computed(() => {
