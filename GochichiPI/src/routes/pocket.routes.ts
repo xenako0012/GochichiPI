@@ -2,6 +2,7 @@ import { Router, type Response } from "express";
 import type { RowDataPacket } from "mysql2";
 import { pool } from "../db.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
+import { applyXpGain } from "../utils/evolution.js";
 
 const router = Router();
 
@@ -202,17 +203,56 @@ router.post("/use-snack", requireAuth, async (req: AuthenticatedRequest, res: Re
       [userId, itemId],
     );
 
-    await connection.query(
-      `UPDATE pets
-       SET hunger = LEAST(100, hunger + ?),
-           happiness = LEAST(100, happiness + ?),
-           last_updated_at = NOW()
-       WHERE user_id = ? AND is_active = TRUE`,
-      [snack.hunger_boost, snack.happy_boost, userId],
+    const [petRows] = await connection.query<RowDataPacket[]>(
+      `SELECT id, stage, level, xp FROM pets WHERE user_id = ? ORDER BY is_active DESC LIMIT 1 FOR UPDATE`,
+      [userId],
     );
+    const [upgRows] = await connection.query<RowDataPacket[]>(
+      `SELECT upgrade_id FROM pet_upgrades WHERE user_id = ?`,
+      [userId],
+    );
+    const upgrades = upgRows.map((u) => String(u.upgrade_id));
+
+    let evolvedFromStage: number | null = null;
+    let nextLevel = 1;
+    let nextXp = 0;
+    let nextStage = 1;
+
+    if (petRows[0]) {
+      const progression = applyXpGain({
+        currentLevel: Number(petRows[0].level ?? 1),
+        currentXp: Number(petRows[0].xp ?? 0),
+        currentStage: Number(petRows[0].stage ?? 1),
+        baseXpGain: 24,
+        unlockedUpgrades: upgrades,
+      });
+      nextLevel = progression.level;
+      nextXp = progression.xp;
+      nextStage = progression.stage;
+      evolvedFromStage = progression.evolvedFromStage;
+
+      await connection.query(
+        `UPDATE pets
+         SET hunger = LEAST(100, hunger + ?),
+             happiness = LEAST(100, happiness + ?),
+             level = ?,
+             xp = ?,
+             stage = ?,
+             last_updated_at = NOW()
+         WHERE id = ?`,
+        [snack.hunger_boost, snack.happy_boost, nextLevel, nextXp, nextStage, petRows[0].id],
+      );
+    }
 
     await connection.commit();
-    res.json({ usedItemId: itemId, remainingQuantity: snack.quantity - 1 });
+    res.json({
+      usedItemId: itemId,
+      remainingQuantity: snack.quantity - 1,
+      level: nextLevel,
+      xp: nextXp,
+      stage: nextStage,
+      evolvedFromStage,
+    });
   } catch (error) {
     await connection.rollback();
     console.error("Error en POST /api/pocket/use-snack:", error);
@@ -259,11 +299,29 @@ router.patch("/decoration", requireAuth, async (req: AuthenticatedRequest, res: 
   }
 });
 
-// POST /api/pocket/discover-coin — Suma monedas descubiertas en el claro (+5 por seta).
+// Control anti-grindeo en servidor para hallazgos de setas en el claro.
+const coinDiscoveryBuckets = new Map<string, number[]>();
+
+// POST /api/pocket/discover-coin — Suma +5 monedas descubiertas en el claro con validación anti-abuso.
 router.post("/discover-coin", requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   const userId = req.auth!.userId;
-  const rawAmount = Number(req.body?.amount ?? 5);
-  const amount = Number.isFinite(rawAmount) ? Math.max(1, Math.min(10, Math.round(rawAmount))) : 5;
+  const now = Date.now();
+  const history = (coinDiscoveryBuckets.get(userId) ?? []).filter((ts) => now - ts < 5 * 60_000);
+
+  if (history.length > 0 && now - history[history.length - 1] < 2500) {
+    res.status(429).json({ message: "Espera unos segundos antes de buscar otra seta brillante." });
+    return;
+  }
+  if (history.length >= 10) {
+    res.status(429).json({
+      message: "Has recogido todas las setas brillantes del claro por ahora. ¡Prueba un minijuego!",
+    });
+    return;
+  }
+
+  history.push(now);
+  coinDiscoveryBuckets.set(userId, history);
+  const amount = 5;
 
   try {
     await pool.query(`UPDATE users SET coins = coins + ? WHERE id = ?`, [amount, userId]);
@@ -271,7 +329,7 @@ router.post("/discover-coin", requireAuth, async (req: AuthenticatedRequest, res
       `SELECT coins FROM users WHERE id = ? LIMIT 1`,
       [userId],
     );
-    res.json({ coins: users[0]?.coins ?? amount });
+    res.json({ coins: users[0]?.coins ?? amount, added: amount });
   } catch (error) {
     console.error("Error en POST /api/pocket/discover-coin:", error);
     res.status(500).json({ message: "No se pudieron sumar las monedas." });
