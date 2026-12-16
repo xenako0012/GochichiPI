@@ -3,6 +3,7 @@ import { fetchRoomDetail, readStoredAuthUser, type RoomMemberInfo } from "../ser
 import { getRealtimeSocket } from "../services/socket";
 import type { EggId } from "../types/game";
 import type { MinigameId, MinigameResult } from "../types/minigames";
+import type { PartySessionView } from "../types/partySession";
 import { ForestSoundFX } from "../utils/retroSound";
 import {
   PartyMinigameRouter,
@@ -23,6 +24,11 @@ interface MinigameOverlayProps {
   soundEnabled: boolean;
   roomCode?: string | null;
   seed?: number;
+  roomMembers?: RoomMemberInfo[];
+  currentUserId?: string | null;
+  partySession?: PartySessionView | null;
+  includeBots?: boolean;
+  onPartyAction?: (action: string, data?: Record<string, unknown>) => void;
   onSpendCoins: (amount: number) => boolean;
   onComplete: (result: MinigameResult) => void;
   onExit: () => void;
@@ -100,13 +106,19 @@ export function MinigameOverlay({
   soundEnabled,
   roomCode = null,
   seed = 12345,
+  roomMembers: providedRoomMembers,
+  currentUserId: providedCurrentUserId,
+  partySession = null,
+  includeBots = false,
+  onPartyAction,
   onSpendCoins,
   onComplete,
   onExit,
 }: MinigameOverlayProps) {
   const palette = PET_PALETTES[eggId];
   const [finishedResult, setFinishedResult] = useState<MinigameResult | null>(null);
-  const [roomMembers, setRoomMembers] = useState<RoomMemberInfo[]>([]);
+  const [fetchedRoomMembers, setFetchedRoomMembers] = useState<RoomMemberInfo[]>([]);
+  const roomMembers = providedRoomMembers ?? fetchedRoomMembers;
   const [liveScores, setLiveScores] = useState<LivePlayerScore[]>([]);
   const [currentUser] = useState(() => readStoredAuthUser());
   const pausedRef = useRef(paused);
@@ -121,7 +133,7 @@ export function MinigameOverlay({
     let active = true;
     void fetchRoomDetail(roomCode)
       .then((res) => {
-        if (active) setRoomMembers(res.room.members);
+        if (active) setFetchedRoomMembers(res.room.members);
       })
       .catch(() => {});
 
@@ -158,8 +170,25 @@ export function MinigameOverlay({
     };
   }, [gameId, roomCode]);
 
+  const effectiveLiveScores: LivePlayerScore[] = partySession
+    ? partySession.players
+        .filter((player) => player.entered || player.isBot)
+        .map((player) => ({
+          userId: player.key,
+          username: player.username,
+          score: player.score,
+          combo: player.combo,
+          status: player.connected ? player.status : "Desconectada",
+        }))
+        .sort((a, b) => b.score - a.score)
+    : liveScores;
+
   const publishScore = useCallback(
     (score: number, combo = 0, status = "") => {
+      if (partySession && onPartyAction) {
+        onPartyAction("score", { score, combo, status });
+        return;
+      }
       if (!roomCode) return;
       getRealtimeSocket()?.emit("room:game-score", {
         code: roomCode,
@@ -169,11 +198,16 @@ export function MinigameOverlay({
         status,
       });
     },
-    [gameId, roomCode],
+    [gameId, onPartyAction, partySession, roomCode],
   );
 
   const finishGame = useCallback(
     (result: MinigameResult) => {
+      if (partySession && onPartyAction) {
+        onPartyAction("finish", { score: result.score });
+        ForestSoundFX.love(soundEnabled);
+        return;
+      }
       publishScore(result.score, 0, "Terminado");
       ForestSoundFX.love(soundEnabled);
       if (embeddedInConsole) {
@@ -182,7 +216,7 @@ export function MinigameOverlay({
         setFinishedResult(result);
       }
     },
-    [embeddedInConsole, onComplete, publishScore, soundEnabled],
+    [embeddedInConsole, onComplete, onPartyAction, partySession, publishScore, soundEnabled],
   );
 
   /* =========================================================================
@@ -314,7 +348,7 @@ export function MinigameOverlay({
         timerAcc -= 1;
         st.timeLeft = Math.max(0, st.timeLeft - 1);
         setRhythmTime(st.timeLeft);
-        setRhythmGhostScore((g) => g + 48 + Math.floor(Math.random() * 38));
+        if (includeBots) setRhythmGhostScore((g) => g + 48 + Math.floor(Math.random() * 38));
         if (st.timeLeft <= 0) {
           st.ended = true;
           const coinsEarned = Math.max(12, Math.round(st.score / 80));
@@ -607,7 +641,7 @@ export function MinigameOverlay({
       cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [eggId, energy, finishGame, gameId, happiness, isFinished, palette, petName, soundEnabled, triggerJump]);
+  }, [eggId, energy, finishGame, gameId, happiness, includeBots, isFinished, palette, petName, soundEnabled, triggerJump]);
 
   /* =========================================================================
      MINIJUEGO B: RECOLECCIÓN COOPERATIVA
@@ -707,7 +741,7 @@ export function MinigameOverlay({
       }
 
       // IA co-op de Momo buscando la fruta más cercana en la mitad derecha
-      const targetForMomo = st.dropsList.find((d) => d.x > 0.48) ?? st.dropsList[0];
+      const targetForMomo = includeBots ? (st.dropsList.find((d) => d.x > 0.48) ?? st.dropsList[0]) : undefined;
       if (targetForMomo) {
         const diff = targetForMomo.x - st.p2x;
         st.p2x += Math.sign(diff) * Math.min(Math.abs(diff), dt * 0.44);
@@ -766,7 +800,7 @@ export function MinigameOverlay({
           setHarvestPopup(
             item.kind === "acorns"
               ? `¡PLÁTANO DORADO! +${pts}`
-              : `+${pts} pts (${caughtP1 ? petName : "Momo"})`,
+              : `+${pts} pts (${caughtP1 ? petName : "CPU · Momo"})`,
           );
           playTone(item.kind === "acorns" ? 987.77 : 659.25, soundEnabled);
           continue;
@@ -885,7 +919,7 @@ export function MinigameOverlay({
       cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", onKey);
     };
-  }, [eggId, finishGame, gameId, isFinished, palette, petName, soundEnabled]);
+  }, [eggId, finishGame, gameId, includeBots, isFinished, palette, petName, soundEnabled]);
 
   /* =========================================================================
      MINIJUEGO C: SECUENCIA DE LUCES · MEMORIA
@@ -958,7 +992,7 @@ export function MinigameOverlay({
           coinsEarned: Math.max(10, Math.round(finalScore / 50)),
           happinessDelta: 14,
           energyDelta: 8,
-          summary: `¡${petName} y LunaPixel completaron ${lightsRound - 1} rondas luminosas!`,
+          summary: includeBots ? `¡${petName} y CPU · LunaPixel completaron ${lightsRound - 1} rondas luminosas!` : `¡${petName} completó ${lightsRound - 1} rondas luminosas!`,
         });
         return;
       }
@@ -988,7 +1022,7 @@ export function MinigameOverlay({
         setLightsTurn(nextStep % 2 === 1 ? "friend" : "player");
         setLightsStatus(
           nextStep % 2 === 1
-            ? `Paso ${nextStep + 1}/${lightsSequence.length} · Cooperativo con LunaPixel`
+            ? `Paso ${nextStep + 1}/${lightsSequence.length} · ${includeBots ? "Cooperativo con CPU · LunaPixel" : "Modo solitario"}`
             : `Paso ${nextStep + 1}/${lightsSequence.length} · ¡Tu turno, ${petName}!`,
         );
       }
@@ -997,6 +1031,7 @@ export function MinigameOverlay({
       finishGame,
       finishedResult,
       gameId,
+      includeBots,
       lightsCombo,
       lightsPlayingDemo,
       lightsRound,
@@ -1088,7 +1123,7 @@ export function MinigameOverlay({
 
             <div className="forest-card px-3.5 py-2 flex items-center gap-2.5">
               <div>
-                <div className="font-pixel-ui text-[9px] font-bold">LunaPixel (2P)</div>
+                <div className="font-pixel-ui text-[9px] font-bold">{includeBots ? "CPU · LunaPixel (fantasma)" : "Sin rival CPU"}</div>
                 <div className="font-pixel-ui text-[11px]">{rhythmGhostScore} pts</div>
               </div>
               <button
@@ -1216,7 +1251,7 @@ export function MinigameOverlay({
               </button>
             </div>
             <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
-              P1: {petName.toUpperCase()} · P2: MOMO (CO-OP)
+              P1: {petName.toUpperCase()} · {includeBots ? "P2: CPU · MOMO (CO-OP)" : "SIN CPU"}
             </div>
           </div>
         </div>
@@ -1231,7 +1266,7 @@ export function MinigameOverlay({
                 SECUENCIA DE LUCES · RONDA {lightsRound}/5
               </div>
               <div className="text-[11px] opacity-80">
-                {lightsTurn === "player" ? `¡Tu turno! (${petName})` : "Turno compartido: LunaPixel"}
+                {lightsTurn === "player" || !includeBots ? `¡Tu turno! (${petName})` : "Turno compartido: CPU · LunaPixel"}
               </div>
             </div>
 
@@ -1404,9 +1439,12 @@ export function MinigameOverlay({
             soundEnabled={soundEnabled}
             roomCode={roomCode}
             roomMembers={roomMembers}
-            currentUserId={currentUser?.id ?? null}
-            seed={seed}
-            liveScores={liveScores}
+            currentUserId={providedCurrentUserId ?? currentUser?.id ?? null}
+            seed={partySession?.seed ?? seed}
+            liveScores={effectiveLiveScores}
+            partySession={partySession}
+            includeBots={includeBots}
+            onPartyAction={onPartyAction}
             onPublishScore={publishScore}
             onComplete={finishGame}
             onExit={onExit}

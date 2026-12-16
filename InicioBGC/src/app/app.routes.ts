@@ -37,6 +37,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/relicpocket-v6/relicpocket-v6').then((page) => page.RelicPocketV6),
   },
   {
+    path: 'bitacora/party-multijugador-real',
+    title: 'Party multijugador real | Documentación RelicPocket',
+    loadComponent: () =>
+      import('./pages/party-multijugador-real/party-multijugador-real').then(
+        (page) => page.PartyMultijugadorReal,
+      ),
+  },
+  {
     path: 'bitacora/relicpocket-v7',
     title: 'RelicPocket - V7 | Documentación RelicPocket',
     loadComponent: () => import('./pages/relicpocket-v7/relicpocket-v7').then((page) => page.RelicPocketV7),

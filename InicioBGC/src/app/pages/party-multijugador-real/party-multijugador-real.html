@@ -1,0 +1,183 @@
+<app-aero-shell
+  activeSection="party"
+  motto="entrada especial · party multijugador real con personas, sin CPU disfrazada"
+>
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="party-title">
+      <div class="aero-winbar-blue">
+        <span>ENTRADA ESPECIAL · CORRECCIÓN PRIORITARIA · PARTY MULTIJUGADOR REAL</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+        </span>
+      </div>
+
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-[#effaff] via-[#ffffff] to-[#f1fce8]">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-800 font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            <a routerLink="/" fragment="avances" class="hover:underline">Bitácora</a> /
+            Party multijugador real
+          </span>
+          <span class="aero-badge-lime">16 de diciembre de 2026 · Rama yan/party-multijugador-real</span>
+        </div>
+
+        <h1 id="party-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold text-[#0b3e66] m-0">
+          Party multijugador real · <span class="text-sky-600">la otra persona ya juega</span>
+        </h1>
+        <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5 mb-0">
+          Corrección prioritaria tras probar los juegos party con otra persona: aunque el salón era
+          real, la partida seguía jugándose contra CPU. Ahora cada minijuego party usa una
+          <strong>sesión autoritativa en el servidor</strong>, con sala de espera, personas listas,
+          cuenta atrás sincronizada, puntuaciones en directo, resultado compartido idéntico y
+          recompensas validadas una sola vez en MySQL. La CPU solo rellena plazas si la anfitriona
+          lo acepta expresamente y aparece etiquetada como <strong>CPU</strong>.
+        </p>
+        <p class="text-[12px] text-sky-800 font-bold mt-3 mb-0">
+          Nota de numeración: esta entrada se publica como especial tras la V8 del ajedrez
+          hexagonal; puede renumerarse como V9 si se decide mantener una única serie.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v8" class="aero-gloss-btn">← Ver V8</a>
+          <span class="aero-badge-lime">✓ Dos navegadores probados</span>
+          <span class="aero-badge-sky">✓ Socket.IO + MariaDB reales</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="party-p1">
+      <div class="aero-winbar-green">
+        <span id="party-p1">1 · LA CAUSA: UNA CARRERA ENTRE LA SALA Y LA CONSOLA</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <p class="m-0">
+          La consola sí conocía a las personas del salón, pero no se las pasaba al minijuego. El
+          overlay volvía a pedir los miembros al montar, ya en fase de juego, y algunos party
+          congelaban en su primer render una lista de CPU porque todavía no había llegado la
+          respuesta. Cuando la lista real aparecía, el modo pasaba a llamarse «en vivo», pero el
+          reparto seguía siendo LunaPixel, Momo o Kiko. En Caldero Humeante incluso podía tocar el
+          turno de una CPU fantasma y nadie podía pulsar.
+        </p>
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Ya no hay reparto congelado:</strong> la sesión del servidor es la única fuente de jugadoras, turnos, fases, puntuaciones y resultado.</li>
+          <li><strong>Ya no hay fantasma aleatorio:</strong> Salto Rítmico, Recolección y Secuencia de Luces solo muestran CPU si se acepta explícitamente; sin esa opción se presentan como solitario.</li>
+          <li><strong>Bufé compartido:</strong> pedidos y ayudante se derivan de la semilla de la sesión, así que los navegadores no juegan tableros distintos.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="party-p2">
+      <div class="aero-winbar-blue">
+        <span id="party-p2">2 · SESIÓN PARTY AUTORITATIVA EN SOCKET.IO Y MYSQL</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+        </span>
+      </div>
+
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Sala de espera real:</strong> muestra quién pertenece al salón, quién ha entrado en la consola, quién está lista, quién sigue esperando y quién se ha desconectado.</li>
+          <li><strong>Inicio de la anfitriona:</strong> solo ella inicia la cuenta atrás de tres segundos; la hora de comienzo la fija el servidor y todos los navegadores la comparten.</li>
+          <li><strong>Reglas en servidor:</strong> direcciones de ¡Mira Fuera!, botón bomba y turnos de Caldero, manchas del Spa, temporizadores y puntuaciones de Bufé y Golf se validan fuera del navegador.</li>
+          <li><strong>Persistencia:</strong> las tablas <code>party_game_sessions</code> y <code>party_game_players</code> guardan sesión, participantes, estado, resultado y recompensa. Las monedas, la XP y el récord se aplican en una transacción compartida con el resto de minijuegos.</li>
+          <li><strong>CPU solo con permiso:</strong> si falta gente, la anfitriona puede marcar «Rellenar plazas libres con CPU etiquetadas». Sin marcarlo, una partida party no arranca contra bots disfrazados.</li>
+          <li><strong>Desconexión sin bloqueo:</strong> quien se desconecta queda marcada; en Caldero su turno se salta tras un margen de gracia y el resto puede terminar con resultado parcial documentado.</li>
+        </ul>
+
+        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="aero-badge-sky">SALA DE ESPERA · DOS PERSONAS REALES</span>
+            <span class="text-[11px] text-sky-700 font-mono">/minijuegos/look_away?room=…</span>
+          </div>
+          <img
+            src="/documentos/imagenes/party-real-sala-espera.png"
+            alt="Sala de espera de ¡Mira Fuera! con dos cuentas reales de prueba, anfitriona e invitada lista, y la opción sin marcar de rellenar plazas libres con CPU etiquetadas"
+            loading="lazy"
+            class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+          />
+          <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+            Captura real con dos contextos de navegador: la invitada ya se ha marcado lista y la CPU
+            sigue desactivada.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="party-p3">
+      <div class="aero-winbar-green">
+        <span id="party-p3">3 · PRUEBA CON DOS CLIENTES Y RESULTADO COMPARTIDO</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <p class="m-0">
+          La verificación se hizo contra MariaDB local con dos cuentas registradas y dos conexiones
+          Socket.IO, y después con dos contextos de navegador. La prueba automatizada juega
+          ¡Mira Fuera! completo, limpia las 12 manchas del Spa entre ambas cuentas, sincroniza
+          puntuaciones y finales de Bufé y Golf, y desconecta a la invitada durante Caldero para
+          comprobar que queda marcada sin bloquear a la anfitriona. También verifica que no aparece
+          ningún bot sin permiso y que el resultado final recibido por ambos clientes es idéntico.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="aero-badge-sky">¡MIRA FUERA! · REVELADO COMPARTIDO</span>
+              <span class="text-[11px] text-sky-700 font-mono">2 navegadores</span>
+            </div>
+            <img
+              src="/documentos/imagenes/party-real-mira-fuera.png"
+              alt="Partida real de ¡Mira Fuera! con Broti y Orejitas, mascotas de las dos cuentas de prueba, tras revelar a la vez la dirección elegida por cada persona"
+              loading="lazy"
+              class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+            />
+            <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+              Las dos mascotas pertenecen a cuentas distintas; ambas elecciones se revelan a la vez
+              desde el servidor.
+            </figcaption>
+          </figure>
+
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="aero-badge-lime">RESULTADO · MARCADOR DEL SALÓN</span>
+              <span class="text-[11px] text-sky-700 font-mono">MySQL</span>
+            </div>
+            <img
+              src="/documentos/imagenes/party-real-resultado-compartido.png"
+              alt="Pantalla de resultados de ¡Mira Fuera! con el marcador compartido del salón, la invitada en primer puesto y la anfitriona en segundo, además de monedas y experiencia validadas"
+              loading="lazy"
+              class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+            />
+            <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+              El mismo marcador llega a ambos navegadores y la recompensa de cada cuenta se guarda
+              una sola vez.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="party-p4">
+      <div class="aero-winbar-blue">
+        <span id="party-p4">4 · LÍMITES HONESTOS</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+        </span>
+      </div>
+
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li>Bufé y Golf siguen siendo juegos de habilidad en cada navegador; el servidor comparte semilla, temporizador, puntuaciones con topes de ganancia y resultado, pero no simula cada gesto.</li>
+          <li>Si el servidor se reinicia durante una partida party, la sesión persistida se marca cancelada en vez de fingir que los temporizadores continúan.</li>
+          <li>La pausa real, el catálogo móvil completo y el anti-trampas arcade general continúan en las siguientes fases.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

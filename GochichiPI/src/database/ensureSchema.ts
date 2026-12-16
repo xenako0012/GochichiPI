@@ -281,6 +281,61 @@ export async function ensureDatabaseSchema(): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
+  // Sesiones party autoritativas: la sala de espera, el estado compartido y
+  // el resultado/recompensas sobreviven a cerrar el navegador.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS party_game_sessions (
+      id CHAR(36) NOT NULL,
+      room_id CHAR(36) NOT NULL,
+      room_code CHAR(6) NOT NULL,
+      game_id VARCHAR(32) NOT NULL,
+      host_user_id CHAR(36) NOT NULL,
+      seed INT UNSIGNED NOT NULL DEFAULT 0,
+      status ENUM('waiting', 'countdown', 'playing', 'finished', 'cancelled') NOT NULL DEFAULT 'waiting',
+      include_bots BOOLEAN NOT NULL DEFAULT FALSE,
+      target_players TINYINT UNSIGNED NOT NULL DEFAULT 2,
+      state_json TEXT NULL,
+      result_json TEXT NULL,
+      starts_at TIMESTAMP NULL,
+      ends_at TIMESTAMP NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      finished_at TIMESTAMP NULL,
+      PRIMARY KEY (id),
+      KEY idx_party_session_room_game (room_code, game_id, status),
+      KEY idx_party_session_host (host_user_id),
+      CONSTRAINT fk_party_session_room FOREIGN KEY (room_id) REFERENCES party_rooms (id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS party_game_players (
+      session_id CHAR(36) NOT NULL,
+      player_key VARCHAR(80) NOT NULL,
+      user_id CHAR(36) NULL,
+      username VARCHAR(80) NOT NULL,
+      pet_name VARCHAR(80) NOT NULL,
+      egg_id ENUM('huevo1', 'huevo2', 'huevo3') NOT NULL DEFAULT 'huevo1',
+      is_bot BOOLEAN NOT NULL DEFAULT FALSE,
+      is_host BOOLEAN NOT NULL DEFAULT FALSE,
+      connected BOOLEAN NOT NULL DEFAULT TRUE,
+      ready BOOLEAN NOT NULL DEFAULT FALSE,
+      score INT NOT NULL DEFAULT 0,
+      combo INT NOT NULL DEFAULT 0,
+      status VARCHAR(80) NOT NULL DEFAULT '',
+      alive BOOLEAN NOT NULL DEFAULT TRUE,
+      finished BOOLEAN NOT NULL DEFAULT FALSE,
+      placement TINYINT UNSIGNED NULL,
+      coins_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      xp_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      reward_json TEXT NULL,
+      joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (session_id, player_key),
+      UNIQUE KEY uq_party_player_user (session_id, user_id),
+      KEY idx_party_player_user (user_id),
+      CONSTRAINT fk_party_player_session FOREIGN KEY (session_id) REFERENCES party_game_sessions (id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS chess_matches (
       id CHAR(36) NOT NULL,
