@@ -38,12 +38,14 @@ interface CountRow extends RowDataPacket {
 // GET /api/landing entrega en una única respuesta los datos públicos de la portada.
 router.get("/landing", async (_req: Request, res: Response) => {
   try {
-    // Obtiene el evento activo cuya fecha de finalización está más próxima.
+    // Evento cooperativo vigente (V12): el progreso es la suma real de
+    // aportaciones registradas en MySQL, nunca un número sembrado. Se
+    // prefiere el evento aún sin completar que antes termina.
     const [events] = await pool.query<ActiveEventRow[]>(
       `SELECT id, title, description, target_goal, current_progress, reward_coins, end_date
        FROM coop_events
-       WHERE is_active = TRUE
-       ORDER BY end_date ASC
+       WHERE is_active = TRUE AND end_date > NOW()
+       ORDER BY (current_progress >= target_goal) ASC, end_date ASC
        LIMIT 1`
     );
 
