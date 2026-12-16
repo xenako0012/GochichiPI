@@ -34,6 +34,7 @@ import {
 import {
   getEvolutionForm,
   getNextEvolutionForm,
+  xpRequiredForLevel,
   type PetStage,
 } from "../utils/evolution";
 import {
@@ -380,7 +381,7 @@ export function PetPage() {
         evolvedFromStage: res.evolvedFromStage,
       });
       ForestSoundFX.love(soundEnabled);
-      showForestToast("✨", `¡Mejora activada! Nivel ${res.pet.level ?? petLevel} (${res.pet.xp ?? petXp}/100 XP).`);
+      showForestToast("✨", `¡Mejora activada! Nivel ${res.pet.level ?? petLevel} (${res.pet.xp ?? petXp}/${xpRequiredForLevel(res.pet.level ?? petLevel)} XP).`);
     } catch (err) {
       showForestToast("⚠️", err instanceof Error ? err.message : "No se pudo desbloquear la mejora.");
     } finally {
@@ -426,7 +427,10 @@ export function PetPage() {
       if (nextSnack) {
         if (getAuthToken()) {
           void consumePocketSnackOnServer(nextSnack.id)
-            .then((res) => applyServerProgression(res))
+            .then((res) => {
+              applyServerProgression(res);
+              if (res.careFeedback) showForestToast("✨", res.careFeedback.message);
+            })
             .catch(() => {});
         }
         setPocket((prev) => ({
@@ -449,14 +453,15 @@ export function PetPage() {
       } else {
         if (getAuthToken()) {
           void sendPetCareAction("feed")
-            .then((res) =>
+            .then((res) => {
               applyServerProgression({
                 level: res.pet.level,
                 xp: res.pet.xp,
                 stage: res.pet.stage,
                 evolvedFromStage: res.evolvedFromStage,
-              }),
-            )
+              });
+              if (res.careFeedback) showForestToast("✨", res.careFeedback.message);
+            })
             .catch(() => {});
         }
         setPocket((prev) => ({
@@ -514,14 +519,15 @@ export function PetPage() {
       ForestSoundFX.love(soundEnabled);
       if (getAuthToken()) {
         void sendPetCareAction("pet")
-          .then((res) =>
+          .then((res) => {
             applyServerProgression({
               level: res.pet.level,
               xp: res.pet.xp,
               stage: res.pet.stage,
               evolvedFromStage: res.evolvedFromStage,
-            }),
-          )
+            });
+            if (res.careFeedback) showForestToast("✨", res.careFeedback.message);
+          })
           .catch(() => {});
       }
       setPocket((prev) => ({
@@ -988,11 +994,11 @@ export function PetPage() {
                     <div className="mt-1 w-full h-1.5 rounded-full bg-black/15 overflow-hidden">
                       <div
                         className="h-full bg-[var(--hud-accent)] transition-all duration-300"
-                        style={{ width: `${Math.min(100, Math.max(4, petXp))}%` }}
+                        style={{ width: `${Math.min(100, Math.max(4, (petXp / xpRequiredForLevel(petLevel)) * 100))}%` }}
                       />
                     </div>
                     <div className="flex items-center justify-between text-[9px] opacity-75 mt-0.5">
-                      <span>{petXp}/100 XP</span>
+                      <span>{petXp}/{xpRequiredForLevel(petLevel)} XP</span>
                       <span>
                         {nextEvoForm ? `Próx: ${nextEvoForm.formName}` : "Forma Suprema"}
                       </span>
@@ -1154,6 +1160,35 @@ export function PetPage() {
                       </div>
                     ))}
 
+                    <div className="forest-card p-3 flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-pixel-ui font-bold text-xs text-[var(--hud-accent)]">
+                          ♞ Ajedrez Relic
+                        </span>
+                        <span className="forest-pill text-[9px]">CONTRA LA MÁQUINA</span>
+                      </div>
+                      <p className="opacity-85 leading-snug">
+                        Partida completa en su ventana consola, en fácil o difícil. Se guarda en
+                        tu cuenta tras cada jugada: sal y retómala cuando quieras.
+                      </p>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="text-[10px] font-semibold opacity-75">
+                          Premio: hasta 45 🪙 + 50 XP
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenModal(null);
+                            ForestSoundFX.playJump(soundEnabled);
+                            navigate("/minijuegos/ajedrez?from=%2Fmascota");
+                          }}
+                          className="forest-btn forest-btn-primary px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
+                        >
+                          JUGAR AHORA
+                        </button>
+                      </div>
+                    </div>
+
                     <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--hud-accent)] pt-2">
                       MINIJUEGOS PARTY MULTIJUGADOR
                     </div>
@@ -1203,7 +1238,7 @@ export function PetPage() {
                 {openModal === "notificaciones" && (
                   <>
                     <div className="forest-card p-2.5">
-                      ✨ <b>{petName}</b> se encuentra en <b>{currentEvoForm.title}</b> (Nivel {petLevel}, {petXp}/100 XP).
+                      ✨ <b>{petName}</b> se encuentra en <b>{currentEvoForm.title}</b> (Nivel {petLevel}, {petXp}/{xpRequiredForLevel(petLevel)} XP).
                     </div>
                     <div className="forest-card p-2.5">
                       {nextEvoForm ? (

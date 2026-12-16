@@ -23,7 +23,7 @@ import {
   type MinigameId,
   type MinigameResult,
 } from "../types/minigames";
-import type { PetStage } from "../utils/evolution";
+import { xpRequiredForLevel, type PetStage } from "../utils/evolution";
 import {
   hydrateStarterSelectionFromServer,
   readPocketState,
@@ -740,12 +740,12 @@ export function MinigameConsolePage() {
                       <span>
                         {petName.toUpperCase()} · NV.{petLevel} (ETAPA {petStage}/3)
                       </span>
-                      <span>{petXp}/100 XP</span>
+                      <span>{petXp}/{xpRequiredForLevel(petLevel)} XP</span>
                     </div>
                     <div className="mt-1 h-2 rounded-full bg-black/15 overflow-hidden">
                       <div
                         className="h-full bg-[var(--accent-primary)] transition-all duration-300"
-                        style={{ width: `${Math.min(100, Math.max(5, petXp))}%` }}
+                        style={{ width: `${Math.min(100, Math.max(5, (petXp / xpRequiredForLevel(petLevel)) * 100))}%` }}
                       />
                     </div>
                   </div>

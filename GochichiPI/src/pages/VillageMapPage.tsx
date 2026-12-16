@@ -417,13 +417,22 @@ export function VillageMapPage() {
     if (gardenWatered) return;
     setGardenWatered(true);
     ForestSoundFX.clean(soundEnabled);
-    setPocket((prev) => ({ ...prev, coins: prev.coins + 10 }));
+    let reward = 0;
+    let message = "";
     if (getAuthToken()) {
-      await waterHouseGardenOnServer(activeHouse.userId).catch(() => {});
+      const res = await waterHouseGardenOnServer(activeHouse.userId).catch(() => null);
+      if (res) {
+        reward = res.reward;
+        message = res.message ?? "";
+        setPocket((prev) => ({ ...prev, coins: res.coins }));
+      }
     }
     setToast({
       icon: "💧",
-      text: `¡Has regado el huerto de ${activeHouse.ownerName}! (+10 monedas)`,
+      text:
+        reward > 0
+          ? `¡Has regado el huerto de ${activeHouse.ownerName}! (+${reward} monedas)`
+          : message || `¡Has regado el huerto de ${activeHouse.ownerName}!`,
     });
   };
 

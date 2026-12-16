@@ -4,6 +4,7 @@ import {
   EVOLUTION_LINES,
   getEvolutionForm,
   PET_UPGRADES,
+  xpRequiredForLevel,
   type PetStage,
 } from "../utils/evolution";
 
@@ -91,12 +92,12 @@ export function EvolutionDrawerModal({
           <div className="sm:w-56 shrink-0">
             <div className="flex items-center justify-between text-[11px] font-pixel-ui font-bold mb-1">
               <span>EXPERIENCIA</span>
-              <span>{xp} / 100 XP</span>
+              <span>{xp} / {xpRequiredForLevel(level)} XP</span>
             </div>
             <div className="w-full h-3 rounded-full border-2 border-[var(--hud-border)] bg-black/10 overflow-hidden">
               <div
                 className="h-full bg-[var(--hud-accent)] transition-all duration-300"
-                style={{ width: `${Math.min(100, Math.max(4, xp))}%` }}
+                style={{ width: `${Math.min(100, Math.max(4, (xp / xpRequiredForLevel(level)) * 100))}%` }}
               />
             </div>
             <div className="text-[10px] opacity-75 mt-1 text-right">

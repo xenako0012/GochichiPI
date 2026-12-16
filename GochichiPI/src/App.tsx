@@ -3,6 +3,7 @@ import { BookPage } from './pages/BookPage';
 import { EggSelectionPage } from './pages/EggSelectionPage';
 import { IntroTutorialPage } from './pages/IntroTutorialPage';
 import { LandingPage } from './pages/LandingPage';
+import { ChessPage } from './pages/ChessPage';
 import { MinigameConsolePage } from './pages/MinigameConsolePage';
 import { MultiplayerLobbyPage } from './pages/MultiplayerLobbyPage';
 import { PetPage } from './pages/PetPage';
@@ -33,6 +34,7 @@ export function App() {
         <Route path="/mapa" element={<VillageMapPage />} />
         {/* Consola retro dedicada a pantalla completa para cada minijuego con validación MySQL. */}
         <Route path="/minijuegos" element={<Navigate to="/mascota" replace />} />
+        <Route path="/minijuegos/ajedrez" element={<ChessPage />} />
         <Route path="/minijuegos/:gameId" element={<MinigameConsolePage />} />
       </Routes>
     </BrowserRouter>

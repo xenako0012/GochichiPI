@@ -30,6 +30,7 @@ export interface ServerPet {
   stage?: number;
   level?: number;
   xp?: number;
+  xpForNextLevel?: number;
   hunger?: number;
   happiness?: number;
   energy?: number;
@@ -213,10 +214,26 @@ export function selectStarterPetOnServer(payload: {
   });
 }
 
+export interface CareFeedback {
+  reason: "rewarded" | "stat_full" | "cooldown" | "diminishing_exhausted" | "daily_cap";
+  message: string;
+  retryInMinutes: number | null;
+}
+
 export function sendPetCareAction(
   action: "feed" | "play" | "clean" | "pet" | "toggle_light",
-): Promise<{ pet: ServerPet; xpGained?: number; evolvedFromStage?: number | null }> {
-  return apiRequest<{ pet: ServerPet; xpGained?: number; evolvedFromStage?: number | null }>(
+): Promise<{
+  pet: ServerPet;
+  xpGained?: number;
+  evolvedFromStage?: number | null;
+  careFeedback?: CareFeedback | null;
+}> {
+  return apiRequest<{
+    pet: ServerPet;
+    xpGained?: number;
+    evolvedFromStage?: number | null;
+    careFeedback?: CareFeedback | null;
+  }>(
     "/pet/care",
     {
       method: "POST",
@@ -263,8 +280,11 @@ export function consumePocketSnackOnServer(
   remainingQuantity: number;
   level?: number;
   xp?: number;
+  xpForNextLevel?: number;
   stage?: number;
   evolvedFromStage?: number | null;
+  xpGained?: number;
+  careFeedback?: CareFeedback | null;
 }> {
   return apiRequest<{
     usedItemId: string;
@@ -395,8 +415,8 @@ export function saveMyHouseInterior(
 
 export function waterHouseGardenOnServer(
   userId: string,
-): Promise<{ coins: number; reward: number }> {
-  return apiRequest<{ coins: number; reward: number }>(
+): Promise<{ coins: number; reward: number; message?: string }> {
+  return apiRequest<{ coins: number; reward: number; message?: string }>(
     `/house/${encodeURIComponent(userId)}/water`,
     { method: "POST" },
   );
@@ -454,4 +474,61 @@ export function completeMinigameOnServer(payload: {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+// --- Ajedrez Relic contra la máquina (servidor autoritativo) ---
+
+export interface ChessMatchView {
+  id: string;
+  mode: string;
+  difficulty: "easy" | "hard";
+  status: string;
+  winner: "white" | "black" | "draw" | null;
+  turn: "w" | "b";
+  board: ({ type: string; color: "w" | "b" } | null)[];
+  moves: string[];
+  inCheck: boolean;
+  statusReason: string;
+  legalMoves: { from: string; to: string; promotion: string | null; capture: boolean }[];
+  coinsAwarded: number;
+}
+
+export interface ChessReward {
+  coins: number;
+  xp: number;
+  totalCoins: number | null;
+}
+
+export function startChessMatch(
+  difficulty: "easy" | "hard",
+): Promise<{ match: ChessMatchView }> {
+  return apiRequest<{ match: ChessMatchView }>("/chess/start", {
+    method: "POST",
+    body: JSON.stringify({ difficulty }),
+  });
+}
+
+export function fetchActiveChessMatch(): Promise<{ match: ChessMatchView | null }> {
+  return apiRequest<{ match: ChessMatchView | null }>("/chess/active");
+}
+
+export function sendChessMove(
+  matchId: string,
+  from: string,
+  to: string,
+  promotion?: string,
+): Promise<{ match: ChessMatchView; reward: ChessReward | null }> {
+  return apiRequest<{ match: ChessMatchView; reward: ChessReward | null }>(
+    `/chess/${encodeURIComponent(matchId)}/move`,
+    { method: "POST", body: JSON.stringify({ from, to, promotion }) },
+  );
+}
+
+export function resignChessMatch(
+  matchId: string,
+): Promise<{ match: ChessMatchView; reward: ChessReward | null }> {
+  return apiRequest<{ match: ChessMatchView; reward: ChessReward | null }>(
+    `/chess/${encodeURIComponent(matchId)}/resign`,
+    { method: "POST", body: JSON.stringify({}) },
+  );
 }
