@@ -11,6 +11,15 @@ export interface AuthUser {
   email: string;
   coins: number;
   tutorialSeen: boolean;
+  createdAt?: string;
+}
+
+export interface UserSettings {
+  themeDark: boolean;
+  visionProfile: "est" | "deu" | "pro" | "tri";
+  soundEnabled: boolean;
+  reducedMotion: boolean;
+  bio: string;
 }
 
 export interface ServerPet {
@@ -26,12 +35,18 @@ export interface ServerPet {
   energy?: number;
   hygiene?: number;
   isLightOn?: boolean;
+  formName?: string;
+  formTitle?: string;
+  nextFormName?: string | null;
+  nextFormMinLevel?: number | null;
+  upgrades?: string[];
 }
 
 export interface AuthResponse {
   token: string;
   user: AuthUser;
   pet: ServerPet | null;
+  settings?: UserSettings;
 }
 
 export interface PocketCatalogItem {
@@ -115,10 +130,17 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(
+      "No se pudo conectar con el servidor de RelicPocket (:3001). Ejecuta npm run dev para iniciar frontend y backend.",
+    );
+  }
 
   const data = (await response.json().catch(() => ({}))) as { message?: string };
   if (!response.ok) {
@@ -149,8 +171,23 @@ export function loginAccount(payload: {
   });
 }
 
-export function fetchCurrentSession(): Promise<{ user: AuthUser; pet: ServerPet | null }> {
-  return apiRequest<{ user: AuthUser; pet: ServerPet | null }>("/auth/me");
+export function fetchCurrentSession(): Promise<{
+  user: AuthUser;
+  pet: ServerPet | null;
+  settings?: UserSettings;
+}> {
+  return apiRequest<{ user: AuthUser; pet: ServerPet | null; settings?: UserSettings }>("/auth/me");
+}
+
+export function fetchUserSettings(): Promise<{ settings: UserSettings }> {
+  return apiRequest<{ settings: UserSettings }>("/auth/settings");
+}
+
+export function saveUserSettings(settings: UserSettings): Promise<{ settings: UserSettings }> {
+  return apiRequest<{ settings: UserSettings }>("/auth/settings", {
+    method: "PUT",
+    body: JSON.stringify(settings),
+  });
 }
 
 export function markTutorialSeenOnServer(): Promise<{ tutorialSeen: boolean }> {
@@ -159,8 +196,11 @@ export function markTutorialSeenOnServer(): Promise<{ tutorialSeen: boolean }> {
   });
 }
 
-export function fetchPetFromServer(): Promise<{ pet: ServerPet | null }> {
-  return apiRequest<{ pet: ServerPet | null }>("/pet");
+export function fetchPetFromServer(): Promise<{
+  pet: ServerPet | null;
+  upgrades?: string[];
+}> {
+  return apiRequest<{ pet: ServerPet | null; upgrades?: string[] }>("/pet");
 }
 
 export function selectStarterPetOnServer(payload: {
@@ -175,10 +215,30 @@ export function selectStarterPetOnServer(payload: {
 
 export function sendPetCareAction(
   action: "feed" | "play" | "clean" | "pet" | "toggle_light",
-): Promise<{ pet: ServerPet }> {
-  return apiRequest<{ pet: ServerPet }>("/pet/care", {
+): Promise<{ pet: ServerPet; xpGained?: number; evolvedFromStage?: number | null }> {
+  return apiRequest<{ pet: ServerPet; xpGained?: number; evolvedFromStage?: number | null }>(
+    "/pet/care",
+    {
+      method: "POST",
+      body: JSON.stringify({ action }),
+    },
+  );
+}
+
+export function unlockPetUpgradeOnServer(upgradeId: string): Promise<{
+  coins: number;
+  upgrades: string[];
+  pet: ServerPet;
+  evolvedFromStage: number | null;
+}> {
+  return apiRequest<{
+    coins: number;
+    upgrades: string[];
+    pet: ServerPet;
+    evolvedFromStage: number | null;
+  }>("/pet/upgrade", {
     method: "POST",
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ upgradeId }),
   });
 }
 
@@ -198,8 +258,22 @@ export function buyPocketItemOnServer(
 
 export function consumePocketSnackOnServer(
   itemId: string,
-): Promise<{ usedItemId: string; remainingQuantity: number }> {
-  return apiRequest<{ usedItemId: string; remainingQuantity: number }>("/pocket/use-snack", {
+): Promise<{
+  usedItemId: string;
+  remainingQuantity: number;
+  level?: number;
+  xp?: number;
+  stage?: number;
+  evolvedFromStage?: number | null;
+}> {
+  return apiRequest<{
+    usedItemId: string;
+    remainingQuantity: number;
+    level?: number;
+    xp?: number;
+    stage?: number;
+    evolvedFromStage?: number | null;
+  }>("/pocket/use-snack", {
     method: "POST",
     body: JSON.stringify({ itemId }),
   });

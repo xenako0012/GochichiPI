@@ -5,6 +5,7 @@
 /dist
 /tmp
 /out-tsc
+/.angular
 
 # Logs
 npm-debug.log*

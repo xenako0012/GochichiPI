@@ -62,6 +62,41 @@ export function saveStarterSelection(selection: StarterEggSelection): boolean {
   }
 }
 
+/**
+ * Sincroniza en localStorage la mascota activa asociada a la cuenta autenticada en el servidor.
+ */
+export function hydrateStarterSelectionFromServer(pet: {
+  name: string;
+  eggId?: string | null;
+  eggType?: string | null;
+  egg_id?: string | null;
+  egg_type?: string | null;
+}): StarterEggSelection {
+  const rawEggId = pet.eggId ?? pet.egg_id ?? null;
+  const rawEggType = pet.eggType ?? pet.egg_type ?? null;
+  const matched =
+    STARTER_EGGS.find((egg) => egg.id === rawEggId) ??
+    STARTER_EGGS.find((egg) => egg.eggType === rawEggType) ??
+    STARTER_EGGS[0];
+
+  const normalized: StarterEggSelection = {
+    eggId: matched.id,
+    eggType: matched.eggType,
+    petName: pet.name.trim() || matched.title,
+  };
+
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STARTER_SELECTION_STORAGE_KEY, JSON.stringify(normalized));
+      window.localStorage.setItem(FIRST_RUN_TUTORIAL_STORAGE_KEY, "true");
+    } catch {
+      // Continúa en memoria si localStorage está restringido.
+    }
+  }
+
+  return normalized;
+}
+
 /** Indica si ya se completó o se saltó la intro en este navegador. */
 export function hasSeenFirstRunTutorial(): boolean {
   if (typeof window === "undefined") return false;
