@@ -45,6 +45,12 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'bitacora/nuevos-personajes',
+    title: 'Nuevos personajes | Documentación RelicPocket',
+    loadComponent: () =>
+      import('./pages/nuevos-personajes/nuevos-personajes').then((page) => page.NuevosPersonajes),
+  },
+  {
     path: 'bitacora/relicpocket-v7',
     title: 'RelicPocket - V7 | Documentación RelicPocket',
     loadComponent: () => import('./pages/relicpocket-v7/relicpocket-v7').then((page) => page.RelicPocketV7),

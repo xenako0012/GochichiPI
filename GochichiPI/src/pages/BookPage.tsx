@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import type { ForestDecorations } from "../components/ForestCanvas";
+import { PetSprite } from "../components/PetSprite";
 import {
   PET_SPECIES,
   STARTER_EGGS,
@@ -178,6 +179,7 @@ export function BookPage() {
   const [ribbonFilter, setRibbonFilter] = useState<RibbonFilter>("all");
   const [selectedSlotId, setSelectedSlotId] = useState<string>("lantern");
   const [bookNotice, setBookNotice] = useState<string | null>(null);
+  const [petStage, setPetStage] = useState(1);
 
   const [pocket, setPocket] = useState<PocketBookState>(() =>
     readPocketState(savedSelection?.eggId ?? "huevo1"),
@@ -213,6 +215,7 @@ export function BookPage() {
           fetchPocketFromServer(),
         ]);
         if (!active) return;
+        if (petRes.pet?.stage) setPetStage(petRes.pet.stage);
 
         setPocket((prev) => {
           const invMap = new Map(pocketRes.inventory.map((i) => [i.item_id, i]));
@@ -604,7 +607,16 @@ export function BookPage() {
                   </div>
                   <div className="book-mini-card">
                     <span className="font-pixel-ui">ESPECIE</span>
-                    <strong>{species.name}</strong>
+                    <strong className="flex items-center gap-2">
+                      <PetSprite
+                        eggId={selectedEgg.id}
+                        stage={petStage}
+                        mood="happy"
+                        className="w-10 h-10 shrink-0"
+                        label={`${petName}, ${species.name}`}
+                      />
+                      {species.name}
+                    </strong>
                   </div>
                   <div className="book-mini-card">
                     <span className="font-pixel-ui">HAMBRE</span>

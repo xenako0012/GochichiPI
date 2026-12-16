@@ -452,6 +452,7 @@ export function MultiplayerLobbyPage() {
                               {member.pet ? (
                                 <PetSprite
                                   eggId={member.pet.eggId as "huevo1" | "huevo2" | "huevo3"}
+                                  stage={member.pet.stage}
                                   mood="happy"
                                   className="w-12 h-12 shrink-0"
                                   label={member.pet.name}
@@ -567,6 +568,7 @@ export function MultiplayerLobbyPage() {
                         {player.pet ? (
                           <PetSprite
                             eggId={player.pet.eggId as "huevo1" | "huevo2" | "huevo3"}
+                            stage={player.pet.stage}
                             mood="idle"
                             className="w-10 h-10 shrink-0"
                             label={player.pet.name}

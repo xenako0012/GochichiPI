@@ -22,7 +22,7 @@ interface Bubble {
   popped: boolean;
 }
 
-type VersionFilter = 'all' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
+type VersionFilter = 'all' | 'personajes' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
 
 @Component({
   selector: 'app-home',
@@ -76,6 +76,18 @@ export class Home {
           month: 'short',
         }).format(now)
       : 'Sincronizando...';
+  });
+
+  protected readonly showPersonajes = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'personajes';
+    const queryOk =
+      !q ||
+      'nuevos personajes sprites rediseno brotito florabrote arboris orejitas lunareja celestina cometin astrolin cosmorion pinguino'.includes(
+        q,
+      );
+    return filterOk && queryOk;
   });
 
   protected readonly showParty = computed(() => {
