@@ -278,7 +278,7 @@ export function IntroTutorialPage() {
 
   const finishTutorial = () => {
     markFirstRunTutorialSeen();
-    navigate("/entrada-tamagotchi", { replace: true });
+    navigate("/entrada-consola", { replace: true });
   };
 
   const handleNext = () => {

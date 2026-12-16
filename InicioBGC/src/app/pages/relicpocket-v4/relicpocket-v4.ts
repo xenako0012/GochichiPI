@@ -19,14 +19,14 @@ interface CatalogCategory {
 }
 
 interface MinigameSpec {
-  id: 'salto' | 'recoleccion' | 'simon';
+  id: 'salto' | 'recoleccion' | 'luces';
   title: string;
   trigger: string;
   mechanics: string;
   highlights: string[];
 }
 
-interface SimonPetal {
+interface LucesPetal {
   id: number;
   label: string;
   color: string;
@@ -46,10 +46,10 @@ export class RelicPocketV4 {
 
   protected readonly selectedCategoryId = signal<'comida' | 'decoraciones' | 'recuerdos'>('comida');
   protected readonly activePetal = signal<number | null>(null);
-  protected readonly simonNote = signal(
-    'Pulsa los 5 pétalos luminosos para probar los tonos chiptune de Simon Retro.',
+  protected readonly lucesNote = signal(
+    'Pulsa los 5 pétalos luminosos para probar los tonos chiptune de Secuencia de Luces.',
   );
-  protected readonly simonRound = signal(1);
+  protected readonly lucesRound = signal(1);
 
   protected readonly modules: readonly ModuleRow[] = [
     {
@@ -79,13 +79,13 @@ export class RelicPocketV4 {
     {
       module: 'Minijuegos en el Claro',
       details:
-        'MinigameOverlay.tsx y minigames.ts: Salto Rítmico, Recolección Cooperativa y Secuencia de Luces (Simon Retro).',
+        'MinigameOverlay.tsx y minigames.ts: Salto Rítmico, Recolección Cooperativa y Secuencia de Luces.',
       status: 'IMPLEMENTADO',
     },
     {
       module: 'Multijugador en Directo',
       details:
-        'socket.ts: salas en tiempo real con Socket.IO y los 4 party games futuros (¡Mira Fuera!, Bowser, Bufé, Golf).',
+        'socket.ts: salas en tiempo real con Socket.IO y los 4 party games futuros (¡Mira Fuera!, Caldero Humeante, Bufé, Golf Espora-Bomba).',
       status: 'PRÓXIMA FASE',
     },
   ];
@@ -144,7 +144,7 @@ export class RelicPocketV4 {
         'Físicas reales AABB sobre troncos musgosos y setas musicales con rebote y voltereta 360° al caer encima.',
       highlights: [
         'Bloqueo y pérdida de corazón al chocar de frente.',
-        'Animación de carrera estilo Kirby con patitas alternas y polvo.',
+        'Animación de carrera con patitas alternas y polvo del claro.',
         'Marcador fantasma 2P de LunaPixel en tiempo real.',
       ],
     },
@@ -160,8 +160,8 @@ export class RelicPocketV4 {
       ],
     },
     {
-      id: 'simon',
-      title: 'Secuencia de Luces · Memoria (Simon Retro)',
+      id: 'luces',
+      title: 'Secuencia de Luces · Memoria',
       trigger: 'Salón de Eventos · Claro nocturno',
       mechanics:
         'Consola circular SVG de 5 pétalos luminosos en el claro nocturno con tonos chiptune.',
@@ -172,7 +172,7 @@ export class RelicPocketV4 {
     },
   ];
 
-  protected readonly simonPetals: readonly SimonPetal[] = [
+  protected readonly lucesPetals: readonly LucesPetal[] = [
     { id: 1, label: 'Sol', color: '#facc15', freq: 523.25, cx: 110, cy: 40 },
     { id: 2, label: 'Agua', color: '#38bdf8', freq: 587.33, cx: 176, cy: 88 },
     { id: 3, label: 'Hoja', color: '#4ade80', freq: 659.25, cx: 151, cy: 164 },
@@ -191,10 +191,10 @@ export class RelicPocketV4 {
     );
   }
 
-  protected pressSimonPetal(petal: SimonPetal): void {
+  protected pressLucesPetal(petal: LucesPetal): void {
     this.activePetal.set(petal.id);
     this.audio.playBubblePop(petal.freq, petal.freq * 1.12);
-    this.simonNote.set(`Pétalo ${petal.label} iluminado · ${Math.round(petal.freq)} Hz (chiptune)`);
+    this.lucesNote.set(`Pétalo ${petal.label} iluminado · ${Math.round(petal.freq)} Hz (chiptune)`);
     setTimeout(() => {
       if (this.activePetal() === petal.id) {
         this.activePetal.set(null);
@@ -203,11 +203,11 @@ export class RelicPocketV4 {
   }
 
   protected nextFisherYatesDemo(): void {
-    const nextRound = (this.simonRound() % 5) + 1;
-    this.simonRound.set(nextRound);
-    const chosen = this.simonPetals[(nextRound * 2) % this.simonPetals.length];
-    this.pressSimonPetal(chosen);
-    this.simonNote.set(
+    const nextRound = (this.lucesRound() % 5) + 1;
+    this.lucesRound.set(nextRound);
+    const chosen = this.lucesPetals[(nextRound * 2) % this.lucesPetals.length];
+    this.pressLucesPetal(chosen);
+    this.lucesNote.set(
       `Ronda ${nextRound}/5 (Fisher-Yates sin repetición) · Siguiente pétalo: ${chosen.label}`,
     );
   }

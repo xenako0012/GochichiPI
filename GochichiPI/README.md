@@ -55,7 +55,7 @@ La suite cubre evoluciones, validación anti-trampas de minijuegos, progresión 
 ```text
 / (bienvenida y acceso)
  ├─ registro / inicio de sesión
- ├─ /seleccion-huevo → /intro → /entrada-tamagotchi → /mascota (claro)
+ ├─ /seleccion-huevo → /intro → /entrada-consola → /mascota (claro)
  │    ├─ /libro (tienda, inventario, amigos)
  │    ├─ /minijuegos (catálogo con récords de MySQL; en móvil, nav inferior Claro/Juegos/Salones/Libro/Cuenta)
  │    │    └─ /minijuegos/:gameId (ventana consola de cada minijuego)

@@ -81,11 +81,28 @@ test("Integración API + MySQL: POST /api/minigames/complete valida, guarda réc
     });
     assert.equal(cheatRes.status, 400);
 
-    // 2. Partida válida de Spa limpia higiene al 100 % y registra récord
+    // 2. Partida válida de Spa limpia higiene al 100 % y registra récord.
+    // Exige sesión con nonce y manchas limpiadas reportadas; la duración
+    // activa la mide el servidor, así que se espera lo plausible.
+    const startRes = await fetch(`${API_BASE}/minigames/start`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ gameId: "spa_clean" }),
+    });
+    assert.equal(startRes.status, 201);
+    const session = (await startRes.json()) as { sessionId: string; nonce: string };
+    await new Promise((resolve) => setTimeout(resolve, 3100));
     const okRes = await fetch(`${API_BASE}/minigames/complete`, {
       method: "POST",
       headers: authHeaders,
-      body: JSON.stringify({ gameId: "spa_clean", score: 700, durationSec: 12 }),
+      body: JSON.stringify({
+        gameId: "spa_clean",
+        score: 700,
+        durationSec: 3,
+        sessionId: session.sessionId,
+        nonce: session.nonce,
+        details: { cleanedSpots: 12 },
+      }),
     });
     assert.equal(okRes.status, 200);
     const okData = (await okRes.json()) as {
@@ -112,6 +129,7 @@ test("Integración API + MySQL: POST /api/minigames/complete valida, guarda réc
     assert.equal(statsData.byGame.spa_clean?.timesPlayed, 1);
   } finally {
     if (createdUserId) {
+      await pool.query(`DELETE FROM minigame_sessions WHERE user_id = ?`, [createdUserId]);
       await pool.query(`DELETE FROM minigame_scores WHERE user_id = ?`, [createdUserId]);
       await pool.query(`DELETE FROM user_settings WHERE user_id = ?`, [createdUserId]);
       await pool.query(`DELETE FROM pocket_inventory WHERE user_id = ?`, [createdUserId]);

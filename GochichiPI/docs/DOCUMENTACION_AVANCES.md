@@ -8,18 +8,18 @@
 
 ## 1. Resumen Ejecutivo de los Cambios Realizados
 
-Durante esta fase de desarrollo nos hemos centrado en la carpeta `GochichiPI/` para consolidar la base en React de la aplicación, evolucionar su identidad hacia **RelicPocket** (estética Tamagotchi / consola portátil de los años 90) y dar vida a la máquina virtual en pantalla:
+Durante esta fase de desarrollo nos hemos centrado en la carpeta `GochichiPI/` para consolidar la base en React de la aplicación, evolucionar su identidad hacia **RelicPocket** (estética de consola portátil de los años 90) y dar vida a la máquina virtual en pantalla:
 
 1. **Ajuste del flujo de acceso en `LandingPage`:**
    - Se eliminó temporalmente el selector de huevo inicial (`HUEVO INICIAL · VISTA PREVIA`), dejando esa decisión para una pantalla/fase posterior.
    - Se estructuró el formulario con soporte dual mediante pestañas entre **Iniciar sesión** (`login`) y **Crear cuenta** (`signup`), manteniendo el campo de nombre de usuario exclusivamente en el modo registro.
 2. **Rebranding a RelicPocket e integración de `LogoJPN.png`:**
-   - Se reemplazó el antiguo emblema tipográfico `G` y las referencias visuales de `Gochichi` en la interfaz por **RelicPocket** y el logotipo ilustrado `public/LogoJPN.png` (que incluye tipografía japonesa retro, dispositivo Tamagotchi dorado con pantalla verde agua y mascota pixelada rosa).
+   - Se reemplazó el antiguo emblema tipográfico `G` y las referencias visuales de `Gochichi` en la interfaz por **RelicPocket** y el logotipo ilustrado `public/LogoJPN.png` (que incluye tipografía japonesa retro, dispositivo de bolsillo dorado con pantalla verde agua y mascota pixelada rosa).
    - Se actualizaron el `<title>`, el idioma del documento (`lang="es"`) y el favicon en `index.html`.
 3. **Sistema cromático retro 90s y corrección de accesibilidad (`index.css`):**
    - Se redefinió la paleta completa para armonizar con `LogoJPN.png` (papel crema vintage, marfil cálido, bordes marrón espresso con sombra sólida pixelada, botones terracota-coral y consola dorada con pantalla LCD verde agua).
    - Se corrigió el conflicto de especificidad CSS entre `.dark-mode` y los perfiles de daltonismo (`[data-vision='deu' | 'pro' | 'tri']`), añadiendo reglas específicas `.dark-mode[data-vision='...']` y la variable `--accent-text` para garantizar contraste legible en todos los modos.
-4. **Desarrollo de la máquina Tamagotchi interactiva (`RetroConsole.tsx` y `retroSound.ts`):**
+4. **Desarrollo de la consola de bolsillo interactiva (`RetroConsole.tsx` y `retroSound.ts`):**
    - Se extrajo la máquina lateral de `LandingPage.tsx` a un componente dedicado (`src/components/RetroConsole.tsx`).
    - Se sustituyó el icono estático del huevo por un **sprite pixel art SVG** (`PixelMascot`) con animaciones escalonadas (`steps()`), parpadeo natural en reposo, partículas LCD (`♥`, `★`, `♪`, `Z z`), snack pixelado (`PixelSnack`) y botones físicos interactivos **A (`MIMAR`)**, **B (`COMER`)** y **C (`DORMIR` / `LUZ ON`)**.
    - Se añadió síntesis chiptune de 8 bits mediante Web Audio API (`src/utils/retroSound.ts`), respetando el control global de sonido de la cabecera.
@@ -36,7 +36,7 @@ GochichiPI/
 │   └── LogoJPN.png                # Logotipo oficial estilo sticker retro japonés
 ├── src/
 │   ├── components/
-│   │   └── RetroConsole.tsx       # Consola portátil animada e interactiva (Tamagotchi)
+│   │   └── RetroConsole.tsx       # Consola portátil animada e interactiva
 │   ├── pages/
 │   │   └── LandingPage.tsx        # Página principal (accesos rápidos, eventos, login/registro y consola)
 │   ├── routes/
@@ -160,7 +160,7 @@ La página está organizada en 3 bloques visuales:
 
 ---
 
-### 3.4. Consola Tamagotchi Animada (`src/components/RetroConsole.tsx`)
+### 3.4. Consola de Bolsillo Animada (`src/components/RetroConsole.tsx`)
 
 Componente autocontenido que simula la consola física de RelicPocket:
 
@@ -211,7 +211,7 @@ Tras la última modificación de código se validó:
    - Carga correcta de `LogoJPN.png` (HTTP `200`, sin errores de consola ni recursos `404`).
    - Alternancia funcional entre pestañas `INICIAR SESIÓN` y `CREAR CUENTA` sin selector de huevo.
    - Comprobación visual de **Modo Claro** y **Modo Oscuro**.
-   - Prueba interactiva de la máquina Tamagotchi: botón `A` (`MIMAR`), botón `B` (`COMER`), botón `C` (`DORMIR` / `LUZ ON`) y actualización en pantalla de sus animaciones y contadores.
+   - Prueba interactiva de la consola de bolsillo: botón `A` (`MIMAR`), botón `B` (`COMER`), botón `C` (`DORMIR` / `LUZ ON`) y actualización en pantalla de sus animaciones y contadores.
 
 ---
 

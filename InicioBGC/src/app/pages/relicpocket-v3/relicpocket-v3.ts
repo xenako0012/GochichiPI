@@ -71,7 +71,7 @@ export class RelicPocketV3 {
       module: 'Tutorial de 5 Pasos y Transición',
       description:
         'Guía inicial de una sola vez y apagado/encendido cinemático hacia el hábitat.',
-      routeOrFiles: '/intro, /entrada-tamagotchi',
+      routeOrFiles: '/intro, /entrada-consola (antes /entrada-tamagotchi, con redirección)',
       status: 'IMPLEMENTADO',
     },
     {

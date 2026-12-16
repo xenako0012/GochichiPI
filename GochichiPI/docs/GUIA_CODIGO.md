@@ -7,14 +7,14 @@ Este documento sirve como mapa inicial para revisar el proyecto y saber dónde h
 | Archivo o carpeta | Qué contiene |
 | --- | --- |
 | `src/main.tsx` | Punto de entrada de React: carga los estilos globales y monta `App` en `index.html`. |
-| `src/App.tsx` | Enrutador del navegador: `/` landing, `/seleccion-huevo`, `/intro`, `/entrada-tamagotchi` (transición) y `/mascota` (maquetación base de la habitación). |
+| `src/App.tsx` | Enrutador del navegador: `/` landing, `/seleccion-huevo`, `/intro`, `/entrada-consola` (transición) y `/mascota` (maquetación base de la habitación). |
 | `src/pages/LandingPage.tsx` | Página inicial: preferencias visuales, formulario, novedades, llamada a la API y consola. El registro conduce al menú de huevos. |
 | `src/pages/EggSelectionPage.tsx` | Selección de huevo, perfil cromático/sonido, nombre de mascota, estadísticas iniciales y guardado de la elección; dirige a `/intro` solo la primera vez. |
 | `src/pages/IntroTutorialPage.tsx` | Ventana de tutorial retro con cinco escenas animadas de avance manual: estado, cuidados, tienda, amistades/visitas y eventos cooperativos. Marca la intro como vista al completarla o saltarla. |
 | `src/pages/TamagotchiLoadingPage.tsx` | Transición de entrada: acerca el dispositivo, apaga la LCD y llega a `/mascota`; respeta movimiento reducido. |
 | `src/pages/PetPage.tsx` | Maquetación responsive de la habitación: navegación y preferencias globales, accesos rápidos, zonas LCD provisionales, variantes de mascota, amigos y estadísticas iniciales; aún no implementa el bucle jugable. |
 | `src/components/EggSprite.tsx` | Presenta los PNG transparentes de los huevos con animaciones CSS de flotación y hover. |
-| `src/components/RetroConsole.tsx` | Consola Tamagotchi: mascota SVG con tintas de especie de alto contraste, estados de ánimo, acciones A/B/C y medidores de demostración. |
+| `src/components/RetroConsole.tsx` | Consola de bolsillo: mascota SVG con tintas de especie de alto contraste, estados de ánimo, acciones A/B/C y medidores de demostración. |
 | `src/index.css` | Paletas estándar/deuteranopia/protanopia/tritanopia para modo claro y oscuro, tintas de mascota de alto contraste, variables semánticas y animaciones con soporte para `prefers-reduced-motion`. |
 | `src/utils/retroSound.ts` | Síntesis de sonidos chiptune con Web Audio API. |
 | `src/services/landingService.ts` | Tipos de respuesta y petición del frontend a `GET /api/landing`. |
@@ -32,7 +32,7 @@ Este documento sirve como mapa inicial para revisar el proyecto y saber dónde h
 1. La aplicación se monta desde `src/main.tsx` y `src/App.tsx` selecciona la página según la ruta.
 2. En `LandingPage.tsx`, el registro (`signup`) conduce a `/seleccion-huevo`; el login y el acceso de invitado mantienen `/mascota`.
 3. `EggSelectionPage.tsx` muestra `STARTER_EGGS` y guarda `{ eggId, eggType, petName }` en `localStorage` bajo `relicpocket.starter-selection`.
-4. Tras confirmar el primer huevo, `IntroTutorialPage.tsx` presenta cinco escenas con avance manual. Al completar o saltar la intro se guarda `relicpocket.tutorial-seen`, se reproduce `/entrada-tamagotchi` y se llega a `/mascota`; las elecciones posteriores van directamente a esa ruta. `PetPage.tsx` carga la selección guardada y presenta la maqueta responsive de la habitación, sin activar todavía cuidados ni progresión.
+4. Tras confirmar el primer huevo, `IntroTutorialPage.tsx` presenta cinco escenas con avance manual. Al completar o saltar la intro se guarda `relicpocket.tutorial-seen`, se reproduce `/entrada-consola` y se llega a `/mascota`; las elecciones posteriores van directamente a esa ruta. `PetPage.tsx` carga la selección guardada y presenta la maqueta responsive de la habitación, sin activar todavía cuidados ni progresión.
 5. La landing solicita sus datos a `landingService.ts` y muestra datos de respaldo si falla la API.
 6. El navegador consulta `GET /api/landing` en Express.
 7. `landing.routes.ts` pide los registros necesarios a MySQL mediante el pool de `db.ts`.

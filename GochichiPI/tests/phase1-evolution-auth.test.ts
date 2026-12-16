@@ -114,10 +114,26 @@ test("Integración API + MySQL: registro validado, mascota, mejora, evolución, 
     // Repetir cuidados ya no basta (ver phase3-progression).
     let evolvedDetected = false;
     for (let i = 0; i < 3 && !evolvedDetected; i += 1) {
+      // Sesión con nonce anti-trampas: sin ella el servidor no paga.
+      const startRes = await fetch(`${API_BASE}/minigames/start`, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ gameId: "look_away" }),
+      });
+      assert.equal(startRes.status, 201);
+      const session = (await startRes.json()) as { sessionId: string; nonce: string };
+      // Duración activa plausible medida en servidor (mínimo del juego: 1 s).
+      await new Promise((resolve) => setTimeout(resolve, 1100));
       const gameRes = await fetch(`${API_BASE}/minigames/complete`, {
         method: "POST",
         headers: authHeaders,
-        body: JSON.stringify({ gameId: "rhythm", score: 6000, durationSec: 40 }),
+        body: JSON.stringify({
+          gameId: "look_away",
+          score: 900,
+          durationSec: 4,
+          sessionId: session.sessionId,
+          nonce: session.nonce,
+        }),
       });
       assert.equal(gameRes.status, 200);
       const gameData = (await gameRes.json()) as {

@@ -458,10 +458,51 @@ export interface CompleteMinigameResponse {
     formName: string;
   } | null;
   evolvedFromStage: number | null;
+  serverDurationSec?: number;
+  hintsUsed?: number;
+  hintCoinsCharged?: number;
 }
 
 export function fetchMinigameStats(): Promise<MinigameStatsResponse> {
   return apiRequest<MinigameStatsResponse>("/minigames/stats");
+}
+
+export interface MinigameSessionHandle {
+  sessionId: string;
+  nonce: string;
+  gameId: string;
+  hintCost: number;
+  startedAt: string;
+  expiresAt: string;
+}
+
+/** Registra el inicio de la partida en servidor y obtiene el nonce de un solo uso. */
+export function startMinigameSession(gameId: string): Promise<MinigameSessionHandle> {
+  return apiRequest<MinigameSessionHandle>("/minigames/start", {
+    method: "POST",
+    body: JSON.stringify({ gameId }),
+  });
+}
+
+/** Registra pausa/reanudación para descontarla de la duración activa. */
+export function reportMinigamePause(
+  session: MinigameSessionHandle,
+  paused: boolean,
+): Promise<{ ok: boolean; pausedTotalMs: number }> {
+  return apiRequest("/minigames/pause", {
+    method: "POST",
+    body: JSON.stringify({ sessionId: session.sessionId, nonce: session.nonce, paused }),
+  });
+}
+
+/** Pide la pista de Secuencia de Luces: el servidor cobra y comprueba saldo. */
+export function buyLightsHint(
+  session: MinigameSessionHandle,
+): Promise<{ ok: boolean; totalCoins: number; hintsUsed: number; cost: number }> {
+  return apiRequest("/minigames/hint", {
+    method: "POST",
+    body: JSON.stringify({ sessionId: session.sessionId, nonce: session.nonce }),
+  });
 }
 
 export function completeMinigameOnServer(payload: {
@@ -469,6 +510,12 @@ export function completeMinigameOnServer(payload: {
   score: number;
   durationSec: number;
   roomCode?: string | null;
+  sessionId: string;
+  nonce: string;
+  details?: {
+    cleanedSpots?: number;
+    harvestCounts?: { berries: number; drops: number; acorns: number };
+  };
 }): Promise<CompleteMinigameResponse> {
   return apiRequest<CompleteMinigameResponse>("/minigames/complete", {
     method: "POST",

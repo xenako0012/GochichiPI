@@ -7,7 +7,7 @@ export type EggId = "huevo1" | "huevo2" | "huevo3";
 // Perfiles cromáticos que adapta el tema visual de la interfaz.
 export type VisionProfile = "est" | "deu" | "pro" | "tri";
 
-// Estados reactivos del personaje dentro de la habitación del Tamagotchi.
+// Estados reactivos del personaje dentro de la habitación de la consola de bolsillo.
 export type PetMood = "idle" | "happy" | "feed" | "play" | "clean" | "sleep";
 
 /** Rasgos de la especie que nace de cada huevo: cambian la silueta, no solo el color. */

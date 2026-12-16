@@ -164,7 +164,7 @@
       </section>
     </div>
 
-    <!-- PARTE 3: MINIJUEGOS EN EL CLARO + SIMULADOR SIMON RETRO -->
+    <!-- PARTE 3: MINIJUEGOS EN EL CLARO + SIMULADOR SECUENCIA DE LUCES -->
     <section class="aero-winbox" aria-labelledby="v4-p3-title">
       <div class="aero-winbar-blue">
         <span id="v4-p3-title">PARTE 3 · MINIJUEGOS INTERACTIVOS EN /MASCOTA</span>
@@ -193,17 +193,17 @@
 
         <hr class="aero-dashed-hr" />
 
-        <!-- Simulador interactivo Simon Retro 5 pétalos -->
+        <!-- Simulador interactivo Secuencia de Luces 5 pétalos -->
         <div class="rounded border-2 border-[#2d1e16] bg-[#132d25] text-white p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
           <div class="md:col-span-5 flex justify-center">
-            <svg class="w-52 h-52 select-none" viewBox="0 0 220 220" role="group" aria-label="Consola Simon Retro de 5 pétalos">
+            <svg class="w-52 h-52 select-none" viewBox="0 0 220 220" role="group" aria-label="Consola Secuencia de Luces de 5 pétalos">
               <circle cx="110" cy="110" r="96" fill="#0d2140" stroke="#9ccde6" stroke-width="3" />
               <circle cx="110" cy="110" r="34" fill="#1a1310" stroke="#f2c14e" stroke-width="2" />
-              <text x="110" y="106" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">SIMON RETRO</text>
-              <text x="110" y="121" text-anchor="middle" fill="#bef264" font-size="10" font-weight="800">RONDA {{ simonRound() }}/5</text>
+              <text x="110" y="106" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">SECUENCIA DE LUCES</text>
+              <text x="110" y="121" text-anchor="middle" fill="#bef264" font-size="10" font-weight="800">RONDA {{ lucesRound() }}/5</text>
 
-              @for (petal of simonPetals; track petal.id) {
-                <g class="cursor-pointer" (click)="pressSimonPetal(petal)">
+              @for (petal of lucesPetals; track petal.id) {
+                <g class="cursor-pointer" (click)="pressLucesPetal(petal)">
                   <circle
                     [attr.cx]="petal.cx"
                     [attr.cy]="petal.cy"
@@ -229,10 +229,10 @@
           </div>
 
           <div class="md:col-span-7 space-y-2.5 text-[13px]">
-            <span class="aero-badge-lime">DEMO INTERACTIVA · SIMON RETRO (5 PÉTALOS)</span>
+            <span class="aero-badge-lime">DEMO INTERACTIVA · SECUENCIA DE LUCES (5 PÉTALOS)</span>
             <h3 class="text-lg font-extrabold m-0 text-white">Secuencia de Luces · Memoria</h3>
             <p class="m-0 text-cyan-100 leading-relaxed">
-              {{ simonNote() }}
+              {{ lucesNote() }}
             </p>
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button type="button" (click)="nextFisherYatesDemo()" class="aero-gloss-btn-primary">
@@ -276,7 +276,7 @@
         <div class="rounded border border-[#8cc4e2] bg-[#f1faff] p-3.5">
           <strong class="block text-sky-900 text-sm mb-1">Siguiente fase</strong>
           <p class="m-0 text-[12.5px] text-sky-950/90">
-            Salas en tiempo real con <strong>Socket.IO</strong> (<code>socket.ts</code>) para visitas entre amigos y desarrollo de los <strong>4 minijuegos party</strong> del Salón de Eventos (<em>¡Mira Fuera!, Bowser, Bufé, Golf</em>).
+            Salas en tiempo real con <strong>Socket.IO</strong> (<code>socket.ts</code>) para visitas entre amigos y desarrollo de los <strong>4 minijuegos party</strong> del Salón de Eventos (<em>¡Mira Fuera!, Caldero Humeante, Bufé, Golf Espora-Bomba</em>).
           </p>
         </div>
       </div>
