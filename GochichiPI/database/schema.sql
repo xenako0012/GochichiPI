@@ -72,30 +72,82 @@ CREATE TABLE IF NOT EXISTS user_inventory (
   CONSTRAINT fk_inventory_item FOREIGN KEY (item_id) REFERENCES items_catalog (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Relación de amistad entre jugadores
+-- 5. Amistades reales (V12): solicitud pending -> accepted; rechazar o
+-- eliminar borra la fila. La gestión completa vive en /api/social.
 CREATE TABLE IF NOT EXISTS friendships (
-  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id CHAR(36) NOT NULL,
-  friend_id CHAR(36) NOT NULL,
-  status ENUM('pending', 'accepted') NOT NULL DEFAULT 'pending',
+  id CHAR(36) NOT NULL,
+  requester_id CHAR(36) NOT NULL,
+  addressee_id CHAR(36) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_friendship_pair (user_id, friend_id),
-  CONSTRAINT fk_friendships_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
-  CONSTRAINT fk_friendships_friend FOREIGN KEY (friend_id) REFERENCES users (id) ON DELETE CASCADE
+  UNIQUE KEY uq_friendship_pair (requester_id, addressee_id),
+  KEY idx_friendships_req (requester_id),
+  KEY idx_friendships_addr (addressee_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Eventos cooperativos (portada y futuro Salón de Eventos)
+-- 6. Eventos cooperativos reales (V12): action_kind dice qué acción
+-- validada en servidor suma puntos (cuidar/regar/jugar). El progreso es la
+-- suma de aportaciones reales, nunca un número sembrado.
 CREATE TABLE IF NOT EXISTS coop_events (
-  id VARCHAR(64) NOT NULL,
-  title VARCHAR(120) NOT NULL,
-  description VARCHAR(255) NOT NULL,
-  target_goal INT UNSIGNED NOT NULL DEFAULT 1000,
-  current_progress INT UNSIGNED NOT NULL DEFAULT 0,
-  reward_coins INT UNSIGNED NOT NULL DEFAULT 100,
+  id CHAR(36) NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  description TEXT NOT NULL,
+  target_goal BIGINT NOT NULL DEFAULT 1000,
+  current_progress BIGINT NOT NULL DEFAULT 0,
+  reward_coins INT NOT NULL DEFAULT 200,
+  action_kind VARCHAR(16) NOT NULL DEFAULT 'cuidar',
+  completed_at TIMESTAMP NULL DEFAULT NULL,
+  start_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  end_date TIMESTAMP NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL 30 DAY),
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
-  end_date DATETIME NOT NULL,
   PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS event_contributions (
+  id CHAR(36) NOT NULL,
+  event_id CHAR(36) NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  points_contributed INT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_event_contribution_user (event_id, user_id),
+  KEY idx_event_contrib_event (event_id),
+  KEY idx_event_contrib_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS event_contribution_log (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  event_id CHAR(36) NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  points INT NOT NULL DEFAULT 0,
+  action_kind VARCHAR(16) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_event_log_user_day (event_id, user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS event_reward_claims (
+  event_id CHAR(36) NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  claimed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (event_id, user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. Notificaciones derivadas de hechos reales (amistad/eventos)
+CREATE TABLE IF NOT EXISTS notifications (
+  id CHAR(36) NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  type VARCHAR(32) NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  message VARCHAR(500) NOT NULL,
+  related_user_id CHAR(36) NULL,
+  event_id CHAR(36) NULL,
+  is_read BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_notifications_user (user_id, is_read, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Datos iniciales del catálogo de tienda e inventario
@@ -107,6 +159,9 @@ INSERT IGNORE INTO items_catalog (id, category, name, icon, description, price, 
   ('picnic', 'decoration', 'Manta de Picnic', '🧺', 'Rincón acogedor a cuadros para descansar en el claro.', 60, 0, 0),
   ('signpost', 'decoration', 'Cartel de Madera', '🪧', 'Señal clásica del sendero junto al árbol del claro.', 50, 0, 0);
 
--- Evento cooperativo activo por defecto para la portada
-INSERT IGNORE INTO coop_events (id, title, description, target_goal, current_progress, reward_coins, is_active, end_date) VALUES
-  ('evt_claro_retro_01', 'Festival del Claro Retro', 'Cuida a tu criatura y reúne energía comunitaria para encender las luciérnagas del bosque.', 1000, 340, 120, TRUE, DATE_ADD(NOW(), INTERVAL 14 DAY));
+-- Eventos cooperativos iniciales: nacen a 0 y solo avanzan con acciones
+-- reales validadas en servidor (mismos que siembra ensureSchema.ts).
+INSERT IGNORE INTO coop_events (id, title, description, target_goal, current_progress, reward_coins, action_kind, start_date, end_date, is_active) VALUES
+  ('11111111-2222-3333-4444-555555555501', 'Festival del Rocío Luminoso', 'Riega los huertos del poblado entre toda la comunidad para encender los farolillos ancestrales del claro. Cada riego recompensado suma 3 puntos.', 90, 0, 180, 'regar', NOW(), '2027-03-01 23:59:59', TRUE),
+  ('11111111-2222-3333-4444-555555555502', 'Cosecha de la Gran Bellota Dorada', 'Juega a los minijuegos del claro y suma energía para el festín comunitario. Cada minijuego completado con puntos suma 5 puntos.', 150, 0, 250, 'jugar', NOW(), '2027-03-01 23:59:59', TRUE),
+  ('11111111-2222-3333-4444-555555555503', 'Torneo de Guardianes Reliquia', 'Cuida a vuestras mascotas cubriendo sus necesidades reales (comer, jugar, asearse, mimos con sentido). Cada cuidado recompensado suma 2 puntos.', 120, 0, 220, 'cuidar', NOW(), '2027-03-01 23:59:59', TRUE);

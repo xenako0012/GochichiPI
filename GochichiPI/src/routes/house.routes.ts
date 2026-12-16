@@ -2,6 +2,10 @@ import { Router, type Response } from "express";
 import type { RowDataPacket } from "mysql2";
 import { pool } from "../db.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
+import {
+  contributeToCoopEvents,
+  describeCoopContributions,
+} from "../database/coopEvents.js";
 
 const router = Router();
 
@@ -133,12 +137,17 @@ router.post("/:userId/water", requireAuth, async (req: AuthenticatedRequest, res
       ]);
     }
 
+    // Evento cooperativo «regar»: solo el riego recompensado suma puntos.
+    const coopContributions =
+      reward > 0 ? await contributeToCoopEvents(connection, userId, "regar") : [];
+    message += describeCoopContributions(coopContributions);
+
     const [rows] = await connection.query<CoinsRow[]>(
       `SELECT coins FROM users WHERE id = ? LIMIT 1`,
       [userId],
     );
     await connection.commit();
-    res.json({ coins: rows[0]?.coins ?? 0, reward, message });
+    res.json({ coins: rows[0]?.coins ?? 0, reward, message, coopContributions });
   } catch (error) {
     await connection.rollback();
     console.error("Error en POST /api/house/:userId/water:", error);

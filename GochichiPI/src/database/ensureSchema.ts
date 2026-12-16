@@ -10,8 +10,9 @@ interface CollationRow extends RowDataPacket {
   COLLATION_NAME: string | null;
 }
 
-interface CountRow extends RowDataPacket {
-  total: number;
+interface IndexRow extends RowDataPacket {
+  TABLE_NAME: string;
+  INDEX_NAME: string;
 }
 
 /**
@@ -67,6 +68,8 @@ export async function ensureDatabaseSchema(): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
+  // Amistades reales (V12): solicitud pending → accepted; rechazar o
+  // eliminar borra la fila, así se puede volver a pedir más adelante.
   await pool.query(`
     CREATE TABLE IF NOT EXISTS friendships (
       id CHAR(36) NOT NULL,
@@ -74,12 +77,17 @@ export async function ensureDatabaseSchema(): Promise<void> {
       addressee_id CHAR(36) NOT NULL,
       status VARCHAR(20) NOT NULL DEFAULT 'pending',
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
+      UNIQUE KEY uq_friendship_pair (requester_id, addressee_id),
       KEY idx_friendships_req (requester_id),
       KEY idx_friendships_addr (addressee_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
+  // Eventos cooperativos reales (V12): action_kind dice qué acción validada
+  // en servidor suma puntos (cuidar/regar/jugar) y completed_at marca el
+  // momento en que la comunidad alcanzó el objetivo.
   await pool.query(`
     CREATE TABLE IF NOT EXISTS coop_events (
       id CHAR(36) NOT NULL,
@@ -88,6 +96,8 @@ export async function ensureDatabaseSchema(): Promise<void> {
       target_goal BIGINT NOT NULL DEFAULT 1000,
       current_progress BIGINT NOT NULL DEFAULT 0,
       reward_coins INT NOT NULL DEFAULT 200,
+      action_kind VARCHAR(16) NOT NULL DEFAULT 'cuidar',
+      completed_at TIMESTAMP NULL DEFAULT NULL,
       start_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       end_date TIMESTAMP NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL 30 DAY),
       is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -103,8 +113,42 @@ export async function ensureDatabaseSchema(): Promise<void> {
       points_contributed INT NOT NULL DEFAULT 0,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
+      UNIQUE KEY uq_event_contribution_user (event_id, user_id),
       KEY idx_event_contrib_event (event_id),
       KEY idx_event_contrib_user (user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // Auditoría de aportaciones: sostiene el tope diario por persona y
+  // permite comprobar de dónde salió cada punto del progreso compartido.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS event_contribution_log (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+      event_id CHAR(36) NOT NULL,
+      user_id CHAR(36) NOT NULL,
+      points INT NOT NULL DEFAULT 0,
+      action_kind VARCHAR(16) NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_event_log_user_day (event_id, user_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // Notificaciones derivadas de hechos reales (amistad/eventos), nunca
+  // avisos estáticos de demostración.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS notifications (
+      id CHAR(36) NOT NULL,
+      user_id CHAR(36) NOT NULL,
+      type VARCHAR(32) NOT NULL,
+      title VARCHAR(150) NOT NULL,
+      message VARCHAR(500) NOT NULL,
+      related_user_id CHAR(36) NULL,
+      event_id CHAR(36) NULL,
+      is_read BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_notifications_user (user_id, is_read, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
@@ -477,18 +521,104 @@ export async function ensureDatabaseSchema(): Promise<void> {
     );
   }
 
-  // Asegura eventos cooperativos realistas activos hasta después de febrero.
-  await pool.query(
-    `UPDATE coop_events SET end_date = '2027-03-01 23:59:59', is_active = TRUE WHERE is_active = TRUE AND end_date < '2027-02-15 00:00:00'`,
-  );
-
-  const [eventCounts] = await pool.query<CountRow[]>(`SELECT COUNT(*) AS total FROM coop_events`);
-  if ((eventCounts[0]?.total ?? 0) < 3) {
-    await pool.query(`
-      INSERT IGNORE INTO coop_events (id, title, description, target_goal, current_progress, reward_coins, start_date, end_date, is_active) VALUES
-        ('11111111-2222-3333-4444-555555555501', 'Festival del Rocío Luminoso', 'Reúne gotas de rocío y cuidados entre toda la comunidad para encender los farolillos ancestrales del claro.', 1200, 340, 180, NOW(), '2027-03-01 23:59:59', TRUE),
-        ('11111111-2222-3333-4444-555555555502', 'Cosecha de la Gran Bellota Dorada', 'Aporta energía conseguida en minijuegos y paseos del poblado para desbloquear el festín comunitario de invierno.', 1800, 520, 250, NOW(), '2027-03-01 23:59:59', TRUE),
-        ('11111111-2222-3333-4444-555555555503', 'Torneo de Guardianes Reliquia', 'Entrena a las mascotas hasta su segunda o tercera etapa evolutiva y suma puntos para todo el poblado.', 900, 210, 220, NOW(), '2027-03-01 23:59:59', TRUE)
-    `);
+  // 6. Amigos y eventos reales (V12): columnas e índices sobre bases previas.
+  if (!hasColumn("friendships", "updated_at")) {
+    await pool.query(
+      `ALTER TABLE friendships ADD COLUMN updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`,
+    );
   }
+  if (!hasColumn("coop_events", "action_kind")) {
+    await pool.query(
+      `ALTER TABLE coop_events ADD COLUMN action_kind VARCHAR(16) NOT NULL DEFAULT 'cuidar'`,
+    );
+  }
+  if (!hasColumn("coop_events", "completed_at")) {
+    await pool.query(
+      `ALTER TABLE coop_events ADD COLUMN completed_at TIMESTAMP NULL DEFAULT NULL`,
+    );
+  }
+
+  const [indexes] = await pool.query<IndexRow[]>(
+    `SELECT TABLE_NAME, INDEX_NAME FROM INFORMATION_SCHEMA.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE()`,
+  );
+  const hasIndex = (table: string, index: string): boolean =>
+    indexes.some((row) => row.TABLE_NAME === table && row.INDEX_NAME === index);
+
+  if (!hasIndex("friendships", "uq_friendship_pair")) {
+    // Sin duplicados previos conocidos; si los hubiera, el índice único
+    // fallaría y preferimos que el arranque lo diga a seguir con datos mal.
+    await pool.query(
+      `ALTER TABLE friendships ADD UNIQUE KEY uq_friendship_pair (requester_id, addressee_id)`,
+    );
+  }
+  if (!hasIndex("event_contributions", "uq_event_contribution_user")) {
+    await pool.query(
+      `ALTER TABLE event_contributions ADD UNIQUE KEY uq_event_contribution_user (event_id, user_id)`,
+    );
+  }
+
+  // Eventos iniciales reales y jugables: nacen a 0 y solo avanzan con
+  // acciones validadas en servidor. Antes se sembraban con progreso
+  // inventado (340/520/210) sin forma de moverlo; eso se corrige abajo
+  // recalculando el progreso desde las aportaciones reales (0 al principio).
+  await pool.query(`
+    INSERT IGNORE INTO coop_events (id, title, description, target_goal, current_progress, reward_coins, action_kind, start_date, end_date, is_active) VALUES
+      ('11111111-2222-3333-4444-555555555501', 'Festival del Rocío Luminoso', 'Riega los huertos del poblado entre toda la comunidad para encender los farolillos ancestrales del claro. Cada riego recompensado suma 3 puntos.', 90, 0, 180, 'regar', NOW(), '2027-03-01 23:59:59', TRUE),
+      ('11111111-2222-3333-4444-555555555502', 'Cosecha de la Gran Bellota Dorada', 'Juega a los minijuegos del claro y suma energía para el festín comunitario. Cada minijuego completado con puntos suma 5 puntos.', 150, 0, 250, 'jugar', NOW(), '2027-03-01 23:59:59', TRUE),
+      ('11111111-2222-3333-4444-555555555503', 'Torneo de Guardianes Reliquia', 'Cuida a vuestras mascotas cubriendo sus necesidades reales (comer, jugar, asearse, mimos con sentido). Cada cuidado recompensado suma 2 puntos.', 120, 0, 220, 'cuidar', NOW(), '2027-03-01 23:59:59', TRUE)
+  `);
+
+  // Las filas sembradas en versiones anteriores conservan su identidad pero
+  // adoptan el objetivo/acción reales de la V12 (nunca hubo endpoints que
+  // aportaran, así que no se pierde progreso de nadie).
+  await pool.query(`
+    UPDATE coop_events SET
+      title = CASE id
+        WHEN '11111111-2222-3333-4444-555555555501' THEN 'Festival del Rocío Luminoso'
+        WHEN '11111111-2222-3333-4444-555555555502' THEN 'Cosecha de la Gran Bellota Dorada'
+        WHEN '11111111-2222-3333-4444-555555555503' THEN 'Torneo de Guardianes Reliquia'
+        ELSE title END,
+      description = CASE id
+        WHEN '11111111-2222-3333-4444-555555555501' THEN 'Riega los huertos del poblado entre toda la comunidad para encender los farolillos ancestrales del claro. Cada riego recompensado suma 3 puntos.'
+        WHEN '11111111-2222-3333-4444-555555555502' THEN 'Juega a los minijuegos del claro y suma energía para el festín comunitario. Cada minijuego completado con puntos suma 5 puntos.'
+        WHEN '11111111-2222-3333-4444-555555555503' THEN 'Cuida a vuestras mascotas cubriendo sus necesidades reales (comer, jugar, asearse, mimos con sentido). Cada cuidado recompensado suma 2 puntos.'
+        ELSE description END,
+      target_goal = CASE id
+        WHEN '11111111-2222-3333-4444-555555555501' THEN 90
+        WHEN '11111111-2222-3333-4444-555555555502' THEN 150
+        WHEN '11111111-2222-3333-4444-555555555503' THEN 120
+        ELSE target_goal END,
+      action_kind = CASE id
+        WHEN '11111111-2222-3333-4444-555555555501' THEN 'regar'
+        WHEN '11111111-2222-3333-4444-555555555502' THEN 'jugar'
+        WHEN '11111111-2222-3333-4444-555555555503' THEN 'cuidar'
+        ELSE action_kind END,
+      end_date = '2027-03-01 23:59:59',
+      is_active = TRUE
+    WHERE id IN (
+      '11111111-2222-3333-4444-555555555501',
+      '11111111-2222-3333-4444-555555555502',
+      '11111111-2222-3333-4444-555555555503'
+    )
+  `);
+
+  // El progreso compartido es, por definición, la suma de aportaciones
+  // reales registradas. Recalcularlo al arrancar borra cualquier número
+  // sembrado de versiones anteriores y mantiene honesta la portada.
+  await pool.query(`
+    UPDATE coop_events e
+    SET e.current_progress = (
+      SELECT COALESCE(SUM(ec.points_contributed), 0)
+      FROM event_contributions ec
+      WHERE ec.event_id = e.id
+    )
+  `);
+  await pool.query(`
+    UPDATE coop_events
+    SET completed_at = CASE
+      WHEN current_progress >= target_goal THEN COALESCE(completed_at, NOW())
+      ELSE NULL
+    END
+  `);
 }

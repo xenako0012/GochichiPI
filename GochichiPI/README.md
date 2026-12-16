@@ -13,7 +13,9 @@ La documentación del proceso, entrada a entrada con capturas reales, está en e
 - **Minijuegos en ventana consola:** 8 juegos arcade/cooperativos/party más Ajedrez Relic (fácil y difícil), con recompensas validadas en servidor y guardadas en MySQL.
 - **Ajedrez Hexagonal para 6 jugadores:** modo estrella multijugador en tablero hexagonal de 127 casillas, salón propio con código de 6 caracteres, bots que rellenan asientos y sustituyen por temporizador, eliminaciones por mate/ahogado con piezas neutrales y recompensas por puntos validadas en servidor.
 - **Multijugador real:** salones con código, chat, poblado compartido y minijuegos party con Socket.IO.
-- **Libro de Bolsillo:** tienda, inventario, decoraciones y amigos.
+- **Libro de Bolsillo:** tienda, inventario y decoraciones.
+- **Amigos reales:** buscar cuidadores por nombre de usuario, enviar/aceptar/rechazar solicitudes, ver la mascota real de cada amigo (especie, forma, etapa y nivel), visitar su claro en solo lectura y eliminar la amistad; todo en MySQL y sin exponer correos.
+- **Eventos cooperativos reales:** tres objetivos comunes (regar huertos, jugar minijuegos, cuidar mascotas) cuyo progreso solo crece con acciones validadas en servidor; aportación registrada por persona, recompensa reclamable una sola vez al completar y notificaciones derivadas de hechos reales (solicitudes y eventos completados).
 - **Accesibilidad:** modo claro/oscuro, 4 perfiles de visión (daltonismo), sonido retro desactivable y diseño adaptable a teléfono, tablet y ordenador.
 
 ## Tecnologías
@@ -48,7 +50,7 @@ npm run build
 npm test
 ```
 
-La suite cubre evoluciones, validación anti-trampas de minijuegos, progresión de cuidados (incluido el spam de 100 mimos), reglas del ajedrez clásico y del ajedrez hexagonal para 6 jugadores, party multijugador real y récords del catálogo, con tests de integración contra la API, Socket.IO y MySQL reales.
+La suite cubre evoluciones, validación anti-trampas de minijuegos, progresión de cuidados (incluido el spam de 100 mimos), reglas del ajedrez clásico y del ajedrez hexagonal para 6 jugadores, party multijugador real, récords del catálogo y amigos/eventos cooperativos reales (solicitudes, privacidad sin correo, contribución y reclamación única), con tests de integración contra la API, Socket.IO y MySQL reales. Nota: el límite de registro en memoria devuelve 429 si se repite la suite sin reiniciar el backend; ejecuta por archivos reiniciándolo si hace falta.
 
 ## Mapa de navegación
 

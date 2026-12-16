@@ -25,6 +25,7 @@ import {
 } from "../utils/gameStorage";
 import { ForestSoundFX } from "../utils/retroSound";
 import { MobileNav } from "../components/MobileNav";
+import { FriendsBookPanel } from "../components/FriendsBookPanel";
 
 type RibbonFilter = "all" | "active" | "featured";
 
@@ -34,17 +35,6 @@ interface DecorCatalogItem {
   icon: string;
   imageSrc?: string;
   price: number;
-  desc: string;
-  featured?: boolean;
-}
-
-interface FriendEntry {
-  id: string;
-  name: string;
-  room: string;
-  initials: string;
-  online: boolean;
-  petName: string;
   desc: string;
   featured?: boolean;
 }
@@ -100,38 +90,6 @@ const DECOR_CATALOG: readonly DecorCatalogItem[] = [
     imageSrc: "/items/honey_jar.png",
     price: 50,
     desc: "Decoración dulce: tarrito de cristal con miel tibia y lazo de tela.",
-    featured: true,
-  },
-];
-
-const FRIENDS_DIRECTORY: readonly FriendEntry[] = [
-  {
-    id: "luna",
-    name: "LunaPixel",
-    room: "Claro de Musgo",
-    initials: "LP",
-    online: true,
-    petName: "Musguito",
-    desc: "Conectada ahora en su claro. Le encanta compartir bayas.",
-    featured: true,
-  },
-  {
-    id: "momo",
-    name: "MomoBit",
-    room: "Pradera Pixel",
-    initials: "MB",
-    online: false,
-    petName: "Nube8",
-    desc: "Desconectado por ahora. Su mascota descansa bajo el roble.",
-  },
-  {
-    id: "kiko",
-    name: "Kiko.exe",
-    room: "Bosque Binario",
-    initials: "K!",
-    online: true,
-    petName: "Sparky",
-    desc: "Conectado ahora. Listo para enviar estrellas y visitar tu claro.",
     featured: true,
   },
 ];
@@ -286,7 +244,7 @@ export function BookPage() {
 
     if (tab === "objetos") setSelectedSlotId("lantern");
     else if (tab === "comida" || tab === "inventario") setSelectedSlotId(pocket.snacks[0]?.id ?? "shell");
-    else setSelectedSlotId("luna");
+    else setSelectedSlotId("");
   };
 
   const handleCloseBook = () => {
@@ -366,17 +324,9 @@ export function BookPage() {
       }));
     entries = ribbonFilter === "featured" ? souvenirs : [...souvenirs, ...snackItems];
   } else {
-    entries = FRIENDS_DIRECTORY.filter((f) => {
-      if (ribbonFilter === "active") return f.online;
-      if (ribbonFilter === "featured") return Boolean(f.featured);
-      return true;
-    }).map((f) => ({
-      id: f.id,
-      icon: f.online ? "🟢" : "⚪",
-      label: f.name,
-      badge: f.online ? "ON" : "OFF",
-      description: f.desc,
-    }));
+    // Amigos reales (V12): la pestaña tiene su propio panel con búsqueda,
+    // solicitudes y lista desde MySQL; no usa la cuadrícula de ranuras.
+    entries = [];
   }
 
   const activeEntry = entries.find((e) => e.id === selectedSlotId) ?? entries[0] ?? null;
@@ -451,23 +401,6 @@ export function BookPage() {
     }
   };
 
-  const handleVisitFriend = (friend: FriendEntry) => {
-    if (!friend.online) {
-      ForestSoundFX.blip(soundEnabled);
-      setBookNotice(`${friend.name} está desconectado en este momento.`);
-      return;
-    }
-    ForestSoundFX.love(soundEnabled);
-    setPocket((prev) => ({
-      ...prev,
-      stats: {
-        ...prev.stats,
-        felicidad: Math.min(100, prev.stats.felicidad + 5),
-      },
-    }));
-    setBookNotice(`¡Visitaste a ${friend.name} en ${friend.room}! (+5% Felicidad)`);
-  };
-
   const selectedDecor =
     activeTab === "objetos"
       ? DECOR_CATALOG.find((d) => d.key === activeEntry?.id) ?? null
@@ -475,10 +408,6 @@ export function BookPage() {
   const selectedSnack =
     activeTab === "comida" || activeTab === "inventario"
       ? pocket.snacks.find((s) => s.id === activeEntry?.id) ?? null
-      : null;
-  const selectedFriend =
-    activeTab === "amigos"
-      ? FRIENDS_DIRECTORY.find((f) => f.id === activeEntry?.id) ?? null
       : null;
 
   return (
@@ -519,6 +448,17 @@ export function BookPage() {
           {/* Cubierta de cuero y doble página de pergamino */}
           <div className="book-cover">
             <div className="book-spread">
+              {activeTab === "amigos" ? (
+                <FriendsBookPanel
+                  coins={pocket.coins}
+                  petName={petName}
+                  speciesName={species.name}
+                  petEggId={selectedEgg.id}
+                  petStage={petStage}
+                  soundEnabled={soundEnabled}
+                />
+              ) : (
+                <>
               {/* PÁGINA IZQUIERDA: CUADRÍCULA 4x3 + DESCRIPCIÓN */}
               <section className="book-page book-page--left" aria-label="Listado del capítulo">
                 <header className="book-page__header">
@@ -698,24 +638,6 @@ export function BookPage() {
                     </>
                   )}
 
-                  {selectedFriend && (
-                    <>
-                      <div className="book-detail-box__head">
-                        <span className="book-detail-box__emoji">{selectedFriend.initials}</span>
-                        <div>
-                          <h2 className="font-pixel-ui">{selectedFriend.name}</h2>
-                          <small>
-                            {selectedFriend.room} · Mascota: {selectedFriend.petName}
-                          </small>
-                        </div>
-                      </div>
-                      <p className="book-detail-box__copy">
-                        {selectedFriend.online
-                          ? "Disponible ahora para visitar su claro."
-                          : "Desconectado temporalmente."}
-                      </p>
-                    </>
-                  )}
                 </div>
 
                 <div className="book-action-box">
@@ -751,15 +673,6 @@ export function BookPage() {
                     </div>
                   )}
 
-                  {selectedFriend && (
-                    <button
-                      type="button"
-                      onClick={() => handleVisitFriend(selectedFriend)}
-                      className="forest-btn forest-btn-primary w-full py-2.5 font-pixel-ui text-xs font-bold"
-                    >
-                      {selectedFriend.online ? "VISITAR CLARO" : "DESCONECTADO"}
-                    </button>
-                  )}
 
                   {bookNotice && (
                     <p className="book-notice font-pixel-ui" role="status">
@@ -768,6 +681,8 @@ export function BookPage() {
                   )}
                 </div>
               </section>
+                </>
+              )}
             </div>
           </div>
         </div>
