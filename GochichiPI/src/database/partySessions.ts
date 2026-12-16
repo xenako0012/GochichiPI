@@ -942,6 +942,12 @@ export class PartySessionManager {
           gameId: session.gameId,
           score: Math.min(player.score, MINIGAME_RULES[session.gameId].maxPlausibleScore),
           durationSec,
+          // El estado party ya es autoritativo en servidor: en el Spa la
+          // higiene depende de las manchas limpiadas registradas aquí.
+          trustedParty: true,
+          details: {
+            cleanedSpots: session.gameState.cleanedSpotIds.length,
+          },
         });
         if (!outcome.valid) continue;
         const reward = await applyValidatedMinigameReward({

@@ -188,7 +188,7 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
       },
     );
 
-    // Sincronización de acciones por turnos o simultáneas (¡Mira Fuera!, Caldero Humeante, Simon, Spa, Ajedrez).
+    // Sincronización de acciones por turnos o simultáneas (¡Mira Fuera!, Caldero Humeante, Secuencia de Luces, Spa, Ajedrez).
     socket.on(
       "room:game-action",
       async (payload: {

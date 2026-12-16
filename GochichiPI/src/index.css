@@ -1359,8 +1359,8 @@
   }
 }
 
-/* Entrada cinemática al Tamagotchi: el dispositivo se acerca y su LCD se apaga. */
-.tamagotchi-transition {
+/* Entrada cinemática a la consola de bolsillo: el dispositivo se acerca y su LCD se apaga. */
+.consola-transition {
   --transition-zoom: 5.5;
   position: fixed;
   z-index: 100;
@@ -1373,7 +1373,7 @@
   color: var(--text-main);
 }
 
-.tamagotchi-transition__device {
+.consola-transition__device {
   position: relative;
   z-index: 1;
   width: min(82vw, 330px);
@@ -1390,11 +1390,11 @@
   color: var(--console-shell-text);
   box-shadow: 8px 9px 0 var(--border-retro), inset 0 0 0 4px color-mix(in srgb, var(--bg-surface) 25%, transparent);
   transform-origin: 50% 48%;
-  animation: tamagotchi-approach 1800ms cubic-bezier(0.16, 0.76, 0.18, 1) both;
+  animation: consola-approach 1800ms cubic-bezier(0.16, 0.76, 0.18, 1) both;
   will-change: transform, opacity;
 }
 
-@keyframes tamagotchi-approach {
+@keyframes consola-approach {
   0% {
     opacity: 0;
     transform: scale(0.72) translateY(18px);
@@ -1411,7 +1411,7 @@
   }
 }
 
-.tamagotchi-transition__topline {
+.consola-transition__topline {
   width: 100%;
   min-height: 1.35rem;
   display: flex;
@@ -1424,7 +1424,7 @@
   letter-spacing: 0.06em;
 }
 
-.tamagotchi-transition__led {
+.consola-transition__led {
   width: 0.55rem;
   height: 0.55rem;
   flex: 0 0 auto;
@@ -1435,7 +1435,7 @@
   animation: tama-led-pulse 1.3s ease-in-out infinite;
 }
 
-.tamagotchi-transition__lcd {
+.consola-transition__lcd {
   position: relative;
   width: 100%;
   min-height: 0;
@@ -1454,7 +1454,7 @@
   transition: background-color 500ms ease, color 500ms ease;
 }
 
-.tamagotchi-transition__lcd::before {
+.consola-transition__lcd::before {
   position: absolute;
   z-index: 0;
   inset: 0;
@@ -1469,23 +1469,23 @@
   );
 }
 
-.tamagotchi-transition__lcd-label,
-.tamagotchi-transition__pet-name,
-.tamagotchi-transition__lcd-hint,
-.tamagotchi-transition__egg,
-.tamagotchi-transition__pixel-heart {
+.consola-transition__lcd-label,
+.consola-transition__pet-name,
+.consola-transition__lcd-hint,
+.consola-transition__egg,
+.consola-transition__pixel-heart {
   position: relative;
   z-index: 1;
 }
 
-.tamagotchi-transition__lcd-label,
-.tamagotchi-transition__lcd-hint {
+.consola-transition__lcd-label,
+.consola-transition__lcd-hint {
   font-family: 'Silkscreen', monospace;
   font-size: 0.58rem;
   letter-spacing: 0.08em;
 }
 
-.tamagotchi-transition__egg {
+.consola-transition__egg {
   width: min(42%, 6.5rem);
   height: min(53%, 8rem);
   object-fit: contain;
@@ -1493,7 +1493,7 @@
   filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--lcd-ink) 18%, transparent));
 }
 
-.tamagotchi-transition__pixel-heart {
+.consola-transition__pixel-heart {
   display: grid;
   width: 4rem;
   height: 5rem;
@@ -1502,7 +1502,7 @@
   font-size: 3.5rem;
 }
 
-.tamagotchi-transition__pet-name {
+.consola-transition__pet-name {
   max-width: 92%;
   overflow: hidden;
   font-family: 'Press Start 2P', monospace;
@@ -1511,7 +1511,7 @@
   white-space: nowrap;
 }
 
-.tamagotchi-transition__lcd-off {
+.consola-transition__lcd-off {
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -1521,18 +1521,18 @@
   transition: opacity 520ms ease;
 }
 
-.tamagotchi-transition--darkening .tamagotchi-transition__lcd-off {
+.consola-transition--darkening .consola-transition__lcd-off {
   opacity: 1;
 }
 
-.tamagotchi-transition__buttons {
+.consola-transition__buttons {
   width: 75%;
   display: flex;
   justify-content: space-between;
   margin-top: 1rem;
 }
 
-.tamagotchi-transition__buttons > span {
+.consola-transition__buttons > span {
   width: 1.8rem;
   height: 1.8rem;
   display: grid;
@@ -1546,7 +1546,7 @@
   font-size: 0.62rem;
 }
 
-.tamagotchi-transition__speaker {
+.consola-transition__speaker {
   width: 30%;
   height: 0.35rem;
   margin-top: 0.85rem;
@@ -1555,7 +1555,7 @@
   opacity: 0.55;
 }
 
-.tamagotchi-transition__caption {
+.consola-transition__caption {
   position: absolute;
   z-index: 2;
   right: 1rem;
@@ -1572,7 +1572,7 @@
   transition: opacity 300ms ease;
 }
 
-.tamagotchi-transition__caption-dot {
+.consola-transition__caption-dot {
   width: 0.55rem;
   height: 0.55rem;
   flex: 0 0 auto;
@@ -1581,7 +1581,7 @@
   animation: tama-led-pulse 800ms ease-in-out infinite;
 }
 
-.tamagotchi-transition__veil {
+.consola-transition__veil {
   position: absolute;
   z-index: 3;
   inset: 0;
@@ -1591,11 +1591,11 @@
   transition: opacity 650ms ease 260ms;
 }
 
-.tamagotchi-transition--darkening .tamagotchi-transition__caption {
+.consola-transition--darkening .consola-transition__caption {
   opacity: 0;
 }
 
-.tamagotchi-transition--darkening .tamagotchi-transition__veil {
+.consola-transition--darkening .consola-transition__veil {
   opacity: 1;
 }
 
@@ -1656,11 +1656,11 @@
 }
 
 @media (max-width: 639px) {
-  .tamagotchi-transition {
+  .consola-transition {
     --transition-zoom: 4.8;
   }
 
-  .tamagotchi-transition__device {
+  .consola-transition__device {
     width: min(82vw, 310px);
     height: min(74vh, 420px);
     min-height: 330px;
@@ -1668,48 +1668,48 @@
     border-radius: 1.6rem 1.6rem 2rem 2rem;
   }
 
-  .tamagotchi-transition__topline {
+  .consola-transition__topline {
     font-size: 0.52rem;
   }
 
-  .tamagotchi-transition__lcd {
+  .consola-transition__lcd {
     border-width: 3px;
     border-radius: 0.9rem;
   }
 }
 
 @media (max-height: 680px) {
-  .tamagotchi-transition {
+  .consola-transition {
     --transition-zoom: 4.5;
   }
 
-  .tamagotchi-transition__device {
+  .consola-transition__device {
     height: min(72vh, 390px);
     min-height: 300px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tamagotchi-transition__device {
+  .consola-transition__device {
     animation: none;
     opacity: 1;
     transform: scale(1);
     will-change: auto;
   }
 
-  .tamagotchi-transition__lcd,
-  .tamagotchi-transition__lcd-off,
-  .tamagotchi-transition__caption,
-  .tamagotchi-transition__veil {
+  .consola-transition__lcd,
+  .consola-transition__lcd-off,
+  .consola-transition__caption,
+  .consola-transition__veil {
     transition: none;
   }
 
-  .tamagotchi-transition__led,
-  .tamagotchi-transition__caption-dot {
+  .consola-transition__led,
+  .consola-transition__caption-dot {
     animation: none;
   }
 
-  .tamagotchi-transition--darkening .tamagotchi-transition__veil {
+  .consola-transition--darkening .consola-transition__veil {
     opacity: 1;
   }
 }
@@ -2075,7 +2075,7 @@
   line-height: 1.45;
 }
 
-/* Habitación inmersiva dentro del Tamagotchi (sin carcasa externa). */
+/* Habitación inmersiva dentro de la consola de bolsillo (sin carcasa externa). */
 .pet-page__world-viewport {
   display: flex;
   flex-direction: column;
@@ -2857,7 +2857,7 @@
   line-height: 1.3;
 }
 
-/* Escenario vivo estilo mundo Tamagotchi de los 90 dentro de la pantalla LCD. */
+/* Escenario vivo estilo consola de bolsillo de los 90 dentro de la pantalla LCD. */
 @keyframes tama-cloud-drift {
   0% {
     transform: translateX(-8px);
@@ -4991,7 +4991,7 @@
   color: #111827;
 }
 
-.simon-board-wrap {
+.luces-board-wrap {
   flex: 1;
   display: flex;
   align-items: center;
@@ -4999,7 +4999,7 @@
   min-height: 280px;
 }
 
-.simon-console {
+.luces-console {
   width: min(100%, 370px);
   aspect-ratio: 1 / 1;
   display: flex;
@@ -5008,7 +5008,7 @@
   filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
 }
 
-.simon-svg {
+.luces-svg {
   width: 100%;
   height: 100%;
   user-select: none;

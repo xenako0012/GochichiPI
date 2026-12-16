@@ -20,7 +20,7 @@ export class RelicPocketV2 {
   protected readonly statusItems: StatusItem[] = [
     { area: 'Landing y acceso', label: 'MVP · Acceso', status: 'Implementado · UI', detail: 'Landing con pestañas Iniciar sesión / Crear cuenta. En esta fase no se pide elegir huevo antes de tiempo.' },
     { area: 'Marca y accesibilidad', label: 'MVP · UI/UX', status: 'Implementado', detail: 'Rebranding RelicPocket, LogoJPN, modo claro/oscuro y cuatro perfiles visuales: EST, DEU, PRO y TRI.' },
-    { area: 'Consola portátil', label: 'MVP · Consola', status: 'Implementado', detail: 'Máquina Tamagotchi animada con acciones idle, mimar, comer y dormir, más sonido chiptune 8-bit.' },
+    { area: 'Consola portátil', label: 'MVP · Consola', status: 'Implementado', detail: 'Consola de bolsillo animada con acciones idle, mimar, comer y dormir, más sonido chiptune 8-bit.' },
     { area: 'Landing API', label: 'MVP · Backend', status: 'Implementado', detail: 'Carga de evento cooperativo, mascota destacada y cantidad de jugadores desde /api/landing, con fallback local.' },
     { area: 'Autenticación real', label: 'MVP · Seguridad', status: 'Pendiente · siguiente', detail: 'Login, registro cifrado y OAuth con Google / Apple en Express + MySQL.' },
     { area: 'Mascota persistente', label: 'MVP · Núcleo', status: 'Pendiente · siguiente', detail: 'Elegir huevo después del registro y crear /mascota con cuidados persistentes.' },
@@ -58,7 +58,7 @@ export class RelicPocketV2 {
     { title: 'Cabecera global', detail: 'LogoJPN.png, marca RELICPOCKET y controles de modo oscuro, visión y sonido.' },
     { title: 'Columna auxiliar', detail: 'Accesos rápidos y módulo con el evento cooperativo activo.' },
     { title: 'Acceso dual', detail: 'Panel central con pestañas Iniciar sesión y Crear cuenta; el campo de nombre de usuario aparece solo al registrarse.' },
-    { title: 'Consola RetroConsole', detail: 'Máquina Tamagotchi ilustrada e interactiva, con sprite PixelMascot SVG de 16 × 16 y líneas de exploración LCD.' },
+    { title: 'Consola RetroConsole', detail: 'Consola de bolsillo ilustrada e interactiva, con sprite PixelMascot SVG de 16 × 16 y líneas de exploración LCD.' },
   ];
 
   protected readonly controls = [

@@ -23,7 +23,7 @@ npm run build
 npm test
 ```
 
-La bitácora se escribe a medida que avanza el proyecto y contiene ocho entradas numeradas y una especial:
+La bitácora se escribe a medida que avanza el proyecto y contiene diez entradas numeradas y una especial:
 
 - **Gochichi - V1** (3 de diciembre de 2026): primera memoria y mock-up de 14 pantallas.
 - **RelicPocket - V2** (10 de diciembre de 2026): nuevo nombre e identidad, consola dorada y accesibilidad cromática.
@@ -35,6 +35,7 @@ La bitácora se escribe a medida que avanza el proyecto y contiene ocho entradas
 - **RelicPocket - V8** (16 de diciembre de 2026): Ajedrez Hexagonal multijugador para 6 jugadores con salón propio, bots y temporizador.
 - **Especial Party multijugador real** (16 de diciembre de 2026): sesión party autoritativa con personas reales y CPU solo opt-in.
 - **RelicPocket - V9** (16 de diciembre de 2026): catálogo de minijuegos en `/minijuegos`, navegación inferior móvil y récords reales de MySQL.
+- **RelicPocket - V10** (16 de diciembre de 2026): pausa real en los 10 juegos, anti-trampas arcade con nonce en servidor y marcas ajenas retiradas.
 - **Party multijugador real** (entrada especial, 16 de diciembre de 2026): sesión party autoritativa con personas reales, CPU solo opt-in y resultado compartido en MySQL.
 
 Cada entrada tiene su página de detalle en `/bitacora/...` con capturas reales guardadas en `public/documentos/imagenes/`; las entradas V1-V4 conservan además su PDF fuente en `public/documentos/` como material complementario.

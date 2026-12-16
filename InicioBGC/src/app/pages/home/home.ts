@@ -22,7 +22,7 @@ interface Bubble {
   popped: boolean;
 }
 
-type VersionFilter = 'all' | 'v9' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
+type VersionFilter = 'all' | 'v10' | 'v9' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
 
 @Component({
   selector: 'app-home',
@@ -76,6 +76,16 @@ export class Home {
           month: 'short',
         }).format(now)
       : 'Sincronizando...';
+  });
+
+  protected readonly showV10 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v10';
+    const queryOk =
+      !q ||
+      'relicpocket v10 pausa antitrampas nonce marcas secuencia luces entrada consola'.includes(q);
+    return filterOk && queryOk;
   });
 
   protected readonly showV9 = computed(() => {
@@ -153,7 +163,7 @@ export class Home {
     const q = this.searchTerm().trim().toLowerCase();
     const filterOk = f === 'all' || f === 'v4';
     const queryOk =
-      !q || 'relicpocket v4 mysql jwt sprites minijuegos salto simon momo lunapixel'.includes(q);
+      !q || 'relicpocket v4 mysql jwt sprites minijuegos salto luces momo lunapixel'.includes(q);
     return filterOk && queryOk;
   });
 

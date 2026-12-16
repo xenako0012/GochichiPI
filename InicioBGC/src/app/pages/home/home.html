@@ -120,7 +120,16 @@
             [class.cat-active]="versionFilter() === 'all'"
           >
             <span>Ver todas las versiones</span>
-            <span>(10)</span>
+            <span>(11)</span>
+          </button>
+          <button
+            type="button"
+            (click)="setVersionFilter('v10')"
+            class="cat-row"
+            [class.cat-active]="versionFilter() === 'v10'"
+          >
+            <span>V10 · Pausa y anti-trampas</span>
+            <span>(16 dic)</span>
           </button>
           <button
             type="button"
@@ -309,8 +318,8 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-              <a routerLink="/bitacora/relicpocket-v9" class="aero-gloss-btn-primary">
-                <span>Ver último avance (V9 Catálogo)</span>
+              <a routerLink="/bitacora/relicpocket-v10" class="aero-gloss-btn-primary">
+                <span>Ver último avance (V10 Pausa y anti-trampas)</span>
                 <span aria-hidden="true">↗</span>
               </a>
               <a href="#avances" class="aero-gloss-btn">
@@ -323,7 +332,7 @@
 
         <div class="bg-[#f4fbff] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-900">
           <span>✓ Porque la documentación sí es importante.</span>
-          <span class="font-bold text-sky-800">✦ 09 versiones y 1 entrada especial registradas · Archivo vivo</span>
+          <span class="font-bold text-sky-800">✦ 10 versiones y 1 entrada especial registradas · Archivo vivo</span>
         </div>
       </section>
 
@@ -356,8 +365,46 @@
         <div class="p-4 sm:p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-sky-900/90">
             <span>Entradas cronológicas desde la propuesta inicial hasta la consola arcade dedicada.</span>
-            <span class="aero-badge-lime">10 documentos</span>
+            <span class="aero-badge-lime">11 documentos</span>
           </div>
+
+          <!-- ENTRADA 10: RELICPOCKET - V10 -->
+          @if (showV10()) {
+            <article class="post-entry" aria-labelledby="entry-v10-title">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="entry-num-pill">10</span>
+                  <div>
+                    <span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-sky-700">
+                      PAUSA, ANTI-TRAMPAS Y MARCAS · VERSIÓN 10
+                    </span>
+                    <time datetime="2026-12-16" class="text-[13px] font-bold text-sky-950">
+                      Miércoles, 16 de diciembre de 2026
+                    </time>
+                  </div>
+                </div>
+                <span class="aero-badge-lime">✦ Último avance</span>
+              </div>
+              <h2 id="entry-v10-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
+                RelicPocket - V10 · Pausa real, anti-trampas con nonce y marcas ajenas fuera
+              </h2>
+              <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
+                Pausa que congela temporizadores, lógica y entrada en los 10 juegos (con explicación
+                en salón), sesiones de partida con nonce en MySQL, pista de Luces cobrada en servidor,
+                0 puntos sin pago y Secuencia de Luces sin marcas ajenas.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <a routerLink="/bitacora/relicpocket-v10" class="aero-gloss-btn-primary">
+                  <span>Abrir cuaderno V10</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          }
+
+          @if (showV10() && (showV9() || showParty() || showV8() || showV7() || showV6() || showV5() || showV4() || showV3() || showV2() || showV1())) {
+            <hr class="aero-dashed-hr" />
+          }
 
           <!-- ENTRADA 09: RELICPOCKET - V9 -->
           @if (showV9()) {
@@ -374,7 +421,7 @@
                     </time>
                   </div>
                 </div>
-                <span class="aero-badge-lime">✦ Último avance</span>
+                
               </div>
               <h2 id="entry-v9-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
                 RelicPocket - V9 · Catálogo de minijuegos accesible desde móvil
@@ -622,7 +669,7 @@
                 </li>
                 <li class="p-2.5 rounded bg-[#f4fbff] border border-[#cde8f7]">
                   <strong class="block text-sky-950">🎮 3 Minijuegos</strong>
-                  Salto Rítmico, Recolección con Momo y Simon Retro.
+                  Salto Rítmico, Recolección con Momo y Secuencia de Luces.
                 </li>
               </ul>
 
@@ -719,7 +766,7 @@
               </div>
 
               <h2 id="entry-v2-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
-                RelicPocket - V2 · Rebranding &amp; Consola Tamagotchi
+                RelicPocket - V2 · Rebranding &amp; Consola de Bolsillo
               </h2>
               <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
                 Evolución desde <strong>Gochichi - V1</strong>: nuevo logotipo <code>LogoJPN.png</code>, consola interactiva con sonido chiptune 8-bit, accesibilidad visual en 8 combinaciones y primer endpoint <code>/api/landing</code> conectado a MySQL.
@@ -811,10 +858,10 @@
             </p>
           </article>
           <article class="rounded border border-[#bfe0f2] bg-[#f7fcff] p-3 space-y-1">
-            <span class="text-[10.5px] font-extrabold text-sky-700 uppercase">02 · TAMAGOTCHI</span>
+            <span class="text-[10.5px] font-extrabold text-sky-700 uppercase">02 · CONSOLA DE BOLSILLO</span>
             <h3 class="font-extrabold text-sky-950 text-sm m-0">Mi Inspiración</h3>
             <p class="text-sky-900/85 leading-snug m-0">
-              Traer a la web la nostalgia del Tamagotchi de infancia con una mascota viva que responde al cuidado.
+              Traer a la web la nostalgia de la consola de bolsillo de infancia con una mascota viva que responde al cuidado.
             </p>
           </article>
           <article class="rounded border border-[#bfe0f2] bg-[#f7fcff] p-3 space-y-1">

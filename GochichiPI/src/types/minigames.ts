@@ -32,6 +32,11 @@ export interface MinigameResult {
   happinessDelta: number;
   energyDelta: number;
   summary: string;
+  /** Detalle verificable que exige el servidor (Spa y Recolección). */
+  details?: {
+    cleanedSpots?: number;
+    harvestCounts?: { berries: number; drops: number; acorns: number };
+  };
 }
 
 export interface PlayableMinigameInfo {
@@ -59,7 +64,7 @@ export const PLAYABLE_MINIGAMES: readonly PlayableMinigameInfo[] = [
     controls: "ESPACIO / ↑, clic o botón táctil SALTAR",
     description:
       "Mantén el compás chiptune saltando troncos y haciendo volteretas sobre setas elásticas del claro.",
-    rewardLabel: "Hasta 38 🪙 + 28 XP + Felicidad",
+    rewardLabel: "Hasta 38 🪙 + 34 XP base + Felicidad",
     durationLabel: "40 s",
     pausable: true,
   },
@@ -73,7 +78,7 @@ export const PLAYABLE_MINIGAMES: readonly PlayableMinigameInfo[] = [
     controls: "Ratón, ← → / A D o botones táctiles ◀ ▶",
     description:
       "Completa la Merienda del Bosque en solitario o con CPU · Momo si la aceptas, evitando exceder los ingredientes ya completos.",
-    rewardLabel: "Hasta 36 🪙 + 28 XP + Felicidad",
+    rewardLabel: "Hasta 36 🪙 + 34 XP base + Felicidad",
     durationLabel: "45 s",
     pausable: true,
   },
@@ -87,7 +92,7 @@ export const PLAYABLE_MINIGAMES: readonly PlayableMinigameInfo[] = [
     controls: "Teclas 1–5, clic o toque directo en cada pétalo",
     description:
       "Supera las 5 rondas nocturnas del dispositivo de luces; puedes iluminar una pista si dudas.",
-    rewardLabel: "Hasta 40 🪙 + 30 XP + Calma",
+    rewardLabel: "Hasta 40 🪙 + 36 XP base + Calma",
     durationLabel: "5 rondas",
     pausable: true,
   },
@@ -100,8 +105,8 @@ export const PLAYABLE_MINIGAMES: readonly PlayableMinigameInfo[] = [
     objective: "Frota todas las manchas de barro y hojas secas con burbujas antes de que termine el tiempo.",
     controls: "Clic o toque táctil sobre cada mancha o tecla ESPACIO",
     description:
-      "Sesión rápida de burbujas sincronizadas que deja la higiene de tu mascota al 100 % al instante.",
-    rewardLabel: "Higiene 100 % + hasta 32 🪙 + 24 XP",
+      "Sesión rápida de burbujas: la higiene sube según las manchas que limpies de verdad, al 100 % solo si las limpias todas.",
+    rewardLabel: "Higiene según manchas (100 % si limpias todas) + hasta 32 🪙 + 28 XP base",
     durationLabel: "15 s",
     pausable: true,
   },
@@ -118,7 +123,7 @@ export const PARTY_MINIGAMES: readonly PlayableMinigameInfo[] = [
     controls: "Flechas / WASD, clic o botones táctiles de dirección",
     description:
       "Supera las 5 rondas de reflejos sin cruzar la mirada con el guía del claro; ideal en salones multijugador.",
-    rewardLabel: "Hasta 36 🪙 + 26 XP + Reflejos",
+    rewardLabel: "Hasta 36 🪙 + 30 XP base + Reflejos",
     durationLabel: "5 rondas",
     pausable: true,
   },
@@ -132,7 +137,7 @@ export const PARTY_MINIGAMES: readonly PlayableMinigameInfo[] = [
     controls: "Teclas 1–5, clic o toque táctil en válvula disponible",
     description:
       "Cuatro válvulas liberan vapor aromático y una hace estallar el caldero mágico. El último en pie gana.",
-    rewardLabel: "Hasta 38 🪙 + 26 XP + Adrenalina",
+    rewardLabel: "Hasta 38 🪙 + 30 XP base + Adrenalina",
     durationLabel: "Por turnos",
     pausable: true,
   },
@@ -146,7 +151,7 @@ export const PARTY_MINIGAMES: readonly PlayableMinigameInfo[] = [
     controls: "Flechas / WASD, clic en casilla o cruceta táctil",
     description:
       "Encadena entregas seguidas para activar el modo Fiebre ×2 durante 35 segundos en la cocina del poblado.",
-    rewardLabel: "Hasta 38 🪙 + 30 XP + Platillos",
+    rewardLabel: "Hasta 38 🪙 + 34 XP base + Platillos",
     durationLabel: "35 s",
     pausable: true,
   },
@@ -160,7 +165,7 @@ export const PARTY_MINIGAMES: readonly PlayableMinigameInfo[] = [
     controls: "ESPACIO / botón GOLPEAR y SHIFT / ↓ / botón DEJAR PASAR",
     description:
       "Diez lanzamientos de precisión sobre la pradera del claro con marcador compartido en tiempo real.",
-    rewardLabel: "Hasta 36 🪙 + 26 XP + Puntería",
+    rewardLabel: "Hasta 36 🪙 + 30 XP base + Puntería",
     durationLabel: "10 tiros",
     pausable: true,
   },

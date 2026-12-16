@@ -250,6 +250,45 @@ export async function ensureDatabaseSchema(): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
+  // Sesiones de partida individual con nonce anti-trampas: inicio, pausas y
+  // pistas cobradas quedan registrados en MySQL; el nonce es de un solo uso.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS minigame_sessions (
+      id CHAR(36) NOT NULL,
+      user_id CHAR(36) NOT NULL,
+      game_id VARCHAR(32) NOT NULL,
+      nonce_hash CHAR(64) NOT NULL,
+      status ENUM('active', 'completed', 'abandoned', 'expired') NOT NULL DEFAULT 'active',
+      started_at_ms BIGINT NOT NULL,
+      paused_total_ms BIGINT NOT NULL DEFAULT 0,
+      pause_started_at_ms BIGINT NULL,
+      hints_used INT UNSIGNED NOT NULL DEFAULT 0,
+      hint_coins_charged INT UNSIGNED NOT NULL DEFAULT 0,
+      expires_at_ms BIGINT NOT NULL,
+      completed_at TIMESTAMP NULL,
+      final_score INT UNSIGNED NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_minigame_session_user_game (user_id, game_id, status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // Migración de alias antiguos con marcas ajenas a los identificadores
+  // propios actuales. Es idempotente y los datos viejos siguen leyéndose:
+  // normalizeMinigameId también acepta los alias al recibir peticiones.
+  await pool.query(
+    `UPDATE minigame_scores SET game_id = 'caldero_boom' WHERE game_id = 'bowser_boom'`,
+  );
+  await pool.query(
+    `UPDATE minigame_scores SET game_id = 'espora_golf' WHERE game_id = 'bobomb_golf'`,
+  );
+  await pool.query(
+    `UPDATE party_game_sessions SET game_id = 'caldero_boom' WHERE game_id = 'bowser_boom'`,
+  ).catch(() => {});
+  await pool.query(
+    `UPDATE party_game_sessions SET game_id = 'espora_golf' WHERE game_id = 'bobomb_golf'`,
+  ).catch(() => {});
+
   // Eventos de cuidado recompensados: sostienen en MySQL el enfriamiento por
   // acción, los rendimientos decrecientes y el tope diario de XP por cuidados.
   await pool.query(`

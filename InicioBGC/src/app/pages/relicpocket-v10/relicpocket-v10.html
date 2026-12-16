@@ -1,0 +1,166 @@
+<app-aero-shell
+  activeSection="v10"
+  motto="v10 · pausa real, anti-trampas con nonce y marcas ajenas fuera"
+>
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v10-title">
+      <div class="aero-winbar-blue">
+        <span>VERSIÓN 10 · PAUSA REAL, ANTI-TRAMPAS ARCADE Y MARCAS AJENAS FUERA</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-[#effaff] via-[#ffffff] to-[#f1fce8]">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-800 font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            <a routerLink="/" fragment="avances" class="hover:underline">Bitácora</a> /
+            RelicPocket V10
+          </span>
+          <span class="aero-badge-lime">16 de diciembre de 2026 · Rama yan/pausa-antitrampas</span>
+        </div>
+        <h1 id="v10-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold text-[#0b3e66] m-0">
+          RelicPocket V10 · <span class="text-sky-600">pausa de verdad y recompensas honestas</span>
+        </h1>
+        <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5 mb-0">
+          La pausa existía a medias: algunos temporizadores seguían corriendo, la entrada no siempre
+          se congelaba y en salón no se explicaba por qué no había botón. Además, el servidor aceptaba
+          la duración que declaraba el cliente, la pista de Luces solo descontaba monedas en pantalla
+          y quedaban nombres de marcas ajenas en la interfaz y en esta documentación. La V10 congela
+          <strong>temporizadores, lógica y entrada</strong> en los 10 juegos, registra cada partida
+          individual con un <strong>nonce de un solo uso en MySQL</strong> y retira las marcas.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v9" class="aero-gloss-btn">← Ver V9</a>
+          <span class="aero-badge-lime">✓ 35 tests en verde (por archivos)</span>
+          <span class="aero-badge-sky">✓ Pausa probada en navegador real</span>
+        </div>
+        <p class="text-[12px] text-sky-900/80 leading-relaxed mt-3 mb-0">
+          Nota de numeración: esta rama se fusiona después de los PR de party, catálogo y personajes;
+          si al fusionar la entrada de personajes pasa a ser la V10, esta entrada se renumera a V11.
+        </p>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v10-p1">
+      <div class="aero-winbar-green">
+        <span id="v10-p1">1 · PAUSA REAL EN LOS 10 JUEGOS</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <p class="m-0">
+          Botón de pausa visible y tecla <strong>Esc o P</strong> en partidas individuales. Pausar
+          congela el reloj, las animaciones, los temporizadores de transición y la entrada (ratón,
+          teclado y táctil); reanudar continúa donde estaba, sin saltos. Cada pausa también se
+          registra en el servidor para descontarla de la duración activa de la partida.
+        </p>
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Salto Rítmico y Recolección</strong> (Canvas): el bucle ya se congelaba; ahora también la cesta deja de moverse con flechas, ratón y botones en pausa.</li>
+          <li><strong>Secuencia de Luces</strong>: si pausas durante la demostración, la secuencia se repite entera al reanudar (sin destellos perdidos); fuera de la demo, pétalos, teclas 1–5, repetir y pista quedan congelados.</li>
+          <li><strong>Spa/Limpieza, ¡Mira Fuera!, Caldero Humeante, Bufé Frenético y Golf Espora-Bomba</strong>: nuevo temporizador pausable para revelados, turnos CPU y animación de tiro; de paso se corrigió que Spa y ¡Mira Fuera! contaban los segundos al doble de velocidad.</li>
+          <li><strong>Ajedrez Relic</strong> contra la máquina: pausa con tablero congelado (sin reloj y con la partida ya guardada tras cada jugada).</li>
+          <li><strong>En salón party y en el ajedrez hexagonal no hay pausa</strong>: la partida es compartida y está sincronizada en el servidor, así que el botón aparece deshabilitado con la explicación en pantalla en vez de desaparecer sin decir nada.</li>
+          <li><strong>Controles anunciados que no existían, ahora implementados</strong>: teclas 1–5 en el Caldero, ESPACIO en el Spa (limpia la primera mancha) y cruceta táctil en el Bufé.</li>
+          <li><strong>Regresión corregida</strong>: la cuenta atrás 3-2-1 de la consola se quedaba en «¡YA!» y nunca entraba en partida en solitario; ahora entra y además respeta la pausa.</li>
+        </ul>
+        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+          <span class="aero-badge-sky">PAUSA EN SALTO RÍTMICO · ESC/P</span>
+          <img
+            src="/documentos/imagenes/v10-pausa-salto-ritmico.png"
+            alt="Consola RelicPocket con Salto Rítmico en pausa: capa oscura sobre el juego y botones Reanudar partida y Salir del minijuego"
+            class="w-full rounded border border-[#8cc4e2]"
+            loading="lazy"
+          />
+          <figcaption class="text-[12px] text-sky-900/85">
+            Captura real (16-12-2026): al pulsar Esc el temporizador quedó congelado en 39 s durante
+            2,6 s de pausa y siguió bajando al reanudar con P.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v10-p2">
+      <div class="aero-winbar-green">
+        <span id="v10-p2">2 · ANTI-TRAMPAS ARCADE CON NONCE EN SERVIDOR</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Sesión de partida</strong> (<code>minigame_sessions</code> en MySQL): al empezar, el servidor registra usuario, juego e instante y entrega un nonce de un solo uso (solo se guarda su hash). Sin nonce no hay recompensa; reutilizarlo devuelve 409; caduca a los 30 minutos y empezar otra partida abandona la anterior.</li>
+          <li><strong>Duración medida en servidor</strong> descontando las pausas registradas, con tolerancia de red. Declarar una duración inflada o una puntuación imposible para el tiempo activo real se rechaza con 400.</li>
+          <li><strong>Puntuación máxima plausible por juego y por segundo</strong>, ajustada a lo que cada juego puede dar de verdad (por ejemplo Luces 1775 y Spa 850 como máximos reales).</li>
+          <li><strong>0 puntos = 0 monedas y 0 XP</strong>: la partida se registra, pero ya no regala monedas por no hacer nada.</li>
+          <li><strong>Pista de Luces cobrada de verdad</strong>: el servidor comprueba el saldo y descuenta 10 monedas de forma atómica (el saldo nunca queda negativo; sin saldo, 402 y no se ilumina nada).</li>
+          <li><strong>Spa honesto</strong>: hay que reportar las manchas limpiadas; la puntuación debe caber en esas manchas y la higiene sube en proporción (100 % solo limpiando las 12).</li>
+          <li><strong>Recolección</strong>: recoger por encima de la receta penaliza −40 puntos y reinicia el multiplicador; el servidor acota ingredientes y puntuación según la duración real.</li>
+          <li><strong>Etiquetas de recompensa corregidas</strong> en catálogo y consola según lo que paga el servidor (antes Luces anunciaba +50 monedas y paga hasta 40).</li>
+          <li>La recompensa se aplica <strong>una sola vez</strong>, en la misma transacción que consume el nonce, y queda persistida en MySQL.</li>
+        </ul>
+        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+          <span class="aero-badge-sky">SECUENCIA DE LUCES · PISTA COBRADA EN SERVIDOR</span>
+          <img
+            src="/documentos/imagenes/v10-secuencia-luces-pista.png"
+            alt="Consola Secuencia de Luces con la pista iluminada y el aviso de 10 monedas cobradas en servidor; el saldo baja de 240 a 230"
+            class="w-full rounded border border-[#8cc4e2]"
+            loading="lazy"
+          />
+          <figcaption class="text-[12px] text-sky-900/85">
+            Captura real (16-12-2026): la pista se cobró en MySQL y el saldo pasó de 240 a 230 monedas.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v10-p3">
+      <div class="aero-winbar-green">
+        <span id="v10-p3">3 · MARCAS AJENAS FUERA</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li>«Simon Retro» pasa a llamarse <strong>Secuencia de Luces</strong> en el juego, el catálogo, la demo de la V4 y la portada de esta documentación.</li>
+          <li>Los alias internos antiguos del Caldero y del Golf se sustituyen por <code>caldero_boom</code> y <code>espora_golf</code>, con <strong>migración idempotente en MySQL</strong> y lectura compatible: las puntuaciones viejas siguen apareciendo en tus récords bajo el nombre propio.</li>
+          <li>La ruta de entrada pasa a <code>/entrada-consola</code>, con <strong>redirección compatible</strong> desde la ruta antigua para enlaces guardados.</li>
+          <li>Se corrigió la afirmación de la V6 («0 marcas de terceros»), que no era cierta cuando se escribió.</li>
+          <li>Única mención que se conserva, a propósito: la tabla comparativa de la V1 cita el juguete de 1996 como aplicación similar, que es justo lo que pide el enunciado académico. No se usa como nombre del juego ni de ninguna pantalla.</li>
+        </ul>
+        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+          <span class="aero-badge-sky">CATÁLOGO SIN MARCAS AJENAS</span>
+          <img
+            src="/documentos/imagenes/v10-catalogo-sin-marcas.png"
+            alt="Catálogo de minijuegos con Salto Rítmico, Recolección Cooperativa, Secuencia de Luces y Limpieza y Spa, con recompensas reales del servidor"
+            class="w-full rounded border border-[#8cc4e2]"
+            loading="lazy"
+          />
+          <figcaption class="text-[12px] text-sky-900/85">
+            Captura real (16-12-2026): Secuencia de Luces con su recompensa real (hasta 40 monedas + 36 XP base).
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v10-p4">
+      <div class="aero-winbar-green">
+        <span id="v10-p4">4 · PRUEBAS Y LIMITACIONES</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Tests</strong>: suite completa en verde ejecutada por archivos con el backend reiniciado entre cada uno (35 tests), porque el límite de registro en memoria devuelve 429 si se registran más de 10 cuentas en 10 minutos. Nuevos tests de nonce reutilizado, duración falsa, pista cobrada y sin saldo, 0 puntos sin pago, Spa honesto, pausas registradas y alias antiguos en récords.</li>
+          <li><strong>Prueba manual en navegador real</strong> con MariaDB local: catálogo sin marcas, cuenta atrás que entra en partida, pausa con Esc congelando el temporizador, reanudación con P y pista de Luces cobrada (240 → 230).</li>
+          <li><strong>Limitación</strong>: las capturas PNG de esta entrada quedan en el repositorio local; el conector de GitHub solo sube texto, así que hay que subirlas a mano como en las entradas anteriores.</li>
+          <li><strong>Limitación</strong>: el archivo de la pantalla de entrada conserva su nombre antiguo en el repositorio (el conector no puede borrar archivos); su contenido, la ruta y los textos ya usan el nombre propio.</li>
+          <li><strong>Limitación</strong>: en salón party la pausa sigue sin existir por diseño (sincronización compartida); una pausa votada por todo el salón queda como mejora futura.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>
