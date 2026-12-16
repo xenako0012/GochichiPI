@@ -1,0 +1,236 @@
+<app-aero-shell
+  activeSection="v11"
+  motto="v11 · responsive sin estirar en teléfono, tablet y ordenador"
+>
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v11-title">
+      <div class="aero-winbar-blue">
+        <span>VERSIÓN 11 · RESPONSIVE SIN ESTIRAR: CANVAS, CONSOLA Y CLARO</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-[#effaff] via-[#ffffff] to-[#f1fce8]">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-800 font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            <a routerLink="/" fragment="avances" class="hover:underline">Bitácora</a> /
+            RelicPocket V11
+          </span>
+          <span class="aero-badge-lime">16 de diciembre de 2026 · Rama yan/responsive-sin-estirar</span>
+        </div>
+        <h1 id="v11-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold text-[#0b3e66] m-0">
+          RelicPocket V11 · <span class="text-sky-600">nada se estira, todo cabe</span>
+        </h1>
+        <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5 mb-0">
+          En el teléfono el claro aplastaba a la mascota en horizontal, el canvas de Salto Rítmico se
+          estiraba en vertical hasta deformar el juego, el botón SALIR de la consola quedaba cortado
+          fuera de pantalla y las estadísticas de la mascota ni siquiera existían en móvil. La V11
+          corrige la geometría en <strong>390, 820 y 1440 px</strong> con aspecto real y
+          <strong>letterboxing</strong> de estética LCD/papel crema, sin tocar logo, paleta, modo
+          claro/oscuro, perfiles de daltonismo, sonido ni <code>prefers-reduced-motion</code>.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v10" class="aero-gloss-btn">← Ver V10</a>
+          <span class="aero-badge-lime">✓ Sin scroll horizontal ni de página en consola (390 px)</span>
+          <span class="aero-badge-sky">✓ Canvas 920:420 exacto en los 3 tamaños</span>
+        </div>
+        <p class="text-[12px] text-sky-900/80 leading-relaxed mt-3 mb-0">
+          Nota de numeración y orden: esta rama parte de la V10 (pausa/anti-trampas) y su PR va
+          contra main, donde ya están fusionados party, catálogo, nuevos personajes y pausa. La
+          integración con los nuevos personajes está verificada: el sprite de la mascota conserva
+          su proporción real sobre el nuevo buffer del claro, que sigue el aspecto de la ventana.
+        </p>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v11-p1">
+      <div class="aero-winbar-green">
+        <span id="v11-p1">1 · CANVAS DE MINIJUEGOS SIN DEFORMAR (LETTERBOXING LCD)</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Antes</strong>: el canvas lógico 920×420 se estiraba a la caja disponible (en móvil 330×366, aspecto 0,90 en vez de 2,19): mascota y obstáculos deformados y botón SALTAR fuera de pantalla.</li>
+          <li><strong>Ahora</strong>: marco letterbox con container queries CSS — el canvas ocupa la mayor caja 920:420 que cabe, centrada sobre bandas LCD/papel crema con scanlines. Medido: 338×154 en 390 px, 704×321 en 820 px y 1076×491 en 1440 px, aspecto 2,19 exacto en los tres.</li>
+          <li><strong>Secuencia de Luces</strong>: el disco cuadrado nunca supera el alto disponible (antes empujaba los botones fuera); pétalos grandes y tocables.</li>
+          <li>Alternativa descartada: cambiar el aspecto lógico del juego en vertical. La física y los tamaños están ajustados a 920×420; deformar la lógica habría cambiado la dificultad. El letterboxing mantiene el mismo juego en todas partes, como una consola portátil.</li>
+        </ul>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">ANTES · SALTO RÍTMICO EN 390 PX</span>
+            <img
+              src="/documentos/imagenes/v11-ritmo-movil-antes.png"
+              alt="Antes: Salto Rítmico en móvil con el canvas estirado en vertical, el botón Salir cortado a la derecha y el botón Saltar fuera de pantalla"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Canvas deformado (aspecto 0,90), SALIR cortado y scroll vertical.</figcaption>
+          </figure>
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">DESPUÉS · SALTO RÍTMICO EN 390 PX</span>
+            <img
+              src="/documentos/imagenes/v11-ritmo-movil-despues.png"
+              alt="Después: Salto Rítmico en móvil con canvas letterbox sin deformar, HUD de tiempo puntos y vidas legible y botón Saltar grande visible"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Aspecto 2,19 exacto, HUD completo y SALTAR alcanzable sin scroll.</figcaption>
+          </figure>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">SECUENCIA DE LUCES · 390 PX</span>
+            <img
+              src="/documentos/imagenes/v11-luces-movil-despues.png"
+              alt="Secuencia de Luces en móvil: disco completo dentro de la consola, ronda y combo legibles y botones Repetir y Ayuda visibles"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">El disco cabe entero; repetir/ayuda sin scroll.</figcaption>
+          </figure>
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">RECOLECCIÓN · TABLET 820 PX</span>
+            <img
+              src="/documentos/imagenes/v11-recoleccion-tablet-despues.png"
+              alt="Recolección Cooperativa en tablet de 820 píxeles con canvas letterbox sin deformar, receta y botones Izquierda y Derecha visibles"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Tablet: 704×321, aspecto exacto, controles táctiles grandes.</figcaption>
+          </figure>
+        </div>
+        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+          <span class="aero-badge-sky">SALTO RÍTMICO · ORDENADOR 1440 PX</span>
+          <img
+            src="/documentos/imagenes/v11-ritmo-ordenador-despues.png"
+            alt="Salto Rítmico en ordenador de 1440 píxeles: consola dorada completa, canvas ancho sin deformar y HUD con tiempo, puntos, vidas y combo"
+            class="w-full rounded border border-[#8cc4e2]"
+            loading="lazy"
+          />
+          <figcaption class="text-[12px] text-sky-900/85">Ordenador: 1076×491 sin scroll (antes la página crecía a 939 px de alto).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v11-p2">
+      <div class="aero-winbar-green">
+        <span id="v11-p2">2 · CONSOLA QUE CABE EN EL TELÉFONO Y HUD LEGIBLE</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li>La consola usa <strong>100dvh</strong> (alto real del móvil con barras del navegador) y la pantalla LCD absorbe el espacio sobrante: en partida <strong>no hay scroll de página ni horizontal</strong> a 390×844 en los 8 juegos de consola probados (ritmo, recolección, luces, spa, mira fuera, caldero, bufé y golf).</li>
+          <li>Cabecera móvil compacta: monedas, tema, sonido, pausa y salir en una fila de botones de <strong>44 px</strong> que ya no se corta; el objetivo se lee en la sala de preparación y el pie de consola se retira en móvil.</li>
+          <li>HUD en rejilla de 2 columnas en móvil: <strong>tiempo, puntos, vidas/combo</strong> siempre visibles y sin textos cortados; la pista de notas decorativa se oculta en móvil. Todos los botones de partida miden al menos 44 px de alto.</li>
+          <li>De paso: las tarjetas y botones del HUD dentro de la consola usaban variables de color del claro que allí no existían y quedaban transparentes (el botón SALTAR era texto blanco sobre fondo claro). Ahora heredan la paleta del tema, también en modo oscuro.</li>
+          <li><strong>Scroll inevitable, documentado</strong>: la sala de preparación y la pantalla de resultados pueden hacer scroll <em>dentro</em> de la pantalla LCD en teléfonos bajos (la página nunca), y en ajedrez/hexagonal la columna de historial queda bajo el tablero en móvil. El catálogo es una lista y hace scroll como tal.</li>
+          <li>Ajedrez clásico y hexagonal: el tablero se limita también por el alto de ventana (62dvh/68dvh), así que el tablero completo y sus casillas táctiles se ven sin deformar.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v11-p3">
+      <div class="aero-winbar-green">
+        <span id="v11-p3">3 · CLARO SIN APLASTAR Y ESTADÍSTICAS EN MÓVIL</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>La causa</strong>: el buffer pixel-art del claro tenía alto fijo (216) y ancho recortado a un mínimo de 260; en vertical (390×844) eso se estiraba a aspecto 0,46 y la mascota salía aplastada en horizontal.</li>
+          <li><strong>La corrección</strong>: el buffer adopta el aspecto real de la ventana con el lado largo en ~320 px (grano pixel-art y tamaño de mascota parecidos en los tres tamaños) y se pinta con escala uniforme; solo en aspectos extremos quedan bandas de letterboxing verde bosque. Los clics se mapean a la zona pintada.</li>
+          <li>Compatible con los nuevos personajes: no se toca el dibujo de la mascota; su sprite conserva la proporción real también con el nuevo buffer.</li>
+          <li><strong>Estadísticas en móvil</strong>: el panel lateral solo existía desde tablet; ahora en teléfono hay una tira bajo el panel de hábitat con Hambre, Felicidad, Energía e Higiene, porcentaje y barra con aviso de color si bajan de 50/25.</li>
+          <li>La descripción de la forma evolutiva ya no se corta con puntos suspensivos en móvil.</li>
+        </ul>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">ANTES · CLARO EN 390 PX</span>
+            <img
+              src="/documentos/imagenes/v11-claro-movil-antes.png"
+              alt="Antes: claro del bosque en móvil con la mascota aplastada en horizontal, árboles deformados y sin panel de estadísticas"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Mascota aplastada y sin estadísticas en móvil.</figcaption>
+          </figure>
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">DESPUÉS · CLARO EN 390 PX</span>
+            <img
+              src="/documentos/imagenes/v11-claro-movil-despues.png"
+              alt="Después: claro en móvil con la mascota en su proporción real, tira de estadísticas de hambre felicidad energía e higiene y botones de cuidado grandes"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Proporción real y estadísticas visibles sin tapar a la mascota.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v11-p4">
+      <div class="aero-winbar-green">
+        <span id="v11-p4">4 · MAPA DEL POBLADO 16:9 SIN ESTIRAR</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <p class="m-0">
+          El mundo del poblado es 480×270 (16:9) y en móvil se estiraba a toda la altura: casas y
+          árboles alargados. Ahora vive en una caja 16:9 con bandas de papel crema y las etiquetas
+          dentro de la caja, alineadas con los edificios en cualquier tamaño. En móvil las etiquetas
+          de parcela libre se retiran (se abren desde el panel de salones) porque tapaban las de los
+          edificios.
+        </p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">ANTES · MAPA EN 390 PX</span>
+            <img
+              src="/documentos/imagenes/v11-mapa-movil-antes.png"
+              alt="Antes: mapa del poblado en móvil estirado en vertical con casas y árboles alargados"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Mundo 16:9 estirado a aspecto 0,54.</figcaption>
+          </figure>
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">DESPUÉS · MAPA EN 390 PX</span>
+            <img
+              src="/documentos/imagenes/v11-mapa-movil-despues.png"
+              alt="Después: mapa del poblado en móvil en su aspecto 16:9 sobre papel crema, con etiquetas de edificios legibles y panel de salones debajo"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Aspecto 1,78 exacto y etiquetas sin solapar.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v11-p5">
+      <div class="aero-winbar-green">
+        <span id="v11-p5">5 · PRUEBAS Y LIMITACIONES</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Medición programática en navegador real</strong> (Chromium, MariaDB local) a 390×844, 820×1180 y 1440×900: sin scroll horizontal en ninguna pantalla probada; consola en partida sin scroll de página en móvil; aspecto del canvas 2,19 exacto y del mapa 1,78 exacto; ningún botón cortado; objetivos táctiles de partida y claro de al menos 44 px.</li>
+          <li><strong>Recorrido manual con capturas revisadas</strong>: claro con estadísticas en móvil, Salto Rítmico y Secuencia de Luces en móvil, Recolección en tablet, Salto Rítmico en ordenador, los 5 juegos party en móvil, ajedrez, hexagonal, catálogo, modo oscuro y <code>prefers-reduced-motion</code>.</li>
+          <li><strong>Tests</strong>: nuevo archivo de regresión responsive (6 tests de invariantes de aspecto/letterbox/estadísticas) y suite por archivos con MariaDB local: 40 de 41 en verde; el test party multijugador falló por interferencia de otro trabajo en paralelo sobre la misma base de datos local compartida (sesiones borradas a mitad de prueba), sin relación con estos cambios de interfaz. Lint, typecheck y builds de GochichiPI e InicioBGC en verde.</li>
+          <li><strong>Limitación</strong>: en vertical el canvas 920×420 ocupa todo el ancho pero poca altura, así que la mascota del minijuego se ve pequeña; girar el teléfono da la pantalla grande. Es el precio de no deformar ni cambiar la física.</li>
+          <li><strong>Limitación</strong>: las etiquetas del mapa en móvil miden 32 px de alto (son atajos; el destino también se alcanza tocando el edificio en el mapa).</li>
+          <li><strong>Limitación</strong>: las capturas PNG de esta entrada quedan en el repositorio local; el conector de GitHub solo sube texto, así que hay que subirlas a mano como en las entradas anteriores.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

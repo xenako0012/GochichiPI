@@ -22,7 +22,7 @@ interface Bubble {
   popped: boolean;
 }
 
-type VersionFilter = 'all' | 'v10' | 'personajes' | 'v9' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
+type VersionFilter = 'all' | 'v11' | 'v10' | 'v9' | 'personajes' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
 
 @Component({
   selector: 'app-home',
@@ -78,6 +78,16 @@ export class Home {
       : 'Sincronizando...';
   });
 
+  protected readonly showV11 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v11';
+    const queryOk =
+      !q ||
+      'relicpocket v11 responsive sin estirar canvas letterbox consola movil tablet estadisticas claro mapa'.includes(q);
+    return filterOk && queryOk;
+  });
+
   protected readonly showV10 = computed(() => {
     const f = this.versionFilter();
     const q = this.searchTerm().trim().toLowerCase();
@@ -85,6 +95,16 @@ export class Home {
     const queryOk =
       !q ||
       'relicpocket v10 pausa antitrampas nonce marcas secuencia luces entrada consola'.includes(q);
+    return filterOk && queryOk;
+  });
+
+  protected readonly showV9 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v9';
+    const queryOk =
+      !q ||
+      'relicpocket v9 catalogo minijuegos movil navegacion inferior records 404'.includes(q);
     return filterOk && queryOk;
   });
 
@@ -97,16 +117,6 @@ export class Home {
       'nuevos personajes sprites rediseno brotito florabrote arboris orejitas lunareja celestina cometin astrolin cosmorion pinguino'.includes(
         q,
       );
-    return filterOk && queryOk;
-  });
-
-  protected readonly showV9 = computed(() => {
-    const f = this.versionFilter();
-    const q = this.searchTerm().trim().toLowerCase();
-    const filterOk = f === 'all' || f === 'v9';
-    const queryOk =
-      !q ||
-      'relicpocket v9 catalogo minijuegos movil navegacion inferior records 404'.includes(q);
     return filterOk && queryOk;
   });
 

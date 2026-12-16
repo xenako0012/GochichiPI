@@ -319,7 +319,7 @@ export function ChessPage() {
             </div>
           ) : (
             <div className="flex flex-col lg:flex-row gap-4 items-center lg:items-start justify-center">
-              <div className="w-full max-w-[min(92vw,520px)]">
+              <div className="chess-board-wrap">
                 <div className="flex items-center justify-between text-xs font-bold mb-1.5">
                   <span>♚ Máquina ({difficulty === "hard" ? "difícil" : "fácil"})</span>
                   <span aria-label="Piezas capturadas por ti" className="text-base leading-none">

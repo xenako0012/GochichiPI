@@ -619,7 +619,11 @@ export function VillageMapPage() {
 
       {/* ESCENARIO PRINCIPAL */}
       {stage === "overworld" && (
-        <main className="village-stage-box flex-1 min-h-0 relative">
+        <main className="village-stage-box village-stage--letterbox flex-1 min-h-0 relative">
+          {/* Mundo 480×270 (16:9) sin estirar: caja con su aspecto real y
+              bandas de papel crema; las etiquetas van dentro de la caja
+              para seguir alineadas con los edificios en cualquier tamaño. */}
+          <div className="village-letterbox">
           <VillageCanvas
             eggId={myEggId}
             nightMode={nightMode}
@@ -706,6 +710,8 @@ export function VillageMapPage() {
                 </button>
               );
             })}
+          </div>
+
           </div>
 
           {/* HUD INFERIOR DENTRO DEL MAPA */}

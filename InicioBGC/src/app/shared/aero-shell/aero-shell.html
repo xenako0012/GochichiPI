@@ -271,6 +271,16 @@
           </a>
 
           <a
+            routerLink="/bitacora/relicpocket-v11"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v11'"
+            [attr.aria-current]="activeSection() === 'v11' ? 'page' : null"
+          >
+            <span class="pill-orb orb-lime" aria-hidden="true"></span>
+            <span>V11 · RESPONSIVE</span>
+          </a>
+
+          <a
             routerLink="/bitacora/relicpocket-v10"
             class="aerolog-nav-pill"
             [class.is-active]="activeSection() === 'v10'"
