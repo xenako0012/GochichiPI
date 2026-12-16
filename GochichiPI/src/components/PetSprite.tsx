@@ -14,7 +14,7 @@ interface PetSpriteProps {
 const STAGE_SCALE: Record<number, number> = { 1: 0.84, 2: 0.93, 3: 1 };
 
 /**
- * Mascota con su sprite de personaje (PNG transparente de `public/pets/`).
+ * Mascota con su sprite de personaje (PNG transparente embebido como data URI).
  * La caja la fija `className` (ancho/alto y animaciones como `animate-bob`);
  * dentro, la imagen se contiene sin deformar, crece con la etapa y el estado
  * de ánimo se expresa con overlays (corazones, Zzz) y micro-movimiento,

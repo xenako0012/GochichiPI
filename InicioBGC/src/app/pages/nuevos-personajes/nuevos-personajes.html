@@ -72,7 +72,7 @@
               <span class="text-[11px] text-sky-700 font-mono">canvas</span>
             </div>
             <img
-              src="/documentos/imagenes/v5-evolucion-claro-etapa2.png"
+              [src]="imagenes['v5-evolucion-claro-etapa2']"
               alt="Claro del bosque antes del rediseño, con la mascota dibujada por rectángulos de colores en el canvas"
               loading="lazy"
               class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
@@ -88,7 +88,7 @@
               <span class="text-[11px] text-sky-700 font-mono">/mascota</span>
             </div>
             <img
-              src="/documentos/imagenes/personajes-claro-cometin.png"
+              [src]="imagenes['personajes-claro-cometin']"
               alt="Claro del bosque con Cometín, pingüino azul con cresta de estrella dorada y bufanda naranja, en el centro del claro"
               loading="lazy"
               class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
@@ -103,10 +103,10 @@
         <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="aero-badge-sky">HOJA DE CONTACTO · 9 SPRITES SOBRE CLARO Y OSCURO</span>
-            <span class="text-[11px] text-sky-700 font-mono">public/pets/</span>
+            <span class="text-[11px] text-sky-700 font-mono">src/assets/petSpritesData.ts</span>
           </div>
           <img
-            src="/documentos/imagenes/personajes-hoja-sprites.png"
+            [src]="imagenes['personajes-hoja-sprites']"
             alt="Los nueve sprites recortados con transparencia sobre fondo claro y sobre fondo oscuro: Brotito, Florabrote y Arboris; Orejitas, Lunareja y Celestina; Cometín, Astrolín y Cosmorion"
             loading="lazy"
             class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
@@ -143,7 +143,7 @@
               <span class="text-[11px] text-sky-700 font-mono">ordenador</span>
             </div>
             <img
-              src="/documentos/imagenes/personajes-claro-brotito.png"
+              [src]="imagenes['personajes-claro-brotito']"
               alt="Claro del bosque con Brotito, criatura planta verde con dos hojitas, en el centro del claro"
               loading="lazy"
               class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
@@ -157,7 +157,7 @@
               <span class="text-[11px] text-sky-700 font-mono">ordenador</span>
             </div>
             <img
-              src="/documentos/imagenes/personajes-claro-orejitas.png"
+              [src]="imagenes['personajes-claro-orejitas']"
               alt="Claro del bosque con Orejitas, conejita rosa de orejas caídas y lazo amarillo, en el centro del claro"
               loading="lazy"
               class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
@@ -171,7 +171,7 @@
               <span class="text-[11px] text-sky-700 font-mono">/seleccion-huevo</span>
             </div>
             <img
-              src="/documentos/imagenes/personajes-seleccion-huevo.png"
+              [src]="imagenes['personajes-seleccion-huevo']"
               alt="Pantalla de selección de huevo con el huevo azul elegido y la vista previa de Cometín junto al texto Así nacerá"
               loading="lazy"
               class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
@@ -187,7 +187,7 @@
               <span class="text-[11px] text-sky-700 font-mono">modal</span>
             </div>
             <img
-              src="/documentos/imagenes/personajes-evolucion-cosmorion.png"
+              [src]="imagenes['personajes-evolucion-cosmorion']"
               alt="Modal de evolución con Cometín, Astrolín y Cosmorion en el árbol de formas y los textos nuevos del pingüino"
               loading="lazy"
               class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
@@ -204,7 +204,7 @@
             <span class="text-[11px] text-sky-700 font-mono">390×844</span>
           </div>
           <img
-            src="/documentos/imagenes/personajes-claro-cosmorion-movil.png"
+            [src]="imagenes['personajes-claro-cosmorion-movil']"
             alt="Claro del bosque en móvil con Cosmorion, pingüino capitán con gorra, capa y anillo orbital, sin deformar"
             loading="lazy"
             class="w-full max-w-sm mx-auto h-auto rounded border border-[#bde0f2] shadow-sm"
@@ -230,7 +230,7 @@
           <li><strong>Tests:</strong> suite completa de GochichiPI en verde contra MariaDB local, incluidos 3 tests nuevos de personajes (9 rutas únicas, PNG presentes y válidos, textos de evolución acordes al diseño).</li>
           <li><strong>Calidad:</strong> lint, typecheck y build de GochichiPI e InicioBGC en verde; capturas reales en ordenador y móvil con cuentas de prueba de las tres especies.</li>
           <li><strong>Limitación conocida:</strong> la etapa de cada jugador party no se persiste en la sesión; si el servidor se reinicia a mitad de partida, las demás mascotas se muestran en etapa 1 hasta recrear la sesión desde el salón.</li>
-          <li><strong>Binarios:</strong> los 9 PNG de <code>public/pets/</code> y las capturas de esta entrada se suben a mano antes de fusionar, porque el conector de GitHub solo admite texto UTF-8.</li>
+          <li><strong>Imágenes embebidas:</strong> los 9 sprites y las capturas viajan dentro del código como data URI base64, porque el acceso de subida a GitHub solo admite texto UTF-8 y un PNG quedaría corrupto; se regeneran con <code>scripts/generar_imagenes_embebidas.py</code>.</li>
         </ul>
       </div>
     </section>

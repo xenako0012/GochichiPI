@@ -8,7 +8,7 @@ La documentación del proceso, entrada a entrada con capturas reales, está en e
 
 ## Características
 
-- **Mascota y evoluciones:** 3 huevos con 3 etapas cada uno y mejoras reliquia: planta verde (Brotito → Florabrote → Arboris), conejita rosa (Orejitas → Lunareja → Celestina) y pingüino azul (Cometín → Astrolín → Cosmorion), con sprites originales estilo consola de los 2000 en `public/pets/`.
+- **Mascota y evoluciones:** 3 huevos con 3 etapas cada uno y mejoras reliquia: planta verde (Brotito → Florabrote → Arboris), conejita rosa (Orejitas → Lunareja → Celestina) y pingüino azul (Cometín → Astrolín → Cosmorion), con sprites originales estilo consola de los 2000 embebidos como data URI en `src/assets/petSpritesData.ts` (ver nota de imágenes embebidas).
 - **Cuidados con progresión equilibrada:** la XP de cuidados solo premia cubrir necesidades reales, con enfriamiento, rendimientos decrecientes y tope diario; la fuente principal de XP es jugar.
 - **Minijuegos en ventana consola:** 8 juegos arcade/cooperativos/party más Ajedrez Relic (fácil y difícil), con recompensas validadas en servidor y guardadas en MySQL.
 - **Ajedrez Hexagonal para 6 jugadores:** modo estrella multijugador en tablero hexagonal de 127 casillas, salón propio con código de 6 caracteres, bots que rellenan asientos y sustituyen por temporizador, eliminaciones por mate/ahogado con piezas neutrales y recompensas por puntos validadas en servidor.
@@ -68,3 +68,16 @@ La suite cubre evoluciones, validación anti-trampas de minijuegos, progresión 
 ## Autora
 
 - **Diseño y desarrollo:** Belén Gutiérrez Castellano — proyecto académico (Yan Studio).
+
+## Nota: imágenes embebidas
+
+Los sprites de personaje (`src/assets/petSpritesData.ts`) y las capturas de
+InicioBGC (`InicioBGC/src/app/imagenes-embebidas.ts`) viajan dentro del
+código como data URI base64. Motivo: el acceso de subida a GitHub usado
+para este trabajo solo admite archivos de texto UTF-8 y un PNG subido por
+esa vía queda guardado como texto corrupto. Así no hace falta subir ningún
+binario a mano. Para regenerar los módulos desde los PNG locales:
+`python3 scripts/generar_imagenes_embebidas.py` (en la raíz del repo).
+Para volver a PNG normales, guarda los archivos en `public/pets/` y
+`InicioBGC/public/documentos/imagenes/`, apunta el código a esas rutas y
+borra los módulos generados.

@@ -431,7 +431,7 @@ export function ForestCanvas({
           : Math.round(Math.sin(t * 4.5) * 1.4);
       const cy = baseCy + idleBounce + Math.round(pet.vy);
 
-      // Sprite de personaje (public/pets): crece con la etapa evolutiva.
+      // Sprite de personaje (data URI embebida): crece con la etapa evolutiva.
       const spriteH = normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48;
       const img = getPetSpriteImage(speciesId, normalizedStage);
       const aspect = img && img.naturalWidth > 0 ? img.naturalWidth / img.naturalHeight : 1;
