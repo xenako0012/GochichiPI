@@ -297,17 +297,18 @@ function LookAwayGame({
         name: m.pet?.name ?? m.username,
         username: m.username,
         egg: (m.pet?.eggId ?? "huevo1") as EggId,
+        stage: m.pet?.stage ?? 1,
         isYou: m.userId === currentUserId,
         alive: true,
         dir: "up" as LookDir,
       }));
     }
     return [
-      { id: "you", name: petName, username: "Tú", egg: eggId, isYou: true, alive: true, dir: "up" as LookDir },
+      { id: "you", name: petName, username: "Tú", egg: eggId, stage: stage ?? 1, isYou: true, alive: true, dir: "up" as LookDir },
       ...(includeBots
         ? [
-            { id: "luna", name: "LunaPixel", username: "CPU", egg: "huevo2" as EggId, isYou: false, alive: true, dir: "left" as LookDir },
-            { id: "kiko", name: "Kiko", username: "CPU", egg: "huevo3" as EggId, isYou: false, alive: true, dir: "right" as LookDir },
+            { id: "luna", name: "LunaPixel", username: "CPU", egg: "huevo2" as EggId, stage: 1, isYou: false, alive: true, dir: "left" as LookDir },
+            { id: "kiko", name: "Kiko", username: "CPU", egg: "huevo3" as EggId, stage: 1, isYou: false, alive: true, dir: "right" as LookDir },
           ]
         : []),
     ];
@@ -482,6 +483,7 @@ function LookAwayGame({
           name: player.petName,
           username: player.isBot ? "CPU" : player.username,
           egg: player.eggId,
+          stage: player.stage ?? 1,
           isYou: player.userId === currentUserId,
           alive: player.alive,
           dir: partySession.gameState.revealedPicks[player.key] ?? ("up" as LookDir),
@@ -534,7 +536,7 @@ function LookAwayGame({
                 className="transition-transform duration-300"
                 style={{ transform: activeTransform }}
               >
-                <PetSprite eggId={m.egg} stage={m.isYou ? stage : 1} mood={m.alive ? "happy" : "sleep"} className="w-20 h-20 sm:w-24 sm:h-24" label={m.name} />
+                <PetSprite eggId={m.egg} stage={m.isYou ? stage : m.stage} mood={m.alive ? "happy" : "sleep"} className="w-20 h-20 sm:w-24 sm:h-24" label={m.name} />
               </div>
               <strong className="font-pixel-ui text-xs">
                 {m.name} <span className="opacity-65 text-[9px]">({m.username})</span>

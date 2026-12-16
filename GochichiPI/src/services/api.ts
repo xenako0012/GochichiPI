@@ -361,6 +361,7 @@ export interface DirectoryPlayerInfo {
     eggId: EggId;
     eggType: EggType;
     level: number;
+    stage: number;
   } | null;
 }
 

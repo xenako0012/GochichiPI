@@ -8,7 +8,7 @@ La documentación del proceso, entrada a entrada con capturas reales, está en e
 
 ## Características
 
-- **Mascota y evoluciones:** 3 huevos (Brotito, Orejitas, Cometín) con 3 etapas cada uno y mejoras reliquia.
+- **Mascota y evoluciones:** 3 huevos con 3 etapas cada uno y mejoras reliquia: planta verde (Brotito → Florabrote → Arboris), conejita rosa (Orejitas → Lunareja → Celestina) y pingüino azul (Cometín → Astrolín → Cosmorion), con sprites originales estilo consola de los 2000 en `public/pets/`.
 - **Cuidados con progresión equilibrada:** la XP de cuidados solo premia cubrir necesidades reales, con enfriamiento, rendimientos decrecientes y tope diario; la fuente principal de XP es jugar.
 - **Minijuegos en ventana consola:** 8 juegos arcade/cooperativos/party más Ajedrez Relic (fácil y difícil), con recompensas validadas en servidor y guardadas en MySQL.
 - **Ajedrez Hexagonal para 6 jugadores:** modo estrella multijugador en tablero hexagonal de 127 casillas, salón propio con código de 6 caracteres, bots que rellenan asientos y sustituyen por temporizador, eliminaciones por mate/ahogado con piezas neutrales y recompensas por puntos validadas en servidor.
