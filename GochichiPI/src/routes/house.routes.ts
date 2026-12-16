@@ -79,19 +79,72 @@ router.put("/interior", requireAuth, async (req: AuthenticatedRequest, res: Resp
   }
 });
 
-// POST /api/house/:userId/water — Riega el huerto de una casa del poblado (+10 monedas).
+// POST /api/house/:userId/water — Riega el huerto de una casa del poblado.
+// Recompensa validada en servidor: +10 monedas una vez por casa y día y con
+// tope de 5 riegos recompensados al día (antes era repetible sin límite).
+const WATER_REWARD_COINS = 10;
+const WATER_DAILY_MAX = 5;
+
 router.post("/:userId/water", requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   const userId = req.auth!.userId;
+  const houseUserId = String(req.params.userId || "");
+
+  const connection = await pool.getConnection();
   try {
-    await pool.query(`UPDATE users SET coins = coins + 10 WHERE id = ?`, [userId]);
-    const [rows] = await pool.query<CoinsRow[]>(
+    await connection.beginTransaction();
+
+    const [houseRows] = await connection.query<RowDataPacket[]>(
+      `SELECT id FROM users WHERE id = ? LIMIT 1`,
+      [houseUserId],
+    );
+    if (!houseRows[0]) {
+      await connection.rollback();
+      res.status(404).json({ message: "Esa casa no existe en el poblado." });
+      return;
+    }
+
+    const [todayRows] = await connection.query<RowDataPacket[]>(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(house_user_id = ?), 0) AS same_house
+       FROM garden_watering_events
+       WHERE user_id = ? AND DATE(created_at) = CURDATE()
+       FOR UPDATE`,
+      [houseUserId, userId],
+    );
+    const totalToday = Number(todayRows[0]?.total ?? 0);
+    const sameHouseToday = Number(todayRows[0]?.same_house ?? 0);
+
+    let reward = 0;
+    let message = "¡Huerto regado! Las plantas te lo agradecen.";
+    if (sameHouseToday > 0) {
+      message = "Este huerto ya lo has regado hoy. Mañana volverá a dar monedas.";
+    } else if (totalToday >= WATER_DAILY_MAX) {
+      message = "Ya has regado muchos huertos hoy. Mañana podrás ganar más monedas regando.";
+    } else {
+      reward = WATER_REWARD_COINS;
+      await connection.query(
+        `INSERT INTO garden_watering_events (user_id, house_user_id, coins_awarded)
+         VALUES (?, ?, ?)`,
+        [userId, houseUserId, reward],
+      );
+      await connection.query(`UPDATE users SET coins = coins + ? WHERE id = ?`, [
+        reward,
+        userId,
+      ]);
+    }
+
+    const [rows] = await connection.query<CoinsRow[]>(
       `SELECT coins FROM users WHERE id = ? LIMIT 1`,
       [userId],
     );
-    res.json({ coins: rows[0]?.coins ?? 0, reward: 10 });
+    await connection.commit();
+    res.json({ coins: rows[0]?.coins ?? 0, reward, message });
   } catch (error) {
+    await connection.rollback();
     console.error("Error en POST /api/house/:userId/water:", error);
     res.status(500).json({ message: "No se pudo regar el huerto." });
+  } finally {
+    connection.release();
   }
 });
 

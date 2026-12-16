@@ -27,7 +27,7 @@ export const PET_UPGRADES: readonly PetUpgradeDefinition[] = [
     name: "Amuleto de Rocío",
     price: 60,
     xpBonusPercent: 25,
-    instantXp: 30,
+    instantXp: 15,
     description:
       "Aumenta un +25% la experiencia de cuidados y permite despertar la Etapa 2 desde el Nivel 2.",
     badge: "+25% XP · ETAPA 2 TEMPRANA",
@@ -37,20 +37,20 @@ export const PET_UPGRADES: readonly PetUpgradeDefinition[] = [
     name: "Insignia del Claro",
     price: 95,
     xpBonusPercent: 25,
-    instantXp: 55,
+    instantXp: 25,
     description:
-      "Otorga +55 XP al instante, suma otro +25% de XP y reduce el cansancio al entrenar o jugar.",
-    badge: "+55 XP · MENOS FATIGA",
+      "Otorga +25 XP al instante, suma otro +25% de XP y reduce el cansancio al entrenar o jugar.",
+    badge: "+25 XP · MENOS FATIGA",
   },
   {
     id: "corona_reliquia",
     name: "Corona Reliquia",
     price: 140,
     xpBonusPercent: 50,
-    instantXp: 80,
+    instantXp: 40,
     description:
-      "Reliquia ancestral: +80 XP inmediatos, +50% XP adicional y desbloquea la Etapa 3 desde el Nivel 5.",
-    badge: "RELIQUIA · ETAPA 3 NV.5",
+      "Reliquia ancestral: +40 XP inmediatos, +50% XP adicional y desbloquea la Etapa 3 desde el Nivel 5.",
+    badge: "+40 XP · ETAPA 3 NV.5",
   },
 ];
 
@@ -135,6 +135,32 @@ export const EVOLUTION_LINES: Record<EggId, readonly [EvolutionFormInfo, Evoluti
   ],
 };
 
+/**
+ * Curva de nivel creciente (rediseño de diciembre de 2026): subir de nivel
+ * cuesta cada vez más XP. Antes eran 100 XP planos por nivel y mimar sin
+ * parar permitía evolucionar en minutos.
+ *
+ * XP para pasar del nivel N al N+1: 100 + (N-1)*50
+ *   Nv.1→2: 100 · Nv.2→3: 150 · Nv.3→4: 200 · Nv.4→5: 250 · Nv.5→6: 300
+ * Acumulado: Etapa 2 (Nv.3) = 250 XP · Etapa 3 (Nv.6) = 1000 XP.
+ *
+ * Ritmo estimado de juego normal (4 minijuegos ≈ 100 XP + cuidados ≈ 30 XP
+ * al día): Etapa 2 en unos 2 días y Etapa 3 en unos 7-8 días, alcanzable
+ * de sobra antes de febrero sin poder forzarlo repitiendo una sola acción.
+ */
+export function xpRequiredForLevel(level: number): number {
+  return 100 + (Math.max(1, Math.floor(level)) - 1) * 50;
+}
+
+/** XP acumulada necesaria para alcanzar un nivel desde el nivel 1. */
+export function cumulativeXpForLevel(level: number): number {
+  let total = 0;
+  for (let current = 1; current < level; current += 1) {
+    total += xpRequiredForLevel(current);
+  }
+  return total;
+}
+
 export function computePetStage(level: number, unlockedUpgrades: readonly string[] = []): PetStage {
   const hasRelicCrown = unlockedUpgrades.includes("corona_reliquia");
   const hasDewAmulet = unlockedUpgrades.includes("amuleto_rocio");
@@ -177,8 +203,8 @@ export function applyXpGain(params: {
   let level = Math.max(1, params.currentLevel);
   let xp = Math.max(0, params.currentXp) + effectiveXpGain;
 
-  while (xp >= 100) {
-    xp -= 100;
+  while (xp >= xpRequiredForLevel(level)) {
+    xp -= xpRequiredForLevel(level);
     level += 1;
   }
 

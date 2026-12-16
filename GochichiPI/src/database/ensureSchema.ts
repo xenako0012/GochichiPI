@@ -34,7 +34,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       PRIMARY KEY (id),
       UNIQUE KEY uq_users_email (email),
       UNIQUE KEY uq_users_username (username)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
 
   const [userIdCol] = await pool.query<CollationRow[]>(
@@ -247,6 +247,37 @@ export async function ensureDatabaseSchema(): Promise<void> {
       PRIMARY KEY (id),
       KEY idx_minigame_user_game (user_id, game_id),
       KEY idx_minigame_game_score (game_id, score)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // Eventos de cuidado recompensados: sostienen en MySQL el enfriamiento por
+  // acción, los rendimientos decrecientes y el tope diario de XP por cuidados.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pet_care_events (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+      user_id CHAR(36) NOT NULL,
+      pet_id CHAR(36) NOT NULL,
+      action VARCHAR(16) NOT NULL,
+      xp_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_care_user_day (user_id, created_at),
+      KEY idx_care_user_action (user_id, action, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // Riegos de huerto recompensados: una vez por casa y día, con tope diario,
+  // para que regar no sea una fuente infinita de monedas.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS garden_watering_events (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+      user_id CHAR(36) NOT NULL,
+      house_user_id CHAR(36) NOT NULL,
+      coins_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_garden_user_day (user_id, created_at),
+      KEY idx_garden_user_house (user_id, house_user_id, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 

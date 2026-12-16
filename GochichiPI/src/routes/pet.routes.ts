@@ -3,12 +3,15 @@ import { Router, type Response } from "express";
 import type { RowDataPacket } from "mysql2";
 import { pool } from "../db.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
+import { decideAndRecordCareXp } from "../database/careEvents.js";
+import { CARE_RULES, type CareActionId } from "../utils/careProgression.js";
 import {
   applyXpGain,
   computePetStage,
   getEvolutionForm,
   getNextEvolutionForm,
   PET_UPGRADES,
+  xpRequiredForLevel,
   type PetStage,
 } from "../utils/evolution.js";
 
@@ -74,6 +77,7 @@ function serializePet(row: PetRow, upgrades: readonly string[] = []) {
     stage,
     level: row.level,
     xp: row.xp,
+    xpForNextLevel: xpRequiredForLevel(row.level),
     hunger: row.hunger,
     happiness: row.happiness,
     energy: row.energy,
@@ -227,70 +231,97 @@ router.post("/select", requireAuth, async (req: AuthenticatedRequest, res: Respo
   }
 });
 
-// POST /api/pet/care — Ejecuta una acción de cuidado, calcula XP/evolución y persiste en MySQL.
+// POST /api/pet/care — Ejecuta una acción de cuidado y persiste en MySQL.
+// La XP solo premia cubrir una necesidad real, con enfriamiento por acción,
+// rendimientos decrecientes y tope diario (ver utils/careProgression.ts):
+// repetir «mimar» sin parar ya no sube niveles.
 router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   const userId = req.auth!.userId;
   const action = req.body?.action as string | undefined;
 
+  if (!action || !(action in CARE_RULES) && action !== "toggle_light") {
+    res.status(400).json({ message: "Acción de cuidado no reconocida." });
+    return;
+  }
+
+  const connection = await pool.getConnection();
   try {
-    const [rows] = await pool.query<PetRow[]>(
+    await connection.beginTransaction();
+
+    const [rows] = await connection.query<PetRow[]>(
       `SELECT id, user_id, name, egg_id, egg_type, stage, level, xp,
               hunger, happiness, energy, hygiene, is_light_on, last_updated_at
        FROM pets
        WHERE user_id = ?
        ORDER BY is_active DESC
-       LIMIT 1`,
+       LIMIT 1
+       FOR UPDATE`,
       [userId],
     );
 
     const pet = rows[0];
     if (!pet) {
+      await connection.rollback();
       res.status(404).json({ message: "Aún no tienes ninguna mascota asignada." });
       return;
     }
 
-    const upgrades = await getUnlockedUpgrades(userId);
+    const [upgradeRows] = await connection.query<UpgradeRow[]>(
+      `SELECT upgrade_id FROM pet_upgrades WHERE user_id = ?`,
+      [userId],
+    );
+    const upgrades = upgradeRows.map((r) => r.upgrade_id);
     const hasLessFatigue = upgrades.includes("capa_solar");
 
-    let baseXpGain = 20;
+    // Valor de la necesidad antes de actuar: decide si la acción da XP.
+    const statBefore =
+      action === "feed"
+        ? pet.hunger
+        : action === "clean"
+          ? pet.hygiene
+          : pet.happiness;
+
     switch (action) {
       case "feed":
         pet.hunger = clampStat(pet.hunger + 16);
         pet.happiness = clampStat(pet.happiness + 4);
-        baseXpGain = 22;
         break;
       case "play":
         pet.happiness = clampStat(pet.happiness + 15);
         pet.energy = Math.max(10, clampStat(pet.energy - (hasLessFatigue ? 4 : 8)));
         pet.hunger = clampStat(pet.hunger - 4);
-        baseXpGain = 28;
         break;
       case "clean":
         pet.hygiene = clampStat(pet.hygiene + 22);
         pet.happiness = clampStat(pet.happiness + 4);
-        baseXpGain = 22;
         break;
       case "pet":
         pet.happiness = clampStat(pet.happiness + 12);
-        baseXpGain = 18;
         break;
       case "toggle_light":
         pet.is_light_on = !pet.is_light_on;
         if (!pet.is_light_on) {
           pet.energy = clampStat(pet.energy + 14);
         }
-        baseXpGain = 0;
         break;
-      default:
-        res.status(400).json({ message: "Acción de cuidado no reconocida." });
-        return;
     }
+
+    const decision =
+      action === "toggle_light"
+        ? null
+        : await decideAndRecordCareXp(connection, {
+            userId,
+            petId: pet.id,
+            action: action as CareActionId,
+            statValue: statBefore,
+            unlockedUpgrades: upgrades,
+          });
 
     const progression = applyXpGain({
       currentLevel: pet.level,
       currentXp: pet.xp,
       currentStage: pet.stage,
-      baseXpGain,
+      baseXpGain: decision?.baseXp ?? 0,
       unlockedUpgrades: upgrades,
     });
 
@@ -298,7 +329,7 @@ router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Respons
     pet.xp = progression.xp;
     pet.stage = progression.stage;
 
-    await pool.query(
+    await connection.query(
       `UPDATE pets
        SET hunger = ?, happiness = ?, energy = ?, hygiene = ?,
            is_light_on = ?, xp = ?, level = ?, stage = ?, last_updated_at = NOW()
@@ -316,14 +347,29 @@ router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Respons
       ],
     );
 
+    await connection.commit();
+
     res.json({
       pet: serializePet(pet, upgrades),
       xpGained: progression.effectiveXpGain,
       evolvedFromStage: progression.evolvedFromStage,
+      careFeedback: decision
+        ? {
+            reason: decision.reason,
+            message:
+              progression.effectiveXpGain > 0
+                ? `${decision.message} (+${progression.effectiveXpGain} XP)`
+                : decision.message,
+            retryInMinutes: decision.retryInMinutes,
+          }
+        : null,
     });
   } catch (error) {
+    await connection.rollback();
     console.error("Error en POST /api/pet/care:", error);
     res.status(500).json({ message: "No se pudo guardar la acción de cuidado." });
+  } finally {
+    connection.release();
   }
 });
 

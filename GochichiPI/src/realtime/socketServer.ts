@@ -199,15 +199,26 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
       }) => {
         const code = normalizeRoomCode(payload?.code);
         if (!code) return;
+        // Solo los miembros del salón pueden mover su mascota en él.
+        const room = await findRoomByCode(code).catch(() => null);
+        if (!room || !(await isRoomMember(room.id, auth.userId).catch(() => false))) return;
+        const clampCoord = (value: unknown, min: number, max: number, fallback: number) => {
+          const num = Number(value);
+          return Number.isFinite(num) ? Math.max(min, Math.min(max, num)) : fallback;
+        };
+        const cleanText = (value: unknown, fallback: string) =>
+          typeof value === "string" && value.trim() ? value.trim().slice(0, 40) : fallback;
         socket.to(`room:${code}`).emit("room:village-move", {
           userId: auth.userId,
           username: auth.username,
-          stage: payload.stage ?? "overworld",
-          houseId: payload.houseId ?? "overworld",
-          x: Math.max(0.05, Math.min(0.95, Number(payload.x ?? 0.5))),
-          y: Math.max(0.1, Math.min(0.92, Number(payload.y ?? 0.5))),
-          eggId: payload.eggId ?? "huevo1",
-          petName: payload.petName ?? auth.username,
+          stage: cleanText(payload.stage, "overworld"),
+          houseId: cleanText(payload.houseId, "overworld"),
+          x: clampCoord(payload.x, 0.05, 0.95, 0.5),
+          y: clampCoord(payload.y, 0.1, 0.92, 0.5),
+          eggId: ["huevo1", "huevo2", "huevo3"].includes(String(payload.eggId))
+            ? String(payload.eggId)
+            : "huevo1",
+          petName: cleanText(payload.petName, auth.username),
         });
       },
     );

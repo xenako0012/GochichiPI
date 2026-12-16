@@ -3,6 +3,7 @@ import type { RowDataPacket } from "mysql2";
 import { pool } from "../db.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
 import { applyXpGain } from "../utils/evolution.js";
+import { decideAndRecordCareXp } from "../database/careEvents.js";
 
 const router = Router();
 
@@ -204,7 +205,7 @@ router.post("/use-snack", requireAuth, async (req: AuthenticatedRequest, res: Re
     );
 
     const [petRows] = await connection.query<RowDataPacket[]>(
-      `SELECT id, stage, level, xp FROM pets WHERE user_id = ? ORDER BY is_active DESC LIMIT 1 FOR UPDATE`,
+      `SELECT id, stage, level, xp, hunger FROM pets WHERE user_id = ? ORDER BY is_active DESC LIMIT 1 FOR UPDATE`,
       [userId],
     );
     const [upgRows] = await connection.query<RowDataPacket[]>(
@@ -217,15 +218,34 @@ router.post("/use-snack", requireAuth, async (req: AuthenticatedRequest, res: Re
     let nextLevel = 1;
     let nextXp = 0;
     let nextStage = 1;
+    let xpGained = 0;
+    let careFeedback: { reason: string; message: string; retryInMinutes: number | null } | null =
+      null;
 
     if (petRows[0]) {
+      // Comer también sigue las reglas de cuidado: solo da XP si tenía hambre,
+      // con enfriamiento, rendimientos decrecientes y tope diario en MySQL.
+      const decision = await decideAndRecordCareXp(connection, {
+        userId,
+        petId: String(petRows[0].id),
+        action: "feed",
+        statValue: Number(petRows[0].hunger ?? 100),
+        unlockedUpgrades: upgrades,
+      });
       const progression = applyXpGain({
         currentLevel: Number(petRows[0].level ?? 1),
         currentXp: Number(petRows[0].xp ?? 0),
         currentStage: Number(petRows[0].stage ?? 1),
-        baseXpGain: 24,
+        baseXpGain: decision.baseXp,
         unlockedUpgrades: upgrades,
       });
+      xpGained = progression.effectiveXpGain;
+      careFeedback = {
+        reason: decision.reason,
+        message:
+          xpGained > 0 ? `${decision.message} (+${xpGained} XP)` : decision.message,
+        retryInMinutes: decision.retryInMinutes,
+      };
       nextLevel = progression.level;
       nextXp = progression.xp;
       nextStage = progression.stage;
@@ -252,6 +272,8 @@ router.post("/use-snack", requireAuth, async (req: AuthenticatedRequest, res: Re
       xp: nextXp,
       stage: nextStage,
       evolvedFromStage,
+      xpGained,
+      careFeedback,
     });
   } catch (error) {
     await connection.rollback();

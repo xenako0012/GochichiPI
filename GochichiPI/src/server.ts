@@ -6,6 +6,7 @@ import { pool } from "./db.js";
 import { ensureDatabaseSchema } from "./database/ensureSchema.js";
 import { initSocketServer } from "./realtime/socketServer.js";
 import authRoutes from "./routes/auth.routes.js";
+import chessRoutes from "./routes/chess.routes.js";
 import houseRoutes from "./routes/house.routes.js";
 import landingRoutes from "./routes/landing.routes.js";
 import minigamesRoutes from "./routes/minigames.routes.js";
@@ -46,6 +47,7 @@ app.use("/api/pocket", pocketRoutes);
 app.use("/api/rooms", roomsRoutes);
 app.use("/api/house", houseRoutes);
 app.use("/api/minigames", minigamesRoutes);
+app.use("/api/chess", chessRoutes);
 
 const httpServer = createServer(app);
 initSocketServer(httpServer, CORS_ORIGIN);
