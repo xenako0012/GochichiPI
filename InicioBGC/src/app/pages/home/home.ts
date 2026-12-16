@@ -22,7 +22,7 @@ interface Bubble {
   popped: boolean;
 }
 
-type VersionFilter = 'all' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
+type VersionFilter = 'all' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
 
 @Component({
   selector: 'app-home',
@@ -76,6 +76,18 @@ export class Home {
           month: 'short',
         }).format(now)
       : 'Sincronizando...';
+  });
+
+  protected readonly showV6 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v6';
+    const queryOk =
+      !q ||
+      'relicpocket v6 consola portatil minijuegos caldero humeante espora golf resultados mysql antitrampas'.includes(
+        q,
+      );
+    return filterOk && queryOk;
   });
 
   protected readonly showV5 = computed(() => {

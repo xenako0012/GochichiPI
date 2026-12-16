@@ -8,7 +8,7 @@ import { PetSprite } from "./PetSprite";
 
 export type PartyMinigameId = Extract<
   MinigameId,
-  "spa_clean" | "look_away" | "bowser_boom" | "buffet_frenzy" | "bobomb_golf"
+  "spa_clean" | "look_away" | "caldero_boom" | "buffet_frenzy" | "espora_golf"
 >;
 
 export interface LivePlayerScore {
@@ -23,6 +23,8 @@ interface PartyProps {
   gameId: PartyMinigameId;
   petName: string;
   eggId: EggId;
+  stage?: number;
+  paused?: boolean;
   soundEnabled: boolean;
   roomCode: string | null;
   roomMembers: RoomMemberInfo[];
@@ -53,6 +55,8 @@ interface MudSpot {
 function SpaCleanGame({
   petName,
   eggId,
+  stage = 1,
+  paused = false,
   soundEnabled,
   roomCode,
   liveScores,
@@ -141,29 +145,32 @@ function SpaCleanGame({
   }, [onComplete, percent, petName, timeLeft]);
 
   useEffect(() => {
+    if (paused) return;
     const t = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           window.clearInterval(t);
-          if (!finishedRef.current) {
-            finishedRef.current = true;
-            const pts = cleanedCount * 40;
-            onComplete({
-              gameId: "spa_clean",
-              score: pts,
-              coinsEarned: Math.max(10, cleanedCount * 2),
-              happinessDelta: 12,
-              energyDelta: 0,
-              summary: `Limpieza al ${percent}%: ¡${petName} quedó mucho más fresca!`,
-            });
-          }
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => window.clearInterval(t);
-  }, [cleanedCount, onComplete, percent, petName]);
+  }, [paused]);
+
+  useEffect(() => {
+    if (timeLeft > 0 || finishedRef.current) return;
+    finishedRef.current = true;
+    const pts = cleanedCount * 40;
+    onComplete({
+      gameId: "spa_clean",
+      score: pts,
+      coinsEarned: Math.max(10, cleanedCount * 2),
+      happinessDelta: 12,
+      energyDelta: 0,
+      summary: `Limpieza al ${percent}%: ¡${petName} quedó mucho más fresca!`,
+    });
+  }, [cleanedCount, onComplete, percent, petName, timeLeft]);
 
   return (
     <div className="minigame-stage">
@@ -196,7 +203,7 @@ function SpaCleanGame({
 
       <div className="spa-board forest-panel relative flex-1 overflow-hidden flex items-center justify-center">
         <div className="pointer-events-none flex flex-col items-center gap-2">
-          <PetSprite eggId={eggId} mood={percent > 60 ? "happy" : "idle"} className="w-40 h-40 animate-bob" label={petName} />
+          <PetSprite eggId={eggId} stage={stage} mood={percent > 60 ? "happy" : "idle"} className="w-32 h-32 sm:w-40 sm:h-40 animate-bob" label={petName} />
           <span className="forest-pill font-pixel-ui text-[10px]">
             HIGIENE EN PROGRESO: {percent}%
           </span>
@@ -249,6 +256,8 @@ const ALL_DIRS: readonly LookDir[] = ["up", "down", "left", "right"];
 function LookAwayGame({
   petName,
   eggId,
+  stage = 1,
+  paused = false,
   soundEnabled,
   roomCode,
   roomMembers,
@@ -396,18 +405,19 @@ function LookAwayGame({
   );
 
   useEffect(() => {
-    if (phase !== "choose") return;
+    if (phase !== "choose" || paused) return;
     const t = window.setInterval(() => {
-      setCountdown((c) => {
-        if (c <= 1) {
-          resolveRound(playerDir);
-          return 0;
-        }
-        return c - 1;
-      });
+      setCountdown((c) => (c <= 1 ? 0 : c - 1));
     }, 1000);
     return () => window.clearInterval(t);
-  }, [phase, playerDir, resolveRound]);
+  }, [paused, phase]);
+
+  useEffect(() => {
+    if (phase === "choose" && countdown === 0 && !paused) {
+      const t = window.setTimeout(() => resolveRound(playerDir), 0);
+      return () => window.clearTimeout(t);
+    }
+  }, [countdown, paused, phase, playerDir, resolveRound]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -467,7 +477,7 @@ function LookAwayGame({
                 className="transition-transform duration-300"
                 style={{ transform: activeTransform }}
               >
-                <PetSprite eggId={m.egg} mood={m.alive ? "happy" : "sleep"} className="w-24 h-24" label={m.name} />
+                <PetSprite eggId={m.egg} stage={m.isYou ? stage : 1} mood={m.alive ? "happy" : "sleep"} className="w-20 h-20 sm:w-24 sm:h-24" label={m.name} />
               </div>
               <strong className="font-pixel-ui text-xs">
                 {m.name} <span className="opacity-65 text-[9px]">({m.username})</span>
@@ -514,10 +524,11 @@ function LookAwayGame({
 }
 
 /* ============================================================================
-   2. EXPLOSIÓN DE BOWSER (TURNOS REALES MULTIJUGADOR + TENSIÓN ANIMADA)
+   2. CALDERO HUMEANTE (TURNOS REALES MULTIJUGADOR + TENSIÓN ALQUÍMICA)
    ============================================================================ */
-function BowserBoomGame({
+function CalderoBoomGame({
   petName,
+  paused = false,
   soundEnabled,
   roomCode,
   roomMembers,
@@ -547,7 +558,7 @@ function BowserBoomGame({
     ];
   });
   const [turnIdx, setTurnIdx] = useState(0);
-  const [status, setStatus] = useState("¡Tensión máxima! 4 botones de humo y 1 detonador.");
+  const [status, setStatus] = useState("¡Tensión en el claro! 4 válvulas sueltan bruma y 1 desborda el caldero.");
   const [exploded, setExploded] = useState(false);
 
   const applyButtonPress = useCallback(
@@ -566,16 +577,16 @@ function BowserBoomGame({
         setPlayers(updated);
 
         if (current.isYou) {
-          setStatus("💥 ¡BUM! Detonaste la bomba de Bowser.");
+          setStatus("💥 ¡PUF! La válvula desbordó espuma alquímica del caldero.");
           window.setTimeout(() => {
             const pts = (round - 1) * 150;
             onComplete({
-              gameId: "bowser_boom",
+              gameId: "caldero_boom",
               score: pts,
               coinsEarned: Math.max(12, round * 9),
               happinessDelta: 12,
               energyDelta: -6,
-              summary: `Explosión de Bowser: aguantaste ${round - 1} rondas.`,
+              summary: `Caldero Humeante: aguantaste ${round - 1} rondas de alquimia.`,
             });
           }, 1250);
           return;
@@ -583,21 +594,21 @@ function BowserBoomGame({
 
         const aliveAfter = updated.filter((p) => p.alive);
         if (aliveAfter.length <= 1) {
-          setStatus(`🏆 ¡${current.name} explotó! ¡${petName} es el último superviviente!`);
+          setStatus(`🏆 ¡${current.name} desbordó el caldero! ¡${petName} es el último superviviente!`);
           window.setTimeout(() => {
             onComplete({
-              gameId: "bowser_boom",
+              gameId: "caldero_boom",
               score: 800,
-              coinsEarned: 60,
+              coinsEarned: 38,
               happinessDelta: 24,
               energyDelta: -8,
-              summary: `¡Campeón! ${petName} ganó Explosión de Bowser.`,
+              summary: `¡Campeón! ${petName} ganó Caldero Humeante.`,
             });
           }, 1300);
           return;
         }
 
-        setStatus(`💥 ¡${current.name} explotó! Nueva ronda con 5 botones.`);
+        setStatus(`💥 ¡${current.name} desbordó el caldero! Nueva ronda con 5 válvulas.`);
         window.setTimeout(() => {
           setRound((r) => r + 1);
           setPressedBtns([]);
@@ -630,7 +641,7 @@ function BowserBoomGame({
       action?: string;
       data?: { btnIdx?: number };
     }) => {
-      if (payload.gameId !== "bowser_boom" || payload.action !== "press") return;
+      if (payload.gameId !== "caldero_boom" || payload.action !== "press") return;
       if (typeof payload.data?.btnIdx === "number") {
         applyButtonPress(payload.data.btnIdx);
       }
@@ -643,7 +654,7 @@ function BowserBoomGame({
 
   // Turno automático solo en modo solitario (cuando no hay sala real).
   useEffect(() => {
-    if (isLiveRoom) return;
+    if (isLiveRoom || paused) return;
     const current = players[turnIdx];
     if (exploded || !current || current.isYou || !current.alive) return;
     const available = [0, 1, 2, 3, 4].filter((i) => !pressedBtns.includes(i));
@@ -653,13 +664,14 @@ function BowserBoomGame({
       applyButtonPress(pick);
     }, 900);
     return () => window.clearTimeout(t);
-  }, [applyButtonPress, exploded, isLiveRoom, players, pressedBtns, turnIdx]);
+  }, [applyButtonPress, exploded, isLiveRoom, paused, players, pressedBtns, turnIdx]);
 
   const handleMyPress = (idx: number) => {
+    if (paused) return;
     if (isLiveRoom && roomCode) {
       getRealtimeSocket()?.emit("room:game-action", {
         code: roomCode,
-        gameId: "bowser_boom",
+        gameId: "caldero_boom",
         action: "press",
         data: { btnIdx: idx },
       });
@@ -676,10 +688,10 @@ function BowserBoomGame({
       <div className="minigame-top-row">
         <div className="forest-card px-3.5 py-2">
           <div className="font-pixel-ui text-[10px] font-bold">
-            EXPLOSIÓN DE BOWSER · RONDA {round} {isLiveRoom ? `· SALÓN ${roomCode}` : ""}
+            CALDERO HUMEANTE · RONDA {round} {isLiveRoom ? `· SALÓN ${roomCode}` : ""}
           </div>
           <div className="text-[11px] opacity-80">
-            Quedan {5 - pressedBtns.length} botones · Riesgo: {Math.round(100 / Math.max(1, 5 - pressedBtns.length))}%
+            Quedan {5 - pressedBtns.length} válvulas · Riesgo: {Math.round(100 / Math.max(1, 5 - pressedBtns.length))}%
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -702,15 +714,15 @@ function BowserBoomGame({
       <div className="minigame-center-banner font-pixel-ui text-xs">{status}</div>
 
       <div
-        className={`forest-panel p-6 max-w-2xl w-full mx-auto my-auto text-center space-y-5 transition-all duration-300 ${
-          exploded ? "bowser-shake ring-4 ring-red-500" : ""
+        className={`forest-panel p-5 sm:p-6 max-w-2xl w-full mx-auto my-auto text-center space-y-5 transition-all duration-300 ${
+          exploded ? "caldero-shake ring-4 ring-red-500" : ""
         }`}
       >
         <div
           className="text-5xl transition-transform duration-300 inline-block"
           style={{ transform: `scale(${exploded ? 1.45 : tensionScale})` }}
         >
-          {exploded ? "💥🔥💥" : pressedBtns.length >= 3 ? "😡💨💨" : "🐲💨"}
+          {exploded ? "🧪💥🫧" : pressedBtns.length >= 3 ? "⚗️💨💨" : "🍯💨"}
         </div>
         <div className="grid grid-cols-5 gap-3">
           {[0, 1, 2, 3, 4].map((idx) => {
@@ -762,6 +774,8 @@ const BUFFET_SERVE_POS = { x: 2, y: 0 };
 function BuffetFrenzyGame({
   petName,
   eggId,
+  stage = 1,
+  paused = false,
   soundEnabled,
   roomCode,
   liveScores,
@@ -775,7 +789,7 @@ function BuffetFrenzyGame({
   const [rivalDishes, setRivalDishes] = useState(0);
   const [holding, setHolding] = useState<string | null>(null);
   const [playerPos, setPlayerPos] = useState({ x: 1, y: 1 });
-  const [toadPos, setToadPos] = useState({ x: 2, y: 1 });
+  const [helperPos, setHelperPos] = useState({ x: 2, y: 1 });
   const [order, setOrder] = useState({ id: "baya_roja", name: "Baya del Claro", icon: "/items/baya_roja.png" });
   const [banner, setBanner] = useState("¡Recoge el ingrediente pedido y llévalo al MOSTRADOR!");
 
@@ -786,10 +800,10 @@ function BuffetFrenzyGame({
       setPlayerPos((prev) => {
         const nx = Math.max(0, Math.min(3, prev.x + dx));
         const ny = Math.max(0, Math.min(2, prev.y + dy));
-        if (nx === toadPos.x && ny === toadPos.y) {
+        if (nx === helperPos.x && ny === helperPos.y) {
           ForestSoundFX.blip(soundEnabled);
           setStreak(0);
-          setBanner("¡Chocaste con un Toad ayudante! Racha reiniciada.");
+          setBanner("¡Tropezaste con el Duende Seta ayudante! Racha reiniciada.");
           return prev;
         }
         const station = BUFFET_STATIONS.find((s) => s.x === nx && s.y === ny);
@@ -823,10 +837,11 @@ function BuffetFrenzyGame({
         return { x: nx, y: ny };
       });
     },
-    [holding, onPublishScore, order.id, order.name, playerDishes, soundEnabled, streak, toadPos.x, toadPos.y],
+    [helperPos.x, helperPos.y, holding, onPublishScore, order.id, order.name, playerDishes, soundEnabled, streak],
   );
 
   useEffect(() => {
+    if (paused) return;
     const t = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -835,11 +850,11 @@ function BuffetFrenzyGame({
         }
         return prev - 1;
       });
-      setToadPos((p) => ({ x: p.x === 2 ? 1 : 2, y: Math.floor(Math.random() * 3) }));
+      setHelperPos((p) => ({ x: p.x === 2 ? 1 : 2, y: Math.floor(Math.random() * 3) }));
       if (!roomCode && Math.random() < 0.25) setRivalDishes((r) => r + 1);
     }, 1000);
     return () => window.clearInterval(t);
-  }, [roomCode]);
+  }, [paused, roomCode]);
 
   useEffect(() => {
     if (timeLeft > 0) return;
@@ -907,27 +922,27 @@ function BuffetFrenzyGame({
             const station = BUFFET_STATIONS.find((s) => s.x === x && s.y === y);
             const isServe = x === BUFFET_SERVE_POS.x && y === BUFFET_SERVE_POS.y;
             const isPlayer = x === playerPos.x && y === playerPos.y;
-            const isToad = x === toadPos.x && y === toadPos.y;
+            const isHelper = x === helperPos.x && y === helperPos.y;
             return (
               <button
                 key={idx}
                 type="button"
                 onClick={() => movePlayer(Math.sign(x - playerPos.x), Math.sign(y - playerPos.y))}
-                className={`forest-card h-24 flex flex-col items-center justify-center gap-1 relative ${
+                className={`forest-card h-20 sm:h-24 flex flex-col items-center justify-center gap-1 relative ${
                   isServe ? "bg-amber-100" : isPlayer ? "ring-2 ring-[var(--hud-accent)]" : ""
                 }`}
               >
-                {station && <img src={station.icon} alt={station.name} className="w-9 h-9 object-contain" />}
-                {isServe && <span className="font-pixel-ui text-[9px] font-bold">🍽️ MOSTRADOR</span>}
+                {station && <img src={station.icon} alt={station.name} className="w-8 h-8 sm:w-9 sm:h-9 object-contain" />}
+                {isServe && <span className="font-pixel-ui text-[8px] sm:text-[9px] font-bold">🍽️ MOSTRADOR</span>}
                 {isPlayer && (
                   <div className="flex items-center gap-1">
-                    <PetSprite eggId={eggId} mood="happy" className="w-9 h-9" label={petName} />
+                    <PetSprite eggId={eggId} stage={stage} mood="happy" className="w-8 h-8 sm:w-9 sm:h-9" label={petName} />
                     {carriedStation && (
-                      <img src={carriedStation.icon} alt={carriedStation.name} className="w-6 h-6 object-contain animate-bob" />
+                      <img src={carriedStation.icon} alt={carriedStation.name} className="w-5 h-5 sm:w-6 sm:h-6 object-contain animate-bob" />
                     )}
                   </div>
                 )}
-                {isToad && !isPlayer && <span className="text-xl animate-bob" title="Toad ayudante">🍄</span>}
+                {isHelper && !isPlayer && <span className="text-xl animate-bob" title="Duende Seta ayudante">🍄</span>}
               </button>
             );
           })}
@@ -953,10 +968,11 @@ function BuffetFrenzyGame({
 }
 
 /* ============================================================================
-   4. GOLF A PRUEBA DE BOB-OMBA (ANIMACIÓN DE TIRO + ZONA DORADA + MULTIJUGADOR)
+   4. GOLF ESPORA-BOMBA (ANIMACIÓN DE TIRO + ZONA DORADA + MULTIJUGADOR)
    ============================================================================ */
-function BobombGolfGame({
+function EsporaGolfGame({
   petName,
+  paused = false,
   soundEnabled,
   roomCode,
   seed,
@@ -969,12 +985,13 @@ function BobombGolfGame({
   const [score, setScore] = useState(0);
   const [power, setPower] = useState(50);
   const [shotAnim, setShotAnim] = useState<"idle" | "fly" | "boom">("idle");
-  const [banner, setBanner] = useState("¡Busca la zona dorada (82–96%) para HOYO EN UNO y esquiva los Bob-omb!");
+  const [banner, setBanner] = useState("¡Busca la zona dorada (82–96%) para HOYO EN UNO y esquiva las Esporas-Bomba!");
   const dirRef = useRef(1);
 
-  const isBobomb = ballIndex > 1 && seededIndex(seed, ballIndex * 13, 10) < 3;
+  const isSporeBomb = ballIndex > 1 && seededIndex(seed, ballIndex * 13, 10) < 3;
 
   useEffect(() => {
+    if (paused) return;
     const t = window.setInterval(() => {
       setPower((p) => {
         if (p >= 98) dirRef.current = -1;
@@ -983,21 +1000,21 @@ function BobombGolfGame({
       });
     }, 32);
     return () => window.clearInterval(t);
-  }, []);
+  }, [paused]);
 
   const advanceBall = useCallback(
     (nextScore: number) => {
-      onPublishScore(nextScore, ballIndex, `Pelota ${ballIndex}/10`);
+      onPublishScore(nextScore, ballIndex, `Tiro ${ballIndex}/10`);
       window.setTimeout(() => {
         setShotAnim("idle");
         if (ballIndex >= 10) {
           onComplete({
-            gameId: "bobomb_golf",
+            gameId: "espora_golf",
             score: Math.max(0, nextScore),
-            coinsEarned: Math.max(12, Math.round(Math.max(0, nextScore) / 32)),
+            coinsEarned: Math.max(12, Math.round(Math.max(0, nextScore) / 65)),
             happinessDelta: 18,
             energyDelta: -8,
-            summary: `Golf a prueba de Bob-omba: ${petName} logró ${Math.max(0, nextScore)} puntos.`,
+            summary: `Golf Espora-Bomba: ${petName} logró ${Math.max(0, nextScore)} puntos.`,
           });
           return;
         }
@@ -1008,13 +1025,13 @@ function BobombGolfGame({
   );
 
   const handleSwing = useCallback(() => {
-    if (shotAnim !== "idle") return;
-    if (isBobomb) {
+    if (shotAnim !== "idle" || paused) return;
+    if (isSporeBomb) {
       setShotAnim("boom");
       ForestSoundFX.blip(soundEnabled);
       const next = Math.max(0, score - 120);
       setScore(next);
-      setBanner("💣💥 ¡GOLPEASTE UN BOB-OMB! -120 puntos.");
+      setBanner("🌵💥 ¡GOLPEASTE UNA ESPORA-BOMBA! -120 puntos.");
       advanceBall(next);
       return;
     }
@@ -1030,21 +1047,21 @@ function BobombGolfGame({
         : `⛳ ¡Buen golpe al ${power}%! +${pts} pts.`,
     );
     advanceBall(next);
-  }, [advanceBall, isBobomb, power, score, shotAnim, soundEnabled]);
+  }, [advanceBall, isSporeBomb, paused, power, score, shotAnim, soundEnabled]);
 
   const handleSkip = useCallback(() => {
-    if (shotAnim !== "idle") return;
+    if (shotAnim !== "idle" || paused) return;
     ForestSoundFX.blip(soundEnabled);
-    if (isBobomb) {
+    if (isSporeBomb) {
       const next = score + 80;
       setScore(next);
-      setBanner("🛡️ ¡Esquivaste el Bob-omb! +80 pts de reflejos.");
+      setBanner("🛡️ ¡Esquivaste la Espora-Bomba! +80 pts de reflejos.");
       advanceBall(next);
     } else {
-      setBanner("Dejaste pasar una pelota normal (+0 pts).");
+      setBanner("Dejaste pasar una bellota normal (+0 pts).");
       advanceBall(score);
     }
-  }, [advanceBall, isBobomb, score, shotAnim, soundEnabled]);
+  }, [advanceBall, isSporeBomb, paused, score, shotAnim, soundEnabled]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1065,9 +1082,9 @@ function BobombGolfGame({
       <div className="minigame-top-row">
         <div className="forest-card px-3.5 py-2">
           <div className="font-pixel-ui text-[10px] font-bold">
-            GOLF A PRUEBA DE BOB-OMBA {roomCode ? `· SALÓN ${roomCode}` : ""}
+            GOLF ESPORA-BOMBA {roomCode ? `· SALÓN ${roomCode}` : ""}
           </div>
-          <div className="text-[11px] opacity-80">Pelota {ballIndex}/10</div>
+          <div className="text-[11px] opacity-80">Lanzamiento {ballIndex}/10</div>
         </div>
         <div className="forest-card px-4 py-2 font-pixel-ui text-xs font-bold">{score} PTS</div>
         <button type="button" onClick={onExit} className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold">
@@ -1077,7 +1094,7 @@ function BobombGolfGame({
 
       <div className="minigame-center-banner font-pixel-ui text-xs">{banner}</div>
 
-      <div className={`forest-panel p-5 max-w-xl w-full mx-auto my-auto text-center space-y-4 ${shotAnim === "boom" ? "bowser-shake ring-4 ring-red-500" : ""}`}>
+      <div className={`forest-panel p-5 max-w-xl w-full mx-auto my-auto text-center space-y-4 ${shotAnim === "boom" ? "caldero-shake ring-4 ring-red-500" : ""}`}>
         {/* Campo animado con bandera y trayectoria */}
         <div className="golf-fairway relative h-28 rounded-xl border-2 border-[var(--hud-border)] overflow-hidden flex items-end justify-between px-6 pb-3">
           <span
@@ -1085,7 +1102,7 @@ function BobombGolfGame({
               shotAnim === "fly" ? "translate-x-52 -translate-y-12 scale-75 opacity-30" : ""
             }`}
           >
-            {shotAnim === "boom" ? "💥" : isBobomb ? "💣" : "⚪"}
+            {shotAnim === "boom" ? "💥" : isSporeBomb ? "🌵" : "🌰"}
           </span>
           <span className="text-4xl">🚩</span>
         </div>
@@ -1130,7 +1147,7 @@ function BobombGolfGame({
 
       <div className="minigame-bottom-row">
         <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
-          ESPACIO: GOLPEAR · SHIFT / ↓: ESQUIVAR BOB-OMB
+          ESPACIO: GOLPEAR · SHIFT / ↓: ESQUIVAR ESPORA-BOMBA
         </div>
         {liveScores.length > 0 && (
           <div className="forest-card px-3 py-1.5 flex gap-2 font-pixel-ui text-[9px]">
@@ -1152,11 +1169,11 @@ export function PartyMinigameRouter(props: PartyProps) {
       return <SpaCleanGame {...props} />;
     case "look_away":
       return <LookAwayGame {...props} />;
-    case "bowser_boom":
-      return <BowserBoomGame {...props} />;
+    case "caldero_boom":
+      return <CalderoBoomGame {...props} />;
     case "buffet_frenzy":
       return <BuffetFrenzyGame {...props} />;
-    case "bobomb_golf":
-      return <BobombGolfGame {...props} />;
+    case "espora_golf":
+      return <EsporaGolfGame {...props} />;
   }
 }

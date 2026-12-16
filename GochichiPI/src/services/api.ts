@@ -401,3 +401,57 @@ export function waterHouseGardenOnServer(
     { method: "POST" },
   );
 }
+
+export interface MinigameStatsResponse {
+  byGame: Record<string, { bestScore: number; timesPlayed: number; totalCoins: number }>;
+  recent: Array<{
+    id: number;
+    gameId: string;
+    score: number;
+    durationSec: number;
+    coinsEarned: number;
+    xpEarned: number;
+    roomCode: string | null;
+    createdAt: string;
+  }>;
+}
+
+export interface CompleteMinigameResponse {
+  gameId: string;
+  score: number;
+  bestScore: number;
+  isNewBest: boolean;
+  coinsEarned: number;
+  xpGained: number;
+  totalCoins: number;
+  pet: {
+    id: string;
+    name: string;
+    eggId: EggId;
+    stage: number;
+    level: number;
+    xp: number;
+    hunger: number;
+    happiness: number;
+    energy: number;
+    hygiene: number;
+    formName: string;
+  } | null;
+  evolvedFromStage: number | null;
+}
+
+export function fetchMinigameStats(): Promise<MinigameStatsResponse> {
+  return apiRequest<MinigameStatsResponse>("/minigames/stats");
+}
+
+export function completeMinigameOnServer(payload: {
+  gameId: string;
+  score: number;
+  durationSec: number;
+  roomCode?: string | null;
+}): Promise<CompleteMinigameResponse> {
+  return apiRequest<CompleteMinigameResponse>("/minigames/complete", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

@@ -5014,7 +5014,7 @@
   user-select: none;
 }
 
-@keyframes bowser-shake-anim {
+@keyframes caldero-shake-anim {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-8px) rotate(-1.5deg); }
   40% { transform: translateX(8px) rotate(1.5deg); }
@@ -5022,8 +5022,8 @@
   80% { transform: translateX(6px); }
 }
 
-.bowser-shake {
-  animation: bowser-shake-anim 380ms ease-in-out 2;
+.caldero-shake {
+  animation: caldero-shake-anim 380ms ease-in-out 2;
 }
 
 .golf-fairway {

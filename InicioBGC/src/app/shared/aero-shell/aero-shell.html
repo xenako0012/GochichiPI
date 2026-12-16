@@ -229,6 +229,16 @@
             <span class="pill-orb orb-lime" aria-hidden="true"></span>
             <span>V5 · EVOLUCIONES</span>
           </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v6"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v6'"
+            [attr.aria-current]="activeSection() === 'v6' ? 'page' : null"
+          >
+            <span class="pill-orb orb-amber" aria-hidden="true"></span>
+            <span>V6 · CONSOLA</span>
+          </a>
         </nav>
 
         <!-- CUERPO DEL PORTAL -->

@@ -1,8 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { BookPage } from './pages/BookPage';
 import { EggSelectionPage } from './pages/EggSelectionPage';
 import { IntroTutorialPage } from './pages/IntroTutorialPage';
 import { LandingPage } from './pages/LandingPage';
+import { MinigameConsolePage } from './pages/MinigameConsolePage';
 import { MultiplayerLobbyPage } from './pages/MultiplayerLobbyPage';
 import { PetPage } from './pages/PetPage';
 import { TamagotchiLoadingPage } from './pages/TamagotchiLoadingPage';
@@ -30,6 +31,9 @@ export function App() {
         <Route path="/salones" element={<MultiplayerLobbyPage />} />
         {/* Mapa interactivo del poblado: casas de tus amigos de grupo e interior decorable. */}
         <Route path="/mapa" element={<VillageMapPage />} />
+        {/* Consola retro dedicada a pantalla completa para cada minijuego con validación MySQL. */}
+        <Route path="/minijuegos" element={<Navigate to="/mascota" replace />} />
+        <Route path="/minijuegos/:gameId" element={<MinigameConsolePage />} />
       </Routes>
     </BrowserRouter>
   );

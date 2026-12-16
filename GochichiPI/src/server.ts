@@ -8,6 +8,7 @@ import { initSocketServer } from "./realtime/socketServer.js";
 import authRoutes from "./routes/auth.routes.js";
 import houseRoutes from "./routes/house.routes.js";
 import landingRoutes from "./routes/landing.routes.js";
+import minigamesRoutes from "./routes/minigames.routes.js";
 import petRoutes from "./routes/pet.routes.js";
 import pocketRoutes from "./routes/pocket.routes.js";
 import roomsRoutes from "./routes/rooms.routes.js";
@@ -44,6 +45,7 @@ app.use("/api/pet", petRoutes);
 app.use("/api/pocket", pocketRoutes);
 app.use("/api/rooms", roomsRoutes);
 app.use("/api/house", houseRoutes);
+app.use("/api/minigames", minigamesRoutes);
 
 const httpServer = createServer(app);
 initSocketServer(httpServer, CORS_ORIGIN);

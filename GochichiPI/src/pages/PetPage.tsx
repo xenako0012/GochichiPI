@@ -9,7 +9,6 @@ import {
   EvolutionCelebrationModal,
   EvolutionDrawerModal,
 } from "../components/EvolutionModals";
-import { MinigameOverlay } from "../components/MinigameOverlay";
 import { PetSprite } from "../components/PetSprite";
 import {
   STARTER_EGGS,
@@ -17,10 +16,9 @@ import {
   type VisionProfile,
 } from "../types/game";
 import {
+  normalizeMinigameId,
   PARTY_MINIGAMES,
   PLAYABLE_MINIGAMES,
-  type MinigameId,
-  type MinigameResult,
 } from "../types/minigames";
 import {
   clearAuthSession,
@@ -126,21 +124,6 @@ export function PetPage() {
   const [isOpeningBook, setIsOpeningBook] = useState(false);
   const [openModal, setOpenModal] = useState<HeaderModalKind>(null);
   const activeRoomCode = searchParams.get("room");
-  const activeSeed = Number(searchParams.get("seed")) || 12345;
-  const [activeMinigame, setActiveMinigame] = useState<MinigameId | null>(() => {
-    const mg = searchParams.get("minigame");
-    const valid: MinigameId[] = [
-      "rhythm",
-      "harvest",
-      "lights",
-      "spa_clean",
-      "look_away",
-      "bowser_boom",
-      "buffet_frenzy",
-      "bobomb_golf",
-    ];
-    return valid.includes(mg as MinigameId) ? (mg as MinigameId) : null;
-  });
   const [toast, setToast] = useState<{ icon: string; text: string } | null>(null);
 
   const selectedEgg =
@@ -179,10 +162,21 @@ export function PetPage() {
     root.dataset.soundEnabled = String(soundEnabled);
   }, [isDark, vision, soundEnabled]);
 
-  // Persiste cualquier cambio de monedas, inventario o estadísticas en localStorage.
+  // Persiste caché visual temporal en localStorage sincronizada con MySQL.
   useEffect(() => {
     savePocketState(pocket);
   }, [pocket]);
+
+  // Redirige enlaces heredados ?minigame=... a la nueva consola dedicada /minijuegos/:gameId.
+  useEffect(() => {
+    const legacyMg = normalizeMinigameId(searchParams.get("minigame"));
+    if (!legacyMg) return;
+    const qs = new URLSearchParams();
+    if (activeRoomCode) qs.set("room", activeRoomCode);
+    if (searchParams.get("seed")) qs.set("seed", searchParams.get("seed")!);
+    qs.set("from", "/mascota");
+    navigate(`/minijuegos/${legacyMg}?${qs.toString()}`, { replace: true });
+  }, [activeRoomCode, navigate, searchParams]);
 
   // Si hay sesión iniciada con JWT, hidrata monedas, inventario, decoraciones y mascota desde MySQL.
   useEffect(() => {
@@ -489,7 +483,7 @@ export function PetPage() {
         return;
       }
       ForestSoundFX.playJump(soundEnabled);
-      setActiveMinigame("rhythm");
+      navigate("/minijuegos/rhythm?from=%2Fmascota");
     } else if (action === "limpiar") {
       ForestSoundFX.clean(soundEnabled);
       if (getAuthToken()) {
@@ -646,7 +640,6 @@ export function PetPage() {
           stage={petStage}
           isNight={!lightsOn}
           decorations={decorations}
-          hidePet={activeMinigame !== null}
           runtimeRef={runtimeRef}
           onEnergyTick={handleEnergyTick}
           onCanvasClick={handleCanvasClick}
@@ -655,9 +648,7 @@ export function PetPage() {
         <div className="relative z-10 w-full h-full flex flex-col justify-between p-2.5 sm:p-4 pointer-events-none">
           {/* 1. BARRA SUPERIOR FLOTANTE */}
           <header
-            className={`forest-panel pointer-events-auto px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 transition-all duration-300${
-              activeMinigame ? " hud-retract-top" : ""
-            }`}
+            className="forest-panel pointer-events-auto px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 transition-all duration-300"
           >
             <div className="flex items-center gap-2.5">
               <img
@@ -772,11 +763,7 @@ export function PetPage() {
           {/* ÁREA CENTRAL: LIBRO CERRADO IZQUIERDA + CLARO ABIERTO + ESTADÍSTICAS DERECHA */}
           <main className="flex-1 flex items-stretch justify-between gap-3 py-2.5 min-h-0">
             {/* 2. LATERAL IZQUIERDO: LIBRO DE BOLSILLO CERRADO */}
-            <aside
-              className={`hidden lg:flex flex-col justify-center w-56 xl:w-64 shrink-0 pointer-events-none transition-all duration-300${
-                activeMinigame ? " hud-retract-left" : ""
-              }`}
-            >
+            <aside className="hidden lg:flex flex-col justify-center w-56 xl:w-64 shrink-0 pointer-events-none transition-all duration-300">
               <div className="flex flex-col gap-2 pointer-events-auto">
                 <span className="text-[10px] font-bold tracking-widest uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] px-1">
                   01 · BOLSILLO
@@ -842,11 +829,7 @@ export function PetPage() {
 
             {/* 3. CENTRO: CLARO DEL BOSQUE ABIERTO */}
             <section className="flex-1 flex flex-col justify-between items-center min-w-0 pointer-events-none">
-              <div
-                className={`forest-panel pointer-events-auto w-full max-w-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all duration-300${
-                  activeMinigame ? " hud-retract-top" : ""
-                }`}
-              >
+              <div className="forest-panel pointer-events-auto w-full max-w-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all duration-300">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[9px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded bg-[var(--hud-accent)] text-white">
@@ -894,11 +877,7 @@ export function PetPage() {
                 </div>
               </div>
 
-              <div
-                className={`w-full max-w-2xl flex flex-col items-center gap-2 pointer-events-auto transition-all duration-300${
-                  activeMinigame ? " hud-retract-bottom" : ""
-                }`}
-              >
+              <div className="w-full max-w-2xl flex flex-col items-center gap-2 pointer-events-auto transition-all duration-300">
                 <div className="forest-card px-4 py-1 text-center animate-bob">
                   <div className="font-pixel-ui font-bold text-xs sm:text-sm tracking-wider">
                     {petName}
@@ -970,11 +949,7 @@ export function PetPage() {
             </section>
 
             {/* 4. LATERAL DERECHO: SOLO ESTADÍSTICAS + VÍNCULO ACTIVO */}
-            <aside
-              className={`hidden md:flex flex-col justify-end w-64 xl:w-72 shrink-0 pointer-events-none transition-all duration-300${
-                activeMinigame ? " hud-retract-right" : ""
-              }`}
-            >
+            <aside className="hidden md:flex flex-col justify-end w-64 xl:w-72 shrink-0 pointer-events-none transition-all duration-300">
               <div className="forest-panel pointer-events-auto p-3 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <div>
@@ -1168,11 +1143,8 @@ export function PetPage() {
                             type="button"
                             onClick={() => {
                               setOpenModal(null);
-                              if (mg.id === "lights") {
-                                setLightsOn(false);
-                              }
-                              setActiveMinigame(mg.id);
                               ForestSoundFX.playJump(soundEnabled);
+                              navigate(`/minijuegos/${mg.id}?from=%2Fmascota`);
                             }}
                             className="forest-btn forest-btn-primary px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
                           >
@@ -1203,8 +1175,8 @@ export function PetPage() {
                             type="button"
                             onClick={() => {
                               setOpenModal(null);
-                              setActiveMinigame(party.id);
                               ForestSoundFX.playJump(soundEnabled);
+                              navigate(`/minijuegos/${party.id}?from=%2Fmascota`);
                             }}
                             className="forest-btn forest-btn-primary w-full py-1.5 font-pixel-ui text-[9px] font-bold"
                           >
@@ -1277,44 +1249,6 @@ export function PetPage() {
           </div>
         )}
       </div>
-      {activeMinigame && (
-        <MinigameOverlay
-          gameId={activeMinigame}
-          petName={petName}
-          eggId={selectedEgg.id}
-          coins={coins}
-          energy={stats.energia}
-          happiness={stats.felicidad}
-          soundEnabled={soundEnabled}
-          roomCode={activeRoomCode}
-          seed={activeSeed}
-          onSpendCoins={(amount) => {
-            if (pocket.coins < amount) return false;
-            setPocket((prev) => ({ ...prev, coins: Math.max(0, prev.coins - amount) }));
-            return true;
-          }}
-          onComplete={(result: MinigameResult) => {
-            setPocket((prev) => ({
-              ...prev,
-              coins: prev.coins + result.coinsEarned,
-              stats: {
-                ...prev.stats,
-                felicidad: Math.min(100, prev.stats.felicidad + result.happinessDelta),
-                energia: Math.max(10, Math.min(100, prev.stats.energia + result.energyDelta)),
-                higiene: result.gameId === "spa_clean" ? 100 : prev.stats.higiene,
-              },
-            }));
-            if (getAuthToken()) {
-              void discoverPocketCoinOnServer(Math.min(10, result.coinsEarned)).catch(() => {});
-              void sendPetCareAction(result.gameId === "spa_clean" ? "clean" : "play").catch(() => {});
-            }
-            setActiveMinigame(null);
-            spawnParticles(result.gameId === "spa_clean" ? "water" : "star", 8);
-            showForestToast("🏆", `${result.summary} (+${result.coinsEarned} monedas)`);
-          }}
-          onExit={() => setActiveMinigame(null)}
-        />
-      )}
       {isOpeningBook && (
         <div className="pocket-book-transition-backdrop" aria-hidden="true" />
       )}

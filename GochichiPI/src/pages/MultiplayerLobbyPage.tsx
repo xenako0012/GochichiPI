@@ -114,14 +114,16 @@ export function MultiplayerLobbyPage() {
       byUsername?: string;
     }) => {
       if (!payload.gameId) return;
-      const roomParam = payload.code ? `&room=${encodeURIComponent(payload.code)}` : "";
-      const seedParam = payload.seed ? `&seed=${payload.seed}` : "";
+      const qs = new URLSearchParams();
+      if (payload.code) qs.set("room", payload.code);
+      if (payload.seed) qs.set("seed", String(payload.seed));
+      qs.set("from", "/salones");
       setStatusMessage(
-        `${payload.byUsername ?? "El anfitrión"} lanzó el minijuego. Entrando juntos al claro...`,
+        `${payload.byUsername ?? "El anfitrión"} lanzó el minijuego. Abriendo consola retro...`,
       );
       window.setTimeout(() => {
-        navigate(`/mascota?minigame=${payload.gameId}${roomParam}${seedParam}`);
-      }, 350);
+        navigate(`/minijuegos/${payload.gameId}?${qs.toString()}`);
+      }, 300);
     };
 
     socket.on("room:updated", handleRoomUpdated);
@@ -231,7 +233,7 @@ export function MultiplayerLobbyPage() {
     if (socket && activeRoom.hostUserId === currentUser?.id) {
       socket.emit("room:launch-minigame", { code: activeRoom.code, gameId });
     } else {
-      navigate(`/mascota?minigame=${gameId}&room=${encodeURIComponent(activeRoom.code)}`);
+      navigate(`/minijuegos/${gameId}?room=${encodeURIComponent(activeRoom.code)}&from=%2Fsalones`);
     }
   };
 

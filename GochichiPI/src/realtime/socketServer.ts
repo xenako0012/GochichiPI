@@ -155,7 +155,7 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
       },
     );
 
-    // Sincronización de acciones por turnos o simultáneas (¡Mira Fuera!, Bowser, Simon, Spa).
+    // Sincronización de acciones por turnos o simultáneas (¡Mira Fuera!, Caldero Humeante, Simon, Spa, Ajedrez).
     socket.on(
       "room:game-action",
       async (payload: {
@@ -211,6 +211,18 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
         });
       },
     );
+
+    socket.on("disconnecting", () => {
+      for (const roomName of socket.rooms) {
+        if (roomName.startsWith("room:")) {
+          socket.to(roomName).emit("room:member-disconnected", {
+            userId: auth.userId,
+            username: auth.username,
+            at: new Date().toISOString(),
+          });
+        }
+      }
+    });
 
     socket.on("disconnect", () => {
       const nextCount = Math.max(0, (onlineSocketCounts.get(auth.userId) ?? 1) - 1);

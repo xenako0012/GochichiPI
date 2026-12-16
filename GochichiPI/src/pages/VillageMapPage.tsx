@@ -1099,8 +1099,9 @@ export function VillageMapPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        const roomQuery = primaryRoomCode ? `&room=${encodeURIComponent(primaryRoomCode)}` : "";
-                        navigate(`/mascota?minigame=${mg.id as MinigameId}${roomQuery}`);
+                        const qs = new URLSearchParams({ from: "/mapa" });
+                        if (primaryRoomCode) qs.set("room", primaryRoomCode);
+                        navigate(`/minijuegos/${mg.id as MinigameId}?${qs.toString()}`);
                       }}
                       className="village-neo-btn village-neo-btn-teal px-3 py-1.5 text-[10px]"
                     >

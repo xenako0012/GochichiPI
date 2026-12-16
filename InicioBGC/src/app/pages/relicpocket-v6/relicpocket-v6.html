@@ -1,0 +1,124 @@
+<app-aero-shell activeSection="v6" motto="cuaderno 06 · fase 2: consola retro dedicada y recompensas validadas en servidor">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v6-title">
+      <div class="aero-winbar-blue">
+        <span>ENTRADA 06 · FASE 2 COMPLETADA · RELICPOCKET - V6</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
+      </div>
+
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-[#effaff] via-[#ffffff] to-[#f1fce8]">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-800 font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            <a routerLink="/" fragment="avances" class="hover:underline">Bitácora</a> /
+            RelicPocket - V6
+          </span>
+          <span class="aero-badge-lime">16 de diciembre de 2026 · Rama fase-2/minijuegos-consola</span>
+        </div>
+
+        <h1 id="v6-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold text-[#0b3e66] m-0">
+          RelicPocket <span class="text-sky-600">- V6</span> · Consola Portátil Aparte &amp; Anti-Trampas MySQL
+        </h1>
+        <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5 mb-0">
+          Extracción de los 8 minijuegos arcade y cooperativos a su propia pantalla dedicada (<code>/minijuegos/:gameId</code>) con aspecto de <strong>consola portátil dorada años 90 y pantalla LCD verde agua</strong>, sala de preparación con cuenta atrás <code>3-2-1</code>, pausa/reanudación, confirmación de salida, controles táctiles grandes, identidad 100 % propia del universo RelicPocket y validación estricta de puntuaciones y recompensas en MySQL (<code>minigame_scores</code>).
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v5" class="aero-gloss-btn">← Ver V5</a>
+          <span class="aero-badge-lime">✓ Suite automatizada: 6 / 6 tests en verde</span>
+          <span class="aero-badge-sky">✓ 0 marcas de terceros</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v6-p1">
+      <div class="aero-winbar-green">
+        <span id="v6-p1">1 · ARQUITECTURA DE CONSOLA APARTE, REBRANDING Y VALIDACIÓN EN SERVIDOR</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span></span>
+      </div>
+
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li>
+            <strong>Consola dedicada (<code>src/pages/MinigameConsolePage.tsx</code>):</strong> marco propio con título, objetivo en una frase, guía de controles, sonido, pausa real de bucles Canvas/temporizadores, confirmación si se intenta salir en mitad de partida, aviso si un miembro del salón se desconecta y pantalla final de resultados con «Jugar otra vez» y «Volver».
+          </li>
+          <li>
+            <strong>Identidad propia RelicPocket:</strong> renombrados y rediseñados los juegos con referencias externas a <strong>Caldero Humeante</strong> (<code>caldero_boom</code>), <strong>Golf Espora-Bomba</strong> (<code>espora_golf</code>) y <em>Duende Seta ayudante</em> en <strong>Bufé Frenético del Bosque</strong>, manteniendo normalización retrocompatible en rutas.
+          </li>
+          <li>
+            <strong>Validación anti-trampas en MySQL (<code>src/utils/minigameRules.ts</code> y <code>src/routes/minigames.routes.ts</code>):</strong> el servidor rechaza con HTTP <code>400</code> puntuaciones superiores al máximo plausible o duraciones imposibles, limita la recompensa de monedas para equilibrar la economía y respeta la regla <em>cozy</em> (la energía nunca cae del 10 %).
+          </li>
+          <li>
+            <strong>Incidencia detectada en pruebas y corregida:</strong> al finalizar el temporizador de <code>SpaCleanGame</code> y <code>LookAwayGame</code> se invocaba <code>onComplete</code> dentro del actualizador funcional de <code>setState</code>; se desacopló en un <code>useEffect</code> reactivo eliminando la advertencia de renderizado cruzado en React 19.
+          </li>
+        </ul>
+
+        <div class="overflow-x-auto pt-2">
+          <table class="w-full text-left border-collapse text-[12px]">
+            <thead>
+              <tr class="border-b border-[#8cc4e2] text-sky-800">
+                <th scope="col" class="py-2 pr-3 font-extrabold">Minijuego</th>
+                <th scope="col" class="py-2 pr-3 font-extrabold">Tope anti-trampas</th>
+                <th scope="col" class="py-2 pr-3 font-extrabold">Tope monedas</th>
+                <th scope="col" class="py-2 pr-3 font-extrabold">Experiencia</th>
+                <th scope="col" class="py-2 font-extrabold">Controles (Ratón / Teclado / Táctil)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-dashed divide-sky-200">
+              @for (g of minigameTable; track g.id) {
+                <tr>
+                  <th scope="row" class="py-2 pr-3 font-bold text-sky-950">{{ g.name }}</th>
+                  <td class="py-2 pr-3 font-mono">{{ g.maxScore }} pts</td>
+                  <td class="py-2 pr-3 font-bold text-emerald-800">{{ g.maxCoins }} 🪙</td>
+                  <td class="py-2 pr-3">{{ g.xp }}</td>
+                  <td class="py-2 text-sky-900/85">{{ g.controls }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v6-p2">
+      <div class="aero-winbar-blue">
+        <span id="v6-p2">2 · CAPTURAS REALES DE LA CONSOLA DEDICADA Y PANTALLA DE RESULTADOS</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
+      </div>
+
+      <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="aero-badge-sky">CONSOLA DORADA · CALDERO HUMEANTE</span>
+            <span class="text-[11px] text-sky-700 font-mono">/minijuegos/caldero_boom</span>
+          </div>
+          <img
+            src="/documentos/imagenes/v6-consola-caldero-humeante.png"
+            alt="Consola portátil dorada de RelicPocket ejecutando Caldero Humeante en pantalla LCD verde agua con cabecera, pausa y 5 válvulas alquímicas"
+            loading="lazy"
+            class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+          />
+          <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+            Nueva ventana aparte de consola portátil con carcasa dorada, pantalla LCD verde agua, cabecera de objetivo, botón de pausa y salida protegida.
+          </figcaption>
+        </figure>
+
+        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="aero-badge-lime">PANTALLA DE RESULTADOS · MYSQL</span>
+            <span class="text-[11px] text-sky-700 font-mono">/minijuegos/spa_clean</span>
+          </div>
+          <img
+            src="/documentos/imagenes/v6-consola-resultados-mysql.png"
+            alt="Pantalla de resultados en la consola portátil de RelicPocket tras completar Limpieza y Spa con 440 puntos, nuevo récord personal, +16 monedas y +28 XP validados en MySQL"
+            loading="lazy"
+            class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+          />
+          <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+            Pantalla final de resultados validada por <code>POST /api/minigames/complete</code>: nuevo récord personal, monedas, XP de Florabrote y botones «Jugar otra vez» y «Volver».
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>
