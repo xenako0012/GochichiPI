@@ -33,6 +33,8 @@ La bitácora se escribe a medida que avanza el proyecto y contiene ocho entradas
 - **RelicPocket - V6** (16 de diciembre de 2026): minijuegos en consola aparte y recompensas anti-trampas.
 - **RelicPocket - V7** (16 de diciembre de 2026): verificación, arranque reparado en MariaDB, niveles sin spam y Ajedrez Relic.
 - **RelicPocket - V8** (16 de diciembre de 2026): Ajedrez Hexagonal multijugador para 6 jugadores con salón propio, bots y temporizador.
+- **Especial Party multijugador real** (16 de diciembre de 2026): sesión party autoritativa con personas reales y CPU solo opt-in.
+- **RelicPocket - V9** (16 de diciembre de 2026): catálogo de minijuegos en `/minijuegos`, navegación inferior móvil y récords reales de MySQL.
 - **Party multijugador real** (entrada especial, 16 de diciembre de 2026): sesión party autoritativa con personas reales, CPU solo opt-in y resultado compartido en MySQL.
 
 Cada entrada tiene su página de detalle en `/bitacora/...` con capturas reales guardadas en `public/documentos/imagenes/`; las entradas V1-V4 conservan además su PDF fuente en `public/documentos/` como material complementario.

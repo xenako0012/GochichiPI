@@ -5399,3 +5399,98 @@
 .village-furniture-btn:hover {
   transform: translate(-50%, -54%) scale(1.06);
 }
+
+/* ===== Catálogo de minijuegos + navegación inferior móvil ===== */
+.catalog-screen {
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  background: var(--bg-page);
+  color: var(--hud-text);
+  padding: 12px 12px calc(96px + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .catalog-screen { padding-bottom: 32px; }
+}
+.catalog-shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.catalog-hero { padding: 20px; }
+.catalog-eyebrow {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.18em;
+  color: var(--hud-accent); margin: 0 0 8px;
+}
+.catalog-title { font-size: clamp(20px, 5vw, 34px); line-height: 1.25; margin: 0; }
+.catalog-lead { margin: 10px 0 0; max-width: 42rem; line-height: 1.55; opacity: 0.88; }
+.catalog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.catalog-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 10px 16px; font-weight: 800; text-decoration: none;
+}
+.catalog-section { font-size: 15px; margin: 0 0 12px; }
+.catalog-note { margin: 0 0 12px; font-size: 13px; opacity: 0.82; }
+.catalog-grid {
+  display: grid; grid-template-columns: 1fr; gap: 14px;
+}
+@media (min-width: 640px) { .catalog-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .catalog-grid { grid-template-columns: repeat(3, 1fr); } }
+.catalog-card {
+  padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.catalog-card__head { display: flex; align-items: flex-start; gap: 10px; }
+.catalog-card__icon {
+  font-size: 26px; line-height: 1; flex-shrink: 0;
+  width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+  background: var(--hud-accent-soft); border: 2px solid var(--hud-border); border-radius: 12px;
+}
+.catalog-card__title { font-size: 13px; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+.catalog-card__players { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; opacity: 0.72; margin: 4px 0 0; }
+.catalog-badge {
+  margin-left: auto; flex-shrink: 0; font-size: 9px; font-weight: 900; letter-spacing: 0.08em;
+  background: var(--hud-accent); color: #fff; border: 2px solid var(--hud-border);
+  border-radius: 999px; padding: 3px 8px;
+}
+.catalog-card__objective { margin: 0; line-height: 1.5; font-size: 14px; }
+.catalog-card__controls { margin: 0; font-size: 12px; line-height: 1.45; opacity: 0.8; }
+.catalog-card__meta {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; font-weight: 700;
+}
+.catalog-record { font-size: 12px; font-weight: 700; color: var(--hud-accent); }
+.catalog-card__actions { display: flex; gap: 10px; margin-top: auto; padding-top: 4px; }
+.catalog-play {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 10px 12px; font-weight: 900; text-decoration: none;
+}
+.catalog-play--ghost { flex: 0 1 auto; }
+
+.mobile-nav {
+  position: fixed; left: 8px; right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  padding: 6px;
+  background: var(--hud-bg);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 2.5px solid var(--hud-border); border-radius: 16px;
+  box-shadow: 0 4px 0 var(--hud-shadow), 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+@media (min-width: 1024px) { .mobile-nav { display: none; } }
+.mobile-nav__item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 52px; padding: 6px 2px;
+  border: 2px solid transparent; border-radius: 11px;
+  background: transparent; color: var(--hud-text);
+  font-size: 11px; font-weight: 800; text-decoration: none; cursor: pointer;
+}
+.mobile-nav__item span:first-child { font-size: 19px; line-height: 1; }
+.mobile-nav__item.is-active {
+  background: var(--hud-accent); color: #fff; border-color: var(--hud-border);
+  box-shadow: 0 3px 0 var(--hud-shadow);
+}
+.mobile-nav__item:focus-visible, .catalog-cta:focus-visible, .catalog-play:focus-visible {
+  outline: 3px solid var(--hud-accent); outline-offset: 2px;
+}

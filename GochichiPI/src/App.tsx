@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom';
 import { BookPage } from './pages/BookPage';
 import { EggSelectionPage } from './pages/EggSelectionPage';
 import { IntroTutorialPage } from './pages/IntroTutorialPage';
@@ -6,10 +6,28 @@ import { LandingPage } from './pages/LandingPage';
 import { ChessPage } from './pages/ChessPage';
 import { HexChessPage } from './pages/HexChessPage';
 import { MinigameConsolePage } from './pages/MinigameConsolePage';
+import { MinigamesCatalogPage } from './pages/MinigamesCatalogPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { normalizeMinigameId } from './types/minigames';
+
 import { MultiplayerLobbyPage } from './pages/MultiplayerLobbyPage';
 import { PetPage } from './pages/PetPage';
 import { TamagotchiLoadingPage } from './pages/TamagotchiLoadingPage';
 import { VillageMapPage } from './pages/VillageMapPage';
+/** Un minijuego desconocido no cae en silencio a otro: pantalla amable. */
+function MinigameRoute() {
+  const { gameId } = useParams<{ gameId: string }>();
+  if (!normalizeMinigameId(gameId)) {
+    return (
+      <NotFoundPage
+        title="Ese minijuego no existe"
+        message="La ventana consola que buscas no está en el claro. Echa un vistazo al catálogo y elige otro juego."
+      />
+    );
+  }
+  return <MinigameConsolePage />;
+}
+
 
 /** Define las rutas disponibles y el contenedor de navegación de la web. */
 export function App() {
@@ -34,11 +52,13 @@ export function App() {
         {/* Mapa interactivo del poblado: casas de tus amigos de grupo e interior decorable. */}
         <Route path="/mapa" element={<VillageMapPage />} />
         {/* Consola retro dedicada a pantalla completa para cada minijuego con validación MySQL. */}
-        <Route path="/minijuegos" element={<Navigate to="/mascota" replace />} />
+        <Route path="/minijuegos" element={<MinigamesCatalogPage />} />
         <Route path="/minijuegos/ajedrez" element={<ChessPage />} />
         {/* Ajedrez hexagonal multijugador para 6 jugadores, salón propio con código. */}
         <Route path="/minijuegos/ajedrez-hexagonal" element={<HexChessPage />} />
-        <Route path="/minijuegos/:gameId" element={<MinigameConsolePage />} />
+        <Route path="/minijuegos/:gameId" element={<MinigameRoute />} />
+        {/* URL desconocida: pantalla amable, nunca en blanco. */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );

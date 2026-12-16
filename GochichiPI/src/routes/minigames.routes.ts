@@ -69,6 +69,36 @@ router.get("/stats", requireAuth, async (req: AuthenticatedRequest, res: Respons
       };
     }
 
+    // Ajedrez clásico y hexagonal: resumen real para el catálogo.
+    const [chessRows] = await pool.query<BestRow[]>(
+      `SELECT 'ajedrez' AS game_id,
+              SUM(CASE WHEN winner = 'white' THEN 1 ELSE 0 END) AS best_score,
+              COUNT(*) AS times_played,
+              SUM(coins_awarded) AS total_coins
+       FROM chess_matches
+       WHERE white_user_id = ? AND status NOT IN ('active', 'paused')`,
+      [userId],
+    );
+    const [hexRows] = await pool.query<BestRow[]>(
+      `SELECT 'ajedrez-hexagonal' AS game_id,
+              MAX(hp.score) AS best_score,
+              COUNT(*) AS times_played,
+              SUM(hp.coins_awarded) AS total_coins
+       FROM hex_chess_players hp
+       JOIN hex_chess_matches hm ON hm.id = hp.match_id
+       WHERE hp.user_id = ? AND hm.status = 'finished'`,
+      [userId],
+    );
+    for (const row of [...chessRows, ...hexRows]) {
+      if (Number(row.times_played ?? 0) > 0) {
+        byGame[row.game_id] = {
+          bestScore: Number(row.best_score ?? 0),
+          timesPlayed: Number(row.times_played ?? 0),
+          totalCoins: Number(row.total_coins ?? 0),
+        };
+      }
+    }
+
     res.json({
       byGame,
       recent: recent.map((r) => ({

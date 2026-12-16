@@ -1,0 +1,152 @@
+<app-aero-shell
+  activeSection="v9"
+  motto="v9 · catálogo de minijuegos y navegación móvil: todo alcanzable con el pulgar"
+>
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v9-title">
+      <div class="aero-winbar-blue">
+        <span>VERSIÓN 9 · CATÁLOGO DE MINIJUEGOS ACCESIBLE DESDE MÓVIL</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-[#effaff] via-[#ffffff] to-[#f1fce8]">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-800 font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            <a routerLink="/" fragment="avances" class="hover:underline">Bitácora</a> /
+            RelicPocket V9
+          </span>
+          <span class="aero-badge-lime">16 de diciembre de 2026 · Rama yan/catalogo-minijuegos-movil</span>
+        </div>
+        <h1 id="v9-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold text-[#0b3e66] m-0">
+          RelicPocket V9 · <span class="text-sky-600">el catálogo ya existe</span>
+        </h1>
+        <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5 mb-0">
+          Hasta ahora <code>/minijuegos</code> redirigía al claro y el único «catálogo» era el modal
+          de eventos, cuyo botón desaparecía en el teléfono. La V9 crea la ruta real con tarjeta
+          para los <strong>10 juegos</strong> (4 individuales, 4 party y los dos ajedreces), objetivo,
+          controles, recompensa y <strong>récord real guardado en MySQL</strong>, y añade una
+          <strong>navegación inferior</strong> en teléfono y tablet para llegar a Claro, Juegos,
+          Salones, Libro y Cuenta sin depender de menús ocultos.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/party-multijugador-real" class="aero-gloss-btn">← Ver especial Party</a>
+          <span class="aero-badge-lime">✓ Recorrido móvil 390px probado</span>
+          <span class="aero-badge-sky">✓ Récords desde MySQL</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v9-p1">
+      <div class="aero-winbar-green">
+        <span id="v9-p1">1 · QUÉ SE PUEDE ALCANZAR AHORA DESDE EL TELÉFONO</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Nav inferior siempre visible</strong> (&lt;1024px) en mascota, catálogo, libro, salones y mapa: Claro, Juegos, Salones, Libro y Cuenta, con objetivos táctiles de más de 48px y hueco para la zona segura del teléfono.</li>
+          <li><strong>Catálogo en tres secciones</strong>: «Para jugar a tu ritmo», «Party con amistades» (con acceso directo a jugar o a crear salón) y «Ajedrez» (clásico contra la máquina y hexagonal de 6).</li>
+          <li><strong>El botón VER CATÁLOGO</strong> de la ventana consola por fin lleva al catálogo, y al salir de un juego se vuelve a él.</li>
+          <li><strong>Nada de páginas en blanco</strong>: una URL desconocida y un <code>/minijuegos/&lt;inventado&gt;</code> muestran una pantalla amable en español con vuelta al claro y al catálogo, en vez de caer en silencio a otro juego.</li>
+          <li><strong>Sin scroll horizontal</strong> en 390px, tablet (820px) ni ordenador (1440px), comprobado en el navegador real.</li>
+        </ul>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="aero-badge-sky">CLARO MÓVIL · NAV INFERIOR</span>
+              <span class="text-[11px] text-sky-700 font-mono">390 × 844</span>
+            </div>
+            <img
+              src="/documentos/imagenes/catalogo-nav-movil.png"
+              alt="Pantalla de la mascota en el teléfono con la navegación inferior visible: Claro, Juegos, Salones, Libro y Cuenta, además del botón del mapa del poblado"
+              loading="lazy"
+              class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+            />
+            <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+              Desde el claro se llega a todo con el pulgar; antes, en móvil, solo se podía jugar a Salto Rítmico.
+            </figcaption>
+          </figure>
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="aero-badge-lime">CATÁLOGO MÓVIL · RÉCORD REAL</span>
+              <span class="text-[11px] text-sky-700 font-mono">/minijuegos</span>
+            </div>
+            <img
+              src="/documentos/imagenes/catalogo-minijuegos-movil.png"
+              alt="Catálogo de minijuegos en el teléfono con tarjetas de Salto Rítmico y Recolección Cooperativa, objetivo, controles, recompensa, récord de 720 puntos guardado en MySQL y botón JUGAR grande"
+              loading="lazy"
+              class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+            />
+            <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+              El récord de 720 viene de una partida real registrada en MySQL durante la prueba, no de un texto de ejemplo.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v9-p2">
+      <div class="aero-winbar-blue">
+        <span id="v9-p2">2 · RÉCORDS REALES Y PRUEBAS</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <p class="m-0">
+          El endpoint <code>GET /api/minigames/stats</code> ya resumía los juegos de consola desde
+          <code>minigame_scores</code>; ahora también resume el ajedrez clásico (victorias, partidas
+          y monedas desde <code>chess_matches</code>) y el hexagonal (mejor puntuación, partidas y
+          monedas desde <code>hex_chess_players</code>). Si todavía no has jugado, la tarjeta lo dice
+          sin inventar cifras, y si los récords no cargan, el catálogo sigue jugable con un aviso.
+        </p>
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li>Recorrido real con MariaDB: desde la nav del claro al catálogo y entrando a un individual, un party, el ajedrez clásico y el hexagonal; 404 y juego desconocido comprobados.</li>
+          <li>Nuevo test de fase 6: metadatos de los 8 juegos y resumen de stats con arcade y ambos ajedreces sembrados en MySQL.</li>
+          <li>Lint, typecheck, tests y build de GochichiPI e InicioBGC en verde (resultados en el PR).</li>
+        </ul>
+        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="aero-badge-sky">CATÁLOGO EN ORDENADOR · 3 COLUMNAS</span>
+            <span class="text-[11px] text-sky-700 font-mono">1440 × 900</span>
+          </div>
+          <img
+            src="/documentos/imagenes/catalogo-minijuegos-ordenador.png"
+            alt="Catálogo de minijuegos en ordenador con la cabecera, accesos a salones y al claro, y tarjetas en tres columnas de Salto Rítmico, Recolección Cooperativa, Secuencia de Luces y Limpieza y Spa"
+            loading="lazy"
+            class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+          />
+          <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+            La misma ruta se adapta: 1 columna en teléfono, 2 en tablet y 3 en ordenador, con la paleta y la estética de siempre.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v9-p3">
+      <div class="aero-winbar-green">
+        <span id="v9-p3">3 · INVENTARIO DE PANTALLAS Y LÍMITES HONESTOS</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+        </span>
+      </div>
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <p class="m-0">
+          Pantallas principales tras la V9: bienvenida/acceso, selección de huevo, tutorial,
+          entrada a la mascota, claro, libro de bolsillo, salones, mapa del poblado,
+          <strong>catálogo de minijuegos</strong>, ventana consola (8 juegos), ajedrez clásico,
+          ajedrez hexagonal y pantalla de ruta no encontrada. El mapa de navegación visual completo
+          sigue pendiente para el cierre académico.
+        </p>
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li>La mascota y algunos canvas aún se estiran en móvil: es la fase de responsive a fondo, no se ha maquillado aquí.</li>
+          <li>El catálogo exige sesión, como el resto del progreso, para que los récords sean de tu cuenta.</li>
+          <li>Esta rama parte de la especial party y debe fusionarse después del PR #4.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>
