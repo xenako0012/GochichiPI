@@ -251,6 +251,16 @@
           </a>
 
           <a
+            routerLink="/bitacora/nuevos-personajes"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'personajes'"
+            [attr.aria-current]="activeSection() === 'personajes' ? 'page' : null"
+          >
+            <span class="pill-orb orb-lime" aria-hidden="true"></span>
+            <span>PERSONAJES</span>
+          </a>
+
+          <a
             routerLink="/bitacora/relicpocket-v8"
             class="aerolog-nav-pill"
             [class.is-active]="activeSection() === 'v8'"
@@ -258,6 +268,16 @@
           >
             <span class="pill-orb orb-lime" aria-hidden="true"></span>
             <span>V8 · HEXAGONAL</span>
+          </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v10"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v10'"
+            [attr.aria-current]="activeSection() === 'v10' ? 'page' : null"
+          >
+            <span class="pill-orb orb-lime" aria-hidden="true"></span>
+            <span>V10 · PAUSA</span>
           </a>
 
           <a

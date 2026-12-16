@@ -38,9 +38,18 @@ test("Catálogo: /minigames/stats resume arcade y ambos ajedreces desde MySQL", 
     await fetch(`${API_BASE}/pet/select`, {
       method: "POST", headers, body: JSON.stringify({ eggId: "huevo1", petName: "Catalogo" }),
     });
+    const start = await fetch(`${API_BASE}/minigames/start`, {
+      method: "POST", headers,
+      body: JSON.stringify({ gameId: "rhythm" }),
+    });
+    assert.equal(start.status, 201);
+    const session = (await start.json()) as { sessionId: string; nonce: string };
     const complete = await fetch(`${API_BASE}/minigames/complete`, {
       method: "POST", headers,
-      body: JSON.stringify({ gameId: "rhythm", score: 600, durationSec: 35 }),
+      body: JSON.stringify({
+        gameId: "rhythm", score: 240, durationSec: 2,
+        sessionId: session.sessionId, nonce: session.nonce,
+      }),
     });
     assert.equal(complete.status, 200);
 

@@ -1,10 +1,33 @@
 import { useEffect, useRef } from "react";
 import type { EggId } from "../types/game";
+import { getPetSpriteSrc, PET_SPRITES } from "../utils/petSprites";
 
 export type CanvasPetState = "idle" | "happy" | "eating" | "sleeping";
 export type CanvasParticleType = "heart" | "star" | "water";
 
 export type { ForestDecorations } from "../types/game";
+/** Caché de sprites de personaje precargados para el canvas del claro. */
+const petSpriteImages = new Map<string, HTMLImageElement>();
+
+function getPetSpriteImage(eggId: EggId, stage: number): HTMLImageElement | null {
+  if (typeof Image === "undefined") return null;
+  const src = getPetSpriteSrc(eggId, stage);
+  let img = petSpriteImages.get(src);
+  if (!img) {
+    img = new Image();
+    img.src = src;
+    petSpriteImages.set(src, img);
+  }
+  return img;
+}
+
+// Precarga las 9 formas para que la evolución no parpadee al cambiar.
+if (typeof Image !== "undefined") {
+  (Object.keys(PET_SPRITES) as EggId[]).forEach((eggId) => {
+    [1, 2, 3].forEach((stage) => getPetSpriteImage(eggId, stage));
+  });
+}
+
 import type { ForestDecorations } from "../types/game";
 
 export interface CanvasParticle {
@@ -408,188 +431,40 @@ export function ForestCanvas({
           : Math.round(Math.sin(t * 4.5) * 1.4);
       const cy = baseCy + idleBounce + Math.round(pet.vy);
 
+      // Sprite de personaje (public/pets): crece con la etapa evolutiva.
+      const spriteH = normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48;
+      const img = getPetSpriteImage(speciesId, normalizedStage);
+      const aspect = img && img.naturalWidth > 0 ? img.naturalWidth / img.naturalHeight : 1;
+      const spriteW = Math.round(spriteH * aspect);
+      const groundY = baseCy + 14;
+
       bctx.fillStyle = "rgba(20, 48, 30, 0.38)";
       bctx.beginPath();
-      bctx.ellipse(cx, baseCy + 14, 14, 4, 0, 0, Math.PI * 2);
+      bctx.ellipse(cx, groundY, Math.max(14, spriteW * 0.34), 4, 0, 0, Math.PI * 2);
       bctx.fill();
-
-      const palette =
-        speciesId === "huevo2"
-          ? {
-              outline: "#1f1221",
-              dark: "#8f2550",
-              main: "#c93e73",
-              light: "#eb6e9c",
-              accent: "#ffd166",
-            }
-          : speciesId === "huevo3"
-            ? {
-                outline: "#101a2e",
-                dark: "#194378",
-                main: "#2865ad",
-                light: "#4e92db",
-                accent: "#ffd166",
-              }
-            : {
-                outline: "#101d21",
-                dark: "#0b4752",
-                main: "#0f6675",
-                light: "#1c8899",
-                accent: "#299c7a",
-              };
-
-      const wiggle =
-        pet.state === "happy" || pet.state === "eating"
-          ? Math.round(Math.sin(t * 18) * 2)
-          : Math.round(Math.sin(t * 3) * 1);
 
       // Aura flotante de Guardián Reliquia en Etapa 3
       if (normalizedStage === 3) {
         for (let k = 0; k < 4; k += 1) {
           const ang = t * 2.4 + (k * Math.PI) / 2;
-          const ox = Math.round(cx + Math.cos(ang) * 16);
-          const oy = Math.round(cy - 4 + Math.sin(ang * 1.3) * 8);
+          const ox = Math.round(cx + Math.cos(ang) * (spriteW / 2 + 4));
+          const oy = Math.round(cy - spriteH / 3 + Math.sin(ang * 1.3) * 10);
           px(ox, oy, 2, 2, k % 2 === 0 ? "#ffd166" : "#fff6cc");
         }
       }
 
-      // Rasgos propios de cada especie y su etapa evolutiva (1, 2 o 3)
-      if (speciesId === "huevo1") {
-        const leafSpan = normalizedStage >= 2 ? 7 : 5;
-        px(cx - 5 - leafSpan + wiggle, cy - 18, leafSpan, 3, palette.outline);
-        px(cx - 4 - leafSpan + wiggle, cy - 17, leafSpan - 1, 2, palette.accent);
-        px(cx - 3 + wiggle, cy - 15, 2, 2, "#17614c");
-        px(cx + 2 - wiggle, cy - 18, leafSpan, 3, palette.outline);
-        px(cx + 2 - wiggle, cy - 17, leafSpan - 1, 2, palette.accent);
-        px(cx + 1 - wiggle, cy - 15, 2, 2, "#17614c");
-        px(cx - 1, cy - 14, 2, 3, palette.outline);
-
-        if (normalizedStage === 2) {
-          // Capullo floral de Florabrote
-          px(cx - 3, cy - 21, 6, 4, "#ff7b89");
-          px(cx - 1, cy - 20, 2, 2, "#ffd166");
-        } else if (normalizedStage === 3) {
-          // Corona floral dorada de Arboris
-          px(cx - 5, cy - 22, 10, 4, "#f4b942");
-          px(cx - 3, cy - 24, 6, 3, "#ff7b89");
-          px(cx - 1, cy - 23, 2, 2, "#fff6cc");
-        }
-      } else if (speciesId === "huevo2") {
-        const earH = normalizedStage >= 2 ? 14 : 11;
-        px(cx - 8, cy - 11 - earH + wiggle, 5, earH, palette.outline);
-        px(cx - 7, cy - 10 - earH + wiggle, 3, earH - 2, palette.main);
-        px(cx - 6, cy - 8 - earH + wiggle, 2, earH - 5, "#ffc2d8");
-        px(cx + 3, cy - 11 - earH - wiggle, 5, earH, palette.outline);
-        px(cx + 4, cy - 10 - earH - wiggle, 3, earH - 2, palette.main);
-        px(cx + 4, cy - 8 - earH - wiggle, 2, earH - 5, "#ffc2d8");
-        if (normalizedStage >= 2) {
-          // Puntas estelares doradas de Lunareja / Celestina
-          px(cx - 8, cy - 12 - earH + wiggle, 4, 2, "#ffd166");
-          px(cx + 4, cy - 12 - earH - wiggle, 4, 2, "#ffd166");
-        }
-        if (normalizedStage === 3) {
-          // Diadema de media luna de Celestina
-          px(cx - 3, cy - 23, 6, 2, "#ffd166");
-          px(cx - 4, cy - 21, 2, 2, "#ffd166");
-          px(cx + 2, cy - 21, 2, 2, "#ffd166");
-        }
-        px(cx + 5, cy - 13, 4, 3, palette.accent);
-      } else {
-        if (normalizedStage === 1) {
-          // Antena estelar de Cometín
-          px(cx - 1, cy - 18, 2, 7, palette.outline);
-          px(cx - 3 + wiggle, cy - 21, 6, 3, palette.accent);
-          px(cx - 1 + wiggle, cy - 22, 2, 5, palette.accent);
-        } else if (normalizedStage === 2) {
-          // Doble antena en V de Astrolín
-          px(cx - 5, cy - 18, 2, 7, palette.outline);
-          px(cx + 3, cy - 18, 2, 7, palette.outline);
-          px(cx - 7 + wiggle, cy - 21, 4, 3, "#ffd166");
-          px(cx + 3 - wiggle, cy - 21, 4, 3, "#ffd166");
-        } else {
-          // Anillo orbital y estrella maestra de Cosmorion
-          px(cx - 9, cy - 20, 18, 2, "#f4b942");
-          px(cx - 2, cy - 24, 4, 4, "#fff6cc");
-          px(cx - 1, cy - 18, 2, 7, palette.outline);
-        }
-      }
-
-      // Manto lateral en Etapa 3
-      if (normalizedStage === 3) {
-        const capeCol = speciesId === "huevo1" ? "#299c7a" : speciesId === "huevo2" ? "#ffd166" : "#f4b942";
-        px(cx - 14, cy - 2, 4, 10, capeCol);
-        px(cx + 10, cy - 2, 4, 10, capeCol);
-      }
-
-      // Cuerpo redondeado pixelado
-      px(cx - 8, cy - 11, 16, 20, palette.outline);
-      px(cx - 10, cy - 9, 20, 16, palette.outline);
-      px(cx - 11, cy - 6, 22, 10, palette.outline);
-
-      px(cx - 7, cy - 10, 14, 18, palette.main);
-      px(cx - 9, cy - 8, 18, 14, palette.main);
-      px(cx - 10, cy - 5, 20, 8, palette.main);
-
-      px(cx - 6, cy - 9, 12, 3, palette.light);
-      px(cx - 8, cy + 4, 16, 3, palette.dark);
-
-      if (speciesId === "huevo3" && normalizedStage >= 2) {
-        // Visor táctico dorado de Astrolín / Cosmorion
-        px(cx - 8, cy - 7, 16, 2, "#ffd166");
-      }
-      if (normalizedStage >= 2) {
-        // Collar / bufanda evolucionada
-        const neckCol = speciesId === "huevo1" ? "#299c7a" : "#ffd166";
-        px(cx - 9, cy + 4, 18, 3, neckCol);
-        if (speciesId === "huevo3" || normalizedStage === 3) {
-          px(cx + 7, cy + 6, 6, 3, neckCol);
-        }
-      } else if (speciesId === "huevo3") {
-        // Bufanda de explorador etapa 1
-        px(cx - 9, cy + 4, 18, 3, palette.accent);
-        px(cx + 7, cy + 6, 5, 3, palette.accent);
-      }
-
-      const armOffset = pet.state === "happy" ? -2 : 0;
-      px(cx - 12, cy - 1 + armOffset, 2, 4, palette.outline);
-      px(cx + 10, cy - 1 + armOffset, 2, 4, palette.outline);
-
-      px(cx - 7, cy + 9, 4, 3, palette.outline);
-      px(cx + 3, cy + 9, 4, 3, palette.outline);
-
-      // Expresión facial
       if (pet.state === "sleeping") {
-        px(cx - 6, cy - 1, 3, 1, palette.outline);
-        px(cx + 3, cy - 1, 3, 1, palette.outline);
         const zOff = Math.round((t * 8) % 10);
-        px(cx + 12, cy - 12 - zOff, 3, 1, "#eef4f2");
-        px(cx + 13, cy - 11 - zOff, 1, 1, "#eef4f2");
-        px(cx + 12, cy - 10 - zOff, 3, 1, "#eef4f2");
-      } else if (pet.state === "happy" || pet.state === "eating") {
-        px(cx - 6, cy - 2, 1, 1, palette.outline);
-        px(cx - 5, cy - 3, 1, 1, palette.outline);
-        px(cx - 4, cy - 2, 1, 1, palette.outline);
-
-        px(cx + 3, cy - 2, 1, 1, palette.outline);
-        px(cx + 4, cy - 3, 1, 1, palette.outline);
-        px(cx + 5, cy - 2, 1, 1, palette.outline);
-
-        px(cx - 1, cy + 1, 3, 2, "#e56b6f");
-      } else if (pet.isBlinking) {
-        px(cx - 6, cy - 1, 3, 1, palette.outline);
-        px(cx + 3, cy - 1, 3, 1, palette.outline);
-        px(cx - 1, cy + 1, 2, 1, palette.outline);
-      } else {
-        px(cx - 6, cy - 2, 2, 3, palette.outline);
-        px(cx + 4, cy - 2, 2, 3, palette.outline);
-        px(cx - 1, cy + 1, 2, 1, palette.outline);
+        const zx = cx + Math.round(spriteW / 2) + 2;
+        const zy = cy - spriteH + 6 - zOff;
+        px(zx, zy, 3, 1, "#eef4f2");
+        px(zx + 1, zy + 1, 1, 1, "#eef4f2");
+        px(zx, zy + 2, 3, 1, "#eef4f2");
       }
 
-      px(cx - 8, cy + 1, 2, 1, "#e56b6f");
-      px(cx + 6, cy + 1, 2, 1, "#e56b6f");
 
       if (pet.activeSnack) {
-        const sx = cx + 14;
+        const sx = cx + Math.round(spriteW / 2) + 2;
         const chewBob = pet.state === "eating" ? Math.round(Math.sin(t * 14) * 1) : 0;
         const sy = baseCy + 7 + chewBob;
         const timer = pet.stateTimer;
@@ -663,6 +538,45 @@ export function ForestCanvas({
           px(sx + 1, sy + 1, 1, 1, "#ffd166");
         }
       }
+    };
+
+
+    /**
+     * Sprite de la mascota dibujado sobre el canvas final (no en el buffer
+     * de baja resolución): así conserva su proporción real también en
+     * pantallas verticales, donde el buffer del claro se estira, y se ve
+     * nítido como sprite de consola. Sombra, aura, Zzz y snack quedan en
+     * el buffer (drawCreature).
+     */
+    const drawPetSpriteOverlay = (t: number, speciesId: EggId, petStage = 1, night = false) => {
+      const normalizedStage = Math.min(3, Math.max(1, Math.round(petStage || 1)));
+      const img = getPetSpriteImage(speciesId, normalizedStage);
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+      const pet = runtimeRef.current.pet;
+      const spriteH = ((normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48) / pixelH) * canvasEl.height;
+      const spriteW = spriteH * (img.naturalWidth / img.naturalHeight);
+      const idleBounce =
+        pet.state === "sleeping" ? Math.sin(t * 2) * 0.6 : Math.sin(t * 4.5) * 1.4;
+      const groundY =
+        ((Math.round(pixelH * pet.y) + 14 + idleBounce + pet.vy) / pixelH) * canvasEl.height;
+      const cx = pet.x * canvasEl.width;
+      // Micro-movimiento según estado: balanceo alegre, inclinación al
+      // dormir y aplastamiento breve al parpadear. El sprite ya trae cara.
+      const tilt =
+        pet.state === "happy" || pet.state === "eating"
+          ? Math.sin(t * 14) * 0.045
+          : pet.state === "sleeping"
+            ? -0.05 + Math.sin(t * 2) * 0.012
+            : Math.sin(t * 3) * 0.012;
+      const squashY = pet.isBlinking && pet.state !== "sleeping" ? 0.97 : 1;
+      ctx.save();
+      ctx.translate(cx, groundY);
+      ctx.rotate(tilt);
+      ctx.scale(1, squashY);
+      if (night) ctx.filter = "brightness(0.78) saturate(0.9)";
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, -spriteW / 2, -spriteH, spriteW, spriteH);
+      ctx.restore();
     };
 
     const updateAndDrawLife = (dt: number, t: number, night: boolean) => {
@@ -794,6 +708,9 @@ export function ForestCanvas({
 
       ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
       ctx.drawImage(bufCanvas, 0, 0, canvasEl.width, canvasEl.height);
+      if (!shouldHidePet) {
+        drawPetSpriteOverlay(t, currentEggId, currentStage, night);
+      }
 
       rafId = window.requestAnimationFrame(animate);
     };

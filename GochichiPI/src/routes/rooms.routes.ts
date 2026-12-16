@@ -24,6 +24,7 @@ interface PlayerDirectoryRow extends RowDataPacket {
   egg_id: string | null;
   egg_type: string | null;
   level: number | null;
+  stage: number | null;
 }
 
 // GET /api/rooms/mine — Lista los salones multijugador activos del usuario.
@@ -42,7 +43,7 @@ router.get("/players", requireAuth, async (req: AuthenticatedRequest, res: Respo
   try {
     const [rows] = await pool.query<PlayerDirectoryRow[]>(
       `SELECT u.id, u.username,
-              p.name AS pet_name, p.egg_id, p.egg_type, p.level
+              p.name AS pet_name, p.egg_id, p.egg_type, p.level, p.stage
        FROM users u
        LEFT JOIN pets p ON p.user_id = u.id AND p.is_active = TRUE
        ORDER BY u.created_at DESC
@@ -61,6 +62,7 @@ router.get("/players", requireAuth, async (req: AuthenticatedRequest, res: Respo
               eggId: row.egg_id ?? "huevo1",
               eggType: row.egg_type ?? "verde",
               level: row.level ?? 1,
+              stage: row.stage ?? 1,
             }
           : null,
       })),

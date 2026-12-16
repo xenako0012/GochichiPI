@@ -47,6 +47,7 @@ export function ChessPage() {
   const [error, setError] = useState<string | null>(null);
   const [reward, setReward] = useState<ChessReward | null>(null);
   const [confirmResign, setConfirmResign] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     if (!hasSession) return;
@@ -133,7 +134,7 @@ export function ChessPage() {
   );
 
   const handleSquare = (index: number) => {
-    if (!match || busy || match.status !== "active" || match.turn !== "w") return;
+    if (!match || busy || paused || match.status !== "active" || match.turn !== "w") return;
     const name = squareName(index);
     const piece = match.board[index];
 
@@ -168,6 +169,19 @@ export function ChessPage() {
   };
 
   const finished = match !== null && match.status !== "active";
+
+  // Pausa (botón o Esc/P): congela la entrada; la partida contra la máquina
+  // no tiene reloj y ya se guarda tras cada jugada en MySQL.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" && event.key.toLowerCase() !== "p") return;
+      if (!match || match.status !== "active") return;
+      event.preventDefault();
+      setPaused((value) => !value);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [match]);
   const resultTitle = !match
     ? ""
     : match.winner === "white"
@@ -225,13 +239,25 @@ export function ChessPage() {
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate(backTo)}
-            className="retro-btn px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
-          >
-            ✕ SALIR
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {match?.status === "active" && (
+              <button
+                type="button"
+                onClick={() => setPaused((value) => !value)}
+                className="retro-btn px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
+                aria-label={paused ? "Reanudar partida (Esc o P)" : "Pausar partida (Esc o P)"}
+              >
+                {paused ? "▶ REANUDAR" : "⏸ PAUSA (ESC/P)"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate(backTo)}
+              className="retro-btn px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
+            >
+              ✕ SALIR
+            </button>
+          </div>
         </header>
 
         <main
@@ -542,6 +568,37 @@ export function ChessPage() {
                   className="retro-btn px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
                 >
                   CANCELAR
+                </button>
+              </div>
+            </div>
+          )}
+          {paused && match?.status === "active" && (
+            <div
+              className="absolute inset-0 z-30 bg-black/70 flex items-center justify-center p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Partida de ajedrez en pausa"
+            >
+              <div
+                className="rounded-2xl border-[3px] p-5 max-w-sm w-full text-center space-y-3"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  color: "var(--text-main)",
+                  borderColor: "var(--border-retro)",
+                }}
+              >
+                <div className="font-pixel-title text-base">⏸ JUEGO EN PAUSA</div>
+                <p className="text-xs opacity-85">
+                  El tablero está congelado y tu partida guardada en MySQL. Reanuda cuando quieras
+                  (Esc o P).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPaused(false)}
+                  className="retro-btn min-h-11 w-full py-2.5 font-pixel-ui text-xs font-bold"
+                  style={{ backgroundColor: "var(--accent-primary)", color: "var(--accent-text)" }}
+                >
+                  ▶ REANUDAR PARTIDA
                 </button>
               </div>
             </div>

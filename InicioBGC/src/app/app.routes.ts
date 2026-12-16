@@ -45,6 +45,12 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'bitacora/nuevos-personajes',
+    title: 'Nuevos personajes | Documentación RelicPocket',
+    loadComponent: () =>
+      import('./pages/nuevos-personajes/nuevos-personajes').then((page) => page.NuevosPersonajes),
+  },
+  {
     path: 'bitacora/relicpocket-v7',
     title: 'RelicPocket - V7 | Documentación RelicPocket',
     loadComponent: () => import('./pages/relicpocket-v7/relicpocket-v7').then((page) => page.RelicPocketV7),
@@ -58,6 +64,11 @@ export const routes: Routes = [
     path: 'bitacora/relicpocket-v9',
     title: 'RelicPocket - V9 | Documentación RelicPocket',
     loadComponent: () => import('./pages/relicpocket-v9/relicpocket-v9').then((page) => page.RelicPocketV9),
+  },
+  {
+    path: 'bitacora/relicpocket-v10',
+    title: 'RelicPocket - V10 | Documentación RelicPocket',
+    loadComponent: () => import('./pages/relicpocket-v10/relicpocket-v10').then((page) => page.RelicPocketV10),
   },
   { path: '**', redirectTo: '' },
 ];
