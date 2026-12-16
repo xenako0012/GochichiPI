@@ -48,7 +48,7 @@ npm run build
 npm test
 ```
 
-La suite cubre evoluciones, validación anti-trampas de minijuegos, progresión de cuidados (incluido el spam de 100 mimos), reglas del ajedrez clásico y del ajedrez hexagonal para 6 jugadores, con tests de integración contra la API, Socket.IO y MySQL reales.
+La suite cubre evoluciones, validación anti-trampas de minijuegos, progresión de cuidados (incluido el spam de 100 mimos), reglas del ajedrez clásico y del ajedrez hexagonal para 6 jugadores, party multijugador real y récords del catálogo, con tests de integración contra la API, Socket.IO y MySQL reales.
 
 ## Mapa de navegación
 
@@ -57,7 +57,8 @@ La suite cubre evoluciones, validación anti-trampas de minijuegos, progresión 
  ├─ registro / inicio de sesión
  ├─ /seleccion-huevo → /intro → /entrada-tamagotchi → /mascota (claro)
  │    ├─ /libro (tienda, inventario, amigos)
- │    ├─ /minijuegos/:gameId (ventana consola de cada minijuego)
+ │    ├─ /minijuegos (catálogo con récords de MySQL; en móvil, nav inferior Claro/Juegos/Salones/Libro/Cuenta)
+ │    │    └─ /minijuegos/:gameId (ventana consola de cada minijuego)
  │    ├─ /minijuegos/ajedrez (Ajedrez Relic)
  │    ├─ /minijuegos/ajedrez-hexagonal (Ajedrez Hexagonal, 6 jugadores)
  │    ├─ /salones (multijugador en tiempo real)

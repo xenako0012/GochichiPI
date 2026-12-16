@@ -11,5 +11,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'bitacora/party-multijugador-real', renderMode: RenderMode.Server },
   { path: 'bitacora/relicpocket-v7', renderMode: RenderMode.Server },
   { path: 'bitacora/relicpocket-v8', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v9', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server },
 ];

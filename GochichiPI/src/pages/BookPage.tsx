@@ -23,6 +23,7 @@ import {
   savePocketState,
 } from "../utils/gameStorage";
 import { ForestSoundFX } from "../utils/retroSound";
+import { MobileNav } from "../components/MobileNav";
 
 type RibbonFilter = "all" | "active" | "featured";
 
@@ -759,6 +760,7 @@ export function BookPage() {
           </div>
         </div>
       </main>
+      <MobileNav active="libro" />
     </div>
   );
 }

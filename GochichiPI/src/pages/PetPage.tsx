@@ -10,6 +10,7 @@ import {
   EvolutionDrawerModal,
 } from "../components/EvolutionModals";
 import { PetSprite } from "../components/PetSprite";
+import { MobileNav } from "../components/MobileNav";
 import {
   STARTER_EGGS,
   type PocketBookState,
@@ -123,7 +124,9 @@ export function PetPage() {
   const [authUser] = useState(() => readStoredAuthUser());
   const [hasUnreadNotifs, setHasUnreadNotifs] = useState(true);
   const [isOpeningBook, setIsOpeningBook] = useState(false);
-  const [openModal, setOpenModal] = useState<HeaderModalKind>(null);
+  const [openModal, setOpenModal] = useState<HeaderModalKind>(() =>
+    searchParams.get("modal") === "cuenta" ? "cuenta" : null,
+  );
   const activeRoomCode = searchParams.get("room");
   const [toast, setToast] = useState<{ icon: string; text: string } | null>(null);
 
@@ -651,7 +654,7 @@ export function PetPage() {
           onCanvasClick={handleCanvasClick}
         />
 
-        <div className="relative z-10 w-full h-full flex flex-col justify-between p-2.5 sm:p-4 pointer-events-none">
+        <div className="relative z-10 w-full h-full flex flex-col justify-between p-2.5 sm:p-4 pb-24 lg:pb-4 pointer-events-none">
           {/* 1. BARRA SUPERIOR FLOTANTE */}
           <header
             className="forest-panel pointer-events-auto px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 transition-all duration-300"
@@ -712,6 +715,14 @@ export function PetPage() {
             </div>
 
             <nav className="hidden md:flex items-center gap-1.5" aria-label="Navegación de RelicPocket">
+              <button
+                type="button"
+                onClick={() => navigate("/minijuegos")}
+                className="forest-btn px-3 py-1.5 text-[11px] font-pixel-ui font-bold flex items-center gap-1.5"
+              >
+                <span>🕹️</span>
+                <span>MINIJUEGOS</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -1052,25 +1063,23 @@ export function PetPage() {
             </aside>
           </main>
 
-          {/* Barra inferior móvil para abrir el Libro de Bolsillo o el Mapa */}
-          <div className="flex lg:hidden justify-center gap-2 pointer-events-auto">
-            <button
-              type="button"
-              onClick={handleOpenBook}
-              className="forest-btn forest-btn-primary px-4 py-1.5 text-[11px] font-pixel-ui font-bold"
-            >
-              📖 LIBRO
-            </button>
+          {/* Mapa sigue alcanzable en móvil/tablet junto a la nav inferior */}
+          <div className="flex lg:hidden justify-center pointer-events-auto">
             <button
               type="button"
               onClick={() => navigate("/mapa")}
-              className="forest-btn px-4 py-1.5 text-[11px] font-pixel-ui font-bold flex items-center gap-1.5"
+              className="forest-btn px-4 py-2 text-[11px] font-pixel-ui font-bold flex items-center gap-1.5 min-h-11"
             >
               <img src="/map/compass-icon.png" alt="" className="w-4 h-4 object-contain" />
-              <span>MAPA</span>
+              <span>MAPA DEL POBLADO</span>
             </button>
           </div>
         </div>
+
+        <MobileNav
+          active={openModal === "cuenta" ? "cuenta" : "claro"}
+          onAccount={() => setOpenModal("cuenta")}
+        />
 
         {/* MODAL DE CABECERA (SALÓN DE EVENTOS, CRÉDITOS, AVISOS, CUENTA) */}
         {openModal && (
@@ -1126,6 +1135,16 @@ export function PetPage() {
                         className="forest-btn forest-btn-primary w-full py-2 font-pixel-ui text-[10px] font-bold"
                       >
                         ABRIR SALONES MULTIJUGADOR →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenModal(null);
+                          navigate("/minijuegos");
+                        }}
+                        className="forest-btn w-full py-2 font-pixel-ui text-[10px] font-bold"
+                      >
+                        🕹️ VER CATÁLOGO DE MINIJUEGOS
                       </button>
                     </div>
 

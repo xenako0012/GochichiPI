@@ -22,7 +22,7 @@ interface Bubble {
   popped: boolean;
 }
 
-type VersionFilter = 'all' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
+type VersionFilter = 'all' | 'v9' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
 
 @Component({
   selector: 'app-home',
@@ -76,6 +76,16 @@ export class Home {
           month: 'short',
         }).format(now)
       : 'Sincronizando...';
+  });
+
+  protected readonly showV9 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v9';
+    const queryOk =
+      !q ||
+      'relicpocket v9 catalogo minijuegos movil navegacion inferior records 404'.includes(q);
+    return filterOk && queryOk;
   });
 
   protected readonly showParty = computed(() => {

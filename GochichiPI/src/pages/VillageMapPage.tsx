@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PetSprite } from "../components/PetSprite";
+import { MobileNav } from "../components/MobileNav";
 import { VillageCanvas } from "../components/VillageCanvas";
 import {
   CORE_BUILDINGS,
@@ -1210,6 +1211,7 @@ export function VillageMapPage() {
           </div>
         </div>
       )}
+      <MobileNav active="mapa" />
     </div>
   );
 }

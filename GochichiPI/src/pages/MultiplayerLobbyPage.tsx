@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PetSprite } from "../components/PetSprite";
+import { MobileNav } from "../components/MobileNav";
 import {
   clearAuthSession,
   createMultiplayerRoom,
@@ -603,6 +604,7 @@ export function MultiplayerLobbyPage() {
           </>
         )}
       </div>
+      <MobileNav active="salones" />
     </div>
   );
 }
