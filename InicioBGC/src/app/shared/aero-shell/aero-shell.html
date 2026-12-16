@@ -241,6 +241,16 @@
           </a>
 
           <a
+            routerLink="/bitacora/relicpocket-v8"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v8'"
+            [attr.aria-current]="activeSection() === 'v8' ? 'page' : null"
+          >
+            <span class="pill-orb orb-lime" aria-hidden="true"></span>
+            <span>V8 · HEXAGONAL</span>
+          </a>
+
+          <a
             routerLink="/bitacora/relicpocket-v7"
             class="aerolog-nav-pill"
             [class.is-active]="activeSection() === 'v7'"

@@ -7,6 +7,8 @@ import { ensureDatabaseSchema } from "./database/ensureSchema.js";
 import { initSocketServer } from "./realtime/socketServer.js";
 import authRoutes from "./routes/auth.routes.js";
 import chessRoutes from "./routes/chess.routes.js";
+import hexChessRoutes from "./routes/hexChess.routes.js";
+import { resumeHexChessTimers } from "./database/hexChess.js";
 import houseRoutes from "./routes/house.routes.js";
 import landingRoutes from "./routes/landing.routes.js";
 import minigamesRoutes from "./routes/minigames.routes.js";
@@ -48,13 +50,18 @@ app.use("/api/rooms", roomsRoutes);
 app.use("/api/house", houseRoutes);
 app.use("/api/minigames", minigamesRoutes);
 app.use("/api/chess", chessRoutes);
+app.use("/api/hex-chess", hexChessRoutes);
 
 const httpServer = createServer(app);
 initSocketServer(httpServer, CORS_ORIGIN);
 
 // Inicializa tablas/columnas necesarias y abre el servidor HTTP + Socket.IO.
 ensureDatabaseSchema()
-  .then(() => {
+  .then(async () => {
+    // Reprograma bots y temporizadores de partidas hexagonales en curso.
+    await resumeHexChessTimers().catch((error) => {
+      console.error("No se pudieron reprogramar los temporizadores hexagonales:", error);
+    });
     httpServer.listen(PORT, () => {
       console.log(`Servidor RelicPocket (HTTP + Socket.IO) escuchando en http://localhost:${PORT}`);
     });
