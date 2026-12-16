@@ -845,7 +845,7 @@ export function PetPage() {
             </aside>
 
             {/* 3. CENTRO: CLARO DEL BOSQUE ABIERTO */}
-            <section className="flex-1 flex flex-col justify-between items-center min-w-0 pointer-events-none">
+            <section className="flex-1 flex flex-col justify-start gap-2 items-center min-w-0 pointer-events-none">
               <div className="forest-panel pointer-events-auto w-full max-w-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all duration-300">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -859,7 +859,7 @@ export function PetPage() {
                   <h1 className="font-pixel-title text-xs sm:text-sm md:text-base tracking-wide mt-1.5 leading-snug">
                     HABITACIÓN DE {petName.toUpperCase()}
                   </h1>
-                  <p className="text-[11px] opacity-80 truncate mt-0.5">
+                  <p className="text-[11px] opacity-80 leading-snug mt-0.5">
                     {currentEvoForm.summary}
                   </p>
                 </div>
@@ -880,6 +880,53 @@ export function PetPage() {
                   </span>
                 </div>
               </div>
+
+                {/* Estadísticas en móvil: el panel lateral solo existe desde
+                    md, así que en teléfono se resumen aquí en 4 columnas. */}
+                <div
+                  className="forest-panel pointer-events-auto w-full max-w-2xl px-2.5 py-2 grid grid-cols-4 gap-2 md:hidden"
+                  aria-label="Estadísticas de la mascota"
+                >
+                  {(
+                    [
+                      ["🍴", "Hambre", stats.hambre],
+                      ["💚", "Felicidad", stats.felicidad],
+                      ["⚡", "Energía", stats.energia],
+                      ["💧", "Higiene", stats.higiene],
+                    ] as const
+                  ).map(([icon, label, value]) => (
+                    <div key={label} className="min-w-0">
+                      <div className="text-[10px] font-bold whitespace-nowrap">
+                        {icon} {label}
+                      </div>
+                      <div className="mt-1 flex items-center gap-1">
+                        <span className="font-pixel-ui text-[10px] font-bold">
+                          {Math.round(value)}%
+                        </span>
+                      <div
+                        className="h-2 flex-1 rounded-full border border-[var(--hud-border)] bg-black/15 overflow-hidden"
+                        role="progressbar"
+                        aria-label={label}
+                        aria-valuenow={Math.round(value)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className={`h-full transition-all duration-300 ${
+                            value < 25
+                              ? "bg-[#dc2626]"
+                              : value < 50
+                                ? "bg-[#d97706]"
+                                : "bg-[var(--hud-accent)]"
+                          }`}
+                          style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
+                        />
+                      </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
 
               <div className="flex flex-col items-center gap-2 my-auto">
                 <div

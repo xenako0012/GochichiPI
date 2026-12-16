@@ -5,7 +5,11 @@ import { MinigameOverlay } from "../components/MinigameOverlay";
 import type { LivePlayerScore } from "../components/PartyMinigames";
 import { PetSprite } from "../components/PetSprite";
 import {
+  buyLightsHint,
   completeMinigameOnServer,
+  reportMinigamePause,
+  startMinigameSession,
+  type MinigameSessionHandle,
   fetchMinigameStats,
   fetchPetFromServer,
   fetchPocketFromServer,
@@ -99,6 +103,30 @@ export function MinigameConsolePage() {
   } | null>(null);
 
   const startedAtRef = useRef<number>(0);
+  // Sesión anti-trampas con nonce registrada en servidor al empezar.
+  const sessionRef = useRef<MinigameSessionHandle | null>(null);
+  const sessionPromiseRef = useRef<Promise<MinigameSessionHandle | null> | null>(null);
+  const pausedRef = useRef(false);
+  const pauseStartedAtRef = useRef<number | null>(null);
+  const totalPausedMsRef = useRef(0);
+
+  const setPauseState = (next: boolean) => {
+    if (pausedRef.current === next) return;
+    pausedRef.current = next;
+    setPaused(next);
+    if (next) {
+      pauseStartedAtRef.current = Date.now();
+    } else if (pauseStartedAtRef.current !== null) {
+      totalPausedMsRef.current += Date.now() - pauseStartedAtRef.current;
+      pauseStartedAtRef.current = null;
+    }
+    const session = sessionRef.current;
+    if (session && !partySession) {
+      void reportMinigamePause(session, next).catch(() => {
+        // La pausa local sigue funcionando; el servidor concede margen.
+      });
+    }
+  };
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark-mode", isDark);
@@ -325,6 +353,7 @@ export function MinigameConsolePage() {
     }
 
     const timer = window.setInterval(() => {
+      if (pausedRef.current) return;
       if (partySession?.startsAt) {
         const remaining = Math.ceil((new Date(partySession.startsAt).getTime() - Date.now()) / 1000);
         setCountdownNum(Math.max(0, remaining));
@@ -339,7 +368,8 @@ export function MinigameConsolePage() {
           window.clearInterval(timer);
           ForestSoundFX.playJump(soundEnabled);
           startedAtRef.current = Date.now();
-              return 0;
+          window.setTimeout(() => setPhase("playing"), 350);
+          return 0;
         }
         ForestSoundFX.blip(soundEnabled);
         return prev - 1;
@@ -348,6 +378,29 @@ export function MinigameConsolePage() {
 
     return () => window.clearInterval(timer);
   }, [partySession?.startsAt, phase, soundEnabled]);
+
+  // Pausa con teclado (Esc o P) en partidas individuales; en salón no se
+  // puede pausar sin romper la sincronización compartida.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" && event.key.toLowerCase() !== "p") return;
+      if (confirmExitOpen) {
+        if (event.key === "Escape") {
+          setConfirmExitOpen(false);
+          if (!roomCode) setPauseState(false);
+        }
+        return;
+      }
+      if (phase !== "playing" || roomCode || !gameInfo.pausable) return;
+      event.preventDefault();
+      ForestSoundFX.blip(soundEnabled);
+      setPauseState(!pausedRef.current);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // setPauseState usa refs estables y partySession del render actual.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirmExitOpen, gameInfo.pausable, phase, roomCode, soundEnabled]);
 
   const handlePartyAction = (action: string, data: Record<string, unknown> = {}) => {
     if (!partySession) return;
@@ -386,7 +439,17 @@ export function MinigameConsolePage() {
       );
       return;
     }
+    pausedRef.current = false;
     setPaused(false);
+    pauseStartedAtRef.current = null;
+    totalPausedMsRef.current = 0;
+    sessionRef.current = null;
+    sessionPromiseRef.current = startMinigameSession(resolvedGameId)
+      .then((session) => {
+        sessionRef.current = session;
+        return session;
+      })
+      .catch(() => null);
     setDisconnectNotice(null);
     setLastLocalResult(null);
     setValidatedOutcome(null);
@@ -414,7 +477,7 @@ export function MinigameConsolePage() {
   const handleRequestExit = () => {
     ForestSoundFX.blip(soundEnabled);
     if (phase === "playing" || phase === "countdown") {
-      setPaused(true);
+      if (!roomCode) setPauseState(true);
       setConfirmExitOpen(true);
       return;
     }
@@ -422,23 +485,43 @@ export function MinigameConsolePage() {
   };
 
   const handleGameCompleted = async (result: MinigameResult) => {
+    const currentPauseMs =
+      pauseStartedAtRef.current !== null ? Date.now() - pauseStartedAtRef.current : 0;
     const elapsedSec =
       startedAtRef.current > 0
-        ? Math.max(2, Math.round((Date.now() - startedAtRef.current) / 1000))
+        ? Math.max(
+            0,
+            Math.round(
+              (Date.now() - startedAtRef.current - totalPausedMsRef.current - currentPauseMs) /
+                1000,
+            ),
+          )
         : 3;
     setLastLocalResult(result);
+    pausedRef.current = false;
     setPaused(false);
     setPhase("results");
     setSubmittingResult(true);
     setSubmitError(null);
 
     try {
+      const session = sessionRef.current ?? (await sessionPromiseRef.current);
+      if (!session) {
+        throw new Error(
+          "No se pudo registrar la sesión de partida en el servidor, así que la recompensa no se puede validar. Revisa tu conexión y juega otra vez.",
+        );
+      }
       const res = await completeMinigameOnServer({
         gameId: resolvedGameId,
         score: result.score,
         durationSec: elapsedSec,
         roomCode,
+        sessionId: session.sessionId,
+        nonce: session.nonce,
+        details: result.details,
       });
+      sessionRef.current = null;
+      sessionPromiseRef.current = null;
       setValidatedOutcome(res);
       setCoins(res.totalCoins);
       setPersonalBest(res.bestScore);
@@ -512,12 +595,12 @@ export function MinigameConsolePage() {
 
   return (
     <div
-      className="min-h-screen w-full flex flex-col justify-between p-2 sm:p-4 md:p-5"
+      className="console-root min-h-dvh w-full flex flex-col justify-between p-2 sm:p-4 md:p-5"
       style={{ backgroundColor: "var(--bg-page)", color: "var(--text-main)" }}
     >
       {/* CARCASA DE CONSOLA RETRO DORADA RELICPOCKET */}
       <div
-        className="w-full max-w-6xl mx-auto flex-1 flex flex-col rounded-3xl border-[3px] p-2.5 sm:p-4 md:p-5 shadow-[6px_6px_0_var(--border-retro)]"
+        className="console-shell w-full max-w-6xl mx-auto flex-1 min-h-0 flex flex-col rounded-3xl border-[3px] p-2.5 sm:p-4 md:p-5 shadow-[6px_6px_0_var(--border-retro)]"
         style={{
           backgroundColor: "var(--accent-secondary)",
           borderColor: "var(--border-retro)",
@@ -525,7 +608,7 @@ export function MinigameConsolePage() {
       >
         {/* CABECERA PROPIA DE LA CONSOLA */}
         <header
-          className="rounded-2xl border-2 px-3 py-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2.5 mb-2.5 sm:mb-3"
+          className="console-header rounded-2xl border-2 px-3 py-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2.5 mb-2.5 sm:mb-3"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-retro)",
@@ -589,11 +672,22 @@ export function MinigameConsolePage() {
                 type="button"
                 onClick={() => {
                   ForestSoundFX.blip(soundEnabled);
-                  setPaused((p) => !p);
+                  setPauseState(!pausedRef.current);
                 }}
                 className="retro-btn px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
+                aria-label={paused ? "Reanudar partida (Esc o P)" : "Pausar partida (Esc o P)"}
               >
-                {paused ? "▶ REANUDAR" : "⏸ PAUSA"}
+                {paused ? "▶ REANUDAR" : "⏸ PAUSA (ESC/P)"}
+              </button>
+            )}
+            {phase === "playing" && roomCode && (
+              <button
+                type="button"
+                disabled
+                title="En salón la partida es compartida y sincronizada: pausarla rompería la sincronización con el resto de jugadoras."
+                className="retro-btn px-3 py-1.5 font-pixel-ui text-[10px] font-bold opacity-50 cursor-not-allowed"
+              >
+                ⏸ PAUSA NO DISPONIBLE EN SALÓN
               </button>
             )}
 
@@ -606,6 +700,17 @@ export function MinigameConsolePage() {
             </button>
           </div>
         </header>
+
+        {roomCode && phase === "playing" && (
+          <div
+            className="mb-2.5 px-3 py-2 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)] text-xs font-semibold"
+            role="note"
+          >
+            ⏸ En salón la partida es compartida y está sincronizada en el servidor, así que no se
+            puede pausar sin romper la sincronización con el resto de jugadoras. La pausa real
+            (botón o Esc/P) está disponible en partidas individuales.
+          </div>
+        )}
 
         {/* AVISO DE DESCONEXIÓN EN SALÓN MULTIJUGADOR */}
         {disconnectNotice && (
@@ -626,7 +731,7 @@ export function MinigameConsolePage() {
 
         {/* PANTALLA LCD PRINCIPAL DE LA CONSOLA */}
         <main
-          className="relative flex-1 min-h-[470px] rounded-2xl border-[3px] overflow-hidden flex flex-col justify-center retro-scanlines"
+          className={`console-lcd console-lcd--${phase} relative flex-1 min-h-0 rounded-2xl border-[3px] overflow-hidden flex flex-col justify-center retro-scanlines`}
           style={{
             backgroundColor: "var(--lcd-screen)",
             color: "var(--lcd-ink)",
@@ -878,10 +983,16 @@ export function MinigameConsolePage() {
                 partySession={partySession}
                 includeBots={partySession?.includeBots ?? includeBotsSolo}
                 onPartyAction={handlePartyAction}
-                onSpendCoins={(amount) => {
-                  if (coins < amount) return false;
-                  setCoins((c) => Math.max(0, c - amount));
-                  return true;
+                onBuyHint={async () => {
+                  const session = sessionRef.current ?? (await sessionPromiseRef.current);
+                  if (!session) return false;
+                  try {
+                    const res = await buyLightsHint(session);
+                    setCoins(res.totalCoins);
+                    return true;
+                  } catch {
+                    return false;
+                  }
                 }}
                 onComplete={(res) => {
                   void handleGameCompleted(res);
@@ -912,14 +1023,14 @@ export function MinigameConsolePage() {
                     <div className="flex flex-col gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={() => setPaused(false)}
+                        onClick={() => setPauseState(false)}
                         className="retro-btn min-h-11 py-2.5 font-pixel-ui text-xs font-bold"
                         style={{
                           backgroundColor: "var(--accent-primary)",
                           color: "var(--accent-text)",
                         }}
                       >
-                        ▶ REANUDAR PARTIDA
+                        ▶ REANUDAR PARTIDA (ESC/P)
                       </button>
                       <button
                         type="button"
@@ -971,6 +1082,18 @@ export function MinigameConsolePage() {
                     Validando y guardando recompensas en MySQL...
                   </div>
                 )}
+
+                {effectiveValidatedOutcome && effectiveValidatedOutcome.score === 0 && (
+                  <div className="p-3 rounded-xl border border-[var(--border-retro)] bg-[var(--bg-subtle)] text-xs font-semibold">
+                    Con 0 puntos no se pagan monedas ni XP: ¡a por la siguiente ronda!
+                  </div>
+                )}
+                {effectiveValidatedOutcome?.hintCoinsCharged ? (
+                  <div className="text-xs opacity-80">
+                    Pistas usadas: {effectiveValidatedOutcome.hintsUsed} (−
+                    {effectiveValidatedOutcome.hintCoinsCharged} 🪙 cobradas en servidor)
+                  </div>
+                ) : null}
 
                 {submitError && (
                   <div className="p-3 rounded-xl border-2 border-red-600 bg-red-50 text-red-900 text-xs font-semibold">
@@ -1083,7 +1206,7 @@ export function MinigameConsolePage() {
         </main>
 
         {/* PIE DE CONSOLA RETRO */}
-        <footer className="mt-2.5 px-2 flex flex-wrap items-center justify-between gap-2 font-pixel-ui text-[10px] text-[#18181b]">
+        <footer className="console-footer mt-2.5 px-2 flex flex-wrap items-center justify-between gap-2 font-pixel-ui text-[10px] text-[#18181b]">
           <span>RELIC-POCKET HANDHELD SYSTEM · 1996–2026</span>
           <span>CONTROLES: {gameInfo.controls.toUpperCase()}</span>
         </footer>
@@ -1117,7 +1240,7 @@ export function MinigameConsolePage() {
                 type="button"
                 onClick={() => {
                   setConfirmExitOpen(false);
-                  setPaused(false);
+                  if (!roomCode) setPauseState(false);
                 }}
                 className="retro-btn min-h-11 py-2 font-pixel-ui text-[10px] font-bold"
                 style={{

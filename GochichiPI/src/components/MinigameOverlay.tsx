@@ -29,7 +29,7 @@ interface MinigameOverlayProps {
   partySession?: PartySessionView | null;
   includeBots?: boolean;
   onPartyAction?: (action: string, data?: Record<string, unknown>) => void;
-  onSpendCoins: (amount: number) => boolean;
+  onBuyHint: () => Promise<boolean>;
   onComplete: (result: MinigameResult) => void;
   onExit: () => void;
 }
@@ -111,7 +111,7 @@ export function MinigameOverlay({
   partySession = null,
   includeBots = false,
   onPartyAction,
-  onSpendCoins,
+  onBuyHint,
   onComplete,
   onExit,
 }: MinigameOverlayProps) {
@@ -318,7 +318,7 @@ export function MinigameOverlay({
       ForestSoundFX.blip(soundEnabled);
       if (st.hearts <= 0) {
         st.ended = true;
-        const coinsEarned = Math.max(8, Math.round(st.score / 90));
+        const coinsEarned = Math.min(38, Math.round(st.score / 85));
         finishGame({
           gameId: "rhythm",
           score: st.score,
@@ -351,7 +351,7 @@ export function MinigameOverlay({
         if (includeBots) setRhythmGhostScore((g) => g + 48 + Math.floor(Math.random() * 38));
         if (st.timeLeft <= 0) {
           st.ended = true;
-          const coinsEarned = Math.max(12, Math.round(st.score / 80));
+          const coinsEarned = Math.min(38, Math.round(st.score / 85));
           finishGame({
             gameId: "rhythm",
             score: st.score,
@@ -695,6 +695,7 @@ export function MinigameOverlay({
     };
 
     const onKey = (e: KeyboardEvent) => {
+      if (pausedRef.current) return;
       const st = harvestRef.current;
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
         st.p1x = Math.max(0.08, st.p1x - 0.055);
@@ -727,7 +728,7 @@ export function MinigameOverlay({
         setHarvestTime(st.timeLeft);
         if (st.timeLeft <= 0) {
           st.ended = true;
-          const coinsEarned = Math.max(15, Math.round(st.score / 75));
+          const coinsEarned = Math.min(36, Math.round(st.score / 55));
           finishGame({
             gameId: "harvest",
             score: st.score,
@@ -735,6 +736,9 @@ export function MinigameOverlay({
             happinessDelta: 15,
             energyDelta: -8,
             summary: `Receta cooperativa: ${st.berries} fresas, ${st.drops} manzanas y ${st.acorns} plátanos.`,
+            details: {
+              harvestCounts: { berries: st.berries, drops: st.drops, acorns: st.acorns },
+            },
           });
           return;
         }
@@ -781,12 +785,21 @@ export function MinigameOverlay({
         const caughtP2 = item.y > 0.67 && item.y < 0.82 && Math.abs(item.x - st.p2x) < 0.08;
 
         if (caughtP1 || caughtP2) {
-          const pts = (item.kind === "acorns" ? 200 : item.kind === "drops" ? 100 : 50) * st.mult;
-          st.score += pts;
+          // Exceder la receta penaliza: -40 pts y multiplicador a ×1.
+          const recipeTarget = item.kind === "berries" ? 8 : item.kind === "drops" ? 5 : 3;
+          const alreadyHave =
+            item.kind === "berries" ? st.berries : item.kind === "drops" ? st.drops : st.acorns;
+          const isExcess = alreadyHave >= recipeTarget;
+          const pts = isExcess
+            ? -40
+            : (item.kind === "acorns" ? 200 : item.kind === "drops" ? 100 : 50) * st.mult;
+          st.score = Math.max(0, st.score + pts);
           if (item.kind === "berries") st.berries += 1;
           else if (item.kind === "drops") st.drops += 1;
           else st.acorns += 1;
-          st.mult = Math.min(4, 1 + Math.floor((st.berries + st.drops + st.acorns) / 5));
+          st.mult = isExcess
+            ? 1
+            : Math.min(4, 1 + Math.floor((st.berries + st.drops + st.acorns) / 5));
           st.popups.push({
             x: item.x * W,
             y: groundY - 46,
@@ -798,9 +811,11 @@ export function MinigameOverlay({
           setHarvestMult(st.mult);
           setRecipeCounts({ berries: st.berries, drops: st.drops, acorns: st.acorns });
           setHarvestPopup(
-            item.kind === "acorns"
-              ? `¡PLÁTANO DORADO! +${pts}`
-              : `+${pts} pts (${caughtP1 ? petName : "CPU · Momo"})`,
+            isExcess
+              ? "¡Ya tienes suficientes de ese ingrediente! -40 pts y multiplicador ×1"
+              : item.kind === "acorns"
+                ? `¡PLÁTANO DORADO! +${pts}`
+                : `+${pts} pts (${caughtP1 ? petName : "CPU · Momo"})`,
           );
           playTone(item.kind === "acorns" ? 987.77 : 659.25, soundEnabled);
           continue;
@@ -933,6 +948,9 @@ export function MinigameOverlay({
   const [lightsTurn, setLightsTurn] = useState<"player" | "friend">("player");
   const [lightsStatus, setLightsStatus] = useState("Observa la secuencia luminosa...");
   const pressFlashTimerRef = useRef<number | null>(null);
+  const demoCleanupRef = useRef<(() => void) | null>(null);
+  const demoInterruptedRef = useRef(false);
+  const hintBusyRef = useRef(false);
 
   const playLightsDemo = useCallback(
     (seq: number[]) => {
@@ -967,12 +985,42 @@ export function MinigameOverlay({
 
   useEffect(() => {
     if (gameId !== "lights" || finishedResult) return;
-    return playLightsDemo(lightsSequence);
+    const cleanup = playLightsDemo(lightsSequence);
+    demoCleanupRef.current = cleanup;
+    return () => {
+      cleanup();
+      if (demoCleanupRef.current === cleanup) demoCleanupRef.current = null;
+    };
   }, [finishedResult, gameId, lightsSequence, playLightsDemo]);
+
+  // Pausa real en Luces: si pausas durante la demostración, los temporizadores
+  // se cancelan y la secuencia se repite entera al reanudar (sin saltos ni
+  // destellos perdidos). Fuera de la demo, la entrada queda congelada.
+  useEffect(() => {
+    if (gameId !== "lights") return;
+    if (paused) {
+      if (pressFlashTimerRef.current !== null) {
+        window.clearTimeout(pressFlashTimerRef.current);
+        pressFlashTimerRef.current = null;
+        setLitMushroom(null);
+      }
+      if (lightsPlayingDemo && demoCleanupRef.current) {
+        demoCleanupRef.current();
+        demoCleanupRef.current = null;
+        demoInterruptedRef.current = true;
+        setLitMushroom(null);
+        setLightsStatus("Pausa: la secuencia se repetirá entera al reanudar.");
+      }
+    } else if (demoInterruptedRef.current) {
+      demoInterruptedRef.current = false;
+      const cleanup = playLightsDemo(lightsSequence);
+      demoCleanupRef.current = cleanup;
+    }
+  }, [gameId, lightsPlayingDemo, lightsSequence, paused, playLightsDemo]);
 
   const handlePressMushroom = useCallback(
     (idx: number) => {
-      if (gameId !== "lights" || lightsPlayingDemo || finishedResult) return;
+      if (gameId !== "lights" || lightsPlayingDemo || finishedResult || pausedRef.current) return;
       if (pressFlashTimerRef.current !== null) {
         window.clearTimeout(pressFlashTimerRef.current);
       }
@@ -989,7 +1037,7 @@ export function MinigameOverlay({
         finishGame({
           gameId: "lights",
           score: finalScore,
-          coinsEarned: Math.max(10, Math.round(finalScore / 50)),
+          coinsEarned: Math.min(40, Math.round(finalScore / 32)),
           happinessDelta: 14,
           energyDelta: 8,
           summary: includeBots ? `¡${petName} y CPU · LunaPixel completaron ${lightsRound - 1} rondas luminosas!` : `¡${petName} completó ${lightsRound - 1} rondas luminosas!`,
@@ -1007,10 +1055,10 @@ export function MinigameOverlay({
           finishGame({
             gameId: "lights",
             score: finalScore,
-            coinsEarned: 50,
+            coinsEarned: 40,
             happinessDelta: 22,
             energyDelta: 12,
-            summary: "¡Secuencia perfecta! El Simon Retro iluminó todo el claro.",
+            summary: "¡Secuencia perfecta! La Secuencia de Luces iluminó todo el claro.",
           });
           return;
         }
@@ -1054,18 +1102,33 @@ export function MinigameOverlay({
     return () => window.removeEventListener("keydown", onKey);
   }, [finishedResult, gameId, handlePressMushroom]);
 
-  const handleLightsHint = () => {
-    if (lightsPlayingDemo || coins < 10) {
+  const handleLightsHint = async () => {
+    if (lightsPlayingDemo || pausedRef.current || hintBusyRef.current) return;
+    if (coins < 10) {
       ForestSoundFX.blip(soundEnabled);
       setLightsStatus("Necesitas 10 monedas para iluminar una pista.");
       return;
     }
-    if (!onSpendCoins(10)) return;
-    const hintIdx = lightsSequence[lightsUserStep];
-    setLitMushroom(hintIdx);
-    playTone(MUSHROOM_NODES[hintIdx].freq, soundEnabled);
-    setLightsStatus(`Pista iluminada: seta ${hintIdx + 1} (${MUSHROOM_NODES[hintIdx].label}).`);
-    window.setTimeout(() => setLitMushroom(null), 500);
+    hintBusyRef.current = true;
+    try {
+      // El cobro es real en servidor (saldo comprobado en MySQL); solo si
+      // se cobra se ilumina la pista.
+      const charged = await onBuyHint();
+      if (!charged) {
+        ForestSoundFX.blip(soundEnabled);
+        setLightsStatus("No se pudo cobrar la pista en el servidor (saldo o sesión).");
+        return;
+      }
+      const hintIdx = lightsSequence[lightsUserStep];
+      setLitMushroom(hintIdx);
+      playTone(MUSHROOM_NODES[hintIdx].freq, soundEnabled);
+      setLightsStatus(
+        `Pista iluminada (−10 🪙 cobradas en servidor): seta ${hintIdx + 1} (${MUSHROOM_NODES[hintIdx].label}).`,
+      );
+      window.setTimeout(() => setLitMushroom(null), 500);
+    } finally {
+      hintBusyRef.current = false;
+    }
   };
 
   return (
@@ -1140,12 +1203,14 @@ export function MinigameOverlay({
             {rhythmFeedback} · COMBO ×{rhythmCombo}
           </div>
 
-          <canvas
-            ref={rhythmCanvasRef}
-            width={920}
-            height={420}
-            className="minigame-canvas"
-          />
+          <div className="minigame-canvas-frame">
+            <canvas
+              ref={rhythmCanvasRef}
+              width={920}
+              height={420}
+              className="minigame-canvas"
+            />
+          </div>
 
           <div className="minigame-bottom-row" onClick={(e) => e.stopPropagation()}>
             <button
@@ -1220,18 +1285,21 @@ export function MinigameOverlay({
             {harvestPopup}
           </div>
 
-          <canvas
-            ref={harvestCanvasRef}
-            width={920}
-            height={420}
-            className="minigame-canvas"
-          />
+          <div className="minigame-canvas-frame">
+            <canvas
+              ref={harvestCanvasRef}
+              width={920}
+              height={420}
+              className="minigame-canvas"
+            />
+          </div>
 
           <div className="minigame-bottom-row">
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => {
+                  if (pausedRef.current) return;
                   harvestRef.current.p1x = Math.max(0.08, harvestRef.current.p1x - 0.1);
                 }}
                 className="forest-btn forest-btn-primary min-h-12 px-4 py-2 font-pixel-ui text-xs font-bold"
@@ -1242,6 +1310,7 @@ export function MinigameOverlay({
               <button
                 type="button"
                 onClick={() => {
+                  if (pausedRef.current) return;
                   harvestRef.current.p1x = Math.min(0.92, harvestRef.current.p1x + 0.1);
                 }}
                 className="forest-btn forest-btn-primary min-h-12 px-4 py-2 font-pixel-ui text-xs font-bold"
@@ -1271,7 +1340,7 @@ export function MinigameOverlay({
             </div>
 
             <div className="forest-card px-4 py-2 font-pixel-ui text-[10px]">
-              COMBO ×{lightsCombo} · PREMIO: +50🪙
+              COMBO ×{lightsCombo} · PREMIO: HASTA 40🪙 + 36 XP
             </div>
 
             <button
@@ -1287,14 +1356,14 @@ export function MinigameOverlay({
             {lightsStatus}
           </div>
 
-          {/* Aparato circular estilo Simon Says con 5 pétalos luminosos */}
-          <div className="simon-board-wrap">
-            <div className="simon-console">
+          {/* Aparato circular propio RelicPocket con 5 pétalos luminosos */}
+          <div className="luces-board-wrap">
+            <div className="luces-console">
               <svg
                 viewBox="0 0 360 360"
-                className="simon-svg"
+                className="luces-svg"
                 role="group"
-                aria-label="Consola Simon de 5 colores"
+                aria-label="Consola Secuencia de Luces de 5 colores"
               >
                 <circle cx="180" cy="180" r="172" fill="#1e293b" stroke="#0f172a" strokeWidth="8" />
                 {MUSHROOM_NODES.map((node, i) => {
@@ -1371,7 +1440,7 @@ export function MinigameOverlay({
                   fontSize="12"
                   fontWeight="bold"
                 >
-                  SIMON RETRO
+                  SECUENCIA DE LUCES
                 </text>
                 <text
                   x="180"
@@ -1402,7 +1471,11 @@ export function MinigameOverlay({
               <button
                 type="button"
                 disabled={lightsPlayingDemo}
-                onClick={() => playLightsDemo(lightsSequence)}
+                onClick={() => {
+                  if (pausedRef.current) return;
+                  demoCleanupRef.current?.();
+                  demoCleanupRef.current = playLightsDemo(lightsSequence);
+                }}
                 className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold disabled:opacity-50"
               >
                 ↻ REPETIR
@@ -1410,7 +1483,7 @@ export function MinigameOverlay({
               <button
                 type="button"
                 disabled={lightsPlayingDemo}
-                onClick={handleLightsHint}
+                onClick={() => void handleLightsHint()}
                 className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold disabled:opacity-50"
               >
                 ? AYUDA (-10🪙)

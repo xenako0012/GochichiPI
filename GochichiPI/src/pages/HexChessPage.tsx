@@ -459,7 +459,7 @@ export function HexChessPage() {
             </div>
           ) : (
             <div className="flex flex-col lg:flex-row gap-4 items-center lg:items-start justify-center">
-              <div className="w-full max-w-[min(94vw,560px)]">
+              <div className="hex-board-wrap">
                 <div className="flex items-center justify-between text-xs font-bold mb-1.5 gap-2">
                   <span>
                     {match.status === "lobby"
@@ -473,6 +473,14 @@ export function HexChessPage() {
                   {secondsLeft !== null && (
                     <span aria-label="Segundos restantes del turno">
                       ⏱ {secondsLeft}s
+                    </span>
+                  )}
+                  {match.status === "active" && (
+                    <span
+                      className="font-pixel-ui text-[9px] opacity-75"
+                      title="Los turnos están sincronizados en el servidor para las 6 jugadoras: pausar rompería la sincronización."
+                    >
+                      ⏸ Sin pausa: turnos sincronizados en servidor
                     </span>
                   )}
                 </div>
