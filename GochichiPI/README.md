@@ -1,81 +1,67 @@
-# Gochichi (Yan Studio)
+# RelicPocket (GochichiPI)
 
 > **Cuida tu mascota. Juega con tus amigos.**
 
-Gochichi es un juego web multijugador de mascotas virtuales con una estética retro inspirada en los Tamagotchis de los años 90 (paleta LCD verde retro estilo Game Boy). A diferencia de las experiencias solitarias clásicas, Gochichi introduce un componente social en tiempo real donde puedes visitar las mascotas de tus amigos, cuidarlas conjuntamente y participar en eventos cooperativos con objetivos compartidos.
+RelicPocket es un juego web de mascotas virtuales con estética retro de consola portátil japonesa de los años 90: carcasa dorada, pantalla LCD verde agua, pixel art y papel crema. Tu mascota nace de un huevo, evoluciona en tres etapas al subir de nivel, y todo su progreso se guarda en MySQL. Puedes visitar el poblado, entrar en salones multijugador en tiempo real y jugar minijuegos en su ventana consola, incluido el Ajedrez Relic contra la máquina.
 
----
+La documentación del proceso, entrada a entrada con capturas reales, está en el proyecto hermano [`InicioBGC`](../InicioBGC) de este repositorio.
 
-## Características Principales
+## Características
 
-* **Estética Retro LCD:** Diseño minimalista basado en paleta de colores Game Boy y pixel art.
-* **Cuidado Diario:** Alimenta, juega, limpia y pon a dormir a tu mascota controlando sus medidores de hambre, felicidad, energía e higiene.
-* **Visitas en Tiempo Real:** Visita las habitaciones de tus amigos en tiempo real, interactúa con sus mascotas y chatea con ellos.
-* **Eventos Cooperativos:** Colabora con otros jugadores para alcanzar metas comunes y conseguir recompensas exclusivas.
-* **Tienda y Economía:** Gana monedas y adquiere comida, objetos y nuevos huevos.
-* **Sistema de Rangos y Perfil:** Sube de nivel, colecciona mascotas evolucionadas y compite en el ranking global.
+- **Mascota y evoluciones:** 3 huevos (Brotito, Orejitas, Cometín) con 3 etapas cada uno y mejoras reliquia.
+- **Cuidados con progresión equilibrada:** la XP de cuidados solo premia cubrir necesidades reales, con enfriamiento, rendimientos decrecientes y tope diario; la fuente principal de XP es jugar.
+- **Minijuegos en ventana consola:** 8 juegos arcade/cooperativos/party más Ajedrez Relic (fácil y difícil), con recompensas validadas en servidor y guardadas en MySQL.
+- **Multijugador real:** salones con código, chat, poblado compartido y minijuegos party con Socket.IO.
+- **Libro de Bolsillo:** tienda, inventario, decoraciones y amigos.
+- **Accesibilidad:** modo claro/oscuro, 4 perfiles de visión (daltonismo), sonido retro desactivable y diseño adaptable a teléfono, tablet y ordenador.
 
----
+## Tecnologías
 
-## Tecnologías Utilizadas
+- **Frontend:** React 19, TypeScript, Vite, React Router, Tailwind CSS.
+- **Backend:** Node.js, Express 5, Socket.IO.
+- **Base de datos:** MySQL o MariaDB (`mysql2`), con esquema idempotente que se crea/actualiza al arrancar.
+- **Autenticación:** correo y contraseña con bcrypt y JWT; límites de intentos en acceso y registro.
 
-* **Frontend:** HTML5, CSS3, JavaScript (Diseño Responsive adaptado para móvil y escritorio).
-* **Backend:** Node.js con Express y Socket.IO (para la sincronización en tiempo real de visitas y eventos).
-* **Base de Datos:** PostgreSQL.
-* **Autenticación:** Correo/contraseña y Google OAuth.
-* **Despliegue:** Render (Backend) y Vercel (Frontend).
+## Ejecutar en local
 
----
+Requisitos: Node.js 20+ y un servidor MySQL/MariaDB en marcha (por ejemplo XAMPP) con una base de datos creada, por ejemplo `gochichi`.
 
-## Mapa de Navegación y Estructura
+```bash
+cd GochichiPI
+npm install
+cp .env.example .env   # edita .env con tu MySQL y un JWT_SECRET propio
+npm run dev            # levanta frontend (5173) y backend (3001) a la vez
+```
 
-El flujo de la aplicación está diseñado para ser intuitivo mediante un menú inferior de 5 secciones principales (*Inicio, Tienda, Amigos, Eventos, Perfil*):
+Abre `http://localhost:5173`. El backend anuncia «Servidor RelicPocket (HTTP + Socket.IO) escuchando en http://localhost:3001» y `GET http://localhost:3001/api/health` confirma la conexión con la base de datos.
+
+Nunca subas tu `.env` al repositorio: está en `.gitignore` y solo se versiona `.env.example` sin secretos.
+
+## Pruebas
+
+Con el backend en marcha (`npm run dev`) y la base de datos local:
+
+```bash
+npm run lint
+npm run build
+npm test
+```
+
+La suite cubre evoluciones, validación anti-trampas de minijuegos, progresión de cuidados (incluido el spam de 100 mimos) y reglas del ajedrez, con tests de integración contra la API y MySQL reales.
+
+## Mapa de navegación
 
 ```text
-Splash -> Inicio de sesión -> Mi mascota
-       -> Registro -> Mi mascota
-Mi mascota -> Tienda -> Confirmación de compra
-           -> Amigos -> Visita en directo
-           -> Eventos -> Detalle del evento -> Aportar
-           -> Ranking
-           -> Perfil -> Ajustes
-
+/ (bienvenida y acceso)
+ ├─ registro / inicio de sesión
+ ├─ /seleccion-huevo → /intro → /entrada-tamagotchi → /mascota (claro)
+ │    ├─ /libro (tienda, inventario, amigos)
+ │    ├─ /minijuegos/:gameId (ventana consola de cada minijuego)
+ │    ├─ /minijuegos/ajedrez (Ajedrez Relic)
+ │    ├─ /salones (multijugador en tiempo real)
+ │    └─ /mapa (poblado y casas)
 ```
 
----
+## Autora
 
-## Instalación y Configuración Local
-
-Si deseas clonar y ejecutar este proyecto en tu entorno local, sigue estos pasos:
-
-1. **Clona el repositorio:**
-```bash
-git clone https://github.com/xenako0012/GochichiPI.git
-cd GochichiPI
-
-```
-
-
-2. **Instala las dependencias (Backend y Frontend según corresponda):**
-```bash
-npm install
-
-```
-
-
-3. **Configura las variables de entorno:**
-Crea un archivo `.env` en la raíz del proyecto basándote en el archivo de ejemplo e incluye tus credenciales de base de datos (PostgreSQL) y claves de API de Google OAuth.
-4. **Inicia el servidor de desarrollo:**
-```bash
-npm run dev
-
-```
-
-
-
----
-
-## 👥 Autores y Proyecto
-
-* **Proyecto académico / personal:** Gochichi (Yan Studio)
-* **Diseño y desarrollo:** Belén Gutiérrez
+- **Diseño y desarrollo:** Belén Gutiérrez Castellano — proyecto académico (Yan Studio).

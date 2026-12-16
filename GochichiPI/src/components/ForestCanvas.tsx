@@ -32,6 +32,7 @@ export interface ForestRuntimeState {
 
 interface ForestCanvasProps {
   eggId: EggId;
+  stage?: number;
   isNight: boolean;
   decorations: ForestDecorations;
   hidePet?: boolean;
@@ -62,6 +63,7 @@ interface Butterfly {
  */
 export function ForestCanvas({
   eggId,
+  stage = 1,
   isNight,
   decorations,
   hidePet = false,
@@ -70,11 +72,11 @@ export function ForestCanvas({
   onCanvasClick,
 }: ForestCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const propsRef = useRef({ eggId, isNight, decorations, hidePet, onEnergyTick });
+  const propsRef = useRef({ eggId, stage, isNight, decorations, hidePet, onEnergyTick });
 
   useEffect(() => {
-    propsRef.current = { eggId, isNight, decorations, hidePet, onEnergyTick };
-  }, [eggId, isNight, decorations, hidePet, onEnergyTick]);
+    propsRef.current = { eggId, stage, isNight, decorations, hidePet, onEnergyTick };
+  }, [eggId, stage, isNight, decorations, hidePet, onEnergyTick]);
 
   useEffect(() => {
     const canvasEl = canvasRef.current;
@@ -394,7 +396,8 @@ export function ForestCanvas({
       }
     };
 
-    const drawCreature = (t: number, speciesId: EggId) => {
+    const drawCreature = (t: number, speciesId: EggId, petStage = 1) => {
+      const normalizedStage = Math.min(3, Math.max(1, Math.round(petStage || 1)));
       const pet = runtimeRef.current.pet;
       const cx = Math.round(pixelW * pet.x);
       const baseCy = Math.round(pixelH * pet.y);
@@ -440,29 +443,82 @@ export function ForestCanvas({
           ? Math.round(Math.sin(t * 18) * 2)
           : Math.round(Math.sin(t * 3) * 1);
 
-      // Rasgos propios de cada especie (brote, orejas largas o antena estelar)
+      // Aura flotante de Guardián Reliquia en Etapa 3
+      if (normalizedStage === 3) {
+        for (let k = 0; k < 4; k += 1) {
+          const ang = t * 2.4 + (k * Math.PI) / 2;
+          const ox = Math.round(cx + Math.cos(ang) * 16);
+          const oy = Math.round(cy - 4 + Math.sin(ang * 1.3) * 8);
+          px(ox, oy, 2, 2, k % 2 === 0 ? "#ffd166" : "#fff6cc");
+        }
+      }
+
+      // Rasgos propios de cada especie y su etapa evolutiva (1, 2 o 3)
       if (speciesId === "huevo1") {
-        px(cx - 7 + wiggle, cy - 18, 5, 3, palette.outline);
-        px(cx - 6 + wiggle, cy - 17, 4, 2, palette.accent);
+        const leafSpan = normalizedStage >= 2 ? 7 : 5;
+        px(cx - 5 - leafSpan + wiggle, cy - 18, leafSpan, 3, palette.outline);
+        px(cx - 4 - leafSpan + wiggle, cy - 17, leafSpan - 1, 2, palette.accent);
         px(cx - 3 + wiggle, cy - 15, 2, 2, "#17614c");
-        px(cx + 2 - wiggle, cy - 18, 5, 3, palette.outline);
-        px(cx + 2 - wiggle, cy - 17, 4, 2, palette.accent);
+        px(cx + 2 - wiggle, cy - 18, leafSpan, 3, palette.outline);
+        px(cx + 2 - wiggle, cy - 17, leafSpan - 1, 2, palette.accent);
         px(cx + 1 - wiggle, cy - 15, 2, 2, "#17614c");
         px(cx - 1, cy - 14, 2, 3, palette.outline);
+
+        if (normalizedStage === 2) {
+          // Capullo floral de Florabrote
+          px(cx - 3, cy - 21, 6, 4, "#ff7b89");
+          px(cx - 1, cy - 20, 2, 2, "#ffd166");
+        } else if (normalizedStage === 3) {
+          // Corona floral dorada de Arboris
+          px(cx - 5, cy - 22, 10, 4, "#f4b942");
+          px(cx - 3, cy - 24, 6, 3, "#ff7b89");
+          px(cx - 1, cy - 23, 2, 2, "#fff6cc");
+        }
       } else if (speciesId === "huevo2") {
-        px(cx - 7, cy - 22 + wiggle, 5, 11, palette.outline);
-        px(cx - 6, cy - 21 + wiggle, 3, 9, palette.main);
-        px(cx - 5, cy - 19 + wiggle, 2, 6, "#ffc2d8");
-        px(cx + 2, cy - 22 - wiggle, 5, 11, palette.outline);
-        px(cx + 3, cy - 21 - wiggle, 3, 9, palette.main);
-        px(cx + 3, cy - 19 - wiggle, 2, 6, "#ffc2d8");
-        // Lazito dorado en la oreja derecha
+        const earH = normalizedStage >= 2 ? 14 : 11;
+        px(cx - 8, cy - 11 - earH + wiggle, 5, earH, palette.outline);
+        px(cx - 7, cy - 10 - earH + wiggle, 3, earH - 2, palette.main);
+        px(cx - 6, cy - 8 - earH + wiggle, 2, earH - 5, "#ffc2d8");
+        px(cx + 3, cy - 11 - earH - wiggle, 5, earH, palette.outline);
+        px(cx + 4, cy - 10 - earH - wiggle, 3, earH - 2, palette.main);
+        px(cx + 4, cy - 8 - earH - wiggle, 2, earH - 5, "#ffc2d8");
+        if (normalizedStage >= 2) {
+          // Puntas estelares doradas de Lunareja / Celestina
+          px(cx - 8, cy - 12 - earH + wiggle, 4, 2, "#ffd166");
+          px(cx + 4, cy - 12 - earH - wiggle, 4, 2, "#ffd166");
+        }
+        if (normalizedStage === 3) {
+          // Diadema de media luna de Celestina
+          px(cx - 3, cy - 23, 6, 2, "#ffd166");
+          px(cx - 4, cy - 21, 2, 2, "#ffd166");
+          px(cx + 2, cy - 21, 2, 2, "#ffd166");
+        }
         px(cx + 5, cy - 13, 4, 3, palette.accent);
       } else {
-        // Antena estelar de Cometín
-        px(cx - 1, cy - 18, 2, 7, palette.outline);
-        px(cx - 3 + wiggle, cy - 21, 6, 3, palette.accent);
-        px(cx - 1 + wiggle, cy - 22, 2, 5, palette.accent);
+        if (normalizedStage === 1) {
+          // Antena estelar de Cometín
+          px(cx - 1, cy - 18, 2, 7, palette.outline);
+          px(cx - 3 + wiggle, cy - 21, 6, 3, palette.accent);
+          px(cx - 1 + wiggle, cy - 22, 2, 5, palette.accent);
+        } else if (normalizedStage === 2) {
+          // Doble antena en V de Astrolín
+          px(cx - 5, cy - 18, 2, 7, palette.outline);
+          px(cx + 3, cy - 18, 2, 7, palette.outline);
+          px(cx - 7 + wiggle, cy - 21, 4, 3, "#ffd166");
+          px(cx + 3 - wiggle, cy - 21, 4, 3, "#ffd166");
+        } else {
+          // Anillo orbital y estrella maestra de Cosmorion
+          px(cx - 9, cy - 20, 18, 2, "#f4b942");
+          px(cx - 2, cy - 24, 4, 4, "#fff6cc");
+          px(cx - 1, cy - 18, 2, 7, palette.outline);
+        }
+      }
+
+      // Manto lateral en Etapa 3
+      if (normalizedStage === 3) {
+        const capeCol = speciesId === "huevo1" ? "#299c7a" : speciesId === "huevo2" ? "#ffd166" : "#f4b942";
+        px(cx - 14, cy - 2, 4, 10, capeCol);
+        px(cx + 10, cy - 2, 4, 10, capeCol);
       }
 
       // Cuerpo redondeado pixelado
@@ -477,8 +533,19 @@ export function ForestCanvas({
       px(cx - 6, cy - 9, 12, 3, palette.light);
       px(cx - 8, cy + 4, 16, 3, palette.dark);
 
-      if (speciesId === "huevo3") {
-        // Bufanda de explorador
+      if (speciesId === "huevo3" && normalizedStage >= 2) {
+        // Visor táctico dorado de Astrolín / Cosmorion
+        px(cx - 8, cy - 7, 16, 2, "#ffd166");
+      }
+      if (normalizedStage >= 2) {
+        // Collar / bufanda evolucionada
+        const neckCol = speciesId === "huevo1" ? "#299c7a" : "#ffd166";
+        px(cx - 9, cy + 4, 18, 3, neckCol);
+        if (speciesId === "huevo3" || normalizedStage === 3) {
+          px(cx + 7, cy + 6, 6, 3, neckCol);
+        }
+      } else if (speciesId === "huevo3") {
+        // Bufanda de explorador etapa 1
         px(cx - 9, cy + 4, 18, 3, palette.accent);
         px(cx + 7, cy + 6, 5, 3, palette.accent);
       }
@@ -682,6 +749,7 @@ export function ForestCanvas({
       const t = now / 1000;
       const {
         eggId: currentEggId,
+        stage: currentStage,
         isNight: night,
         decorations: dec,
         hidePet: shouldHidePet,
@@ -720,7 +788,7 @@ export function ForestCanvas({
       drawForestBackground(t, night);
       drawDecorations(t, night, dec);
       if (!shouldHidePet) {
-        drawCreature(t, currentEggId);
+        drawCreature(t, currentEggId, currentStage);
       }
       updateAndDrawLife(dt, t, night);
 

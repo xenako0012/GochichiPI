@@ -1,6 +1,6 @@
 // Hooks de React y navegación: permiten manejar estados y cambiar de página.
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 // Iconos utilizados en botones, controles y encabezados de la interfaz.
 import {
   UserCheck,
@@ -21,6 +21,7 @@ import type { EggId, EggType, VisionProfile } from "../types/game";
 import {
   FIRST_RUN_TUTORIAL_STORAGE_KEY,
   STARTER_SELECTION_STORAGE_KEY,
+  hydrateStarterSelectionFromServer,
 } from "../utils/gameStorage";
 
 // Modo del formulario que determina la ruta posterior al envío.
@@ -72,6 +73,8 @@ const FALLBACK_DATA: LandingDataResponse = {
 export function LandingPage() {
   // Permite navegar a otra ruta de la aplicación sin recargar el navegador.
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const authRequiredNotice = searchParams.get("auth") === "required";
 
   // Las preferencias se leen del documento para conservarlas al navegar entre páginas.
   const [isDark, setIsDark] = useState(
@@ -93,7 +96,11 @@ export function LandingPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(() =>
+    authRequiredNotice
+      ? "Inicia sesión o crea tu cuenta para guardar tu mascota y todo tu progreso en MySQL."
+      : null,
+  );
   const [authSubmitting, setAuthSubmitting] = useState<boolean>(false);
 
   // Datos remotos para eventos y mascota mostrada; incluyen estados de carga y conexión.
@@ -164,13 +171,14 @@ export function LandingPage() {
       }
 
       if (response.pet) {
-        window.localStorage.setItem(
-          STARTER_SELECTION_STORAGE_KEY,
-          JSON.stringify({
-            eggId: response.pet.eggId,
-            eggType: response.pet.eggType,
-            petName: response.pet.name,
-          }),
+        hydrateStarterSelectionFromServer(
+          response.pet as unknown as {
+            name: string;
+            eggId?: string | null;
+            eggType?: string | null;
+            egg_id?: string | null;
+            egg_type?: string | null;
+          },
         );
         navigate("/mascota");
       } else {

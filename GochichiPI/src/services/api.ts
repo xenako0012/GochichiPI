@@ -11,6 +11,15 @@ export interface AuthUser {
   email: string;
   coins: number;
   tutorialSeen: boolean;
+  createdAt?: string;
+}
+
+export interface UserSettings {
+  themeDark: boolean;
+  visionProfile: "est" | "deu" | "pro" | "tri";
+  soundEnabled: boolean;
+  reducedMotion: boolean;
+  bio: string;
 }
 
 export interface ServerPet {
@@ -21,17 +30,24 @@ export interface ServerPet {
   stage?: number;
   level?: number;
   xp?: number;
+  xpForNextLevel?: number;
   hunger?: number;
   happiness?: number;
   energy?: number;
   hygiene?: number;
   isLightOn?: boolean;
+  formName?: string;
+  formTitle?: string;
+  nextFormName?: string | null;
+  nextFormMinLevel?: number | null;
+  upgrades?: string[];
 }
 
 export interface AuthResponse {
   token: string;
   user: AuthUser;
   pet: ServerPet | null;
+  settings?: UserSettings;
 }
 
 export interface PocketCatalogItem {
@@ -115,10 +131,17 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(
+      "No se pudo conectar con el servidor de RelicPocket (:3001). Ejecuta npm run dev para iniciar frontend y backend.",
+    );
+  }
 
   const data = (await response.json().catch(() => ({}))) as { message?: string };
   if (!response.ok) {
@@ -149,8 +172,23 @@ export function loginAccount(payload: {
   });
 }
 
-export function fetchCurrentSession(): Promise<{ user: AuthUser; pet: ServerPet | null }> {
-  return apiRequest<{ user: AuthUser; pet: ServerPet | null }>("/auth/me");
+export function fetchCurrentSession(): Promise<{
+  user: AuthUser;
+  pet: ServerPet | null;
+  settings?: UserSettings;
+}> {
+  return apiRequest<{ user: AuthUser; pet: ServerPet | null; settings?: UserSettings }>("/auth/me");
+}
+
+export function fetchUserSettings(): Promise<{ settings: UserSettings }> {
+  return apiRequest<{ settings: UserSettings }>("/auth/settings");
+}
+
+export function saveUserSettings(settings: UserSettings): Promise<{ settings: UserSettings }> {
+  return apiRequest<{ settings: UserSettings }>("/auth/settings", {
+    method: "PUT",
+    body: JSON.stringify(settings),
+  });
 }
 
 export function markTutorialSeenOnServer(): Promise<{ tutorialSeen: boolean }> {
@@ -159,8 +197,11 @@ export function markTutorialSeenOnServer(): Promise<{ tutorialSeen: boolean }> {
   });
 }
 
-export function fetchPetFromServer(): Promise<{ pet: ServerPet | null }> {
-  return apiRequest<{ pet: ServerPet | null }>("/pet");
+export function fetchPetFromServer(): Promise<{
+  pet: ServerPet | null;
+  upgrades?: string[];
+}> {
+  return apiRequest<{ pet: ServerPet | null; upgrades?: string[] }>("/pet");
 }
 
 export function selectStarterPetOnServer(payload: {
@@ -173,12 +214,48 @@ export function selectStarterPetOnServer(payload: {
   });
 }
 
+export interface CareFeedback {
+  reason: "rewarded" | "stat_full" | "cooldown" | "diminishing_exhausted" | "daily_cap";
+  message: string;
+  retryInMinutes: number | null;
+}
+
 export function sendPetCareAction(
   action: "feed" | "play" | "clean" | "pet" | "toggle_light",
-): Promise<{ pet: ServerPet }> {
-  return apiRequest<{ pet: ServerPet }>("/pet/care", {
+): Promise<{
+  pet: ServerPet;
+  xpGained?: number;
+  evolvedFromStage?: number | null;
+  careFeedback?: CareFeedback | null;
+}> {
+  return apiRequest<{
+    pet: ServerPet;
+    xpGained?: number;
+    evolvedFromStage?: number | null;
+    careFeedback?: CareFeedback | null;
+  }>(
+    "/pet/care",
+    {
+      method: "POST",
+      body: JSON.stringify({ action }),
+    },
+  );
+}
+
+export function unlockPetUpgradeOnServer(upgradeId: string): Promise<{
+  coins: number;
+  upgrades: string[];
+  pet: ServerPet;
+  evolvedFromStage: number | null;
+}> {
+  return apiRequest<{
+    coins: number;
+    upgrades: string[];
+    pet: ServerPet;
+    evolvedFromStage: number | null;
+  }>("/pet/upgrade", {
     method: "POST",
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ upgradeId }),
   });
 }
 
@@ -198,8 +275,25 @@ export function buyPocketItemOnServer(
 
 export function consumePocketSnackOnServer(
   itemId: string,
-): Promise<{ usedItemId: string; remainingQuantity: number }> {
-  return apiRequest<{ usedItemId: string; remainingQuantity: number }>("/pocket/use-snack", {
+): Promise<{
+  usedItemId: string;
+  remainingQuantity: number;
+  level?: number;
+  xp?: number;
+  xpForNextLevel?: number;
+  stage?: number;
+  evolvedFromStage?: number | null;
+  xpGained?: number;
+  careFeedback?: CareFeedback | null;
+}> {
+  return apiRequest<{
+    usedItemId: string;
+    remainingQuantity: number;
+    level?: number;
+    xp?: number;
+    stage?: number;
+    evolvedFromStage?: number | null;
+  }>("/pocket/use-snack", {
     method: "POST",
     body: JSON.stringify({ itemId }),
   });
@@ -321,9 +415,120 @@ export function saveMyHouseInterior(
 
 export function waterHouseGardenOnServer(
   userId: string,
-): Promise<{ coins: number; reward: number }> {
-  return apiRequest<{ coins: number; reward: number }>(
+): Promise<{ coins: number; reward: number; message?: string }> {
+  return apiRequest<{ coins: number; reward: number; message?: string }>(
     `/house/${encodeURIComponent(userId)}/water`,
     { method: "POST" },
+  );
+}
+
+export interface MinigameStatsResponse {
+  byGame: Record<string, { bestScore: number; timesPlayed: number; totalCoins: number }>;
+  recent: Array<{
+    id: number;
+    gameId: string;
+    score: number;
+    durationSec: number;
+    coinsEarned: number;
+    xpEarned: number;
+    roomCode: string | null;
+    createdAt: string;
+  }>;
+}
+
+export interface CompleteMinigameResponse {
+  gameId: string;
+  score: number;
+  bestScore: number;
+  isNewBest: boolean;
+  coinsEarned: number;
+  xpGained: number;
+  totalCoins: number;
+  pet: {
+    id: string;
+    name: string;
+    eggId: EggId;
+    stage: number;
+    level: number;
+    xp: number;
+    hunger: number;
+    happiness: number;
+    energy: number;
+    hygiene: number;
+    formName: string;
+  } | null;
+  evolvedFromStage: number | null;
+}
+
+export function fetchMinigameStats(): Promise<MinigameStatsResponse> {
+  return apiRequest<MinigameStatsResponse>("/minigames/stats");
+}
+
+export function completeMinigameOnServer(payload: {
+  gameId: string;
+  score: number;
+  durationSec: number;
+  roomCode?: string | null;
+}): Promise<CompleteMinigameResponse> {
+  return apiRequest<CompleteMinigameResponse>("/minigames/complete", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+// --- Ajedrez Relic contra la máquina (servidor autoritativo) ---
+
+export interface ChessMatchView {
+  id: string;
+  mode: string;
+  difficulty: "easy" | "hard";
+  status: string;
+  winner: "white" | "black" | "draw" | null;
+  turn: "w" | "b";
+  board: ({ type: string; color: "w" | "b" } | null)[];
+  moves: string[];
+  inCheck: boolean;
+  statusReason: string;
+  legalMoves: { from: string; to: string; promotion: string | null; capture: boolean }[];
+  coinsAwarded: number;
+}
+
+export interface ChessReward {
+  coins: number;
+  xp: number;
+  totalCoins: number | null;
+}
+
+export function startChessMatch(
+  difficulty: "easy" | "hard",
+): Promise<{ match: ChessMatchView }> {
+  return apiRequest<{ match: ChessMatchView }>("/chess/start", {
+    method: "POST",
+    body: JSON.stringify({ difficulty }),
+  });
+}
+
+export function fetchActiveChessMatch(): Promise<{ match: ChessMatchView | null }> {
+  return apiRequest<{ match: ChessMatchView | null }>("/chess/active");
+}
+
+export function sendChessMove(
+  matchId: string,
+  from: string,
+  to: string,
+  promotion?: string,
+): Promise<{ match: ChessMatchView; reward: ChessReward | null }> {
+  return apiRequest<{ match: ChessMatchView; reward: ChessReward | null }>(
+    `/chess/${encodeURIComponent(matchId)}/move`,
+    { method: "POST", body: JSON.stringify({ from, to, promotion }) },
+  );
+}
+
+export function resignChessMatch(
+  matchId: string,
+): Promise<{ match: ChessMatchView; reward: ChessReward | null }> {
+  return apiRequest<{ match: ChessMatchView; reward: ChessReward | null }>(
+    `/chess/${encodeURIComponent(matchId)}/resign`,
+    { method: "POST", body: JSON.stringify({}) },
   );
 }

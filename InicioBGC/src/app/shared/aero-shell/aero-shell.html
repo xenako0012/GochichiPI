@@ -93,7 +93,11 @@
                 </div>
                 <div class="flex items-center justify-between">
                   <span>15 dic · Minijuegos</span>
-                  <a routerLink="/bitacora/relicpocket-v4" class="font-bold text-emerald-700 hover:underline">V4</a>
+                  <a routerLink="/bitacora/relicpocket-v4" class="font-bold text-sky-700 hover:underline">V4</a>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span>16 dic · Evoluciones</span>
+                  <a routerLink="/bitacora/relicpocket-v5" class="font-bold text-emerald-700 hover:underline">V5</a>
                 </div>
               </div>
             </div>
@@ -214,6 +218,36 @@
           >
             <span class="pill-orb orb-rose" aria-hidden="true"></span>
             <span>V4 · MINIJUEGOS</span>
+          </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v5"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v5'"
+            [attr.aria-current]="activeSection() === 'v5' ? 'page' : null"
+          >
+            <span class="pill-orb orb-lime" aria-hidden="true"></span>
+            <span>V5 · EVOLUCIONES</span>
+          </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v6"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v6'"
+            [attr.aria-current]="activeSection() === 'v6' ? 'page' : null"
+          >
+            <span class="pill-orb orb-amber" aria-hidden="true"></span>
+            <span>V6 · CONSOLA</span>
+          </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v7"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v7'"
+            [attr.aria-current]="activeSection() === 'v7' ? 'page' : null"
+          >
+            <span class="pill-orb orb-aqua" aria-hidden="true"></span>
+            <span>V7 · AJEDREZ</span>
           </a>
         </nav>
 

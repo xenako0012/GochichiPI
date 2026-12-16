@@ -3,7 +3,7 @@ import { Component, inject, input, PLATFORM_ID, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AeroAudioService } from '../aero-audio.service';
 
-export type PortalSection = 'inicio' | 'bitacora' | 'v1' | 'v2' | 'v3' | 'v4';
+export type PortalSection = 'inicio' | 'bitacora' | 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' | 'v8';
 
 interface CalendarDay {
   day: number | null;
@@ -48,8 +48,8 @@ export class AeroPortalShell {
     { day: 12 },
     { day: 13 },
     { day: 14, route: '/bitacora/relicpocket-v3', label: 'V3' },
-    { day: 15, route: '/bitacora/relicpocket-v4', label: 'V4', isToday: true },
-    { day: 16 },
+    { day: 15, route: '/bitacora/relicpocket-v4', label: 'V4' },
+    { day: 16, route: '/bitacora/relicpocket-v5', label: 'V5', isToday: true },
     { day: 17 },
     { day: 18 },
     { day: 19 },

@@ -14,6 +14,9 @@ interface MinigameOverlayProps {
   gameId: MinigameId;
   petName: string;
   eggId: EggId;
+  stage?: number;
+  paused?: boolean;
+  embeddedInConsole?: boolean;
   coins: number;
   energy: number;
   happiness: number;
@@ -88,6 +91,9 @@ export function MinigameOverlay({
   gameId,
   petName,
   eggId,
+  stage = 1,
+  paused = false,
+  embeddedInConsole = false,
   coins,
   energy,
   happiness,
@@ -103,6 +109,11 @@ export function MinigameOverlay({
   const [roomMembers, setRoomMembers] = useState<RoomMemberInfo[]>([]);
   const [liveScores, setLiveScores] = useState<LivePlayerScore[]>([]);
   const [currentUser] = useState(() => readStoredAuthUser());
+  const pausedRef = useRef(paused);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   // Si el minijuego se abrió desde un salón (/salones), sincroniza miembros y puntuaciones en vivo.
   useEffect(() => {
@@ -164,10 +175,14 @@ export function MinigameOverlay({
   const finishGame = useCallback(
     (result: MinigameResult) => {
       publishScore(result.score, 0, "Terminado");
-      setFinishedResult(result);
       ForestSoundFX.love(soundEnabled);
+      if (embeddedInConsole) {
+        onComplete(result);
+      } else {
+        setFinishedResult(result);
+      }
     },
-    [publishScore, soundEnabled],
+    [embeddedInConsole, onComplete, publishScore, soundEnabled],
   );
 
   /* =========================================================================
@@ -211,7 +226,7 @@ export function MinigameOverlay({
   });
 
   const triggerJump = useCallback(() => {
-    if (gameId !== "rhythm" || finishedResult) return;
+    if (gameId !== "rhythm" || finishedResult || pausedRef.current) return;
     const state = rhythmRef.current;
     if (state.petY >= -3) {
       state.petVy = -410;
@@ -284,6 +299,11 @@ export function MinigameOverlay({
     };
 
     const loop = (now: number) => {
+      if (pausedRef.current) {
+        last = now;
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const st = rhythmRef.current;
@@ -318,7 +338,7 @@ export function MinigameOverlay({
       const petX = Math.round(W * 0.24);
 
       const prevPetY = st.petY;
-      // Física del salto y carrera estilo Kirby
+      // Física parabólica del salto y zancada en carrera
       st.petVy += 1050 * dt;
       st.petY += st.petVy * dt;
       if (st.petY > 0) {
@@ -480,7 +500,7 @@ export function MinigameOverlay({
           }
         }
 
-        // Mascota con animación de carrera estilo Kirby + voltereta en el aire
+        // Mascota con animación de carrera de bolsillo + voltereta aérea
         const isAirborne = st.petY < -2;
         const stride = isAirborne ? 0.85 : Math.sin(st.runPhase);
         const bob = isAirborne ? 0 : Math.abs(Math.cos(st.runPhase)) * 4;
@@ -520,7 +540,7 @@ export function MinigameOverlay({
           ctx.fillStyle = palette.body;
           ctx.fillRect(-18, -15, 36, 28);
 
-          // Patita delantera estilo Kirby corriendo
+          // Patita delantera alterna en movimiento
           ctx.fillStyle = "#111827";
           ctx.fillRect(Math.round(2 + stride * 10), 11, 14, 10);
           ctx.fillStyle = palette.accent;
@@ -655,6 +675,11 @@ export function MinigameOverlay({
     let timerAcc = 0;
 
     const loop = (now: number) => {
+      if (pausedRef.current) {
+        last = now;
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = now / 1000;
@@ -787,7 +812,7 @@ export function MinigameOverlay({
           }
         }
 
-        // Mascotas animadas con patas estilo Kirby y cesta tejida
+        // Mascotas animadas con zancada elástica y cesta tejida
         const drawCollector = (
           nx: number,
           phase: number,
@@ -1010,10 +1035,14 @@ export function MinigameOverlay({
 
   return (
     <div
-      className={`minigame-overlay${gameId === "lights" ? " minigame-overlay--night" : ""}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Minijuego en el claro del bosque"
+      className={
+        embeddedInConsole
+          ? `w-full h-full flex flex-col justify-between p-1.5 sm:p-3 ${gameId === "lights" ? "bg-[#0d1b2a] text-white rounded-xl" : ""}`
+          : `minigame-overlay${gameId === "lights" ? " minigame-overlay--night" : ""}`
+      }
+      role={embeddedInConsole ? "region" : "dialog"}
+      aria-modal={embeddedInConsole ? undefined : "true"}
+      aria-label="Área activa del minijuego RelicPocket"
     >
       {/* SALTO RÍTMICO */}
       {gameId === "rhythm" && !finishedResult && (
@@ -1084,11 +1113,15 @@ export function MinigameOverlay({
           />
 
           <div className="minigame-bottom-row" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={triggerJump}
+              className="forest-btn forest-btn-primary min-h-12 px-5 py-2.5 font-pixel-ui text-xs font-bold"
+            >
+              ⬆️ SALTAR (ESPACIO / TOQUE)
+            </button>
             <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
-              CONTROLES: <strong>ESPACIO</strong> O CLIC PARA SALTAR · MÁX ×{rhythmMaxCombo}
-            </div>
-            <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
-              {petName.toUpperCase()} · ENERGÍA {Math.round(energy)}% · FELICIDAD {Math.round(happiness)}%
+              COMBO MÁX ×{rhythmMaxCombo} · ENERGÍA {Math.round(energy)}%
             </div>
           </div>
         </div>
@@ -1099,8 +1132,15 @@ export function MinigameOverlay({
         <div
           className="minigame-stage"
           onMouseMove={(e) => {
+            if (pausedRef.current) return;
             const rect = e.currentTarget.getBoundingClientRect();
             const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+            harvestRef.current.p1x = Math.max(0.08, Math.min(0.92, nx));
+          }}
+          onTouchMove={(e) => {
+            if (pausedRef.current || !e.touches[0]) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const nx = (e.touches[0].clientX - rect.left) / Math.max(1, rect.width);
             harvestRef.current.p1x = Math.max(0.08, Math.min(0.92, nx));
           }}
         >
@@ -1153,11 +1193,30 @@ export function MinigameOverlay({
           />
 
           <div className="minigame-bottom-row">
-            <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
-              P1: {petName.toUpperCase()} (RATÓN O ← →)
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  harvestRef.current.p1x = Math.max(0.08, harvestRef.current.p1x - 0.1);
+                }}
+                className="forest-btn forest-btn-primary min-h-12 px-4 py-2 font-pixel-ui text-xs font-bold"
+                aria-label="Mover cesta a la izquierda"
+              >
+                ◀ IZQUIERDA
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  harvestRef.current.p1x = Math.min(0.92, harvestRef.current.p1x + 0.1);
+                }}
+                className="forest-btn forest-btn-primary min-h-12 px-4 py-2 font-pixel-ui text-xs font-bold"
+                aria-label="Mover cesta a la derecha"
+              >
+                DERECHA ▶
+              </button>
             </div>
             <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
-              P2: MOMO (CO-OP ACTIVO)
+              P1: {petName.toUpperCase()} · P2: MOMO (CO-OP)
             </div>
           </div>
         </div>
@@ -1332,14 +1391,16 @@ export function MinigameOverlay({
       {/* MINIJUEGOS PARTY MULTIJUGADOR Y SPA */}
       {(gameId === "spa_clean" ||
         gameId === "look_away" ||
-        gameId === "bowser_boom" ||
+        gameId === "caldero_boom" ||
         gameId === "buffet_frenzy" ||
-        gameId === "bobomb_golf") &&
+        gameId === "espora_golf") &&
         !finishedResult && (
           <PartyMinigameRouter
             gameId={gameId as PartyMinigameId}
             petName={petName}
             eggId={eggId}
+            stage={stage}
+            paused={paused}
             soundEnabled={soundEnabled}
             roomCode={roomCode}
             roomMembers={roomMembers}

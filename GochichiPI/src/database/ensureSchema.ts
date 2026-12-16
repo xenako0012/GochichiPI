@@ -10,11 +10,114 @@ interface CollationRow extends RowDataPacket {
   COLLATION_NAME: string | null;
 }
 
+interface CountRow extends RowDataPacket {
+  total: number;
+}
+
 /**
- * Asegura de forma idempotente que la base de datos tenga las tablas y columnas
- * necesarias para RelicPocket aunque ya existiera un esquema previo de Gochichi.
+ * Asegura de forma idempotente que la base de datos tenga todas las tablas y columnas
+ * necesarias para RelicPocket tanto en bases nuevas como sobre el esquema previo de Gochichi.
  */
 export async function ensureDatabaseSchema(): Promise<void> {
+  // 1. Tablas base por si se despliega en una base MySQL vacía desde cero.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id CHAR(36) NOT NULL,
+      email VARCHAR(255) NOT NULL,
+      password_hash VARCHAR(255) NOT NULL,
+      username VARCHAR(50) NOT NULL,
+      avatar_url VARCHAR(255) NULL,
+      coins INT NOT NULL DEFAULT 240,
+      tutorial_seen BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY uq_users_email (email),
+      UNIQUE KEY uq_users_username (username)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  const [userIdCol] = await pool.query<CollationRow[]>(
+    `SELECT COLLATION_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'id'`,
+  );
+  const rawCollation = userIdCol[0]?.COLLATION_NAME ?? "utf8mb4_unicode_ci";
+  const userCollation = /^[a-z0-9_]+$/i.test(rawCollation) ? rawCollation : "utf8mb4_unicode_ci";
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pets (
+      id CHAR(36) NOT NULL,
+      user_id CHAR(36) NOT NULL,
+      name VARCHAR(50) NOT NULL,
+      egg_id ENUM('huevo1', 'huevo2', 'huevo3') NOT NULL DEFAULT 'huevo1',
+      egg_type VARCHAR(20) NOT NULL DEFAULT 'verde',
+      stage INT NOT NULL DEFAULT 1,
+      level INT NOT NULL DEFAULT 1,
+      xp INT UNSIGNED NOT NULL DEFAULT 0,
+      hunger INT NOT NULL DEFAULT 82,
+      happiness INT NOT NULL DEFAULT 82,
+      energy INT NOT NULL DEFAULT 82,
+      hygiene INT NOT NULL DEFAULT 82,
+      is_light_on BOOLEAN NOT NULL DEFAULT TRUE,
+      last_interaction TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      last_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_pets_user (user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS friendships (
+      id CHAR(36) NOT NULL,
+      requester_id CHAR(36) NOT NULL,
+      addressee_id CHAR(36) NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_friendships_req (requester_id),
+      KEY idx_friendships_addr (addressee_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS coop_events (
+      id CHAR(36) NOT NULL,
+      title VARCHAR(150) NOT NULL,
+      description TEXT NOT NULL,
+      target_goal BIGINT NOT NULL DEFAULT 1000,
+      current_progress BIGINT NOT NULL DEFAULT 0,
+      reward_coins INT NOT NULL DEFAULT 200,
+      start_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      end_date TIMESTAMP NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL 30 DAY),
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      PRIMARY KEY (id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS event_contributions (
+      id CHAR(36) NOT NULL,
+      event_id CHAR(36) NOT NULL,
+      user_id CHAR(36) NOT NULL,
+      points_contributed INT NOT NULL DEFAULT 0,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_event_contrib_event (event_id),
+      KEY idx_event_contrib_user (user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS event_reward_claims (
+      event_id CHAR(36) NOT NULL,
+      user_id CHAR(36) NOT NULL,
+      claimed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (event_id, user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // 2. Catálogo e inventario del Libro de Bolsillo.
   await pool.query(`
     CREATE TABLE IF NOT EXISTS items_catalog (
       id VARCHAR(64) NOT NULL,
@@ -62,17 +165,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ('honey_jar', 'decoration', 'Tarro de Miel', '🍯', 'Tarrito de miel tibia con lazo de tela que endulza el claro.', 50, 0, 0)
   `);
 
-  // Salones multijugador: cada grupo tiene un código corto para compartir con amigos.
-  // Se copia la collation de users.id para poder hacer JOIN sin errores de "Illegal mix of collations"
-  // aunque la tabla users venga de un esquema anterior con otra collation.
-  const [userIdCol] = await pool.query<CollationRow[]>(
-    `SELECT COLLATION_NAME FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'id'`,
-  );
-  const rawCollation = userIdCol[0]?.COLLATION_NAME ?? "utf8mb4_unicode_ci";
-  // Solo se aceptan nombres de collation seguros antes de interpolarlos en el SQL.
-  const userCollation = /^[a-z0-9_]+$/i.test(rawCollation) ? rawCollation : "utf8mb4_unicode_ci";
-
+  // 3. Salones multijugador y casas del poblado.
   await pool.query(`
     CREATE TABLE IF NOT EXISTS party_rooms (
       id CHAR(36) NOT NULL,
@@ -88,7 +181,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
-  // Miembros de cada salón (un mismo usuario puede pertenecer a varios grupos).
   await pool.query(`
     CREATE TABLE IF NOT EXISTS party_members (
       room_id CHAR(36) NOT NULL,
@@ -100,15 +192,15 @@ export async function ensureDatabaseSchema(): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
-  // Si las tablas ya existían con otra collation, las unifica con users.id para evitar ER_CANT_AGGREGATE_2COLLATIONS.
   await pool.query(`ALTER TABLE party_members DROP FOREIGN KEY fk_party_members_room`).catch(() => {});
   await pool.query(`ALTER TABLE party_rooms CONVERT TO CHARACTER SET utf8mb4 COLLATE ${userCollation}`);
   await pool.query(`ALTER TABLE party_members CONVERT TO CHARACTER SET utf8mb4 COLLATE ${userCollation}`);
-  await pool.query(
-    `ALTER TABLE party_members ADD CONSTRAINT fk_party_members_room FOREIGN KEY (room_id) REFERENCES party_rooms (id) ON DELETE CASCADE`,
-  ).catch(() => {});
+  await pool
+    .query(
+      `ALTER TABLE party_members ADD CONSTRAINT fk_party_members_room FOREIGN KEY (room_id) REFERENCES party_rooms (id) ON DELETE CASCADE`,
+    )
+    .catch(() => {});
 
-  // Interior decorado de la casa de cada jugador en el Mapa del Poblado (/mapa).
   await pool.query(`
     CREATE TABLE IF NOT EXISTS user_houses (
       user_id CHAR(36) NOT NULL,
@@ -118,6 +210,100 @@ export async function ensureDatabaseSchema(): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
+  // 4. Ajustes de usuario, mejoras/evolución, récords de minijuegos y partidas de Ajedrez Relic.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS user_settings (
+      user_id CHAR(36) NOT NULL,
+      theme_dark BOOLEAN NOT NULL DEFAULT FALSE,
+      vision_profile ENUM('est', 'deu', 'pro', 'tri') NOT NULL DEFAULT 'est',
+      sound_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+      reduced_motion BOOLEAN NOT NULL DEFAULT FALSE,
+      bio VARCHAR(160) NOT NULL DEFAULT '',
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (user_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pet_upgrades (
+      user_id CHAR(36) NOT NULL,
+      upgrade_id VARCHAR(48) NOT NULL,
+      unlocked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (user_id, upgrade_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS minigame_scores (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+      user_id CHAR(36) NOT NULL,
+      game_id VARCHAR(32) NOT NULL,
+      score INT UNSIGNED NOT NULL DEFAULT 0,
+      duration_sec INT UNSIGNED NOT NULL DEFAULT 0,
+      coins_earned INT UNSIGNED NOT NULL DEFAULT 0,
+      xp_earned INT UNSIGNED NOT NULL DEFAULT 0,
+      room_code CHAR(6) NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_minigame_user_game (user_id, game_id),
+      KEY idx_minigame_game_score (game_id, score)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // Eventos de cuidado recompensados: sostienen en MySQL el enfriamiento por
+  // acción, los rendimientos decrecientes y el tope diario de XP por cuidados.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pet_care_events (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+      user_id CHAR(36) NOT NULL,
+      pet_id CHAR(36) NOT NULL,
+      action VARCHAR(16) NOT NULL,
+      xp_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_care_user_day (user_id, created_at),
+      KEY idx_care_user_action (user_id, action, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // Riegos de huerto recompensados: una vez por casa y día, con tope diario,
+  // para que regar no sea una fuente infinita de monedas.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS garden_watering_events (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+      user_id CHAR(36) NOT NULL,
+      house_user_id CHAR(36) NOT NULL,
+      coins_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_garden_user_day (user_id, created_at),
+      KEY idx_garden_user_house (user_id, house_user_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS chess_matches (
+      id CHAR(36) NOT NULL,
+      white_user_id CHAR(36) NULL,
+      black_user_id CHAR(36) NULL,
+      mode ENUM('ai_easy', 'ai_hard', 'multiplayer') NOT NULL DEFAULT 'ai_easy',
+      room_code CHAR(6) NULL,
+      status ENUM('active', 'paused', 'checkmate', 'stalemate', 'draw', 'resigned', 'abandoned') NOT NULL DEFAULT 'active',
+      winner ENUM('white', 'black', 'draw') NULL,
+      turn_color ENUM('w', 'b') NOT NULL DEFAULT 'w',
+      board_state_json TEXT NOT NULL,
+      moves_json TEXT NOT NULL,
+      coins_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      KEY idx_chess_white (white_user_id),
+      KEY idx_chess_black (black_user_id),
+      KEY idx_chess_room (room_code)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  // 5. Migración idempotente de columnas sobre bases existentes.
   const [cols] = await pool.query<ColumnRow[]>(
     `SELECT TABLE_NAME, COLUMN_NAME
      FROM INFORMATION_SCHEMA.COLUMNS
@@ -153,5 +339,20 @@ export async function ensureDatabaseSchema(): Promise<void> {
     await pool.query(
       `ALTER TABLE pets ADD COLUMN last_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP`,
     );
+  }
+
+  // Asegura eventos cooperativos realistas activos hasta después de febrero.
+  await pool.query(
+    `UPDATE coop_events SET end_date = '2027-03-01 23:59:59', is_active = TRUE WHERE is_active = TRUE AND end_date < '2027-02-15 00:00:00'`,
+  );
+
+  const [eventCounts] = await pool.query<CountRow[]>(`SELECT COUNT(*) AS total FROM coop_events`);
+  if ((eventCounts[0]?.total ?? 0) < 3) {
+    await pool.query(`
+      INSERT IGNORE INTO coop_events (id, title, description, target_goal, current_progress, reward_coins, start_date, end_date, is_active) VALUES
+        ('11111111-2222-3333-4444-555555555501', 'Festival del Rocío Luminoso', 'Reúne gotas de rocío y cuidados entre toda la comunidad para encender los farolillos ancestrales del claro.', 1200, 340, 180, NOW(), '2027-03-01 23:59:59', TRUE),
+        ('11111111-2222-3333-4444-555555555502', 'Cosecha de la Gran Bellota Dorada', 'Aporta energía conseguida en minijuegos y paseos del poblado para desbloquear el festín comunitario de invierno.', 1800, 520, 250, NOW(), '2027-03-01 23:59:59', TRUE),
+        ('11111111-2222-3333-4444-555555555503', 'Torneo de Guardianes Reliquia', 'Entrena a las mascotas hasta su segunda o tercera etapa evolutiva y suma puntos para todo el poblado.', 900, 210, 220, NOW(), '2027-03-01 23:59:59', TRUE)
+    `);
   }
 }

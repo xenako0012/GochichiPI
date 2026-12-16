@@ -20,8 +20,17 @@ import {
   type StarterEggSelection,
   type VisionProfile,
 } from "../types/game";
-import { getAuthToken, selectStarterPetOnServer } from "../services/api";
-import { hasSeenFirstRunTutorial, readStarterSelection, saveStarterSelection } from "../utils/gameStorage";
+import {
+  fetchPetFromServer,
+  getAuthToken,
+  selectStarterPetOnServer,
+} from "../services/api";
+import {
+  hasSeenFirstRunTutorial,
+  hydrateStarterSelectionFromServer,
+  readStarterSelection,
+  saveStarterSelection,
+} from "../utils/gameStorage";
 import { playRetroBeep } from "../utils/retroSound";
 
 // Los perfiles disponibles mantienen las mismas claves que los temas globales de index.css.
@@ -52,10 +61,38 @@ function readVisionProfile(): VisionProfile {
 
 export function EggSelectionPage() {
   const navigate = useNavigate();
-  const [savedSelection] = useState<StarterEggSelection | null>(() => readStarterSelection());
+  const [savedSelection, setSavedSelection] = useState<StarterEggSelection | null>(() =>
+    readStarterSelection(),
+  );
   const [selectedEggId, setSelectedEggId] = useState<EggId>(savedSelection?.eggId ?? "huevo1");
   const [petName, setPetName] = useState(savedSelection?.petName ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Exige sesión iniciada para que la mascota creada quede siempre persistida en MySQL;
+  // si la cuenta ya tiene mascota en MySQL, restaura su vínculo y entra directo a /mascota.
+  useEffect(() => {
+    if (!getAuthToken()) {
+      navigate("/?auth=required", { replace: true });
+      return;
+    }
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetchPetFromServer();
+        if (!active || !res.pet) return;
+        const synced = hydrateStarterSelectionFromServer(res.pet);
+        setSavedSelection(synced);
+        setSelectedEggId(synced.eggId);
+        setPetName(synced.petName);
+        navigate("/mascota", { replace: true });
+      } catch {
+        // Conserva selección local si no hay conexión temporal al servidor.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
 
   // Inicializa las preferencias desde LandingPage para que el cambio de ruta no altere el tema.
   const [isDark, setIsDark] = useState(

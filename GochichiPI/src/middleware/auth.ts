@@ -3,10 +3,11 @@ import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 
 // La clave de firma debe venir siempre del entorno; sin ella, el servidor no arranca.
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
+const rawJwtSecret = process.env.JWT_SECRET;
+if (!rawJwtSecret) {
   throw new Error("Falta JWT_SECRET en las variables de entorno.");
 }
+const JWT_SECRET: string = rawJwtSecret;
 
 /** Carga útil almacenada dentro de cada token JWT de sesión. */
 export interface AuthTokenPayload {

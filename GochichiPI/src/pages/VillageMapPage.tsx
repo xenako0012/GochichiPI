@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PetSprite } from "../components/PetSprite";
+import { VillageCanvas } from "../components/VillageCanvas";
 import {
   CORE_BUILDINGS,
   FRIEND_PLOTS,
-  VillageCanvas,
   type RemoteVillageWalker,
   type VillageFriendPlot,
   type VillageRuntime,
   type VillageTargetId,
-} from "../components/VillageCanvas";
+} from "../types/village";
 import {
   buyPocketItemOnServer,
   createMultiplayerRoom,
@@ -102,6 +102,8 @@ export function VillageMapPage() {
   const navigate = useNavigate();
   const [savedSelection] = useState(() => readStarterSelection());
   const [currentUser] = useState(() => readStoredAuthUser());
+  const currentUserId = currentUser?.id ?? null;
+  const currentUsername = currentUser?.username ?? null;
 
   const myEggId: EggId = savedSelection?.eggId ?? "huevo1";
   const myPetName = savedSelection?.petName ?? "Broti";
@@ -169,7 +171,7 @@ export function VillageMapPage() {
 
       for (const d of details) {
         for (const m of d.room.members) {
-          if (m.userId === currentUser?.id || seen.has(m.userId)) continue;
+          if (m.userId === currentUserId || seen.has(m.userId)) continue;
           seen.add(m.userId);
           const pal = FRIEND_PALETTES[plots.length % FRIEND_PALETTES.length];
           plots.push({
@@ -189,14 +191,14 @@ export function VillageMapPage() {
       }
       setFriends(plots);
 
-      if (currentUser?.id) {
-        const myHouseRes = await fetchUserHouse(currentUser.id);
+      if (currentUserId) {
+        const myHouseRes = await fetchUserHouse(currentUserId);
         setMyFurniture(myHouseRes.furniture);
       }
     } catch {
       // Mantiene estado local si el backend está desconectado.
     }
-  }, [currentUser?.id]);
+  }, [currentUserId]);
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -222,7 +224,7 @@ export function VillageMapPage() {
       x?: number;
       y?: number;
     }) => {
-      if (!payload.userId || payload.userId === currentUser?.id) return;
+      if (!payload.userId || payload.userId === currentUserId) return;
       if (payload.stage !== "overworld") return;
       setRemoteWalkers((prev) => {
         const others = prev.filter((w) => w.userId !== payload.userId);
@@ -248,7 +250,7 @@ export function VillageMapPage() {
       socket.off("room:village-move", onMove);
       socket.off("room:updated", onRoomUpdated);
     };
-  }, [currentUser?.id, loadVillageRooms, primaryRoomCode]);
+  }, [currentUserId, loadVillageRooms, primaryRoomCode]);
 
   // Movimiento WASD / Flechas dentro de Fase 2 (Jardín Exterior) y Fase 3 (Interior)
   useEffect(() => {
@@ -333,8 +335,8 @@ export function VillageMapPage() {
       ForestSoundFX.playJump(soundEnabled);
       if (targetId === "home") {
         openHouseZoom({
-          userId: currentUser?.id ?? "me",
-          ownerName: currentUser?.username ?? "Tú",
+          userId: currentUserId ?? "me",
+          ownerName: currentUsername ?? "Tú",
           petName: myPetName,
           eggId: myEggId,
           level: 1,
@@ -373,7 +375,7 @@ export function VillageMapPage() {
         });
       }
     },
-    [currentUser?.id, currentUser?.username, friends, myEggId, myPetName, openHouseZoom, primaryRoomCode, soundEnabled],
+    [currentUserId, currentUsername, friends, myEggId, myPetName, openHouseZoom, primaryRoomCode, soundEnabled],
   );
 
   const commandWalkTo = (targetId: VillageTargetId, label: string) => {
@@ -415,13 +417,22 @@ export function VillageMapPage() {
     if (gardenWatered) return;
     setGardenWatered(true);
     ForestSoundFX.clean(soundEnabled);
-    setPocket((prev) => ({ ...prev, coins: prev.coins + 10 }));
+    let reward = 0;
+    let message = "";
     if (getAuthToken()) {
-      await waterHouseGardenOnServer(activeHouse.userId).catch(() => {});
+      const res = await waterHouseGardenOnServer(activeHouse.userId).catch(() => null);
+      if (res) {
+        reward = res.reward;
+        message = res.message ?? "";
+        setPocket((prev) => ({ ...prev, coins: res.coins }));
+      }
     }
     setToast({
       icon: "💧",
-      text: `¡Has regado el huerto de ${activeHouse.ownerName}! (+10 monedas)`,
+      text:
+        reward > 0
+          ? `¡Has regado el huerto de ${activeHouse.ownerName}! (+${reward} monedas)`
+          : message || `¡Has regado el huerto de ${activeHouse.ownerName}!`,
     });
   };
 
@@ -1097,8 +1108,9 @@ export function VillageMapPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        const roomQuery = primaryRoomCode ? `&room=${encodeURIComponent(primaryRoomCode)}` : "";
-                        navigate(`/mascota?minigame=${mg.id as MinigameId}${roomQuery}`);
+                        const qs = new URLSearchParams({ from: "/mapa" });
+                        if (primaryRoomCode) qs.set("room", primaryRoomCode);
+                        navigate(`/minijuegos/${mg.id as MinigameId}?${qs.toString()}`);
                       }}
                       className="village-neo-btn village-neo-btn-teal px-3 py-1.5 text-[10px]"
                     >

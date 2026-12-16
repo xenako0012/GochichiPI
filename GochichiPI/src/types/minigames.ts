@@ -4,9 +4,26 @@ export type MinigameId =
   | "lights"
   | "spa_clean"
   | "look_away"
-  | "bowser_boom"
+  | "caldero_boom"
   | "buffet_frenzy"
-  | "bobomb_golf";
+  | "espora_golf";
+
+export function normalizeMinigameId(raw: string | null | undefined): MinigameId | null {
+  if (!raw) return null;
+  if (raw === "bowser_boom") return "caldero_boom";
+  if (raw === "bobomb_golf") return "espora_golf";
+  const valid: readonly MinigameId[] = [
+    "rhythm",
+    "harvest",
+    "lights",
+    "spa_clean",
+    "look_away",
+    "caldero_boom",
+    "buffet_frenzy",
+    "espora_golf",
+  ];
+  return valid.includes(raw as MinigameId) ? (raw as MinigameId) : null;
+}
 
 export interface MinigameResult {
   gameId: MinigameId;
@@ -20,48 +37,73 @@ export interface MinigameResult {
 export interface PlayableMinigameInfo {
   id: MinigameId;
   title: string;
+  category: "arcade" | "coop" | "party";
   players: string;
   badge: string;
+  objective: string;
+  controls: string;
   description: string;
   rewardLabel: string;
+  durationLabel: string;
+  pausable: boolean;
 }
 
 export const PLAYABLE_MINIGAMES: readonly PlayableMinigameInfo[] = [
   {
     id: "rhythm",
     title: "Salto Rítmico en el Claro",
+    category: "arcade",
     players: "1–2 JUGADORES / FANTASMA",
-    badge: "JUGAR",
+    badge: "RITMO",
+    objective: "Esquiva los troncos musgosos y rebota sobre las setas musicales sin perder tus 3 corazones.",
+    controls: "ESPACIO / ↑, clic o botón táctil SALTAR",
     description:
-      "Mantén el compás chiptune saltando troncos musgosos y setas musicales con ESPACIO o clic.",
-    rewardLabel: "Monedas + Felicidad",
+      "Mantén el compás chiptune saltando troncos y haciendo volteretas sobre setas elásticas del claro.",
+    rewardLabel: "Hasta 38 🪙 + 28 XP + Felicidad",
+    durationLabel: "40 s",
+    pausable: true,
   },
   {
     id: "harvest",
     title: "Recolección Cooperativa",
-    players: "2–4 JUGADORES CO-OP",
+    category: "coop",
+    players: "1–4 JUGADORES CO-OP",
     badge: "RECETA",
+    objective: "Atrapa las bayas, manzanas y plátanos de la receta antes de que caigan al suelo.",
+    controls: "Ratón, ← → / A D o botones táctiles ◀ ▶",
     description:
-      "Atrapa frutas reales junto a Momo para completar la Merienda del Bosque.",
-    rewardLabel: "Monedas + Snacks",
+      "Completa la Merienda del Bosque junto a Momo o tu salón evitando exceder los ingredientes ya completos.",
+    rewardLabel: "Hasta 36 🪙 + 28 XP + Felicidad",
+    durationLabel: "45 s",
+    pausable: true,
   },
   {
     id: "lights",
     title: "Secuencia de Luces · Memoria",
-    players: "2–4 JUGADORES POR TURNOS",
+    category: "arcade",
+    players: "1–4 JUGADORES POR TURNOS",
     badge: "SIMON",
+    objective: "Memoriza y repite en orden exacto la melodía luminosa de los 5 pétalos bioluminiscentes.",
+    controls: "Teclas 1–5, clic o toque directo en cada pétalo",
     description:
-      "Repite en el Simon Retro la melodía luminosa de los 5 pétalos del claro.",
-    rewardLabel: "Monedas raras + Calma",
+      "Supera las 5 rondas nocturnas del dispositivo Simon Retro; puedes iluminar una pista si dudas.",
+    rewardLabel: "Hasta 40 🪙 + 30 XP + Calma",
+    durationLabel: "5 rondas",
+    pausable: true,
   },
   {
     id: "spa_clean",
     title: "Limpieza y Spa del Claro",
-    players: "CO-OP RÁPIDO · 15s",
+    category: "coop",
+    players: "CO-OP RÁPIDO · 15 s",
     badge: "SPA",
+    objective: "Frota todas las manchas de barro y hojas secas con burbujas antes de que termine el tiempo.",
+    controls: "Clic o toque táctil sobre cada mancha o tecla ESPACIO",
     description:
-      "Frota manchas de barro y hojas con burbujas sincronizadas junto a tus amigos para dejar el claro reluciente.",
-    rewardLabel: "Higiene 100% + Monedas",
+      "Sesión rápida de burbujas sincronizadas que deja la higiene de tu mascota al 100 % al instante.",
+    rewardLabel: "Higiene 100 % + hasta 32 🪙 + 24 XP",
+    durationLabel: "15 s",
+    pausable: true,
   },
 ];
 
@@ -69,37 +111,66 @@ export const PARTY_MINIGAMES: readonly PlayableMinigameInfo[] = [
   {
     id: "look_away",
     title: "¡Mira Fuera!",
-    players: "1 vs 3",
+    category: "party",
+    players: "1 vs 3 · REFLEJOS",
     badge: "PARTY",
+    objective: "Elige hacia dónde mirar en cada ronda evitando coincidir con la dirección que señala el rival.",
+    controls: "Flechas / WASD, clic o botones táctiles de dirección",
     description:
-      "Elige una dirección en 5 rondas con las flechas o botones: evita mirar hacia donde señala el rival.",
-    rewardLabel: "Monedas + Reflejos",
+      "Supera las 5 rondas de reflejos sin cruzar la mirada con el guía del claro; ideal en salones multijugador.",
+    rewardLabel: "Hasta 36 🪙 + 26 XP + Reflejos",
+    durationLabel: "5 rondas",
+    pausable: true,
   },
   {
-    id: "bowser_boom",
-    title: "Explosión de Bowser",
-    players: "TURNO Y SUERTE",
+    id: "caldero_boom",
+    title: "Caldero Humeante",
+    category: "party",
+    players: "TURNOS Y TENSIÓN",
     badge: "AZAR",
+    objective: "Pulsa por turnos una de las 5 válvulas del caldero alquímico sin activar la que desborda espuma.",
+    controls: "Teclas 1–5, clic o toque táctil en válvula disponible",
     description:
-      "Cinco botones por ronda: cuatro sueltan humo y uno detona. El último en pie gana el duelo.",
-    rewardLabel: "Monedas + Adrenalina",
+      "Cuatro válvulas liberan vapor aromático y una hace estallar el caldero mágico. El último en pie gana.",
+    rewardLabel: "Hasta 38 🪙 + 26 XP + Adrenalina",
+    durationLabel: "Por turnos",
+    pausable: true,
   },
   {
     id: "buffet_frenzy",
-    title: "Bufé Frenético",
-    players: "EQUIPOS CO-OP",
+    title: "Bufé Frenético del Bosque",
+    category: "party",
+    players: "COCINA CO-OP / RIVAL",
     badge: "COCINA",
+    objective: "Recoge el ingrediente solicitado y sírvelo en el mostrador esquivando al Duende Seta ayudante.",
+    controls: "Flechas / WASD, clic en casilla o cruceta táctil",
     description:
-      "Recoge ingredientes y entrega platillos en el mostrador esquivando ayudantes por 35 segundos.",
-    rewardLabel: "Monedas + Platillos",
+      "Encadena entregas seguidas para activar el modo Fiebre ×2 durante 35 segundos en la cocina del poblado.",
+    rewardLabel: "Hasta 38 🪙 + 30 XP + Platillos",
+    durationLabel: "35 s",
+    pausable: true,
   },
   {
-    id: "bobomb_golf",
-    title: "Golf a prueba de Bob-omba",
-    players: "PRECISIÓN",
+    id: "espora_golf",
+    title: "Golf Espora-Bomba",
+    category: "party",
+    players: "PRECISIÓN · 10 TIROS",
     badge: "GOLF",
+    objective: "Golpea las bellotas en la zona dorada (82–96 %) y deja pasar las Esporas Espinosas explosivas.",
+    controls: "ESPACIO / botón GOLPEAR y SHIFT / ↓ / botón DEJAR PASAR",
     description:
-      "Golpea las 10 pelotas con ESPACIO o clic buscando máxima fuerza, ¡pero no golpees los Bob-omb!",
-    rewardLabel: "Monedas + Puntería",
+      "Diez lanzamientos de precisión sobre la pradera del claro con marcador compartido en tiempo real.",
+    rewardLabel: "Hasta 36 🪙 + 26 XP + Puntería",
+    durationLabel: "10 tiros",
+    pausable: true,
   },
 ];
+
+export const ALL_ARCADE_MINIGAMES: readonly PlayableMinigameInfo[] = [
+  ...PLAYABLE_MINIGAMES,
+  ...PARTY_MINIGAMES,
+];
+
+export function getMinigameInfo(id: MinigameId): PlayableMinigameInfo {
+  return ALL_ARCADE_MINIGAMES.find((g) => g.id === id) ?? PLAYABLE_MINIGAMES[0];
+}
