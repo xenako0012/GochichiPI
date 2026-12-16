@@ -7,7 +7,7 @@ export type EggId = "huevo1" | "huevo2" | "huevo3";
 // Perfiles cromáticos que adapta el tema visual de la interfaz.
 export type VisionProfile = "est" | "deu" | "pro" | "tri";
 
-// Estados reactivos del personaje dentro de la habitación del Tamagotchi.
+// Estados reactivos del personaje dentro de la habitación de la consola de bolsillo.
 export type PetMood = "idle" | "happy" | "feed" | "play" | "clean" | "sleep";
 
 /** Rasgos de la especie que nace de cada huevo: cambian la silueta, no solo el color. */
@@ -17,21 +17,21 @@ export interface PetSpecies {
   greeting: string;
 }
 
-// Cada huevo da lugar a una criatura con forma propia (brote, conejita u explorador estelar).
+// Cada huevo da lugar a una criatura con forma propia (planta, conejita o pingüino estelar).
 export const PET_SPECIES: Record<EggId, PetSpecies> = {
   huevo1: {
     name: "Brotito",
-    trait: "Criatura brote con hojas que reaccionan a su humor",
+    trait: "Criatura planta verde con hojitas que reaccionan a su humor",
     greeting: "¡HOLA, SOY BROTE!",
   },
   huevo2: {
     name: "Orejitas",
-    trait: "Orejas largas, patitas rosas y lazo de la suerte",
+    trait: "Conejita rosa de orejas caídas y lazo amarillo de la suerte",
     greeting: "¡HOLI ♥!",
   },
   huevo3: {
     name: "Cometín",
-    trait: "Antena estelar y bufanda de explorador",
+    trait: "Pingüino azul con cresta de estrella y bufanda naranja",
     greeting: "¡A EXPLORAR!",
   },
 };

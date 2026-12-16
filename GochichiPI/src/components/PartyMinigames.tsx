@@ -45,6 +45,66 @@ function seededIndex(seed: number, step: number, mod: number): number {
   return Math.floor((n - Math.floor(n)) * mod);
 }
 
+/**
+ * Temporizador pausable de un solo uso: al pausar se congela el tiempo
+ * restante y al reanudar continúa donde estaba, sin saltos. Sustituye a
+ * los setTimeout de transición (revelado, turno CPU, animación de tiro…)
+ * para que la pausa congele también la lógica, no solo el reloj visible.
+ */
+function usePausableDelay(paused: boolean): (fn: () => void, ms: number) => void {
+  const pendingRef = useRef<{
+    fn: () => void;
+    remaining: number;
+    startedAt: number;
+    id: number | null;
+  } | null>(null);
+  const pausedRef = useRef(paused);
+
+  const arm = useCallback(() => {
+    const pending = pendingRef.current;
+    if (!pending || pending.id !== null) return;
+    pending.startedAt = Date.now();
+    pending.id = window.setTimeout(() => {
+      pendingRef.current = null;
+      pending.fn();
+    }, pending.remaining);
+  }, []);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    const pending = pendingRef.current;
+    if (!pending) return;
+    if (paused && pending.id !== null) {
+      window.clearTimeout(pending.id);
+      pending.remaining = Math.max(0, pending.remaining - (Date.now() - pending.startedAt));
+      pending.id = null;
+    } else if (!paused && pending.id === null) {
+      arm();
+    }
+  }, [arm, paused]);
+
+  useEffect(
+    () => () => {
+      if (pendingRef.current?.id !== null && pendingRef.current?.id !== undefined) {
+        window.clearTimeout(pendingRef.current.id);
+      }
+      pendingRef.current = null;
+    },
+    [],
+  );
+
+  return useCallback(
+    (fn: () => void, ms: number) => {
+      if (pendingRef.current?.id !== null && pendingRef.current?.id !== undefined) {
+        window.clearTimeout(pendingRef.current.id);
+      }
+      pendingRef.current = { fn, remaining: ms, startedAt: Date.now(), id: null };
+      if (!pausedRef.current) arm();
+    },
+    [arm],
+  );
+}
+
 /* ============================================================================
    0. LIMPIEZA Y SPA DEL CLARO (CO-OP RÁPIDO · BURBUJAS INTERACTIVAS)
    ============================================================================ */
@@ -84,6 +144,7 @@ function SpaCleanGame({
   const [cleanedByMe, setCleanedByMe] = useState(0);
   const bubbleIdRef = useRef(1);
   const finishedRef = useRef(false);
+  const scheduleDelay = usePausableDelay(paused);
 
   const effectiveSpots = partySession
     ? spots.map((spot) => ({ ...spot, cleaned: partySession.gameState.cleanedSpotIds.includes(spot.id) }))
@@ -112,8 +173,9 @@ function SpaCleanGame({
     };
   }, [roomCode]);
 
-  const scrubSpot = (spot: MudSpot) => {
-    if (spot.cleaned || finishedRef.current) return;
+  const scrubSpot = useCallback(
+    (spot: MudSpot) => {
+      if (spot.cleaned || finishedRef.current || paused) return;
     ForestSoundFX.clean(soundEnabled);
     setSpots((prev) => prev.map((s) => (s.id === spot.id ? { ...s, cleaned: true } : s)));
     const nextMe = cleanedByMe + 1;
@@ -131,58 +193,80 @@ function SpaCleanGame({
       });
     }
 
-    const bid = bubbleIdRef.current++;
-    setBubbles((prev) => [...prev.slice(-10), { id: bid, x: spot.x, y: spot.y }]);
-    window.setTimeout(() => {
-      setBubbles((prev) => prev.filter((b) => b.id !== bid));
-    }, 650);
-  };
+      const bid = bubbleIdRef.current++;
+      setBubbles((prev) => [...prev.slice(-10), { id: bid, x: spot.x, y: spot.y }]);
+      window.setTimeout(() => {
+        setBubbles((prev) => prev.filter((b) => b.id !== bid));
+      }, 650);
+    },
+    [cleanedByMe, onPartyAction, onPublishScore, partySession, paused, roomCode, soundEnabled],
+  );
+
+  // Tecla ESPACIO anunciada en el catálogo: limpia la primera mancha visible.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || paused) return;
+      event.preventDefault();
+      const next = effectiveSpots.find((spot) => !spot.cleaned);
+      if (next) scrubSpot(next);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   useEffect(() => {
-    if (partySession) return;
+    if (partySession || paused) return;
     if (percent >= 100 && !finishedRef.current) {
       finishedRef.current = true;
       const pts = 400 + timeLeft * 30;
-      window.setTimeout(() => {
+      scheduleDelay(() => {
         onComplete({
           gameId: "spa_clean",
           score: pts,
-          coinsEarned: 28 + timeLeft,
+          coinsEarned: 32,
           happinessDelta: 20,
           energyDelta: 4,
           summary: `¡Spa completado al 100%! ${petName} brilla con rocío del bosque.`,
+          details: { cleanedSpots: spots.length },
         });
       }, 450);
     }
-  }, [onComplete, partySession, percent, petName, timeLeft]);
+  }, [onComplete, partySession, paused, percent, petName, scheduleDelay, spots.length, timeLeft]);
 
   useEffect(() => {
     if (paused) return;
-    const update = () => {
-      if (partySession?.endsAt) {
-        setTimeLeft(Math.max(0, Math.ceil((new Date(partySession.endsAt).getTime() - Date.now()) / 1000)));
-      } else {
-        setTimeLeft((prev) => Math.max(0, prev - 1));
-      }
-    };
-    update();
-    const t = window.setInterval(update, 500);
+    if (partySession?.endsAt) {
+      const update = () => {
+        setTimeLeft(Math.max(0, Math.ceil((new Date(partySession.endsAt!).getTime() - Date.now()) / 1000)));
+      };
+      update();
+      const t = window.setInterval(update, 500);
+      return () => window.clearInterval(t);
+    }
+    // Un segundo real por tick (antes bajaba cada 500 ms: el Spa duraba la mitad).
+    const t = window.setInterval(() => {
+      setTimeLeft((prev) => Math.max(0, prev - 1));
+    }, 1000);
     return () => window.clearInterval(t);
   }, [paused, partySession?.endsAt]);
 
   useEffect(() => {
-    if (partySession || timeLeft > 0 || finishedRef.current) return;
+    if (partySession || paused || timeLeft > 0 || finishedRef.current) return;
     finishedRef.current = true;
     const pts = cleanedCount * 40;
     onComplete({
       gameId: "spa_clean",
       score: pts,
-      coinsEarned: Math.max(10, cleanedCount * 2),
+      coinsEarned: cleanedCount === 0 ? 0 : Math.min(32, cleanedCount * 2),
       happinessDelta: 12,
       energyDelta: 0,
-      summary: `Limpieza al ${percent}%: ¡${petName} quedó mucho más fresca!`,
+      summary:
+        cleanedCount === 0
+          ? "No se limpió ninguna mancha: la higiene no sube y no hay recompensa."
+          : `Limpieza al ${percent}% (${cleanedCount}/${spots.length} manchas): la higiene sube en proporción.`,
+      details: { cleanedSpots: cleanedCount },
     });
-  }, [cleanedCount, onComplete, partySession, percent, petName, timeLeft]);
+  }, [cleanedCount, onComplete, partySession, paused, percent, petName, spots.length, timeLeft]);
 
   return (
     <div className="minigame-stage">
@@ -210,7 +294,7 @@ function SpaCleanGame({
       </div>
 
       <div className="minigame-center-banner font-pixel-ui text-xs">
-        ¡PASA EL RATÓN O PULSA SOBRE EL BARRO Y HOJAS PARA HACER BURBUJAS! ({cleanedCount}/{effectiveSpots.length})
+        ¡PASA EL RATÓN, PULSA SOBRE EL BARRO O USA ESPACIO PARA HACER BURBUJAS! ({cleanedCount}/{effectiveSpots.length})
       </div>
 
       <div className="spa-board forest-panel relative flex-1 overflow-hidden flex items-center justify-center">
@@ -297,21 +381,23 @@ function LookAwayGame({
         name: m.pet?.name ?? m.username,
         username: m.username,
         egg: (m.pet?.eggId ?? "huevo1") as EggId,
+        stage: m.pet?.stage ?? 1,
         isYou: m.userId === currentUserId,
         alive: true,
         dir: "up" as LookDir,
       }));
     }
     return [
-      { id: "you", name: petName, username: "Tú", egg: eggId, isYou: true, alive: true, dir: "up" as LookDir },
+      { id: "you", name: petName, username: "Tú", egg: eggId, stage: stage ?? 1, isYou: true, alive: true, dir: "up" as LookDir },
       ...(includeBots
         ? [
-            { id: "luna", name: "LunaPixel", username: "CPU", egg: "huevo2" as EggId, isYou: false, alive: true, dir: "left" as LookDir },
-            { id: "kiko", name: "Kiko", username: "CPU", egg: "huevo3" as EggId, isYou: false, alive: true, dir: "right" as LookDir },
+            { id: "luna", name: "LunaPixel", username: "CPU", egg: "huevo2" as EggId, stage: 1, isYou: false, alive: true, dir: "left" as LookDir },
+            { id: "kiko", name: "Kiko", username: "CPU", egg: "huevo3" as EggId, stage: 1, isYou: false, alive: true, dir: "right" as LookDir },
           ]
         : []),
     ];
   });
+  const scheduleDelay = usePausableDelay(paused);
   const [banner, setBanner] = useState(
     isLiveRoom
       ? `¡Salón ${roomCode} en vivo! Elige dirección antes de que gire el rival.`
@@ -381,11 +467,11 @@ function LookAwayGame({
         setBanner(`¡Coincidiste con el rival (${DIR_META[rival].label})! Eliminado en ronda ${round}.`);
         const pts = (round - 1) * 140;
         onPublishScore(pts, round - 1, "Eliminado");
-        window.setTimeout(() => {
+        scheduleDelay(() => {
           onComplete({
             gameId: "look_away",
             score: pts,
-            coinsEarned: Math.max(10, Math.round(pts / 22)),
+            coinsEarned: Math.min(36, Math.round(pts / 26)),
             happinessDelta: 12,
             energyDelta: -6,
             summary: `¡Mira Fuera! Sobreviviste hasta la ronda ${round}/5.`,
@@ -399,11 +485,11 @@ function LookAwayGame({
 
       if (round >= 5) {
         setBanner("🎉 ¡VICTORIA! Sobreviviste las 5 rondas.");
-        window.setTimeout(() => {
+        scheduleDelay(() => {
           onComplete({
             gameId: "look_away",
             score: 650 + aliveCount * 100,
-            coinsEarned: 50,
+            coinsEarned: 36,
             happinessDelta: 22,
             energyDelta: -8,
             summary: `¡Victoria en ¡Mira Fuera!! ${petName} esquivó las 5 miradas.`,
@@ -413,7 +499,7 @@ function LookAwayGame({
       }
 
       setBanner(`✨ ¡Salvado! El rival miró ${DIR_META[rival].label}. Siguiente ronda...`);
-      window.setTimeout(() => {
+      scheduleDelay(() => {
         remoteDirsRef.current = {};
         setRound((r) => r + 1);
         setRivalDir(null);
@@ -422,20 +508,24 @@ function LookAwayGame({
         setBanner("¡Rápido! Elige nueva dirección.");
       }, 1250);
     },
-    [members, onComplete, onPublishScore, petName, phase, round, seed, soundEnabled],
+    [members, onComplete, onPublishScore, petName, phase, round, scheduleDelay, seed, soundEnabled],
   );
 
   useEffect(() => {
     if (paused) return;
-    const update = () => {
-      if (partySession?.gameState.deadlineAt) {
-        setCountdown(Math.max(0, Math.ceil((new Date(partySession.gameState.deadlineAt).getTime() - Date.now()) / 1000)));
-      } else if (phase === "choose") {
-        setCountdown((c) => (c <= 1 ? 0 : c - 1));
-      }
-    };
-    update();
-    const t = window.setInterval(update, 500);
+    if (partySession?.gameState.deadlineAt) {
+      const update = () => {
+        setCountdown(Math.max(0, Math.ceil((new Date(partySession.gameState.deadlineAt!).getTime() - Date.now()) / 1000)));
+      };
+      update();
+      const t = window.setInterval(update, 500);
+      return () => window.clearInterval(t);
+    }
+    if (phase !== "choose") return;
+    // Un segundo real por tick (antes la cuenta bajaba el doble de rápido).
+    const t = window.setInterval(() => {
+      setCountdown((c) => (c <= 1 ? 0 : c - 1));
+    }, 1000);
     return () => window.clearInterval(t);
   }, [partySession?.gameState.deadlineAt, paused, phase]);
 
@@ -453,7 +543,7 @@ function LookAwayGame({
     : phase;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (keyboardPhase !== "choose") return;
+      if (keyboardPhase !== "choose" || paused) return;
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") sendDirection("up");
       else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") sendDirection("down");
       else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") sendDirection("left");
@@ -465,7 +555,7 @@ function LookAwayGame({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isLiveRoom, keyboardPhase, playerDir, resolveRound, sendDirection]);
+  }, [isLiveRoom, keyboardPhase, paused, playerDir, resolveRound, sendDirection]);
 
   const effectiveRound = partySession?.gameState.round ?? round;
   const effectivePhase = partySession
@@ -482,6 +572,7 @@ function LookAwayGame({
           name: player.petName,
           username: player.isBot ? "CPU" : player.username,
           egg: player.eggId,
+          stage: player.stage ?? 1,
           isYou: player.userId === currentUserId,
           alive: player.alive,
           dir: partySession.gameState.revealedPicks[player.key] ?? ("up" as LookDir),
@@ -534,7 +625,7 @@ function LookAwayGame({
                 className="transition-transform duration-300"
                 style={{ transform: activeTransform }}
               >
-                <PetSprite eggId={m.egg} stage={m.isYou ? stage : 1} mood={m.alive ? "happy" : "sleep"} className="w-20 h-20 sm:w-24 sm:h-24" label={m.name} />
+                <PetSprite eggId={m.egg} stage={m.isYou ? stage : m.stage} mood={m.alive ? "happy" : "sleep"} className="w-20 h-20 sm:w-24 sm:h-24" label={m.name} />
               </div>
               <strong className="font-pixel-ui text-xs">
                 {m.name} <span className="opacity-65 text-[9px]">({m.username})</span>
@@ -561,7 +652,7 @@ function LookAwayGame({
             <button
               key={d}
               type="button"
-              disabled={effectivePhase !== "choose"}
+              disabled={effectivePhase !== "choose" || paused}
               onClick={() => {
                 sendDirection(d);
                 if (!partySession && !isLiveRoom) resolveRound(d);
@@ -626,6 +717,7 @@ function CalderoBoomGame({
   const [turnIdx, setTurnIdx] = useState(0);
   const [status, setStatus] = useState("¡Tensión en el claro! 4 válvulas sueltan bruma y 1 desborda el caldero.");
   const [exploded, setExploded] = useState(false);
+  const scheduleDelay = usePausableDelay(paused);
 
   const applyButtonPress = useCallback(
     (btnIdx: number) => {
@@ -644,12 +736,12 @@ function CalderoBoomGame({
 
         if (current.isYou) {
           setStatus("💥 ¡PUF! La válvula desbordó espuma alquímica del caldero.");
-          window.setTimeout(() => {
+          scheduleDelay(() => {
             const pts = (round - 1) * 150;
             onComplete({
               gameId: "caldero_boom",
               score: pts,
-              coinsEarned: Math.max(12, round * 9),
+              coinsEarned: Math.min(38, Math.round(pts / 24)),
               happinessDelta: 12,
               energyDelta: -6,
               summary: `Caldero Humeante: aguantaste ${round - 1} rondas de alquimia.`,
@@ -661,7 +753,7 @@ function CalderoBoomGame({
         const aliveAfter = updated.filter((p) => p.alive);
         if (aliveAfter.length <= 1) {
           setStatus(`🏆 ¡${current.name} desbordó el caldero! ¡${petName} es el último superviviente!`);
-          window.setTimeout(() => {
+          scheduleDelay(() => {
             onComplete({
               gameId: "caldero_boom",
               score: 800,
@@ -675,7 +767,7 @@ function CalderoBoomGame({
         }
 
         setStatus(`💥 ¡${current.name} desbordó el caldero! Nueva ronda con 5 válvulas.`);
-        window.setTimeout(() => {
+        scheduleDelay(() => {
           setRound((r) => r + 1);
           setPressedBtns([]);
           setExploded(false);
@@ -694,7 +786,7 @@ function CalderoBoomGame({
       setTurnIdx(nextTurn);
       setStatus(`💨 ¡Solo humo! Ahora le toca a ${players[nextTurn].name}.`);
     },
-    [bombIdx, exploded, onComplete, petName, players, pressedBtns, round, soundEnabled, turnIdx],
+    [bombIdx, exploded, onComplete, petName, players, pressedBtns, round, scheduleDelay, soundEnabled, turnIdx],
   );
 
   // Recibe pulsaciones reales de los demás miembros del salón vía Socket.IO.
@@ -725,12 +817,12 @@ function CalderoBoomGame({
     if (exploded || !current || current.isYou || !current.alive) return;
     const available = [0, 1, 2, 3, 4].filter((i) => !pressedBtns.includes(i));
     if (available.length === 0) return;
-    const t = window.setTimeout(() => {
+    // El turno CPU también se congela con la pausa y sigue donde estaba.
+    scheduleDelay(() => {
       const pick = available[Math.floor(Math.random() * available.length)];
       applyButtonPress(pick);
     }, 900);
-    return () => window.clearTimeout(t);
-  }, [applyButtonPress, exploded, isLiveRoom, partySession, paused, players, pressedBtns, turnIdx]);
+  }, [applyButtonPress, exploded, isLiveRoom, partySession, paused, players, pressedBtns, scheduleDelay, turnIdx]);
 
   const handleMyPress = (idx: number) => {
     if (paused) return;
@@ -771,6 +863,19 @@ function CalderoBoomGame({
   const effectiveRound = partySession?.gameState.round ?? round;
   const effectiveStatus = partySession?.gameState.message ?? status;
   const isYourTurn = effectivePlayers[effectiveTurnIdx]?.isYou && !effectiveExploded;
+
+  // Teclas 1–5 anunciadas en el catálogo para pulsar válvulas.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (paused || !isYourTurn) return;
+      const n = Number(event.key);
+      if (n >= 1 && n <= 5 && !effectivePressed.includes(n - 1)) {
+        handleMyPress(n - 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   const tensionScale = 1 + effectivePressed.length * 0.1;
 
   return (
@@ -890,6 +995,7 @@ function BuffetFrenzyGame({
 
   const movePlayer = useCallback(
     (dx: number, dy: number) => {
+      if (paused) return;
       setPlayerPos((prev) => {
         const nx = Math.max(0, Math.min(3, prev.x + dx));
         const ny = Math.max(0, Math.min(2, prev.y + dy));
@@ -930,7 +1036,7 @@ function BuffetFrenzyGame({
         return { x: nx, y: ny };
       });
     },
-    [helperPos.x, helperPos.y, holding, onPublishScore, order.id, order.name, playerDishes, seed, soundEnabled, streak],
+    [helperPos.x, helperPos.y, holding, onPublishScore, order.id, order.name, paused, playerDishes, seed, soundEnabled, streak],
   );
 
   useEffect(() => {
@@ -948,17 +1054,17 @@ function BuffetFrenzyGame({
   }, [includeBots, partySession?.endsAt, paused, roomCode, seed, timeLeft]);
 
   useEffect(() => {
-    if (timeLeft > 0) return;
+    if (timeLeft > 0 || paused) return;
     const pts = playerDishes * 120;
     onComplete({
       gameId: "buffet_frenzy",
       score: pts,
-      coinsEarned: Math.max(12, playerDishes * 10),
+      coinsEarned: playerDishes === 0 ? 0 : Math.min(38, Math.round(pts / 45)),
       happinessDelta: 18,
       energyDelta: -10,
       summary: `Bufé Frenético: ${petName} entregó ${playerDishes} platillos.`,
     });
-  }, [onComplete, petName, playerDishes, timeLeft]);
+  }, [onComplete, paused, petName, playerDishes, timeLeft]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1041,8 +1147,20 @@ function BuffetFrenzyGame({
       </div>
 
       <div className="minigame-bottom-row">
+        <div
+          className="grid grid-cols-3 gap-1 w-36 shrink-0"
+          role="group"
+          aria-label="Cruceta táctil del Bufé"
+        >
+          <span />
+          <button type="button" disabled={paused} onClick={() => movePlayer(0, -1)} className="forest-btn min-h-11 font-pixel-ui text-xs font-bold" aria-label="Mover arriba">▲</button>
+          <span />
+          <button type="button" disabled={paused} onClick={() => movePlayer(-1, 0)} className="forest-btn min-h-11 font-pixel-ui text-xs font-bold" aria-label="Mover a la izquierda">◀</button>
+          <button type="button" disabled={paused} onClick={() => movePlayer(0, 1)} className="forest-btn min-h-11 font-pixel-ui text-xs font-bold" aria-label="Mover abajo">▼</button>
+          <button type="button" disabled={paused} onClick={() => movePlayer(1, 0)} className="forest-btn min-h-11 font-pixel-ui text-xs font-bold" aria-label="Mover a la derecha">▶</button>
+        </div>
         <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
-          FLECHAS / WASD O CLIC · 2 ENTREGAS SEGUIDAS = FIEBRE ×2
+          FLECHAS / WASD, CLIC O CRUCETA TÁCTIL · 2 ENTREGAS SEGUIDAS = FIEBRE ×2
         </div>
         {liveScores.length > 0 && (
           <div className="forest-card px-3 py-1.5 flex gap-2 font-pixel-ui text-[9px]">
@@ -1079,6 +1197,7 @@ function EsporaGolfGame({
   const [shotAnim, setShotAnim] = useState<"idle" | "fly" | "boom">("idle");
   const [banner, setBanner] = useState("¡Busca la zona dorada (82–96%) para HOYO EN UNO y esquiva las Esporas-Bomba!");
   const dirRef = useRef(1);
+  const scheduleDelay = usePausableDelay(paused);
 
   const isSporeBomb = ballIndex > 1 && seededIndex(seed, ballIndex * 13, 10) < 3;
 
@@ -1097,13 +1216,13 @@ function EsporaGolfGame({
   const advanceBall = useCallback(
     (nextScore: number) => {
       onPublishScore(nextScore, ballIndex, `Tiro ${ballIndex}/10`);
-      window.setTimeout(() => {
+      scheduleDelay(() => {
         setShotAnim("idle");
         if (ballIndex >= 10) {
           onComplete({
             gameId: "espora_golf",
             score: Math.max(0, nextScore),
-            coinsEarned: Math.max(12, Math.round(Math.max(0, nextScore) / 65)),
+            coinsEarned: Math.min(36, Math.round(Math.max(0, nextScore) / 65)),
             happinessDelta: 18,
             energyDelta: -8,
             summary: `Golf Espora-Bomba: ${petName} logró ${Math.max(0, nextScore)} puntos.`,
@@ -1113,7 +1232,7 @@ function EsporaGolfGame({
         setBallIndex((i) => i + 1);
       }, 420);
     },
-    [ballIndex, onComplete, onPublishScore, petName],
+    [ballIndex, onComplete, onPublishScore, petName, scheduleDelay],
   );
 
   const handleSwing = useCallback(() => {

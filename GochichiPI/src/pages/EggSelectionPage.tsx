@@ -13,7 +13,9 @@ import {
   VolumeX,
 } from "lucide-react";
 import { EggSprite } from "../components/EggSprite";
+import { PetSprite } from "../components/PetSprite";
 import {
+  PET_SPECIES,
   STARTER_EGGS,
   type EggId,
   type StarterEgg,
@@ -439,6 +441,30 @@ export function EggSelectionPage() {
               <p className="text-sm leading-relaxed mb-5" style={{ color: "var(--text-muted)" }}>
                 {selectedEgg.description}
               </p>
+
+              <div
+                className="flex items-center gap-4 rounded-xl border-2 border-dashed p-3 mb-5"
+                style={{ borderColor: selectedEggColor, backgroundColor: "var(--bg-subtle)" }}
+              >
+                <PetSprite
+                  eggId={selectedEgg.id}
+                  stage={1}
+                  mood="happy"
+                  className="w-20 h-20 shrink-0 animate-bob"
+                  label={`Así nacerá: ${PET_SPECIES[selectedEgg.id].name}`}
+                />
+                <div className="min-w-0">
+                  <p className="font-pixel-ui text-[10px] mb-1" style={{ color: "var(--text-muted)" }}>
+                    ASÍ NACERÁ
+                  </p>
+                  <p className="font-pixel-title text-xs leading-relaxed">
+                    {PET_SPECIES[selectedEgg.id].name}
+                  </p>
+                  <p className="text-xs leading-relaxed mt-1" style={{ color: "var(--text-muted)" }}>
+                    {PET_SPECIES[selectedEgg.id].trait}. Evolucionará dos veces al subir de nivel.
+                  </p>
+                </div>
+              </div>
 
               <div
                 className="rounded-xl border-2 p-4 mb-5"

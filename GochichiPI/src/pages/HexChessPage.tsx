@@ -475,6 +475,14 @@ export function HexChessPage() {
                       ⏱ {secondsLeft}s
                     </span>
                   )}
+                  {match.status === "active" && (
+                    <span
+                      className="font-pixel-ui text-[9px] opacity-75"
+                      title="Los turnos están sincronizados en el servidor para las 6 jugadoras: pausar rompería la sincronización."
+                    >
+                      ⏸ Sin pausa: turnos sincronizados en servidor
+                    </span>
+                  )}
                 </div>
                 <svg
                   viewBox="-12.2 -11.2 24.4 22.4"

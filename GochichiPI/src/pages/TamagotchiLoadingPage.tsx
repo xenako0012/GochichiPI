@@ -5,8 +5,8 @@ import { readStarterSelection } from "../utils/gameStorage";
 
 type TransitionPhase = "approach" | "darkening";
 
-/** Transición breve entre la guía de inicio y la futura pantalla del Tamagotchi. */
-export function TamagotchiLoadingPage() {
+/** Transición breve entre la guía de inicio y la pantalla de la mascota en la consola de bolsillo RelicPocket. */
+export function ConsolaLoadingPage() {
   const navigate = useNavigate();
   const [phase, setPhase] = useState<TransitionPhase>("approach");
   const [selection] = useState(() => readStarterSelection());
@@ -34,51 +34,51 @@ export function TamagotchiLoadingPage() {
 
   return (
     <main
-      className={`tamagotchi-transition tamagotchi-transition--${phase}`}
+      className={`consola-transition consola-transition--${phase}`}
       data-phase={phase}
-      aria-label="Transición hacia el Tamagotchi"
+      aria-label="Transición hacia la consola RelicPocket"
     >
-      <div className="tamagotchi-transition__device" aria-hidden="true">
-        <div className="tamagotchi-transition__topline">
-          <span className="tamagotchi-transition__led" />
+      <div className="consola-transition__device" aria-hidden="true">
+        <div className="consola-transition__topline">
+          <span className="consola-transition__led" />
           <span>RELIC-POCKET · 90s</span>
           <span>★</span>
         </div>
 
-        <div className="tamagotchi-transition__lcd">
-          <span className="tamagotchi-transition__lcd-label">PRIMERA CONEXIÓN</span>
+        <div className="consola-transition__lcd">
+          <span className="consola-transition__lcd-label">PRIMERA CONEXIÓN</span>
           {selectedEgg ? (
             <img
               src={selectedEgg.imageSrc}
               alt=""
-              className="tamagotchi-transition__egg"
+              className="consola-transition__egg"
               draggable="false"
             />
           ) : (
-            <span className="tamagotchi-transition__pixel-heart">♥</span>
+            <span className="consola-transition__pixel-heart">♥</span>
           )}
-          <span className="tamagotchi-transition__pet-name">{petName.toUpperCase()}</span>
-          <span className="tamagotchi-transition__lcd-hint">PREPARANDO TU AVENTURA...</span>
-          <span className="tamagotchi-transition__lcd-off" />
+          <span className="consola-transition__pet-name">{petName.toUpperCase()}</span>
+          <span className="consola-transition__lcd-hint">PREPARANDO TU AVENTURA...</span>
+          <span className="consola-transition__lcd-off" />
         </div>
 
-        <div className="tamagotchi-transition__buttons">
+        <div className="consola-transition__buttons">
           <span>A</span>
           <span>B</span>
           <span>C</span>
         </div>
-        <div className="tamagotchi-transition__speaker" />
+        <div className="consola-transition__speaker" />
       </div>
 
-      <div className="tamagotchi-transition__caption" aria-live="polite">
-        <span className="tamagotchi-transition__caption-dot" />
-        {phase === "approach" ? "ENTRANDO EN TU TAMAGOTCHI..." : "PANTALLA EN REPOSO"}
+      <div className="consola-transition__caption" aria-live="polite">
+        <span className="consola-transition__caption-dot" />
+        {phase === "approach" ? "ENTRANDO EN TU CONSOLA RELICPOCKET..." : "PANTALLA EN REPOSO"}
       </div>
 
       {/* Capa final: deja la vista completamente oscura antes de abrir /mascota. */}
-      <div className="tamagotchi-transition__veil" aria-hidden="true" />
+      <div className="consola-transition__veil" aria-hidden="true" />
     </main>
   );
 }
 
-export default TamagotchiLoadingPage;
+export default ConsolaLoadingPage;

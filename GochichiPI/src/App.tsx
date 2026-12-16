@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route, useParams } from 'react-router-dom';
 import { BookPage } from './pages/BookPage';
 import { EggSelectionPage } from './pages/EggSelectionPage';
 import { IntroTutorialPage } from './pages/IntroTutorialPage';
@@ -12,7 +12,7 @@ import { normalizeMinigameId } from './types/minigames';
 
 import { MultiplayerLobbyPage } from './pages/MultiplayerLobbyPage';
 import { PetPage } from './pages/PetPage';
-import { TamagotchiLoadingPage } from './pages/TamagotchiLoadingPage';
+import { ConsolaLoadingPage } from './pages/TamagotchiLoadingPage';
 import { VillageMapPage } from './pages/VillageMapPage';
 /** Un minijuego desconocido no cae en silencio a otro: pantalla amable. */
 function MinigameRoute() {
@@ -41,8 +41,10 @@ export function App() {
         <Route path="/seleccion-huevo" element={<EggSelectionPage />} />
         {/* Mini tutorial animado que se muestra una sola vez al confirmar el primer huevo. */}
         <Route path="/intro" element={<IntroTutorialPage />} />
-        {/* Zoom del Tamagotchi y apagado de la LCD antes de entrar a la futura pantalla de mascota. */}
-        <Route path="/entrada-tamagotchi" element={<TamagotchiLoadingPage />} />
+        {/* Zoom de la consola de bolsillo y apagado de la LCD antes de entrar a la pantalla de mascota. */}
+        <Route path="/entrada-consola" element={<ConsolaLoadingPage />} />
+        {/* Ruta antigua: redirección compatible a la nueva entrada. */}
+        <Route path="/entrada-tamagotchi" element={<Navigate to="/entrada-consola" replace />} />
         {/* Maquetación base de la habitación, variantes y estadísticas de la mascota. */}
         <Route path="/mascota" element={<PetPage />} />
         {/* Libro de Bolsillo abierto: tienda, inventario y grupo de amigos. */}

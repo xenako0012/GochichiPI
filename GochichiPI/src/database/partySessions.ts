@@ -119,6 +119,7 @@ function playerView(player: InternalPlayer): PartyPlayerView {
     username: player.username,
     petName: player.petName,
     eggId: player.eggId,
+    stage: player.stage,
     isBot: player.isBot,
     isHost: player.isHost,
     connected: player.connected,
@@ -264,6 +265,7 @@ export class PartySessionManager {
         username: member.username,
         petName: member.pet?.name ?? member.username,
         eggId: (member.pet?.eggId as EggId | undefined) ?? "huevo1",
+        stage: member.pet?.stage ?? 1,
         isBot: false,
         isHost: member.userId === session.hostUserId,
         connected: false,
@@ -379,6 +381,9 @@ export class PartySessionManager {
         username: p.username,
         petName: p.pet_name,
         eggId: p.egg_id,
+        // La etapa no se persiste en la sesión: al restaurar se muestra la
+        // forma base hasta que la sesión se recrea desde el salón.
+        stage: 1,
         isBot: Boolean(p.is_bot),
         isHost: Boolean(p.is_host),
         connected: Boolean(p.is_bot),
@@ -522,6 +527,7 @@ export class PartySessionManager {
         username: `CPU · ${profile.name}`,
         petName: profile.name,
         eggId: profile.eggId,
+        stage: 1,
         isBot: true,
         isHost: false,
         connected: true,
@@ -942,6 +948,12 @@ export class PartySessionManager {
           gameId: session.gameId,
           score: Math.min(player.score, MINIGAME_RULES[session.gameId].maxPlausibleScore),
           durationSec,
+          // El estado party ya es autoritativo en servidor: en el Spa la
+          // higiene depende de las manchas limpiadas registradas aquí.
+          trustedParty: true,
+          details: {
+            cleanedSpots: session.gameState.cleanedSpotIds.length,
+          },
         });
         if (!outcome.valid) continue;
         const reward = await applyValidatedMinigameReward({

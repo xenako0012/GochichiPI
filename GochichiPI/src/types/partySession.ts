@@ -62,6 +62,8 @@ export interface PartyPlayerView {
   username: string;
   petName: string;
   eggId: EggId;
+  /** Etapa evolutiva 1..3 para mostrar el sprite real de cada mascota. */
+  stage: number;
   isBot: boolean;
   isHost: boolean;
   connected: boolean;

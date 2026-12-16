@@ -1,4 +1,4 @@
-import type { RowDataPacket } from "mysql2";
+import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { pool } from "../db.js";
 import type { PartyRewardView } from "../types/partySession.js";
 import { applyXpGain, getEvolutionForm } from "../utils/evolution.js";
@@ -34,11 +34,14 @@ export async function applyValidatedMinigameReward(params: {
   userId: string;
   outcome: Extract<ValidatedMinigameOutcome, { valid: true }>;
   roomCode: string | null;
+  /** Conexión externa ya en transacción (consumo de nonce atómico). */
+  connection?: PoolConnection;
 }): Promise<AppliedMinigameReward> {
   const { userId, outcome, roomCode } = params;
-  const connection = await pool.getConnection();
+  const ownConnection = !params.connection;
+  const connection = params.connection ?? (await pool.getConnection());
   try {
-    await connection.beginTransaction();
+    if (ownConnection) await connection.beginTransaction();
 
     const [prevBestRows] = await connection.query<RowDataPacket[]>(
       `SELECT MAX(score) AS prev_best FROM minigame_scores WHERE user_id = ? AND game_id = ?`,
@@ -77,7 +80,11 @@ export async function applyValidatedMinigameReward(params: {
           : outcome.energyDelta;
       const nextEnergy = Math.max(10, clampStat(pet.energy + adjustedEnergyDelta));
       const nextHappiness = clampStat(pet.happiness + outcome.happinessDelta);
-      const nextHygiene = outcome.setsFullHygiene ? 100 : pet.hygiene;
+      const nextHygiene = outcome.setsFullHygiene
+        ? 100
+        : outcome.hygieneFloor !== null
+          ? Math.max(pet.hygiene, outcome.hygieneFloor)
+          : pet.hygiene;
       const progression = applyXpGain({
         currentLevel: pet.level,
         currentXp: pet.xp,
@@ -133,7 +140,7 @@ export async function applyValidatedMinigameReward(params: {
       [userId],
     );
 
-    await connection.commit();
+    if (ownConnection) await connection.commit();
     return {
       gameId: outcome.gameId,
       score: outcome.score,
@@ -146,9 +153,9 @@ export async function applyValidatedMinigameReward(params: {
       evolvedFromStage,
     };
   } catch (error) {
-    await connection.rollback();
+    if (ownConnection) await connection.rollback();
     throw error;
   } finally {
-    connection.release();
+    if (ownConnection) connection.release();
   }
 }
