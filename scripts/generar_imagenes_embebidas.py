@@ -40,6 +40,11 @@ CAPTURAS = [
     "personajes-claro-cosmorion-movil",
     "v10-pausa-salto-ritmico", "v10-secuencia-luces-pista",
     "v10-catalogo-sin-marcas",
+    "v11-ritmo-movil-antes", "v11-ritmo-movil-despues",
+    "v11-luces-movil-despues", "v11-recoleccion-tablet-despues",
+    "v11-ritmo-ordenador-despues",
+    "v11-claro-movil-antes", "v11-claro-movil-despues",
+    "v11-mapa-movil-antes", "v11-mapa-movil-despues",
 ]
 
 HEADER = ("// GENERADO por scripts/generar_imagenes_embebidas.py — no editar a mano.\n"
