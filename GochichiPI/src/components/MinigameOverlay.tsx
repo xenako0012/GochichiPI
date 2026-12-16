@@ -1203,12 +1203,14 @@ export function MinigameOverlay({
             {rhythmFeedback} · COMBO ×{rhythmCombo}
           </div>
 
-          <canvas
-            ref={rhythmCanvasRef}
-            width={920}
-            height={420}
-            className="minigame-canvas"
-          />
+          <div className="minigame-canvas-frame">
+            <canvas
+              ref={rhythmCanvasRef}
+              width={920}
+              height={420}
+              className="minigame-canvas"
+            />
+          </div>
 
           <div className="minigame-bottom-row" onClick={(e) => e.stopPropagation()}>
             <button
@@ -1283,12 +1285,14 @@ export function MinigameOverlay({
             {harvestPopup}
           </div>
 
-          <canvas
-            ref={harvestCanvasRef}
-            width={920}
-            height={420}
-            className="minigame-canvas"
-          />
+          <div className="minigame-canvas-frame">
+            <canvas
+              ref={harvestCanvasRef}
+              width={920}
+              height={420}
+              className="minigame-canvas"
+            />
+          </div>
 
           <div className="minigame-bottom-row">
             <div className="flex gap-2">

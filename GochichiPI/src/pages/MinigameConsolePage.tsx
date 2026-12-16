@@ -595,12 +595,12 @@ export function MinigameConsolePage() {
 
   return (
     <div
-      className="min-h-screen w-full flex flex-col justify-between p-2 sm:p-4 md:p-5"
+      className="console-root min-h-dvh w-full flex flex-col justify-between p-2 sm:p-4 md:p-5"
       style={{ backgroundColor: "var(--bg-page)", color: "var(--text-main)" }}
     >
       {/* CARCASA DE CONSOLA RETRO DORADA RELICPOCKET */}
       <div
-        className="w-full max-w-6xl mx-auto flex-1 flex flex-col rounded-3xl border-[3px] p-2.5 sm:p-4 md:p-5 shadow-[6px_6px_0_var(--border-retro)]"
+        className="console-shell w-full max-w-6xl mx-auto flex-1 min-h-0 flex flex-col rounded-3xl border-[3px] p-2.5 sm:p-4 md:p-5 shadow-[6px_6px_0_var(--border-retro)]"
         style={{
           backgroundColor: "var(--accent-secondary)",
           borderColor: "var(--border-retro)",
@@ -608,7 +608,7 @@ export function MinigameConsolePage() {
       >
         {/* CABECERA PROPIA DE LA CONSOLA */}
         <header
-          className="rounded-2xl border-2 px-3 py-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2.5 mb-2.5 sm:mb-3"
+          className="console-header rounded-2xl border-2 px-3 py-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2.5 mb-2.5 sm:mb-3"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-retro)",
@@ -731,7 +731,7 @@ export function MinigameConsolePage() {
 
         {/* PANTALLA LCD PRINCIPAL DE LA CONSOLA */}
         <main
-          className="relative flex-1 min-h-[470px] rounded-2xl border-[3px] overflow-hidden flex flex-col justify-center retro-scanlines"
+          className={`console-lcd console-lcd--${phase} relative flex-1 min-h-0 rounded-2xl border-[3px] overflow-hidden flex flex-col justify-center retro-scanlines`}
           style={{
             backgroundColor: "var(--lcd-screen)",
             color: "var(--lcd-ink)",
@@ -1206,7 +1206,7 @@ export function MinigameConsolePage() {
         </main>
 
         {/* PIE DE CONSOLA RETRO */}
-        <footer className="mt-2.5 px-2 flex flex-wrap items-center justify-between gap-2 font-pixel-ui text-[10px] text-[#18181b]">
+        <footer className="console-footer mt-2.5 px-2 flex flex-wrap items-center justify-between gap-2 font-pixel-ui text-[10px] text-[#18181b]">
           <span>RELIC-POCKET HANDHELD SYSTEM · 1996–2026</span>
           <span>CONTROLES: {gameInfo.controls.toUpperCase()}</span>
         </footer>

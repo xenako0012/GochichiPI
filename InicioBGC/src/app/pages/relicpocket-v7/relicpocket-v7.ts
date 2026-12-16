@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { IMAGENES_EMBEBIDAS } from '../../imagenes-embebidas';
 import { RouterLink } from '@angular/router';
 import { AeroPortalShell } from '../../shared/aero-shell/aero-shell';
 
@@ -9,6 +10,7 @@ import { AeroPortalShell } from '../../shared/aero-shell/aero-shell';
   styleUrl: './relicpocket-v7.css',
 })
 export class RelicPocketV7 {
+  protected readonly imagenes = IMAGENES_EMBEBIDAS;
   protected readonly levelCurve = [
     { from: 1, to: 2, xp: 100, cumulative: 100 },
     { from: 2, to: 3, xp: 150, cumulative: 250 },

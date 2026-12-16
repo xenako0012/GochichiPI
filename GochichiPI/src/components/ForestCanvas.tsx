@@ -95,6 +95,9 @@ export function ForestCanvas({
   onCanvasClick,
 }: ForestCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  // Rectángulo donde se pinta el buffer (letterboxing en aspectos extremos);
+  // en teléfono/tablet/ordenador habituales ocupa toda la ventana.
+  const viewRef = useRef({ x: 0, y: 0, w: 1, h: 1 });
   const propsRef = useRef({ eggId, stage, isNight, decorations, hidePet, onEnergyTick });
 
   useEffect(() => {
@@ -129,13 +132,34 @@ export function ForestCanvas({
     }));
 
     const resizeCanvas = () => {
-      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-      pixelH = 216;
-      pixelW = Math.max(260, Math.min(480, Math.round(pixelH * aspect)));
+      // Sin estirar: el buffer adopta el aspecto real de la ventana (antes
+      // pixelH era fijo y pixelW se recortaba a 260, así que en vertical el
+      // claro y la mascota salían aplastados en horizontal). El lado largo
+      // del buffer se mantiene en ~320 px para conservar el grano pixel-art
+      // y un tamaño de mascota parecido en teléfono, tablet y ordenador.
+      // Solo en aspectos extremos (muy panorámicos o muy estrechos) se
+      // limita el aspecto y el resto se rellena con letterboxing forestal.
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const aspect = Math.max(0.42, Math.min(2.2, vw / vh));
+      if (aspect >= 1) {
+        pixelW = 320;
+        pixelH = Math.round(pixelW / aspect);
+      } else {
+        pixelH = 320;
+        pixelW = Math.round(pixelH * aspect);
+      }
       bufCanvas.width = pixelW;
       bufCanvas.height = pixelH;
-      canvasEl.width = window.innerWidth;
-      canvasEl.height = window.innerHeight;
+      canvasEl.width = vw;
+      canvasEl.height = vh;
+      const scale = Math.min(vw / pixelW, vh / pixelH);
+      viewRef.current = {
+        x: Math.round((vw - pixelW * scale) / 2),
+        y: Math.round((vh - pixelH * scale) / 2),
+        w: Math.round(pixelW * scale),
+        h: Math.round(pixelH * scale),
+      };
       ctx.imageSmoothingEnabled = false;
       bctx.imageSmoothingEnabled = false;
     };
@@ -431,7 +455,7 @@ export function ForestCanvas({
           : Math.round(Math.sin(t * 4.5) * 1.4);
       const cy = baseCy + idleBounce + Math.round(pet.vy);
 
-      // Sprite de personaje (public/pets): crece con la etapa evolutiva.
+      // Sprite de personaje (data URI embebida): crece con la etapa evolutiva.
       const spriteH = normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48;
       const img = getPetSpriteImage(speciesId, normalizedStage);
       const aspect = img && img.naturalWidth > 0 ? img.naturalWidth / img.naturalHeight : 1;
@@ -553,13 +577,14 @@ export function ForestCanvas({
       const img = getPetSpriteImage(speciesId, normalizedStage);
       if (!img || !img.complete || img.naturalWidth === 0) return;
       const pet = runtimeRef.current.pet;
-      const spriteH = ((normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48) / pixelH) * canvasEl.height;
+      const view = viewRef.current;
+      const spriteH = ((normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48) / pixelH) * view.h;
       const spriteW = spriteH * (img.naturalWidth / img.naturalHeight);
       const idleBounce =
         pet.state === "sleeping" ? Math.sin(t * 2) * 0.6 : Math.sin(t * 4.5) * 1.4;
       const groundY =
-        ((Math.round(pixelH * pet.y) + 14 + idleBounce + pet.vy) / pixelH) * canvasEl.height;
-      const cx = pet.x * canvasEl.width;
+        view.y + ((Math.round(pixelH * pet.y) + 14 + idleBounce + pet.vy) / pixelH) * view.h;
+      const cx = view.x + pet.x * view.w;
       // Micro-movimiento según estado: balanceo alegre, inclinación al
       // dormir y aplastamiento breve al parpadear. El sprite ya trae cara.
       const tilt =
@@ -706,8 +731,12 @@ export function ForestCanvas({
       }
       updateAndDrawLife(dt, t, night);
 
-      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-      ctx.drawImage(bufCanvas, 0, 0, canvasEl.width, canvasEl.height);
+      // Escalado uniforme (misma escala en X e Y): nunca se deforma. Si el
+      // aspecto era extremo quedan bandas de letterboxing en verde bosque.
+      const view = viewRef.current;
+      ctx.fillStyle = night ? "#141a29" : "#1e4632";
+      ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+      ctx.drawImage(bufCanvas, view.x, view.y, view.w, view.h);
       if (!shouldHidePet) {
         drawPetSpriteOverlay(t, currentEggId, currentStage, night);
       }
@@ -728,8 +757,10 @@ export function ForestCanvas({
       ref={canvasRef}
       id="forestCanvas"
       onClick={(event) => {
-        const nx = event.clientX / Math.max(1, window.innerWidth);
-        const ny = event.clientY / Math.max(1, window.innerHeight);
+        // Coordenadas relativas a la zona pintada (con letterboxing incluido).
+        const view = viewRef.current;
+        const nx = Math.max(0, Math.min(1, (event.clientX - view.x) / Math.max(1, view.w)));
+        const ny = Math.max(0, Math.min(1, (event.clientY - view.y) / Math.max(1, view.h)));
         onCanvasClick(nx, ny);
       }}
       aria-label="Claro del bosque interactivo de RelicPocket"
