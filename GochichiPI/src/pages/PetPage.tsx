@@ -28,6 +28,7 @@ import {
 } from "../services/api";
 import {
   PENDING_SNACK_ANIM_KEY,
+  hydrateStarterSelectionFromServer,
   readPocketState,
   readStarterSelection,
   savePocketState,
@@ -81,7 +82,10 @@ function SegmentedBar({ value }: { value: number }) {
 export function PetPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [savedSelection] = useState(() => readStarterSelection());
+  const [savedSelection, setSavedSelection] = useState(() => readStarterSelection());
+  const [isHydratingPet, setIsHydratingPet] = useState(
+    () => !readStarterSelection() && Boolean(getAuthToken()),
+  );
 
   const [isDark, setIsDark] = useState(
     () => typeof document !== "undefined" && document.documentElement.classList.contains("dark-mode"),
@@ -133,12 +137,12 @@ export function PetPage() {
     particles: [],
   });
 
-  // Si aún no hay huevo elegido en /seleccion-huevo, redirige para elegirlo y nombrarlo.
+  // Si aún no hay huevo elegido ni sesión hidratándose desde el servidor, redirige para elegirlo y nombrarlo.
   useEffect(() => {
-    if (!savedSelection) {
+    if (!savedSelection && !isHydratingPet) {
       navigate("/seleccion-huevo", { replace: true });
     }
-  }, [navigate, savedSelection]);
+  }, [isHydratingPet, navigate, savedSelection]);
 
   // Sincroniza modo oscuro, visión cromática y audio con el documento raíz.
   useEffect(() => {
@@ -165,6 +169,11 @@ export function PetPage() {
           fetchPocketFromServer(),
         ]);
         if (!active) return;
+
+        if (petRes.pet) {
+          const syncedSelection = hydrateStarterSelectionFromServer(petRes.pet);
+          setSavedSelection(syncedSelection);
+        }
 
         if (petRes.pet?.isLightOn !== undefined) {
           setLightsOn(petRes.pet.isLightOn);
@@ -208,6 +217,10 @@ export function PetPage() {
         });
       } catch {
         // Si el backend no responde, conserva el estado local sin interrumpir el juego.
+      } finally {
+        if (active) {
+          setIsHydratingPet(false);
+        }
       }
     }
 

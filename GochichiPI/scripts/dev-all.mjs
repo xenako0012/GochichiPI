@@ -1,7 +1,21 @@
 import { spawn } from "node:child_process";
+import net from "node:net";
 
 const isWindows = process.platform === "win32";
 const npmCmd = isWindows ? "npm.cmd" : "npm";
+
+function isPortListening(port) {
+  return new Promise((resolve) => {
+    const tester = net.createConnection({ port, host: "localhost" });
+    tester.once("connect", () => {
+      tester.end();
+      resolve(true);
+    });
+    tester.once("error", () => {
+      resolve(false);
+    });
+  });
+}
 
 function launch(name, script) {
   const child = spawn(npmCmd, ["run", script], {
@@ -18,12 +32,26 @@ function launch(name, script) {
   return child;
 }
 
-const serverProc = launch("backend", "server:dev");
-const clientProc = launch("frontend", "dev");
+const children = [];
+
+const backendListening = await isPortListening(3001);
+if (backendListening) {
+  console.log("[backend] Servidor RelicPocket ya activo en http://localhost:3001");
+} else {
+  children.push(launch("backend", "server:dev"));
+}
+
+const frontendListening = await isPortListening(5173);
+if (frontendListening) {
+  console.log("[frontend] Vite ya activo en http://localhost:5173");
+} else {
+  children.push(launch("frontend", "dev:client"));
+}
 
 function shutdown() {
-  serverProc.kill();
-  clientProc.kill();
+  for (const proc of children) {
+    proc.kill();
+  }
   process.exit(0);
 }
 

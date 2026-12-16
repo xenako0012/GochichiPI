@@ -23,18 +23,39 @@ interface UserRow extends RowDataPacket {
 interface PetSummaryRow extends RowDataPacket {
   id: string;
   name: string;
-  egg_id: "huevo1" | "huevo2" | "huevo3";
-  egg_type: "verde" | "rosa" | "azul";
+  egg_id: "huevo1" | "huevo2" | "huevo3" | null;
+  egg_type: "verde" | "rosa" | "azul" | null;
 }
+
+const EGG_TYPE_TO_ID: Record<"verde" | "rosa" | "azul", "huevo1" | "huevo2" | "huevo3"> = {
+  verde: "huevo1",
+  rosa: "huevo2",
+  azul: "huevo3",
+};
+
+const EGG_ID_TO_TYPE: Record<"huevo1" | "huevo2" | "huevo3", "verde" | "rosa" | "azul"> = {
+  huevo1: "verde",
+  huevo2: "rosa",
+  huevo3: "azul",
+};
 
 function serializePetSummary(pet: PetSummaryRow | undefined) {
   if (!pet) return null;
 
+  const eggType: "verde" | "rosa" | "azul" =
+    pet.egg_type && pet.egg_type in EGG_TYPE_TO_ID
+      ? pet.egg_type
+      : pet.egg_id && pet.egg_id in EGG_ID_TO_TYPE
+        ? EGG_ID_TO_TYPE[pet.egg_id]
+        : "verde";
+  const eggId: "huevo1" | "huevo2" | "huevo3" =
+    pet.egg_id && pet.egg_id in EGG_ID_TO_TYPE ? pet.egg_id : EGG_TYPE_TO_ID[eggType];
+
   return {
     id: pet.id,
     name: pet.name,
-    eggId: pet.egg_id,
-    eggType: pet.egg_type,
+    eggId,
+    eggType,
   };
 }
 
@@ -158,7 +179,7 @@ router.post("/login", async (req, res: Response) => {
     }
 
     const [pets] = await pool.query<PetSummaryRow[]>(
-      `SELECT id, name, egg_id, egg_type FROM pets WHERE user_id = ? AND is_active = TRUE LIMIT 1`,
+      `SELECT id, name, egg_id, egg_type FROM pets WHERE user_id = ? ORDER BY is_active DESC LIMIT 1`,
       [user.id],
     );
 
@@ -170,7 +191,7 @@ router.post("/login", async (req, res: Response) => {
         username: user.username,
         email: user.email,
         coins: user.coins,
-        tutorialSeen: Boolean(user.tutorial_seen),
+        tutorialSeen: Boolean(user.tutorial_seen) || Boolean(pets[0]),
       },
       pet: serializePetSummary(pets[0]),
     });
@@ -196,7 +217,7 @@ router.get("/me", requireAuth, async (req: AuthenticatedRequest, res: Response) 
     }
 
     const [pets] = await pool.query<PetSummaryRow[]>(
-      `SELECT id, name, egg_id, egg_type FROM pets WHERE user_id = ? AND is_active = TRUE LIMIT 1`,
+      `SELECT id, name, egg_id, egg_type FROM pets WHERE user_id = ? ORDER BY is_active DESC LIMIT 1`,
       [userId],
     );
 
@@ -206,7 +227,7 @@ router.get("/me", requireAuth, async (req: AuthenticatedRequest, res: Response) 
         username: user.username,
         email: user.email,
         coins: user.coins,
-        tutorialSeen: Boolean(user.tutorial_seen),
+        tutorialSeen: Boolean(user.tutorial_seen) || Boolean(pets[0]),
       },
       pet: serializePetSummary(pets[0]),
     });

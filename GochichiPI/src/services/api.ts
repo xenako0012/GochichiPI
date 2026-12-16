@@ -115,10 +115,17 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(
+      "No se pudo conectar con el servidor de RelicPocket (:3001). Ejecuta npm run dev para iniciar frontend y backend.",
+    );
+  }
 
   const data = (await response.json().catch(() => ({}))) as { message?: string };
   if (!response.ok) {

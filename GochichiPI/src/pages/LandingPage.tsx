@@ -21,6 +21,7 @@ import type { EggId, EggType, VisionProfile } from "../types/game";
 import {
   FIRST_RUN_TUTORIAL_STORAGE_KEY,
   STARTER_SELECTION_STORAGE_KEY,
+  hydrateStarterSelectionFromServer,
 } from "../utils/gameStorage";
 
 // Modo del formulario que determina la ruta posterior al envío.
@@ -164,13 +165,14 @@ export function LandingPage() {
       }
 
       if (response.pet) {
-        window.localStorage.setItem(
-          STARTER_SELECTION_STORAGE_KEY,
-          JSON.stringify({
-            eggId: response.pet.eggId,
-            eggType: response.pet.eggType,
-            petName: response.pet.name,
-          }),
+        hydrateStarterSelectionFromServer(
+          response.pet as unknown as {
+            name: string;
+            eggId?: string | null;
+            eggType?: string | null;
+            egg_id?: string | null;
+            egg_type?: string | null;
+          },
         );
         navigate("/mascota");
       } else {

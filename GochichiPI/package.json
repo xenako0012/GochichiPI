@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev-all.mjs",
+    "dev:client": "vite",
     "dev:all": "node scripts/dev-all.mjs",
     "server": "tsx src/server.ts",
     "server:dev": "tsx watch src/server.ts",
