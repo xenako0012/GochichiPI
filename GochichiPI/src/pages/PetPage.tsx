@@ -1189,6 +1189,36 @@ export function PetPage() {
                       </div>
                     </div>
 
+                    <div className="forest-card p-3 flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-pixel-ui font-bold text-xs text-[var(--hud-accent)]">
+                          ⬡ Ajedrez Hexagonal
+                        </span>
+                        <span className="forest-pill text-[9px]">6 JUGADORES</span>
+                      </div>
+                      <p className="opacity-85 leading-snug">
+                        Modo estrella multijugador: seis ejércitos en un tablero hexagonal.
+                        Crea un salón con código, invita a tus amistades y rellena con bots si
+                        falta gente. Sé el último rey en pie.
+                      </p>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="text-[10px] font-semibold opacity-75">
+                          Premio: hasta 60 🪙 + 70 XP
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenModal(null);
+                            ForestSoundFX.playJump(soundEnabled);
+                            navigate("/minijuegos/ajedrez-hexagonal?from=%2Fmascota");
+                          }}
+                          className="forest-btn forest-btn-primary px-3 py-1.5 font-pixel-ui text-[10px] font-bold"
+                        >
+                          JUGAR AHORA
+                        </button>
+                      </div>
+                    </div>
+
                     <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--hud-accent)] pt-2">
                       MINIJUEGOS PARTY MULTIJUGADOR
                     </div>

@@ -532,3 +532,116 @@ export function resignChessMatch(
     { method: "POST", body: JSON.stringify({}) },
   );
 }
+
+// --- Ajedrez Hexagonal para 6 jugadores (servidor autoritativo) ---
+
+export interface HexPlayerView {
+  seat: number;
+  empty: boolean;
+  displayName: string | null;
+  userId: string | null;
+  isBot: boolean;
+  isHost: boolean;
+  alive: boolean;
+  score: number;
+  coinsAwarded: number;
+  xpAwarded: number;
+  colorName: string;
+  color: string;
+}
+
+export interface HexMatchView {
+  id: string;
+  code: string;
+  status: "lobby" | "active" | "finished";
+  hostUserId: string;
+  isHost: boolean;
+  mySeat: number | null;
+  fillBots: boolean;
+  turnSeconds: number;
+  turnSeat: number;
+  turnDeadline: string | null;
+  winnerSeat: number | null;
+  pieces: {
+    id: string;
+    type: string;
+    seat: number;
+    q: number;
+    r: number;
+    neutral?: boolean;
+    moved?: boolean;
+  }[];
+  alive: boolean[];
+  scores: number[];
+  eliminationOrder: number[];
+  lastMove: {
+    seat: number;
+    type: string;
+    from: { q: number; r: number };
+    to: { q: number; r: number };
+    captureType: string | null;
+    promotion: boolean;
+    byBotTimeout?: boolean;
+  } | null;
+  lastEliminations: { seat: number; reason: string; bonusSeat: number | null }[];
+  inCheckSeats: number[];
+  moves: string[];
+  legalMoves: {
+    from: { q: number; r: number };
+    to: { q: number; r: number };
+    capture: boolean;
+    promotion: boolean;
+  }[];
+  players: HexPlayerView[];
+  ranking: number[] | null;
+}
+
+export function createHexMatch(payload: {
+  fillBots: boolean;
+  turnSeconds: number;
+}): Promise<{ match: HexMatchView }> {
+  return apiRequest<{ match: HexMatchView }>("/hex-chess/create", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function joinHexMatch(code: string): Promise<{ match: HexMatchView }> {
+  return apiRequest<{ match: HexMatchView }>("/hex-chess/join", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+}
+
+export function fetchActiveHexMatch(): Promise<{ match: HexMatchView | null }> {
+  return apiRequest<{ match: HexMatchView | null }>("/hex-chess/active");
+}
+
+export function fetchHexMatch(code: string): Promise<{ match: HexMatchView }> {
+  return apiRequest<{ match: HexMatchView }>(`/hex-chess/${encodeURIComponent(code)}`);
+}
+
+export function startHexMatch(code: string): Promise<{ match: HexMatchView }> {
+  return apiRequest<{ match: HexMatchView }>(`/hex-chess/${encodeURIComponent(code)}/start`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function sendHexMove(
+  code: string,
+  from: { q: number; r: number },
+  to: { q: number; r: number },
+): Promise<{ match: HexMatchView }> {
+  return apiRequest<{ match: HexMatchView }>(`/hex-chess/${encodeURIComponent(code)}/move`, {
+    method: "POST",
+    body: JSON.stringify({ from, to }),
+  });
+}
+
+export function resignHexMatch(code: string): Promise<{ match: HexMatchView }> {
+  return apiRequest<{ match: HexMatchView }>(`/hex-chess/${encodeURIComponent(code)}/resign`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}

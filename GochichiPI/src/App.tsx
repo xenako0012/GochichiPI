@@ -4,6 +4,7 @@ import { EggSelectionPage } from './pages/EggSelectionPage';
 import { IntroTutorialPage } from './pages/IntroTutorialPage';
 import { LandingPage } from './pages/LandingPage';
 import { ChessPage } from './pages/ChessPage';
+import { HexChessPage } from './pages/HexChessPage';
 import { MinigameConsolePage } from './pages/MinigameConsolePage';
 import { MultiplayerLobbyPage } from './pages/MultiplayerLobbyPage';
 import { PetPage } from './pages/PetPage';
@@ -35,6 +36,8 @@ export function App() {
         {/* Consola retro dedicada a pantalla completa para cada minijuego con validación MySQL. */}
         <Route path="/minijuegos" element={<Navigate to="/mascota" replace />} />
         <Route path="/minijuegos/ajedrez" element={<ChessPage />} />
+        {/* Ajedrez hexagonal multijugador para 6 jugadores, salón propio con código. */}
+        <Route path="/minijuegos/ajedrez-hexagonal" element={<HexChessPage />} />
         <Route path="/minijuegos/:gameId" element={<MinigameConsolePage />} />
       </Routes>
     </BrowserRouter>
