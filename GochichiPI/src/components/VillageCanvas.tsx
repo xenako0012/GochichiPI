@@ -483,8 +483,10 @@ export function VillageCanvas({
 
     const resize = () => {
       const rect = parentEl.getBoundingClientRect();
-      canvasEl.width = Math.max(320, Math.round(rect.width));
-      canvasEl.height = Math.max(220, Math.round(rect.height));
+      // Sin mínimos que deformen: el contenedor ya trae el aspecto 16:9
+      // del mundo (letterbox) y el canvas debe coincidir con él.
+      canvasEl.width = Math.max(1, Math.round(rect.width));
+      canvasEl.height = Math.max(1, Math.round(rect.height));
       ctx.imageSmoothingEnabled = false;
     };
     resize();
