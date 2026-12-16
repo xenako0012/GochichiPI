@@ -68,9 +68,13 @@ export function EggSelectionPage() {
   const [petName, setPetName] = useState(savedSelection?.petName ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Si la cuenta autenticada ya tiene mascota en MySQL, restaura su vínculo y entra directo a /mascota.
+  // Exige sesión iniciada para que la mascota creada quede siempre persistida en MySQL;
+  // si la cuenta ya tiene mascota en MySQL, restaura su vínculo y entra directo a /mascota.
   useEffect(() => {
-    if (!getAuthToken()) return;
+    if (!getAuthToken()) {
+      navigate("/?auth=required", { replace: true });
+      return;
+    }
     let active = true;
     void (async () => {
       try {

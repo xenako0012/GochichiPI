@@ -3,6 +3,14 @@ import { Router, type Response } from "express";
 import type { RowDataPacket } from "mysql2";
 import { pool } from "../db.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
+import {
+  applyXpGain,
+  computePetStage,
+  getEvolutionForm,
+  getNextEvolutionForm,
+  PET_UPGRADES,
+  type PetStage,
+} from "../utils/evolution.js";
 
 const router = Router();
 
@@ -26,6 +34,14 @@ interface PetRow extends RowDataPacket {
   last_updated_at: Date | string;
 }
 
+interface UpgradeRow extends RowDataPacket {
+  upgrade_id: string;
+}
+
+interface UserCoinsRow extends RowDataPacket {
+  coins: number;
+}
+
 const STARTER_DEFAULTS: Record<
   EggId,
   { eggType: EggType; hunger: number; happiness: number; energy: number; hygiene: number }
@@ -37,13 +53,25 @@ const STARTER_DEFAULTS: Record<
 
 const clampStat = (value: number): number => Math.max(0, Math.min(100, Math.round(value)));
 
-function serializePet(row: PetRow) {
+async function getUnlockedUpgrades(userId: string): Promise<string[]> {
+  const [rows] = await pool.query<UpgradeRow[]>(
+    `SELECT upgrade_id FROM pet_upgrades WHERE user_id = ?`,
+    [userId],
+  );
+  return rows.map((r) => r.upgrade_id);
+}
+
+function serializePet(row: PetRow, upgrades: readonly string[] = []) {
+  const stage = (Math.min(3, Math.max(1, row.stage || 1)) as PetStage);
+  const currentForm = getEvolutionForm(row.egg_id, stage);
+  const nextForm = getNextEvolutionForm(row.egg_id, stage);
+
   return {
     id: row.id,
     name: row.name,
     eggId: row.egg_id,
     eggType: row.egg_type,
-    stage: row.stage,
+    stage,
     level: row.level,
     xp: row.xp,
     hunger: row.hunger,
@@ -52,10 +80,21 @@ function serializePet(row: PetRow) {
     hygiene: row.hygiene,
     isLightOn: Boolean(row.is_light_on),
     lastUpdatedAt: row.last_updated_at,
+    formName: currentForm.formName,
+    formTitle: currentForm.title,
+    nextFormName: nextForm?.formName ?? null,
+    nextFormMinLevel: nextForm
+      ? nextForm.stage === 2 && upgrades.includes("amuleto_rocio")
+        ? 2
+        : nextForm.stage === 3 && upgrades.includes("corona_reliquia")
+          ? 5
+          : nextForm.minLevel
+      : null,
+    upgrades,
   };
 }
 
-// GET /api/pet — Obtiene la mascota activa aplicando el desgaste temporal offline.
+// GET /api/pet — Obtiene la mascota activa aplicando desgaste temporal offline y estado evolutivo.
 router.get("/", requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   const userId = req.auth!.userId;
 
@@ -64,41 +103,51 @@ router.get("/", requireAuth, async (req: AuthenticatedRequest, res: Response) =>
       `SELECT id, user_id, name, egg_id, egg_type, stage, level, xp,
               hunger, happiness, energy, hygiene, is_light_on, last_updated_at
        FROM pets
-       WHERE user_id = ? AND is_active = TRUE
+       WHERE user_id = ?
+       ORDER BY is_active DESC
        LIMIT 1`,
       [userId],
     );
 
     const pet = rows[0];
+    const upgrades = await getUnlockedUpgrades(userId);
     if (!pet) {
-      res.json({ pet: null });
+      res.json({ pet: null, upgrades, catalogUpgrades: PET_UPGRADES });
       return;
     }
 
-    // Calcula minutos transcurridos desde la última actualización para simular vida real.
     const elapsedMinutes = Math.max(
       0,
       Math.floor((Date.now() - new Date(pet.last_updated_at).getTime()) / 60_000),
     );
     const decayTicks = Math.floor(elapsedMinutes / 10);
+    const expectedStage = Math.max(pet.stage || 1, computePetStage(pet.level, upgrades));
+    const stageChanged = expectedStage !== pet.stage;
 
-    if (decayTicks > 0) {
-      pet.hunger = clampStat(pet.hunger - decayTicks);
-      pet.hygiene = clampStat(pet.hygiene - Math.floor(decayTicks / 2));
-      pet.energy = pet.is_light_on
-        ? clampStat(pet.energy - Math.floor(decayTicks / 2))
-        : clampStat(pet.energy + decayTicks);
-      pet.happiness = clampStat(pet.happiness - Math.floor(decayTicks / 3));
+    if (decayTicks > 0 || stageChanged) {
+      if (decayTicks > 0) {
+        pet.hunger = clampStat(pet.hunger - decayTicks);
+        pet.hygiene = clampStat(pet.hygiene - Math.floor(decayTicks / 2));
+        pet.energy = pet.is_light_on
+          ? clampStat(pet.energy - Math.floor(decayTicks / 2))
+          : clampStat(pet.energy + decayTicks);
+        pet.happiness = clampStat(pet.happiness - Math.floor(decayTicks / 3));
+      }
+      pet.stage = expectedStage;
 
       await pool.query(
         `UPDATE pets
-         SET hunger = ?, happiness = ?, energy = ?, hygiene = ?, last_updated_at = NOW()
+         SET hunger = ?, happiness = ?, energy = ?, hygiene = ?, stage = ?, last_updated_at = NOW()
          WHERE id = ?`,
-        [pet.hunger, pet.happiness, pet.energy, pet.hygiene, pet.id],
+        [pet.hunger, pet.happiness, pet.energy, pet.hygiene, pet.stage, pet.id],
       );
     }
 
-    res.json({ pet: serializePet(pet) });
+    res.json({
+      pet: serializePet(pet, upgrades),
+      upgrades,
+      catalogUpgrades: PET_UPGRADES,
+    });
   } catch (error) {
     console.error("Error en GET /api/pet:", error);
     res.status(500).json({ message: "No se pudo cargar tu mascota." });
@@ -134,6 +183,7 @@ router.post("/select", requireAuth, async (req: AuthenticatedRequest, res: Respo
 
     const defaults = STARTER_DEFAULTS[eggId];
     const petId = randomUUID();
+    const initialForm = getEvolutionForm(eggId, 1);
 
     await pool.query(
       `INSERT INTO pets
@@ -166,6 +216,9 @@ router.post("/select", requireAuth, async (req: AuthenticatedRequest, res: Respo
         energy: defaults.energy,
         hygiene: defaults.hygiene,
         isLightOn: true,
+        formName: initialForm.formName,
+        formTitle: initialForm.title,
+        upgrades: [],
       },
     });
   } catch (error) {
@@ -174,7 +227,7 @@ router.post("/select", requireAuth, async (req: AuthenticatedRequest, res: Respo
   }
 });
 
-// POST /api/pet/care — Ejecuta una acción de cuidado y persiste sus estadísticas en MySQL.
+// POST /api/pet/care — Ejecuta una acción de cuidado, calcula XP/evolución y persiste en MySQL.
 router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   const userId = req.auth!.userId;
   const action = req.body?.action as string | undefined;
@@ -184,7 +237,8 @@ router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Respons
       `SELECT id, user_id, name, egg_id, egg_type, stage, level, xp,
               hunger, happiness, energy, hygiene, is_light_on, last_updated_at
        FROM pets
-       WHERE user_id = ? AND is_active = TRUE
+       WHERE user_id = ?
+       ORDER BY is_active DESC
        LIMIT 1`,
       [userId],
     );
@@ -195,47 +249,59 @@ router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Respons
       return;
     }
 
-    let xpGain = 5;
+    const upgrades = await getUnlockedUpgrades(userId);
+    const hasLessFatigue = upgrades.includes("capa_solar");
+
+    let baseXpGain = 20;
     switch (action) {
       case "feed":
         pet.hunger = clampStat(pet.hunger + 16);
         pet.happiness = clampStat(pet.happiness + 4);
+        baseXpGain = 22;
         break;
       case "play":
-        pet.happiness = clampStat(pet.happiness + 14);
-        pet.energy = clampStat(pet.energy - 8);
+        pet.happiness = clampStat(pet.happiness + 15);
+        pet.energy = Math.max(10, clampStat(pet.energy - (hasLessFatigue ? 4 : 8)));
         pet.hunger = clampStat(pet.hunger - 4);
-        xpGain = 10;
+        baseXpGain = 28;
         break;
       case "clean":
-        pet.hygiene = clampStat(pet.hygiene + 20);
+        pet.hygiene = clampStat(pet.hygiene + 22);
         pet.happiness = clampStat(pet.happiness + 4);
+        baseXpGain = 22;
         break;
       case "pet":
-        pet.happiness = clampStat(pet.happiness + 10);
+        pet.happiness = clampStat(pet.happiness + 12);
+        baseXpGain = 18;
         break;
       case "toggle_light":
         pet.is_light_on = !pet.is_light_on;
         if (!pet.is_light_on) {
-          pet.energy = clampStat(pet.energy + 12);
+          pet.energy = clampStat(pet.energy + 14);
         }
-        xpGain = 0;
+        baseXpGain = 0;
         break;
       default:
         res.status(400).json({ message: "Acción de cuidado no reconocida." });
         return;
     }
 
-    pet.xp += xpGain;
-    while (pet.xp >= 100) {
-      pet.xp -= 100;
-      pet.level += 1;
-    }
+    const progression = applyXpGain({
+      currentLevel: pet.level,
+      currentXp: pet.xp,
+      currentStage: pet.stage,
+      baseXpGain,
+      unlockedUpgrades: upgrades,
+    });
+
+    pet.level = progression.level;
+    pet.xp = progression.xp;
+    pet.stage = progression.stage;
 
     await pool.query(
       `UPDATE pets
        SET hunger = ?, happiness = ?, energy = ?, hygiene = ?,
-           is_light_on = ?, xp = ?, level = ?, last_updated_at = NOW()
+           is_light_on = ?, xp = ?, level = ?, stage = ?, last_updated_at = NOW()
        WHERE id = ?`,
       [
         pet.hunger,
@@ -245,14 +311,118 @@ router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Respons
         Boolean(pet.is_light_on),
         pet.xp,
         pet.level,
+        pet.stage,
         pet.id,
       ],
     );
 
-    res.json({ pet: serializePet(pet) });
+    res.json({
+      pet: serializePet(pet, upgrades),
+      xpGained: progression.effectiveXpGain,
+      evolvedFromStage: progression.evolvedFromStage,
+    });
   } catch (error) {
     console.error("Error en POST /api/pet/care:", error);
     res.status(500).json({ message: "No se pudo guardar la acción de cuidado." });
+  }
+});
+
+// POST /api/pet/upgrade — Desbloquea una mejora de crianza con monedas y aplica XP/evolución en transacción SQL.
+router.post("/upgrade", requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.auth!.userId;
+  const upgradeId = typeof req.body?.upgradeId === "string" ? req.body.upgradeId.trim() : "";
+
+  const upgradeDef = PET_UPGRADES.find((u) => u.id === upgradeId);
+  if (!upgradeDef) {
+    res.status(400).json({ message: "Mejora de crianza no válida." });
+    return;
+  }
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    const [ownedRows] = await connection.query<UpgradeRow[]>(
+      `SELECT upgrade_id FROM pet_upgrades WHERE user_id = ? FOR UPDATE`,
+      [userId],
+    );
+    const owned = ownedRows.map((r) => r.upgrade_id);
+    if (owned.includes(upgradeDef.id)) {
+      await connection.rollback();
+      res.status(409).json({ message: "Ya has desbloqueado esta mejora para tu mascota." });
+      return;
+    }
+
+    const [userRows] = await connection.query<UserCoinsRow[]>(
+      `SELECT coins FROM users WHERE id = ? FOR UPDATE`,
+      [userId],
+    );
+    const currentCoins = userRows[0]?.coins ?? 0;
+    if (currentCoins < upgradeDef.price) {
+      await connection.rollback();
+      res.status(400).json({
+        message: `Necesitas ${upgradeDef.price} monedas para desbloquear ${upgradeDef.name}.`,
+      });
+      return;
+    }
+
+    const [petRows] = await connection.query<PetRow[]>(
+      `SELECT id, user_id, name, egg_id, egg_type, stage, level, xp,
+              hunger, happiness, energy, hygiene, is_light_on, last_updated_at
+       FROM pets
+       WHERE user_id = ?
+       ORDER BY is_active DESC
+       LIMIT 1
+       FOR UPDATE`,
+      [userId],
+    );
+    const pet = petRows[0];
+    if (!pet) {
+      await connection.rollback();
+      res.status(404).json({ message: "Primero debes elegir tu mascota inicial." });
+      return;
+    }
+
+    const nextUpgrades = [...owned, upgradeDef.id];
+    const remainingCoins = currentCoins - upgradeDef.price;
+
+    await connection.query(
+      `INSERT INTO pet_upgrades (user_id, upgrade_id) VALUES (?, ?)`,
+      [userId, upgradeDef.id],
+    );
+    await connection.query(`UPDATE users SET coins = ? WHERE id = ?`, [remainingCoins, userId]);
+
+    const progression = applyXpGain({
+      currentLevel: pet.level,
+      currentXp: pet.xp,
+      currentStage: pet.stage,
+      baseXpGain: upgradeDef.instantXp,
+      unlockedUpgrades: nextUpgrades,
+    });
+
+    pet.level = progression.level;
+    pet.xp = progression.xp;
+    pet.stage = progression.stage;
+
+    await connection.query(
+      `UPDATE pets SET level = ?, xp = ?, stage = ?, last_updated_at = NOW() WHERE id = ?`,
+      [pet.level, pet.xp, pet.stage, pet.id],
+    );
+
+    await connection.commit();
+
+    res.json({
+      coins: remainingCoins,
+      upgrades: nextUpgrades,
+      pet: serializePet(pet, nextUpgrades),
+      evolvedFromStage: progression.evolvedFromStage,
+    });
+  } catch (error) {
+    await connection.rollback();
+    console.error("Error en POST /api/pet/upgrade:", error);
+    res.status(500).json({ message: "No se pudo adquirir la mejora de evolución." });
+  } finally {
+    connection.release();
   }
 });
 
