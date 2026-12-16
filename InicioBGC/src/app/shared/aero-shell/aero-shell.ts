@@ -3,7 +3,23 @@ import { Component, inject, input, PLATFORM_ID, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AeroAudioService } from '../aero-audio.service';
 
-export type PortalSection = 'inicio' | 'bitacora' | 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' | 'v8' | 'v9' | 'v10' | 'v11' | 'v12' | 'party' | 'personajes';
+export type PortalSection =
+  | 'inicio'
+  | 'bitacora'
+  | 'v1'
+  | 'v2'
+  | 'v3'
+  | 'v4'
+  | 'v5'
+  | 'v6'
+  | 'v7'
+  | 'v8'
+  | 'v9'
+  | 'v10'
+  | 'v11'
+  | 'v12'
+  | 'party'
+  | 'personajes';
 
 interface CalendarDay {
   day: number | null;
@@ -11,6 +27,14 @@ interface CalendarDay {
   label?: string;
   isToday?: boolean;
 }
+
+const FRASES_ROSA: readonly string[] = [
+  'Que hoy te salga todo con la calma de una página bien escrita.',
+  'Una rosa azul para cada avance, por pequeño que parezca.',
+  'El archivo crece despacio, como las cosas hechas con cariño.',
+  'Respira: la bitácora guarda el camino para que no tengas que cargarlo.',
+  'Que tu código compile a la primera y tu té siga caliente.',
+];
 
 @Component({
   selector: 'app-aero-shell',
@@ -26,10 +50,9 @@ export class AeroPortalShell {
   readonly motto = input('una bitácora viva de diseño web');
   readonly showSideGadgets = input(true);
 
-  protected readonly bubblesVisible = signal(true);
-  protected readonly aquariumExcited = signal(false);
-  protected readonly aquariumMessage = signal('Haz clic para dar comida a los peces');
-  private aquariumTimer: ReturnType<typeof setTimeout> | undefined;
+  protected readonly ornamentosVisibles = signal(true);
+  private fraseIndex = 0;
+  protected readonly fraseRosa = signal(FRASES_ROSA[0]);
 
   protected readonly decCalendar: readonly CalendarDay[] = [
     { day: null },
@@ -69,25 +92,21 @@ export class AeroPortalShell {
     { day: null },
   ];
 
-  protected toggleBubbles(): void {
-    this.bubblesVisible.update((value) => !value);
-    this.audio.playBubblePop(740, 320);
+  protected toggleOrnamentos(): void {
+    this.ornamentosVisibles.update((value) => !value);
+    this.audio.playChime(740, 520);
   }
 
-  protected feedAquarium(): void {
-    this.audio.playBubblePop(580, 920);
-    this.aquariumExcited.set(true);
-    this.aquariumMessage.set('¡Glub glub! Los peces nadan felices 🫧');
-    if (this.aquariumTimer !== undefined) clearTimeout(this.aquariumTimer);
-    this.aquariumTimer = setTimeout(() => {
-      this.aquariumExcited.set(false);
-      this.aquariumMessage.set('Haz clic para dar comida a los peces');
-    }, 2200);
+  protected otraFrase(): void {
+    this.fraseIndex = (this.fraseIndex + 1) % FRASES_ROSA.length;
+    this.fraseRosa.set(FRASES_ROSA[this.fraseIndex]);
+    this.audio.playChime(660, 880);
   }
 
   protected scrollToTop(): void {
     if (isPlatformBrowser(this.platformId)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     }
   }
 }

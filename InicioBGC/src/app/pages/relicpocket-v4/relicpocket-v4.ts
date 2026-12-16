@@ -193,7 +193,7 @@ export class RelicPocketV4 {
 
   protected pressLucesPetal(petal: LucesPetal): void {
     this.activePetal.set(petal.id);
-    this.audio.playBubblePop(petal.freq, petal.freq * 1.12);
+    this.audio.playChime(petal.freq, petal.freq * 1.12);
     this.lucesNote.set(`Pétalo ${petal.label} iluminado · ${Math.round(petal.freq)} Hz (chiptune)`);
     setTimeout(() => {
       if (this.activePetal() === petal.id) {

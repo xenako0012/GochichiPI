@@ -1,13 +1,13 @@
 <app-aero-shell
   activeSection="v12"
-  motto="v12 · amigos y eventos cooperativos reales"
+  motto="v12 · rediseño formal retro: papel, tinta y una rosa azul"
 >
   <div class="space-y-3">
     <section class="aero-winbox" aria-labelledby="v12-title">
       <div class="aero-winbar-blue">
-        <span>VERSIÓN 12 · AMIGOS Y EVENTOS REALES: ADIÓS, DATOS INVENTADOS</span>
+        <span>Versión 12 · Rediseño formal retro de InicioBGC</span>
         <span class="aero-winctrls" aria-hidden="true">
-          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
         </span>
       </div>
       <div class="p-5 sm:p-6 bg-gradient-to-r from-[#effaff] via-[#ffffff] to-[#f1fce8]">
@@ -17,150 +17,177 @@
             <a routerLink="/" fragment="avances" class="hover:underline">Bitácora</a> /
             RelicPocket V12
           </span>
-          <span class="aero-badge-lime">16 de diciembre de 2026 · Rama yan/amigos-eventos-reales</span>
+          <span class="aero-badge-lime">16 de diciembre de 2026 · Rama yan/iniciobgc-estetica-ado</span>
         </div>
         <h1 id="v12-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold text-[#0b3e66] m-0">
-          RelicPocket V12 · <span class="text-sky-600">amigos de verdad, eventos de verdad</span>
+          RelicPocket V12 · <span class="text-sky-600">papel, tinta y una rosa azul</span>
         </h1>
         <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5 mb-0">
-          Hasta ahora el Libro enseñaba tres amigos inventados (LunaPixel, MomoBit y Kiko.exe, siempre
-          «conectados» o no según un guion), los eventos cooperativos nacían con el progreso ya
-          sembrado (340, 520 y 210 puntos que nadie había aportado) y las notificaciones eran dos
-          tarjetas fijas. La V12 lo sustituye todo por datos reales en MySQL: solicitudes de amistad
-          entre cuentas, eventos cuyo progreso solo crece con acciones validadas en servidor y avisos
-          que nacen de hechos reales. Sin tocar logo, paleta, estética retro, modo claro/oscuro ni
-          perfiles de daltonismo.
+          El entorno rechazó la estética Frutiger Aero de la bitácora, así que InicioBGC estrena una
+          identidad <strong>formal, hermosa, única y retro antigua</strong>: azul marino profundo,
+          blanco, crema, rosa azulada y dorado suave, con marcos finos, ornamentos de rosa y lazo,
+          elegancia teatral y una pequeña acompañante chibi original que vive en la esquina inferior.
+          Fuera burbujas, brillos cristalinos, acuario y ventanas de sistema operativo: ahora el
+          archivo parece un cuaderno de teatro antiguo. El contenido, las rutas y las imágenes
+          embebidas de las entradas V1-V11 quedan <strong>intactos</strong>; solo cambia su piel.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-3">
           <a routerLink="/bitacora/relicpocket-v11" class="aero-gloss-btn">← Ver V11</a>
-          <span class="aero-badge-lime">✓ Dos cuentas reales interactuando en las capturas</span>
-          <span class="aero-badge-sky">✓ Progreso de eventos = suma de aportaciones registradas</span>
+          <span class="aero-badge-lime">✓ Todas las páginas con la nueva identidad</span>
+          <span class="aero-badge-sky">✓ Contraste AA y foco visible</span>
         </div>
+        <p class="text-[12px] text-sky-900/80 leading-relaxed mt-3 mb-0">
+          Nota de numeración: esta entrada se numera <strong>V12</strong>, siguiente libre tras la
+          V11 en <code>main</code>. La rama de amigos y eventos reales (PR en borrador) también usa
+          el número V12 para su entrada; al integrar ambas habrá que renumerar una de las dos —y su
+          ruta— según el orden de fusión.
+        </p>
       </div>
     </section>
 
     <section class="aero-winbox" aria-labelledby="v12-p1">
       <div class="aero-winbar-green">
-        <span id="v12-p1">1 · AMIGOS REALES EN EL LIBRO DE BOLSILLO</span>
+        <span id="v12-p1">1 · Identidad: paleta, tipografía y marcos</span>
         <span class="aero-winctrls" aria-hidden="true">
-          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
         </span>
       </div>
       <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
-        <ul class="m-0 pl-5 space-y-1.5">
-          <li><strong>Buscar cuidadores</strong> por nombre de usuario desde la pestaña Amigos del Libro (<code>/libro?tab=amigos</code>). Cada resultado muestra su mascota real con el sprite embebido de su especie y etapa, su forma evolutiva y su nivel. <strong>Nunca se expone el correo</strong> ni ningún dato sensible: la API solo devuelve nombre de usuario y mascota pública, y hay un test que lo comprueba sobre la respuesta completa.</li>
-          <li><strong>Solicitudes completas</strong>: enviar, aceptar y rechazar, con estados visibles (recibidas, enviadas, amigos). No puedes pedirte amistad a ti, ni duplicar una solicitud, ni aceptar la de otra persona; rechazar o eliminar borra la fila, así que en el futuro se puede volver a pedir sin quedar bloqueado.</li>
-          <li><strong>Visitar el claro de un amigo</strong> en solo lectura: su mascota con estadísticas, las decoraciones que tiene colocadas y los muebles de su casa. Solo para amistades aceptadas (el servidor responde 403 en caso contrario) y sin poder tocar nada. Como siguiente paso queda la visita «en vivo» dentro del canvas del claro con las dos mascotas a la vez; hoy la visita es una ficha de solo lectura dentro del Libro, que es lo que encaja con lo existente sin inventar presencia en tiempo real.</li>
-          <li><strong>Eliminar amigo</strong> y cancelar solicitudes enviadas, con mensajes en español y estados vacíos honestos: si no tienes amigos, el Libro lo dice y explica cómo encontrar gente, en vez de enseñar vecinos de mentira.</li>
-          <li>Todo persiste en la tabla <code>friendships</code> de MySQL (con índice único por pareja), así que la amistad se ve igual desde cualquier navegador.</li>
+        <p class="m-0">
+          La inspiración —azul marino profundo, blanco, rosa azulada, lazo grande y elegancia
+          teatral— se tradujo a un sistema propio, sin copiar ninguna referencia. La clave técnica:
+          la paleta utilitaria que ya usaban las páginas se <strong>remapea por variables del tema
+          de Tailwind</strong> (<code>sky</code> pasa a ser la escala marino/rosa azulada;
+          <code>lime</code>, <code>emerald</code> y <code>amber</code>, el dorado suave;
+          <code>cyan</code> y <code>rose</code>, la rosa azulada), y los colores arbitrarios
+          heredados se reasignan por grupos en el CSS global. Así, portada, bitácora, entradas
+          V1-V11, calendario y navegación cambian a la vez sin reescribir su contenido. Se conservan
+          a propósito los colores que son contenido documental: los muestrarios de paletas antiguas
+          de la V2 y la pantalla LCD de la consola, que forman parte de lo que cada entrada cuenta.
+        </p>
+        <ul class="m-0 pl-0 space-y-2 list-none">
+          @for (color of paleta; track color.hex) {
+            <li class="flex items-center gap-3">
+              <span class="muestra-color" [style.backgroundColor]="color.hex" aria-hidden="true"></span>
+              <span>
+                <strong>{{ color.nombre }}</strong>
+                <code class="text-[12px] text-sky-700 ml-1.5">{{ color.hex }}</code> · {{ color.uso }}
+              </span>
+            </li>
+          }
         </ul>
-        <div class="grid sm:grid-cols-2 gap-3">
-          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
-            <span class="aero-badge-sky">SOLICITUD RECIBIDA · ORDENADOR</span>
-            <img
-              [src]="imagenes['v12-solicitud-recibida']"
-              alt="Libro de Bolsillo en la pestaña Amigos: Marco ve la solicitud recibida de Lucía con su Brotito real, el buscador de cuidadores y los botones Aceptar y Rechazar"
-              class="w-full rounded border border-[#8cc4e2]"
-              loading="lazy"
-            />
-            <figcaption class="text-[12px] text-sky-900/85">Marco recibe la solicitud de Lucía (cuentas reales) con su mascota Broti y puede aceptarla o rechazarla.</figcaption>
-          </figure>
-          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
-            <span class="aero-badge-sky">VISITA AL CLARO · ORDENADOR</span>
-            <img
-              [src]="imagenes['v12-amigos-claro']"
-              alt="Lucía visita el claro de Marco en solo lectura: Nebula el Cometín con sus estadísticas, el farolillo colocado y los botones Visitar su claro y Eliminar amigo"
-              class="w-full rounded border border-[#8cc4e2]"
-              loading="lazy"
-            />
-            <figcaption class="text-[12px] text-sky-900/85">Tras aceptar, Lucía visita el claro de Marco: estadísticas reales, decoraciones y muebles, sin poder tocar nada.</figcaption>
-          </figure>
-        </div>
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Tipografía elegante de sistema</strong>: titulares en Georgia/serif con aire de programa de teatro antiguo y cuerpo sans legible para los textos pequeños. Sin fuentes externas: la página ya no carga Google Fonts.</li>
+          <li><strong>Marcos finos</strong>: doble filete marino y dorado sobre papel, barras de título marino con letras crema en versalitas y rombos dorados donde antes había botones de ventana.</li>
+          <li><strong>Ornamentos</strong>: patrón sutil de rombos sobre el papel crema (con botón para apagarlos), rosa azul con lazo en la cabecera y en la tarjeta lateral que sustituye al acuario, con frases cariñosas rotativas.</li>
+          <li><strong>Portada</strong>: el paisaje Frutiger y las burbujas explotables dejan paso a un telón teatral en SVG propio —arco dorado, estrellas, lazo con rosa azul— con la placa de papel de siempre. El reproductor se vuelve gramófono marino y dorado («Nocturno del archivo»).</li>
+          <li><strong>Índice formal</strong>: la navegación es ahora una fila de pestañas de archivo con rombo, la activa en marino con filete dorado; el calendario marca el 16 con la V12 y los laterales ya no se recortan en pantallas de 1440-1620 px.</li>
+        </ul>
         <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
-          <span class="aero-badge-sky">AMIGOS EN MÓVIL · 390 PX</span>
+          <span class="aero-badge-sky">Portada · Ordenador 1600 px, con calendario y rosa azul</span>
           <img
-            [src]="imagenes['v12-amigos-movil']"
-            alt="Pestaña Amigos del Libro en un teléfono de 390 píxeles: buscador, lista de amigos con el Cometín de Marco y navegación inferior, sin scroll horizontal"
-            class="w-full max-w-[320px] mx-auto rounded border border-[#8cc4e2]"
+            [src]="imagenes['v12-portada-ordenador']"
+            alt="Portada de InicioBGC con la nueva identidad formal: fondo de papel crema con rombos, marco marino y dorado, telón teatral azul marino con rosa azul, calendario a la izquierda, tarjeta de la rosa azul a la derecha y la acompañante en la esquina inferior"
+            class="w-full rounded border border-[#8cc4e2]"
             loading="lazy"
           />
-          <figcaption class="text-[12px] text-sky-900/85">En el teléfono las dos páginas del Libro se apilan sin scroll horizontal (medido: 390/390).</figcaption>
+          <figcaption class="text-[12px] text-sky-900/85">Papel crema, marcos finos marino/dorado y telón teatral. Ni una burbuja.</figcaption>
         </figure>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">Portada · Móvil 390 px</span>
+            <img
+              [src]="imagenes['v12-portada-movil']"
+              alt="Portada en móvil: cabecera RelicPocket, índice desplazable, telón marino con la placa de papel y la acompañante pequeña en la esquina inferior derecha"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">En el teléfono la identidad se mantiene y la acompañante se encoge para no tapar el texto.</figcaption>
+          </figure>
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">Entrada V11 con la nueva piel · 1440 px</span>
+            <img
+              [src]="imagenes['v12-entrada-v11-ordenador']"
+              alt="Entrada V11 con la nueva identidad: barra marino con rombos dorados, titular en serif, insignias crema y doradas y las capturas originales intactas"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Las entradas V1-V11 conservan texto, rutas y capturas; solo cambia la piel.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section class="aero-winbox" aria-labelledby="v12-p2">
       <div class="aero-winbar-green">
-        <span id="v12-p2">2 · EVENTOS COOPERATIVOS CON PROGRESO REAL</span>
+        <span id="v12-p2">2 · Azulina, la acompañante del archivo</span>
         <span class="aero-winctrls" aria-hidden="true">
-          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
         </span>
       </div>
       <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <p class="m-0">
+          En la esquina inferior derecha vive <strong>Azulina</strong> (nombre provisional, a
+          cambiar si se prefiere otro), una personaje <strong>original dibujada por piezas en
+          SVG</strong>: cabeza chibi de ojos azulados, pelo largo azul marino con puntas azuladas,
+          camisa blanca de mangas abullonadas, lazo grande oscuro con rosa azul en el centro y
+          pantalón alto marino con hebillas doradas. Nada de imágenes copiadas: cada pieza es un
+          trazado propio y se mueve por separado.
+        </p>
         <ul class="m-0 pl-5 space-y-1.5">
-          <li><strong>El problema</strong>: las tablas de eventos existían desde la V4, pero ningún endpoint aportaba puntos; el progreso era el número sembrado al crear la base de datos y la portada enseñaba un 340/1200 que nadie había conseguido.</li>
-          <li><strong>Ahora hay tres eventos jugables</strong>, cada uno atado a una acción real ya validada en servidor: <em>Festival del Rocío Luminoso</em> (regar huertos, +3 por riego recompensado, objetivo 90), <em>Cosecha de la Gran Bellota Dorada</em> (completar minijuegos con puntos, +5, objetivo 150) y <em>Torneo de Guardianes Reliquia</em> (cuidados que cubren una necesidad real, +2, objetivo 120). Mimar sin parar no aporta: solo suma el cuidado recompensado, con el mismo criterio anti-spam de la progresión.</li>
-          <li>Cada aportación se registra por persona en <code>event_contributions</code> y en un log de auditoría (<code>event_contribution_log</code>) con tope de 30 puntos por persona, evento y día. El progreso compartido es, por definición, la suma de aportaciones: al arrancar, el servidor lo recalcula desde las aportaciones reales, lo que borró de un plumazo el progreso inventado de versiones anteriores (la portada pasó de 340/1200 a 0/90, y desde ahí solo ha subido jugando).</li>
-          <li>La aportación ocurre <strong>dentro de la misma transacción</strong> que valida la acción (cuidado, riego o recompensa de minijuego, también en party): o se guardan las dos cosas o ninguna. El mensaje de la acción lo cuenta: «+3 al evento Festival del Rocío Luminoso (6/90)».</li>
-          <li><strong>Recompensa reclamable una sola vez</strong> al completar el objetivo, solo para quien haya aportado. La clave primaria de <code>event_reward_claims</code> hace imposible cobrar dos veces, incluso con dos peticiones a la vez; el segundo intento responde 409 y no paga.</li>
-          <li>El Salón de Eventos del claro muestra objetivo, barra de progreso común, tu aportación, cuántas personas han aportado y el botón de reclamación cuando toca. La portada enseña el mismo progreso real.</li>
+          <li><strong>Mirada y cabeza siguen el cursor</strong> con ángulos suaves y un pequeño retardo, como si leyera contigo.</li>
+          <li><strong>Parpadea</strong> cada pocos segundos.</li>
+          <li><strong>De vez en cuando pasea</strong> por el borde inferior —piernas, brazos y balanceo alternos, girada hacia donde camina—, se detiene a mirar y vuelve a su esquina. En pantallas estrechas se queda quieta para no tapar contenido.</li>
+          <li><strong>Clic = bocadillo</strong> de papel con una frase cariñosa original, distinta cada vez, anunciada con <code>aria-live</code>.</li>
+          <li><strong>Botón × para ocultarla</strong>, con la preferencia guardada y una pastilla discreta para traerla de vuelta.</li>
+          <li><strong><code>prefers-reduced-motion</code> respetado</strong>: sin paseos, sin seguimiento y sin animaciones; el bucle <code>requestAnimationFrame</code> se pausa con la pestaña oculta o fuera de pantalla (IntersectionObserver) y se limpia al destruir el componente.</li>
         </ul>
-        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
-          <span class="aero-badge-sky">SALÓN DE EVENTOS · PROGRESO REAL</span>
-          <img
-            [src]="imagenes['v12-eventos-progreso']"
-            alt="Salón de Eventos con los tres eventos cooperativos: Festival del Rocío Luminoso 6 de 90, Cosecha de la Gran Bellota Dorada 0 de 150 y Torneo de Guardianes Reliquia 4 de 120, con la aportación de Lucía y dos personas participando"
-            class="w-full rounded border border-[#8cc4e2]"
-            loading="lazy"
-          />
-          <figcaption class="text-[12px] text-sky-900/85">6/90 regando y 4/120 cuidando: exactamente lo que Lucía y Marco hicieron con sus cuentas antes de la captura. La Cosecha sigue a 0 porque nadie había jugado aún.</figcaption>
-        </figure>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">Azulina saludando · Ordenador</span>
+            <img
+              [src]="imagenes['v12-personaje-bocadillo']"
+              alt="Azulina en la esquina inferior derecha con un bocadillo de papel que dice «Hola, Belén. Qué bien te sienta el azul marino a la bitácora.»"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">Al hacer clic saluda; su mirada ya seguía el cursor antes del clic.</figcaption>
+          </figure>
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <span class="aero-badge-sky">Azulina en móvil · 390 px</span>
+            <img
+              [src]="imagenes['v12-personaje-movil']"
+              alt="Azulina pequeña en la esquina inferior del móvil con su bocadillo estrechado hacia la izquierda para no tapar el contenido"
+              class="w-full rounded border border-[#8cc4e2]"
+              loading="lazy"
+            />
+            <figcaption class="text-[12px] text-sky-900/85">En móvil mide 78 px, solo sus botones reciben toques y el bocadillo se adapta al ancho.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section class="aero-winbox" aria-labelledby="v12-p3">
       <div class="aero-winbar-green">
-        <span id="v12-p3">3 · NOTIFICACIONES DE HECHOS REALES</span>
+        <span id="v12-p3">3 · Accesibilidad y verificación</span>
         <span class="aero-winctrls" aria-hidden="true">
-          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
         </span>
       </div>
       <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
         <ul class="m-0 pl-5 space-y-1.5">
-          <li>Nueva tabla <code>notifications</code>: cada aviso nace dentro de la transacción que lo provoca. Hoy hay tres tipos: <strong>solicitud de amistad recibida</strong>, <strong>solicitud aceptada</strong> y <strong>evento cooperativo completado</strong> (aviso a todas las personas que aportaron, con la recompensa disponible).</li>
-          <li>El punto rojo de «Avisos» solo aparece si hay notificaciones reales sin leer en MySQL; al abrir el panel se marcan como leídas. Si no ha pasado nada, el panel lo dice («Sin notificaciones todavía») en vez de enseñar tarjetas de demostración. El estado real de tu mascota y su próxima evolución se conservan debajo, etiquetados como lo que son.</li>
-          <li>Desde un aviso de amistad se salta directo a la pestaña Amigos del Libro.</li>
+          <li><strong>Contraste AA</strong>: tinta marino sobre crema 13,9:1; rosa azulada oscura sobre papel 6,5:1; dorado de texto sobre papel 5,9:1; crema sobre marino 13,9:1. El dorado y la rosa claros se reservan a filetes y ornamentos, nunca a texto pequeño.</li>
+          <li><strong>Foco visible</strong> de 3 px en enlaces, botones y campos, también sobre la acompañante; enlace «Saltar al contenido» conservado.</li>
+          <li><strong>Modo oscuro</strong>: InicioBGC no tenía modo oscuro, así que no había nada que adaptar; la identidad es de papel claro por diseño.</li>
+          <li><strong>Capturas embebidas</strong> como data URI con <code>scripts/generar_imagenes_embebidas.py</code>, ampliado para conservar las entradas antiguas cuando su PNG fuente no está en el árbol y para buscar las capturas nuevas en <code>InicioBGC/capturas-v12/</code>. Las 30 imágenes anteriores quedan byte a byte iguales; se añaden 5.</li>
+          <li><strong>Verificación</strong>: <code>ng build</code> correcto y tests en verde (4/4, incluidos 3 nuevos de la acompañante: se muestra, saluda al clic y se oculta/vuelve). Capturas revisadas en ordenador (1600 y 1280 px), entrada V11 (1440 px) y móvil (390 px), con bocadillo en ambos tamaños.</li>
         </ul>
-        <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
-          <span class="aero-badge-sky">NOTIFICACIONES · ORDENADOR</span>
-          <img
-            [src]="imagenes['v12-notificaciones']"
-            alt="Panel de notificaciones de Marco con el aviso real de la solicitud de Lucía, la insignia Nuevo y el botón Abrir amigos en el Libro, sobre el estado real de su mascota Nebula"
-            class="w-full rounded border border-[#8cc4e2]"
-            loading="lazy"
-          />
-          <figcaption class="text-[12px] text-sky-900/85">El aviso que recibió Marco al enviarle Lucía la solicitud, con fecha y hora reales.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="aero-winbox" aria-labelledby="v12-p4">
-      <div class="aero-winbar-green">
-        <span id="v12-p4">4 · DECISIONES, PRUEBAS Y LIMITACIONES</span>
-        <span class="aero-winctrls" aria-hidden="true">
-          <span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span>
-        </span>
-      </div>
-      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
-        <ul class="m-0 pl-5 space-y-1.5">
-          <li><strong>Decisión</strong>: reutilizar las tablas que ya existían (<code>friendships</code>, <code>coop_events</code>, <code>event_contributions</code>, <code>event_reward_claims</code>) añadiendo columnas e índices de forma idempotente al arrancar, en vez de crear un sistema paralelo. <code>database/schema.sql</code> se ha alineado con ese esquema real (antes describía otra forma de <code>friendships</code> y un evento sembrado con 340 puntos).</li>
-          <li><strong>Decisión</strong>: los objetivos se han bajado a cifras alcanzables por una comunidad pequeña (90/150/120) en vez de los 1200/1800/900 decorativos anteriores; un evento que nadie puede completar es otro dato inventado.</li>
-          <li><strong>Tests nuevos</strong> (<code>tests/phase9-amigos-eventos.test.ts</code>, 3 tests contra API y MariaDB reales): enviar/aceptar/rechazar solicitudes con duplicados y terceros rechazados, privacidad sin correo en búsqueda y lista, visita al claro solo para amigos, contribución cuidando/regando/jugando hasta completar, reclamación única (la segunda no paga) y notificaciones de amistad y de evento. <strong>Suite completa por archivos reiniciando el backend entre cada uno: 48 de 48 en verde</strong>, con lint, typecheck y builds de GochichiPI e InicioBGC en verde.</li>
-          <li><strong>Prueba con dos cuentas reales</strong>: las capturas de esta entrada se hicieron con dos cuentas registradas en la base local (Lucía y Marco) interactuando de verdad: solicitud enviada, notificación recibida, aceptación desde la interfaz, visita al claro y progreso de eventos generado por sus cuidados y riegos. Sin scroll horizontal a 1280 ni a 390 px.</li>
-          <li><strong>Limitación</strong>: no hay presencia en línea en tiempo real para amigos (no se enseña un «conectado ahora» que no podamos garantizar); la visita al claro es una ficha de solo lectura, no las dos mascotas juntas en el canvas. Ambos quedan como siguiente paso natural sobre Socket.IO.</li>
-          <li><strong>Limitación</strong>: los eventos son los tres sembrados con fecha hasta marzo de 2027; no hay panel para crear eventos nuevos ni rotación automática al completarse uno (la recompensa sí se puede seguir reclamando tras completarlo).</li>
-          <li>Las capturas viajan embebidas como data URI en <code>imagenes-embebidas.ts</code> (el conector de GitHub solo sube texto UTF-8); el script generador ahora conserva las entradas ya embebidas cuando el PNG original no está en el repositorio, para poder regenerar sin perder las capturas anteriores.</li>
-        </ul>
+        <p class="m-0">
+          Pendiente de decidir: el nombre definitivo de la acompañante y, al integrar, la
+          renumeración frente a la entrada de amigos y eventos. El logotipo DocsBGC y el de
+          RelicPocket se conservan tal cual, aunque sus azules y verdes sean de la etapa anterior:
+          son la marca, no la piel.
+        </p>
       </div>
     </section>
   </div>

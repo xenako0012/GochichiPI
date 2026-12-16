@@ -1,60 +1,44 @@
 <a class="skip-link" href="#contenido-portal">Saltar al contenido</a>
 
-<div class="aerolog-desktop">
-  <!-- PATRÓN SUTIL DE FONDO FRUTIGER AERO (alrededor del portal) -->
-  <svg class="aerolog-bg-pattern" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <pattern id="aerolog-grid-bubbles" width="160" height="160" patternUnits="userSpaceOnUse">
-        <path
-          d="M0 80 L80 0 M80 160 L160 80"
-          stroke="rgba(122, 195, 232, 0.14)"
-          stroke-width="1"
-          fill="none"
-        />
-        <circle cx="42" cy="44" r="18" fill="rgba(255,255,255,0.22)" stroke="rgba(142,212,245,0.35)" stroke-width="1" />
-        <circle cx="126" cy="118" r="11" fill="rgba(255,255,255,0.18)" stroke="rgba(142,212,245,0.3)" stroke-width="1" />
-        <path d="M122 30 L124 35 L129 37 L124 39 L122 44 L120 39 L115 37 L120 35 Z" fill="rgba(255,255,255,0.55)" />
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#aerolog-grid-bubbles)" />
-  </svg>
-
-  <!-- BURBUJAS FLOTANTES EN LOS MÁRGENES (estilo aerolog.) -->
-  @if (bubblesVisible()) {
-    <div class="aerolog-outer-orbs" aria-hidden="true">
-      <span class="outer-orb orb-tl"></span>
-      <span class="outer-orb orb-tr"></span>
-      <span class="outer-orb orb-bl"></span>
-      <span class="outer-orb orb-br"></span>
-    </div>
+<div class="archivo-fondo">
+  <!-- Patrón sutil de rombos y rosas sobre el papel -->
+  @if (ornamentosVisibles()) {
+    <svg class="archivo-patron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="archivo-rombos" width="180" height="180" patternUnits="userSpaceOnUse">
+          <path d="M90 18 L162 90 L90 162 L18 90 Z" fill="none" stroke="rgba(39,57,107,0.10)" stroke-width="1" />
+          <path d="M90 52 L128 90 L90 128 L52 90 Z" fill="none" stroke="rgba(176,141,79,0.16)" stroke-width="1" />
+          <circle cx="90" cy="90" r="3" fill="rgba(91,127,196,0.35)" />
+          <circle cx="18" cy="18" r="2" fill="rgba(176,141,79,0.4)" />
+          <circle cx="162" cy="162" r="2" fill="rgba(176,141,79,0.4)" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#archivo-rombos)" />
+    </svg>
   }
 
-  <!-- MICRO-BARRA SUPERIOR -->
-  <div class="aerolog-shell-wrap">
-    <div class="aerolog-microbar">
-      <span>YOUR LITTLE INTERNET ESCAPE · RELICPOCKET ARCHIVE 2026</span>
-      <span><i class="micro-dot" aria-hidden="true"></i> espacio personal · documentación viva</span>
+  <div class="archivo-envoltura">
+    <div class="archivo-microbarra">
+      <span>Archivo RelicPocket · Bitácora de Belén Gutiérrez</span>
+      <span><i class="micro-rombo" aria-hidden="true"></i> papel, tinta y una rosa azul</span>
     </div>
 
-    <!-- ESTRUCTURA DE ESCRITORIO CON GADGETS LATERALES (estilo aerolog.) -->
-    <div class="aerolog-stage">
-      <!-- GADGET IZQUIERDO: MINI CALENDAR -->
+    <div class="archivo-escenario">
+      <!-- CALENDARIO DE AVANCES -->
       @if (showSideGadgets()) {
-        <aside class="aerolog-gadget-left" aria-label="Calendario de avances">
+        <aside class="archivo-lateral-izq" aria-label="Calendario de avances">
           <div class="aero-winbox">
             <div class="aero-winbar-blue">
-              <span>MINI CALENDAR</span>
+              <span>Calendario</span>
               <span class="aero-winctrls" aria-hidden="true">
-                <span class="aero-winbtn">_</span>
-                <span class="aero-winbtn">□</span>
-                <span class="aero-winbtn">×</span>
+                <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
               </span>
             </div>
             <div class="p-3 text-[12px] text-sky-950 space-y-2">
               <div class="flex items-center justify-between font-bold border-b border-dashed border-sky-200 pb-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800">DIC</span>
-                <span class="text-sky-900">2026 · 15</span>
-                <span class="px-1.5 py-0.5 rounded bg-lime-50 border border-lime-300 text-lime-800">HOY</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-sky-50 border border-sky-200 text-sky-800">DIC</span>
+                <span class="text-sky-900">2026 · 16</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-lime-50 border border-lime-300 text-lime-800">HOY</span>
               </div>
               <div class="grid grid-cols-7 gap-0.5 text-center text-[10.5px] font-bold text-sky-700">
                 <span>D</span><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span>
@@ -99,22 +83,35 @@
                   <span>16 dic · Evoluciones</span>
                   <a routerLink="/bitacora/relicpocket-v5" class="font-bold text-emerald-700 hover:underline">V5</a>
                 </div>
+                <div class="flex items-center justify-between">
+                  <span>16 dic · Rediseño formal</span>
+                  <a routerLink="/bitacora/relicpocket-v12" class="font-bold text-sky-700 hover:underline">V12</a>
+                </div>
               </div>
             </div>
           </div>
         </aside>
       }
 
-      <!-- PORTAL CENTRAL UNIFICADO -->
-      <div class="aerolog-portal-frame">
-        <!-- CABECERA DE MARCA -->
-        <header class="aerolog-brand-header">
+      <!-- MARCO CENTRAL DEL ARCHIVO -->
+      <div class="archivo-marco">
+        <header class="archivo-cabecera">
           <div class="flex items-center gap-3.5 min-w-0">
-            <a routerLink="/" class="flex items-center gap-2.5 no-underline group" aria-label="RelicPocket, ir al inicio">
-              <span class="portal-orb-icon" aria-hidden="true"></span>
-              <span class="portal-wordmark">relicpocket<span class="text-sky-500">.</span></span>
+            <a routerLink="/" class="flex items-center gap-2.5 no-underline" aria-label="RelicPocket, ir al inicio">
+              <svg class="cabecera-rosa" viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M24 30 C14 22 6 24 4 16 C10 12 20 16 24 24 C28 16 38 12 44 16 C42 24 34 22 24 30 Z" fill="#16233f" />
+                <path d="M20 30 L16 44 L22 40 L24 46 L26 40 L32 44 L28 30 Z" fill="#27396b" />
+                <g fill="#5b7fc4">
+                  <circle cx="24" cy="17" r="6" />
+                  <circle cx="19" cy="20" r="4.5" fill="#7d9bd6" />
+                  <circle cx="29" cy="20" r="4.5" fill="#46639f" />
+                  <circle cx="24" cy="21" r="3.4" fill="#3d5a9e" />
+                </g>
+                <path d="M21.5 19.5 a2.8 2.8 0 1 1 2.8 2.8 a1.8 1.8 0 1 0 -1.8 -1.8" fill="none" stroke="#dbe4f7" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+              <span class="cabecera-marca">RelicPocket</span>
             </a>
-            <div class="hidden sm:flex items-center px-2.5 py-1 rounded-md border border-[#a5d3ea] bg-white/90 shadow-sm">
+            <div class="hidden sm:flex items-center px-2.5 py-1 rounded-sm border border-[#b08d4f] bg-[#fffdf7] shadow-sm">
               <img
                 ngSrc="/documentos/imagenes/DocsBGC.png"
                 width="1280"
@@ -124,7 +121,7 @@
                 class="h-11 w-auto object-contain"
               />
             </div>
-            <span class="hidden md:inline-block text-[13px] font-medium text-sky-900/85 border-l border-sky-300/80 pl-3 truncate">
+            <span class="hidden md:inline-block text-[13px] italic text-sky-900/85 border-l border-[#d9c08a] pl-3 truncate">
               {{ motto() }}
             </span>
           </div>
@@ -132,11 +129,11 @@
           <div class="flex items-center gap-2 flex-shrink-0">
             <button
               type="button"
-              (click)="toggleBubbles()"
+              (click)="toggleOrnamentos()"
               class="aero-gloss-btn !py-1.5 !px-3.5 !text-[12px]"
-              [attr.aria-pressed]="bubblesVisible()"
+              [attr.aria-pressed]="ornamentosVisibles()"
             >
-              <span>{{ bubblesVisible() ? '🫧 Burbujas ON' : '🫧 Burbujas OFF' }}</span>
+              <span>{{ ornamentosVisibles() ? '❦ Ornamentos' : '❦ Sin ornamentos' }}</span>
             </button>
             <button
               type="button"
@@ -144,233 +141,125 @@
               class="aero-gloss-btn !py-1.5 !px-3.5 !text-[12px]"
               [attr.aria-pressed]="audio.isPlaying()"
             >
-              <span>{{ audio.isPlaying() ? '♫ BGM ON' : '♫ BGM OFF' }}</span>
+              <span>{{ audio.isPlaying() ? '♫ Música sí' : '♫ Música no' }}</span>
             </button>
           </div>
         </header>
 
-        <!-- BARRA DE NAVEGACIÓN OVALADA GLOSSY (estilo aerolog.) -->
-        <nav class="aerolog-pill-nav" aria-label="Navegación principal del archivo">
-          <a
-            routerLink="/"
-            class="nav-home-circle"
-            aria-label="Inicio rápido"
-            title="Inicio"
-          >
-            ⌂
+        <!-- ÍNDICE FORMAL DE LA BITÁCORA -->
+        <nav class="archivo-indice" aria-label="Navegación principal del archivo">
+          <a routerLink="/" class="indice-enlace" [class.is-active]="activeSection() === 'inicio'"
+            [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>Inicio</span>
           </a>
-
-          <a
-            routerLink="/"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'inicio'"
-            [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null"
-          >
-            <span class="pill-orb orb-sky" aria-hidden="true"></span>
-            <span>INICIO</span>
+          <a routerLink="/" fragment="avances" class="indice-enlace" [class.is-active]="activeSection() === 'bitacora'">
+            <span class="indice-rombo" aria-hidden="true"></span><span>Bitácora</span>
           </a>
-
-          <a
-            routerLink="/"
-            fragment="avances"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'bitacora'"
-          >
-            <span class="pill-orb orb-mint" aria-hidden="true"></span>
-            <span>BITÁCORA</span>
+          <a routerLink="/bitacora/relicpocket-v12" class="indice-enlace" [class.is-active]="activeSection() === 'v12'"
+            [attr.aria-current]="activeSection() === 'v12' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V12 · Rediseño formal</span>
           </a>
-
-          <a
-            routerLink="/bitacora/gochichi-v1"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v1'"
-            [attr.aria-current]="activeSection() === 'v1' ? 'page' : null"
-          >
-            <span class="pill-orb orb-lime" aria-hidden="true"></span>
-            <span>V1 · GOCHICHI</span>
+          <a routerLink="/bitacora/relicpocket-v11" class="indice-enlace" [class.is-active]="activeSection() === 'v11'"
+            [attr.aria-current]="activeSection() === 'v11' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V11 · Responsive</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v2"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v2'"
-            [attr.aria-current]="activeSection() === 'v2' ? 'page' : null"
-          >
-            <span class="pill-orb orb-amber" aria-hidden="true"></span>
-            <span>V2 · RELICPOCKET</span>
+          <a routerLink="/bitacora/relicpocket-v10" class="indice-enlace" [class.is-active]="activeSection() === 'v10'"
+            [attr.aria-current]="activeSection() === 'v10' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V10 · Pausa</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v3"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v3'"
-            [attr.aria-current]="activeSection() === 'v3' ? 'page' : null"
-          >
-            <span class="pill-orb orb-aqua" aria-hidden="true"></span>
-            <span>V3 · BOSQUE &amp; LIBRO</span>
+          <a routerLink="/bitacora/relicpocket-v9" class="indice-enlace" [class.is-active]="activeSection() === 'v9'"
+            [attr.aria-current]="activeSection() === 'v9' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V9 · Catálogo</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v4"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v4'"
-            [attr.aria-current]="activeSection() === 'v4' ? 'page' : null"
-          >
-            <span class="pill-orb orb-rose" aria-hidden="true"></span>
-            <span>V4 · MINIJUEGOS</span>
+          <a routerLink="/bitacora/nuevos-personajes" class="indice-enlace" [class.is-active]="activeSection() === 'personajes'"
+            [attr.aria-current]="activeSection() === 'personajes' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>Personajes</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v5"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v5'"
-            [attr.aria-current]="activeSection() === 'v5' ? 'page' : null"
-          >
-            <span class="pill-orb orb-lime" aria-hidden="true"></span>
-            <span>V5 · EVOLUCIONES</span>
+          <a routerLink="/bitacora/party-multijugador-real" class="indice-enlace" [class.is-active]="activeSection() === 'party'"
+            [attr.aria-current]="activeSection() === 'party' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>Party real</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v6"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v6'"
-            [attr.aria-current]="activeSection() === 'v6' ? 'page' : null"
-          >
-            <span class="pill-orb orb-amber" aria-hidden="true"></span>
-            <span>V6 · CONSOLA</span>
+          <a routerLink="/bitacora/relicpocket-v8" class="indice-enlace" [class.is-active]="activeSection() === 'v8'"
+            [attr.aria-current]="activeSection() === 'v8' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V8 · Hexagonal</span>
           </a>
-
-          <a
-            routerLink="/bitacora/party-multijugador-real"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'party'"
-            [attr.aria-current]="activeSection() === 'party' ? 'page' : null"
-          >
-            <span class="pill-orb orb-rose" aria-hidden="true"></span>
-            <span>PARTY REAL</span>
+          <a routerLink="/bitacora/relicpocket-v7" class="indice-enlace" [class.is-active]="activeSection() === 'v7'"
+            [attr.aria-current]="activeSection() === 'v7' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V7 · Ajedrez</span>
           </a>
-
-          <a
-            routerLink="/bitacora/nuevos-personajes"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'personajes'"
-            [attr.aria-current]="activeSection() === 'personajes' ? 'page' : null"
-          >
-            <span class="pill-orb orb-lime" aria-hidden="true"></span>
-            <span>PERSONAJES</span>
+          <a routerLink="/bitacora/relicpocket-v6" class="indice-enlace" [class.is-active]="activeSection() === 'v6'"
+            [attr.aria-current]="activeSection() === 'v6' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V6 · Consola</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v8"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v8'"
-            [attr.aria-current]="activeSection() === 'v8' ? 'page' : null"
-          >
-            <span class="pill-orb orb-lime" aria-hidden="true"></span>
-            <span>V8 · HEXAGONAL</span>
+          <a routerLink="/bitacora/relicpocket-v5" class="indice-enlace" [class.is-active]="activeSection() === 'v5'"
+            [attr.aria-current]="activeSection() === 'v5' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V5 · Evoluciones</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v12"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v12'"
-            [attr.aria-current]="activeSection() === 'v12' ? 'page' : null"
-          >
-            <span class="pill-orb orb-rose" aria-hidden="true"></span>
-            <span>V12 · AMIGOS</span>
+          <a routerLink="/bitacora/relicpocket-v4" class="indice-enlace" [class.is-active]="activeSection() === 'v4'"
+            [attr.aria-current]="activeSection() === 'v4' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V4 · Minijuegos</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v11"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v11'"
-            [attr.aria-current]="activeSection() === 'v11' ? 'page' : null"
-          >
-            <span class="pill-orb orb-lime" aria-hidden="true"></span>
-            <span>V11 · RESPONSIVE</span>
+          <a routerLink="/bitacora/relicpocket-v3" class="indice-enlace" [class.is-active]="activeSection() === 'v3'"
+            [attr.aria-current]="activeSection() === 'v3' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V3 · Bosque y libro</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v10"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v10'"
-            [attr.aria-current]="activeSection() === 'v10' ? 'page' : null"
-          >
-            <span class="pill-orb orb-lime" aria-hidden="true"></span>
-            <span>V10 · PAUSA</span>
+          <a routerLink="/bitacora/relicpocket-v2" class="indice-enlace" [class.is-active]="activeSection() === 'v2'"
+            [attr.aria-current]="activeSection() === 'v2' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V2 · RelicPocket</span>
           </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v9"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v9'"
-            [attr.aria-current]="activeSection() === 'v9' ? 'page' : null"
-          >
-            <span class="pill-orb orb-aqua" aria-hidden="true"></span>
-            <span>V9 · CATÁLOGO</span>
-          </a>
-
-          <a
-            routerLink="/bitacora/relicpocket-v7"
-            class="aerolog-nav-pill"
-            [class.is-active]="activeSection() === 'v7'"
-            [attr.aria-current]="activeSection() === 'v7' ? 'page' : null"
-          >
-            <span class="pill-orb orb-aqua" aria-hidden="true"></span>
-            <span>V7 · AJEDREZ</span>
+          <a routerLink="/bitacora/gochichi-v1" class="indice-enlace" [class.is-active]="activeSection() === 'v1'"
+            [attr.aria-current]="activeSection() === 'v1' ? 'page' : null">
+            <span class="indice-rombo" aria-hidden="true"></span><span>V1 · Gochichi</span>
           </a>
         </nav>
 
-        <!-- CUERPO DEL PORTAL -->
         <main id="contenido-portal" class="pt-3">
           <ng-content />
         </main>
 
-        <!-- PIE DE PORTAL -->
-        <footer class="aerolog-footer">
+        <footer class="archivo-pie">
           <span>© 2026 RelicPocket · GochichiPI</span>
-          <span>Hecho con un poco de cielo y mucho optimismo ✦</span>
-          <button type="button" (click)="scrollToTop()" class="text-sky-800 hover:underline font-bold cursor-pointer bg-transparent border-0 p-0 text-[10.5px]">
+          <span class="italic">Hecho con papel, tinta y una rosa azul ❦</span>
+          <button type="button" (click)="scrollToTop()" class="pie-subir">
             Subir ↑
           </button>
         </footer>
       </div>
 
-      <!-- GADGET DERECHO: AQUARIUM -->
+      <!-- TARJETA DE LA ROSA AZUL -->
       @if (showSideGadgets()) {
-        <aside class="aerolog-gadget-right" aria-label="Acuario interactivo Frutiger Aero">
+        <aside class="archivo-lateral-der" aria-label="Rosa azul del archivo">
           <div class="aero-winbox">
             <div class="aero-winbar-blue">
-              <span>AQUARIUM</span>
+              <span>Rosa azul</span>
               <span class="aero-winctrls" aria-hidden="true">
-                <span class="aero-winbtn">_</span>
-                <span class="aero-winbtn">□</span>
-                <span class="aero-winbtn">×</span>
+                <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
               </span>
             </div>
-            <div class="p-2">
-              <button
-                type="button"
-                (click)="feedAquarium()"
-                class="aquarium-tank w-full text-left cursor-pointer"
-                [class.aquarium-excited]="aquariumExcited()"
-                aria-label="Alimentar a los peces del acuario"
-              >
-                <span class="tank-bubble b1" aria-hidden="true"></span>
-                <span class="tank-bubble b2" aria-hidden="true"></span>
-                <span class="tank-bubble b3" aria-hidden="true"></span>
-                <span class="tank-fish f1" aria-hidden="true">🐠</span>
-                <span class="tank-fish f2" aria-hidden="true">🐟</span>
-                <span class="tank-fish f3" aria-hidden="true">🐡</span>
-                <span class="tank-sand" aria-hidden="true"></span>
-              </button>
-              <p class="mt-2 text-[11px] text-center text-sky-900/80 leading-tight">
-                {{ aquariumMessage() }}
+            <div class="p-3 text-center">
+              <svg class="rosa-grande" viewBox="0 0 120 120" aria-hidden="true">
+                <path d="M60 78 C44 64 28 66 24 50 C36 42 54 50 60 64 C66 50 84 42 96 50 C92 66 76 64 60 78 Z" fill="#16233f" />
+                <path d="M52 76 L44 106 L56 98 L60 110 L64 98 L76 106 L68 76 Z" fill="#27396b" />
+                <g>
+                  <circle cx="60" cy="44" r="17" fill="#5b7fc4" />
+                  <circle cx="47" cy="52" r="12" fill="#7d9bd6" />
+                  <circle cx="73" cy="52" r="12" fill="#46639f" />
+                  <circle cx="60" cy="55" r="10" fill="#3d5a9e" />
+                  <path d="M53 47 a8 8 0 1 1 8 8 a5 5 0 1 0 -5 -5 a3 3 0 1 1 3 3" fill="none" stroke="#dbe4f7" stroke-width="2.4" stroke-linecap="round" />
+                </g>
+                <path d="M38 30 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#b08d4f" />
+                <path d="M86 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#b08d4f" />
+              </svg>
+              <p class="mt-1 text-[12px] italic text-sky-900/90 leading-snug" aria-live="polite">
+                {{ fraseRosa() }}
               </p>
-              <div class="mt-2 flex justify-center">
-                <button type="button" (click)="feedAquarium()" class="aero-gloss-btn !py-1 !px-3 !text-[11px]">
-                  Dar comida
+              <div class="mt-2.5 flex flex-col items-center gap-2">
+                <button type="button" (click)="otraFrase()" class="aero-gloss-btn !py-1 !px-3 !text-[11px]">
+                  Otra frase
                 </button>
+                <a routerLink="/bitacora/relicpocket-v12" class="text-[11.5px] font-bold text-sky-700 hover:underline">
+                  Leer el rediseño V12 →
+                </a>
               </div>
             </div>
           </div>

@@ -1,0 +1,249 @@
+@if (oculta()) {
+  <button type="button" class="mostrar-acompanante" (click)="mostrar()">
+    ❀ Mostrar acompañante
+  </button>
+} @else {
+  <div class="acompanante-caja">
+    @if (fraseVisible()) {
+      <p class="bocadillo" role="status" aria-live="polite">{{ frase() }}</p>
+    }
+
+    <button
+      type="button"
+      class="acompanante-boton"
+      (click)="saludar()"
+      aria-label="Saludar a Azulina, la acompañante del archivo"
+      title="Saludar a Azulina"
+    >
+      <svg
+        class="acompanante-svg"
+        [class.caminando]="caminando()"
+        [class.volteada]="volteada()"
+        [class.parpadeando]="parpadeando()"
+        viewBox="0 0 200 272"
+        role="img"
+        aria-label="Azulina, acompañante chibi de pelo azul marino largo, camisa blanca, lazo grande con rosa azul y pantalón alto"
+      >
+        <defs>
+          <linearGradient id="azulina-pelo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b2a52" />
+            <stop offset="0.55" stop-color="#16233f" />
+            <stop offset="1" stop-color="#3d6ea8" />
+          </linearGradient>
+          <linearGradient id="azulina-pelo-claro" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#27396b" />
+            <stop offset="1" stop-color="#5b8fc4" />
+          </linearGradient>
+          <radialGradient id="azulina-iris" cx="0.4" cy="0.35" r="0.85">
+            <stop offset="0" stop-color="#a9c8ee" />
+            <stop offset="0.55" stop-color="#4c7fc4" />
+            <stop offset="1" stop-color="#1f3a6e" />
+          </radialGradient>
+        </defs>
+
+        <ellipse class="sombra" cx="100" cy="262" rx="46" ry="7" fill="rgba(16,26,48,0.22)" />
+
+        <g class="cuerpo">
+          <!-- Pelo trasero largo con puntas azuladas -->
+          <path
+            d="M100 14 C56 14 36 52 40 104 C43 146 36 196 26 240 C40 230 48 242 56 224 C62 240 74 230 78 214 L122 214 C126 230 138 240 144 224 C152 242 160 230 174 240 C164 196 157 146 160 104 C164 52 144 14 100 14 Z"
+            fill="url(#azulina-pelo)"
+          />
+          <path
+            d="M52 90 C50 140 46 190 40 226 C50 218 56 226 60 210 C62 160 60 120 58 92 Z"
+            fill="url(#azulina-pelo-claro)"
+            opacity="0.75"
+          />
+          <path
+            d="M148 90 C150 140 154 190 160 226 C150 218 144 226 140 210 C138 160 140 120 142 92 Z"
+            fill="url(#azulina-pelo-claro)"
+            opacity="0.75"
+          />
+
+          <!-- Piernas: pantalón alto marino de campana -->
+          <g class="pierna pierna-izq">
+            <path
+              d="M72 150 L98 150 L96 206 L90 252 L62 252 L66 204 Z"
+              fill="#1b2a52"
+              stroke="#101a30"
+              stroke-width="1.6"
+            />
+            <path d="M80 158 L78 244" stroke="#31457e" stroke-width="2" fill="none" />
+            <ellipse cx="76" cy="256" rx="15" ry="6" fill="#101a30" />
+          </g>
+          <g class="pierna pierna-der">
+            <path
+              d="M102 150 L128 150 L134 204 L138 252 L110 252 L104 206 Z"
+              fill="#1b2a52"
+              stroke="#101a30"
+              stroke-width="1.6"
+            />
+            <path d="M120 158 L122 244" stroke="#31457e" stroke-width="2" fill="none" />
+            <ellipse cx="124" cy="256" rx="15" ry="6" fill="#101a30" />
+          </g>
+
+          <!-- Brazos con manga blanca abullonada -->
+          <g class="brazo brazo-izq">
+            <path
+              d="M68 112 C50 118 42 140 46 164 L64 168 C62 148 64 128 72 118 Z"
+              fill="#ffffff"
+              stroke="#c3cde6"
+              stroke-width="1.6"
+            />
+            <rect x="44" y="160" width="22" height="12" rx="3" fill="#fffdf7" stroke="#c3cde6" stroke-width="1.4" />
+            <circle cx="55" cy="166" r="2.2" fill="#b08d4f" />
+            <circle cx="55" cy="178" r="7" fill="#ffe3d3" stroke="#eec3ac" stroke-width="1.2" />
+          </g>
+          <g class="brazo brazo-der">
+            <path
+              d="M132 112 C150 118 158 140 154 164 L136 168 C138 148 136 128 128 118 Z"
+              fill="#ffffff"
+              stroke="#c3cde6"
+              stroke-width="1.6"
+            />
+            <rect x="134" y="160" width="22" height="12" rx="3" fill="#fffdf7" stroke="#c3cde6" stroke-width="1.4" />
+            <circle cx="145" cy="166" r="2.2" fill="#b08d4f" />
+            <circle cx="145" cy="178" r="7" fill="#ffe3d3" stroke="#eec3ac" stroke-width="1.2" />
+          </g>
+
+          <!-- Torso: camisa blanca y cintura alta con hebillas doradas -->
+          <path
+            d="M68 108 L132 108 L128 156 L72 156 Z"
+            fill="#ffffff"
+            stroke="#c3cde6"
+            stroke-width="1.6"
+          />
+          <path d="M100 116 L100 150" stroke="#d8deee" stroke-width="2" />
+          <g stroke="#b08d4f" stroke-width="2.2" stroke-linecap="round">
+            <path d="M94 128 L106 128" />
+            <path d="M94 138 L106 138" />
+            <path d="M94 148 L106 148" />
+          </g>
+          <path d="M70 150 L130 150 L129 166 L71 166 Z" fill="#16233f" />
+          <g fill="#d9c08a">
+            <circle cx="82" cy="155" r="2.4" />
+            <circle cx="118" cy="155" r="2.4" />
+          </g>
+          <rect x="90" y="158" width="20" height="6" rx="1.5" fill="none" stroke="#b08d4f" stroke-width="1.8" />
+
+
+          <!-- Cabeza chibi: sigue el cursor con ángulos suaves -->
+          <g class="cabeza">
+            <circle cx="54" cy="82" r="8" fill="#ffe3d3" stroke="#eec3ac" stroke-width="1.2" />
+            <circle cx="146" cy="82" r="8" fill="#ffe3d3" stroke="#eec3ac" stroke-width="1.2" />
+            <ellipse cx="100" cy="80" rx="47" ry="43" fill="#ffe9dd" stroke="#eec3ac" stroke-width="1.4" />
+
+            <!-- Mechones laterales -->
+            <path
+              d="M56 52 C48 84 50 122 58 152 C64 128 64 92 66 62 Z"
+              fill="url(#azulina-pelo)"
+            />
+            <path
+              d="M144 52 C152 84 150 122 142 152 C136 128 136 92 134 62 Z"
+              fill="url(#azulina-pelo)"
+            />
+
+            <!-- Flequillo -->
+            <path
+              d="M53 78 C50 38 72 24 100 24 C128 24 150 38 147 78 C140 58 132 52 126 66 C120 50 110 48 104 62 C98 46 86 46 80 62 C72 48 60 56 53 78 Z"
+              fill="url(#azulina-pelo)"
+            />
+            <path
+              d="M66 40 C78 30 96 27 112 31"
+              fill="none"
+              stroke="#5b8fc4"
+              stroke-width="3"
+              stroke-linecap="round"
+              opacity="0.65"
+            />
+
+            <!-- Mejillas -->
+            <ellipse cx="68" cy="100" rx="8" ry="4.5" fill="#f2b8c6" opacity="0.65" />
+            <ellipse cx="132" cy="100" rx="8" ry="4.5" fill="#f2b8c6" opacity="0.65" />
+
+            <!-- Ojos grandes azulados; la mirada se desplaza con el cursor -->
+            <g class="ojos">
+              <g>
+                <ellipse cx="81" cy="88" rx="9.5" ry="11" fill="#ffffff" />
+                <g class="mirada">
+                  <circle cx="81" cy="89" r="7" fill="url(#azulina-iris)" />
+                  <circle cx="81" cy="90" r="3.2" fill="#101a30" />
+                  <circle cx="78.6" cy="86" r="2.1" fill="#ffffff" />
+                  <circle cx="84" cy="93" r="1.1" fill="#dbe4f7" />
+                </g>
+                <path
+                  d="M70 84 C74 75 88 74 92 83"
+                  fill="none"
+                  stroke="#16233f"
+                  stroke-width="3.4"
+                  stroke-linecap="round"
+                />
+                <path d="M70 84 L65 80" stroke="#16233f" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+              <g>
+                <ellipse cx="119" cy="88" rx="9.5" ry="11" fill="#ffffff" />
+                <g class="mirada">
+                  <circle cx="119" cy="89" r="7" fill="url(#azulina-iris)" />
+                  <circle cx="119" cy="90" r="3.2" fill="#101a30" />
+                  <circle cx="116.6" cy="86" r="2.1" fill="#ffffff" />
+                  <circle cx="122" cy="93" r="1.1" fill="#dbe4f7" />
+                </g>
+                <path
+                  d="M108 83 C112 74 126 75 130 84"
+                  fill="none"
+                  stroke="#16233f"
+                  stroke-width="3.4"
+                  stroke-linecap="round"
+                />
+                <path d="M130 84 L135 80" stroke="#16233f" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Cejas, nariz y sonrisa -->
+            <path d="M71 72 C76 69 86 69 91 72" fill="none" stroke="#31457e" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M109 72 C114 69 124 69 129 72" fill="none" stroke="#31457e" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M100 96 C99 99 98.5 100.5 100 101.5" fill="none" stroke="#d99f83" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M91 107 C96 112 104 112 109 107" fill="none" stroke="#b45a6e" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+          <!-- Lazo grande con rosa azul -->
+          <g class="lazo" transform="translate(0 14)">
+            <path
+              d="M100 116 C82 100 60 100 52 112 C58 128 82 130 100 120 Z"
+              fill="#27396b"
+              stroke="#b08d4f"
+              stroke-width="1.4"
+            />
+            <path
+              d="M100 116 C118 100 140 100 148 112 C142 128 118 130 100 120 Z"
+              fill="#27396b"
+              stroke="#b08d4f"
+              stroke-width="1.4"
+            />
+            <path d="M92 120 L84 146 L96 138 L100 150 L104 138 L116 146 L108 120 Z" fill="#16233f" />
+            <circle cx="100" cy="112" r="12" fill="#5b7fc4" />
+            <circle cx="91" cy="117" r="8" fill="#7d9bd6" />
+            <circle cx="109" cy="117" r="8" fill="#46639f" />
+            <circle cx="100" cy="119" r="6.5" fill="#3d5a9e" />
+            <path
+              d="M95.5 114 a5 5 0 1 1 5 5 a3 3 0 1 0 -3 -3"
+              fill="none"
+              stroke="#dbe4f7"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </g>
+        </g>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      class="ocultar-acompanante"
+      (click)="ocultar()"
+      aria-label="Ocultar a la acompañante"
+      title="Ocultar acompañante"
+    >
+      ×
+    </button>
+  </div>
+}
