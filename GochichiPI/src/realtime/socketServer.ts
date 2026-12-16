@@ -8,6 +8,8 @@ import {
   type RoomDetail,
 } from "../database/rooms.js";
 import { verifyAuthToken, type AuthTokenPayload } from "../middleware/auth.js";
+import { getHexMatchView, isHexMember } from "../database/hexChess.js";
+import { setRealtimeIo } from "./realtimeHub.js";
 
 interface AuthenticatedSocket extends Socket {
   data: {
@@ -72,6 +74,27 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
         socket.emit("room:updated", { room: detail });
       } catch (error) {
         console.error("Error en socket room:subscribe:", error);
+      }
+    });
+
+    // Ajedrez hexagonal: suscripción al salón de 6 verificando membresía en BD.
+    socket.on("hex:subscribe", async (payload: { code?: string }) => {
+      const code = normalizeRoomCode(payload?.code);
+      if (!code) return;
+      try {
+        if (!(await isHexMember(code, auth.userId))) return;
+        await socket.join(`hex:${code}`);
+        const match = await getHexMatchView(code, auth.userId);
+        socket.emit("hex:updated", { match });
+      } catch (error) {
+        console.error("Error en socket hex:subscribe:", error);
+      }
+    });
+
+    socket.on("hex:unsubscribe", (payload: { code?: string }) => {
+      const code = normalizeRoomCode(payload?.code);
+      if (code) {
+        void socket.leave(`hex:${code}`);
       }
     });
 
@@ -247,5 +270,6 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
   });
 
   ioInstance = io;
+  setRealtimeIo(io);
   return io;
 }

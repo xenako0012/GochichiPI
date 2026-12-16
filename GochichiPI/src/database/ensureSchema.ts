@@ -303,6 +303,48 @@ export async function ensureDatabaseSchema(): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
+  // Ajedrez Hexagonal para 6 jugadores: salón propio con código de 6
+  // caracteres, separado de los salones party de máximo 4 (intactos).
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS hex_chess_matches (
+      id CHAR(36) NOT NULL,
+      code CHAR(6) NOT NULL,
+      host_user_id CHAR(36) NOT NULL,
+      status ENUM('lobby', 'active', 'finished') NOT NULL DEFAULT 'lobby',
+      fill_bots BOOLEAN NOT NULL DEFAULT TRUE,
+      turn_seconds INT UNSIGNED NOT NULL DEFAULT 60,
+      state_json TEXT NOT NULL,
+      moves_json TEXT NOT NULL,
+      turn_seat TINYINT UNSIGNED NOT NULL DEFAULT 0,
+      turn_deadline TIMESTAMP NULL DEFAULT NULL,
+      winner_seat TINYINT UNSIGNED NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY uq_hex_chess_code (code),
+      KEY idx_hex_chess_host (host_user_id),
+      KEY idx_hex_chess_status (status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS hex_chess_players (
+      match_id CHAR(36) NOT NULL,
+      seat TINYINT UNSIGNED NOT NULL,
+      user_id CHAR(36) NULL,
+      display_name VARCHAR(50) NOT NULL,
+      is_bot BOOLEAN NOT NULL DEFAULT FALSE,
+      alive BOOLEAN NOT NULL DEFAULT TRUE,
+      score INT NOT NULL DEFAULT 0,
+      coins_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      xp_awarded INT UNSIGNED NOT NULL DEFAULT 0,
+      PRIMARY KEY (match_id, seat),
+      UNIQUE KEY uq_hex_player_user (match_id, user_id),
+      KEY idx_hex_player_user (user_id),
+      CONSTRAINT fk_hex_players_match FOREIGN KEY (match_id) REFERENCES hex_chess_matches (id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
+  `);
+
   // 5. Migración idempotente de columnas sobre bases existentes.
   const [cols] = await pool.query<ColumnRow[]>(
     `SELECT TABLE_NAME, COLUMN_NAME
