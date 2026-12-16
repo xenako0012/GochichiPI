@@ -1,8 +1,12 @@
+import "dotenv/config";
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 
-// Carga la clave de firma desde el entorno; en desarrollo usa un respaldo local.
-const JWT_SECRET = process.env.JWT_SECRET || "relicpocket_dev_secret_cambiame";
+// La clave de firma debe venir siempre del entorno; sin ella, el servidor no arranca.
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error("Falta JWT_SECRET en las variables de entorno.");
+}
 
 /** Carga útil almacenada dentro de cada token JWT de sesión. */
 export interface AuthTokenPayload {
