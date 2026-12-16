@@ -3,6 +3,7 @@ import { pool } from "../db.js";
 import type { PartyRewardView } from "../types/partySession.js";
 import { applyXpGain, getEvolutionForm } from "../utils/evolution.js";
 import type { ValidatedMinigameOutcome } from "../utils/minigameRules.js";
+import { contributeToCoopEvents } from "./coopEvents.js";
 
 interface PetRow extends RowDataPacket {
   id: string;
@@ -135,6 +136,12 @@ export async function applyValidatedMinigameReward(params: {
       outcome.coinsEarned,
       userId,
     ]);
+    // Evento cooperativo «jugar»: un minijuego completado con puntos y
+    // recompensa ya validada en servidor aporta al objetivo común.
+    if (outcome.score > 0) {
+      await contributeToCoopEvents(connection, userId, "jugar");
+    }
+
     const [userRows] = await connection.query<RowDataPacket[]>(
       `SELECT coins FROM users WHERE id = ? LIMIT 1`,
       [userId],

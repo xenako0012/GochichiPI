@@ -4,6 +4,10 @@ import { pool } from "../db.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
 import { applyXpGain } from "../utils/evolution.js";
 import { decideAndRecordCareXp } from "../database/careEvents.js";
+import {
+  contributeToCoopEvents,
+  describeCoopContributions,
+} from "../database/coopEvents.js";
 
 const router = Router();
 
@@ -40,7 +44,12 @@ interface FriendRow extends RowDataPacket {
   username: string;
   pet_name: string | null;
   egg_type: string | null;
+  egg_id: string | null;
+  stage: number | null;
+  level: number | null;
   status: "pending" | "accepted";
+  friendship_id: string;
+  direction: "sent" | "received";
 }
 
 // GET /api/pocket — Devuelve monedero, catálogo, inventario/decoraciones y amigos para /libro.
@@ -65,14 +74,18 @@ router.get("/", requireAuth, async (req: AuthenticatedRequest, res: Response) =>
        WHERE pi.user_id = ?`,
       [userId],
     );
+    // Amigos reales (V12): la gestión completa vive en /api/social; aquí se
+    // mantiene el resumen del Libro con la mascota real de cada amigo.
     const [friends] = await pool.query<FriendRow[]>(
-      `SELECT u.id, u.username, p.name AS pet_name, p.egg_type, f.status
+      `SELECT u.id, u.username, p.name AS pet_name, p.egg_type, p.egg_id,
+              p.stage, p.level, f.status, f.id AS friendship_id,
+              CASE WHEN f.requester_id = ? THEN 'sent' ELSE 'received' END AS direction
        FROM friendships f
        INNER JOIN users u
          ON u.id = CASE WHEN f.requester_id = ? THEN f.addressee_id ELSE f.requester_id END
        LEFT JOIN pets p ON p.user_id = u.id AND p.is_active = TRUE
        WHERE f.requester_id = ? OR f.addressee_id = ?`,
-      [userId, userId, userId],
+      [userId, userId, userId, userId],
     );
 
     res.json({
@@ -221,6 +234,7 @@ router.post("/use-snack", requireAuth, async (req: AuthenticatedRequest, res: Re
     let xpGained = 0;
     let careFeedback: { reason: string; message: string; retryInMinutes: number | null } | null =
       null;
+    let coopContributions: Awaited<ReturnType<typeof contributeToCoopEvents>> = [];
 
     if (petRows[0]) {
       // Comer también sigue las reglas de cuidado: solo da XP si tenía hambre,
@@ -251,6 +265,17 @@ router.post("/use-snack", requireAuth, async (req: AuthenticatedRequest, res: Re
       nextStage = progression.stage;
       evolvedFromStage = progression.evolvedFromStage;
 
+      // Comer cubriendo una necesidad real también aporta al evento «cuidar».
+      if (decision.reason === "rewarded") {
+        coopContributions = await contributeToCoopEvents(connection, userId, "cuidar");
+        if (careFeedback) {
+          careFeedback = {
+            ...careFeedback,
+            message: careFeedback.message + describeCoopContributions(coopContributions),
+          };
+        }
+      }
+
       await connection.query(
         `UPDATE pets
          SET hunger = LEAST(100, hunger + ?),
@@ -266,6 +291,7 @@ router.post("/use-snack", requireAuth, async (req: AuthenticatedRequest, res: Re
 
     await connection.commit();
     res.json({
+      coopContributions,
       usedItemId: itemId,
       remainingQuantity: snack.quantity - 1,
       level: nextLevel,

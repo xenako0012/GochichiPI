@@ -72,7 +72,12 @@ export interface PocketFriendItem {
   username: string;
   pet_name: string | null;
   egg_type: EggType | null;
+  egg_id: EggId | null;
+  stage: number | null;
+  level: number | null;
   status: "pending" | "accepted";
+  friendship_id: string;
+  direction: "sent" | "received";
 }
 
 export interface PocketServerResponse {
@@ -689,6 +694,165 @@ export function sendHexMove(
 
 export function resignHexMatch(code: string): Promise<{ match: HexMatchView }> {
   return apiRequest<{ match: HexMatchView }>(`/hex-chess/${encodeURIComponent(code)}/resign`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+// --- Amigos, eventos cooperativos y notificaciones reales (V12) ---
+
+export type FriendRelation = "none" | "pending_sent" | "pending_received" | "accepted";
+
+export interface PublicPetInfo {
+  name: string;
+  eggId: EggId;
+  speciesName: string;
+  formName: string;
+  stage: number;
+  level: number;
+}
+
+export interface PublicPlayerInfo {
+  userId: string;
+  username: string;
+  pet: PublicPetInfo | null;
+}
+
+export interface FriendInfo extends PublicPlayerInfo {
+  friendshipId: string;
+}
+
+export interface FriendRequestInfo extends FriendInfo {
+  createdAt: string;
+}
+
+export interface FriendsResponse {
+  friends: FriendInfo[];
+  incomingRequests: FriendRequestInfo[];
+  outgoingRequests: FriendRequestInfo[];
+}
+
+export interface PlayerSearchResult extends PublicPlayerInfo {
+  relation: FriendRelation;
+  friendshipId: string | null;
+}
+
+export interface FriendClearingInfo extends PublicPlayerInfo {
+  petStats: {
+    hunger: number;
+    happiness: number;
+    energy: number;
+    hygiene: number;
+  } | null;
+  decorations: Array<{ id: string; name: string; icon: string }>;
+  furniture: Record<string, boolean>;
+}
+
+export function fetchFriendsFromServer(): Promise<FriendsResponse> {
+  return apiRequest<FriendsResponse>("/social/friends");
+}
+
+export function searchPlayersOnServer(
+  query: string,
+): Promise<{ players: PlayerSearchResult[] }> {
+  return apiRequest<{ players: PlayerSearchResult[] }>(
+    `/social/search?q=${encodeURIComponent(query)}`,
+  );
+}
+
+export function sendFriendRequestOnServer(
+  userId: string,
+): Promise<{ friendshipId: string; relation: FriendRelation; message: string }> {
+  return apiRequest("/social/friends/request", {
+    method: "POST",
+    body: JSON.stringify({ userId }),
+  });
+}
+
+export function acceptFriendRequestOnServer(
+  friendshipId: string,
+): Promise<{ friendshipId: string; relation: FriendRelation; message: string }> {
+  return apiRequest(`/social/friends/${encodeURIComponent(friendshipId)}/accept`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function rejectFriendRequestOnServer(
+  friendshipId: string,
+): Promise<{ rejected: boolean; message: string }> {
+  return apiRequest(`/social/friends/${encodeURIComponent(friendshipId)}/reject`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function removeFriendOnServer(
+  userId: string,
+): Promise<{ removed: boolean; message: string }> {
+  return apiRequest(`/social/friends/${encodeURIComponent(userId)}`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchFriendClearingOnServer(userId: string): Promise<FriendClearingInfo> {
+  return apiRequest<FriendClearingInfo>(
+    `/social/friends/${encodeURIComponent(userId)}/claro`,
+  );
+}
+
+export type CoopActionKind = "cuidar" | "regar" | "jugar";
+
+export interface CoopEventInfo {
+  id: string;
+  title: string;
+  description: string;
+  actionKind: CoopActionKind;
+  target: number;
+  progress: number;
+  rewardCoins: number;
+  endDate: string;
+  completed: boolean;
+  completedAt: string | null;
+  myPoints: number;
+  contributors: number;
+  rewardClaimed: boolean;
+  canClaim: boolean;
+}
+
+export function fetchCoopEventsFromServer(): Promise<{ events: CoopEventInfo[] }> {
+  return apiRequest<{ events: CoopEventInfo[] }>("/social/events");
+}
+
+export function claimCoopEventRewardOnServer(
+  eventId: string,
+): Promise<{ eventId: string; rewardCoins: number; coins: number; message: string }> {
+  return apiRequest(`/social/events/${encodeURIComponent(eventId)}/claim`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export interface NotificationInfo {
+  id: string;
+  type: "friend_request" | "friend_accepted" | "event_completed" | string;
+  title: string;
+  message: string;
+  relatedUserId: string | null;
+  eventId: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export function fetchNotificationsFromServer(): Promise<{
+  notifications: NotificationInfo[];
+  unreadCount: number;
+}> {
+  return apiRequest("/social/notifications");
+}
+
+export function markNotificationsReadOnServer(): Promise<{ unreadCount: number }> {
+  return apiRequest("/social/notifications/read", {
     method: "POST",
     body: JSON.stringify({}),
   });

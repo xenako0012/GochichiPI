@@ -4,6 +4,10 @@ import type { RowDataPacket } from "mysql2";
 import { pool } from "../db.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
 import { decideAndRecordCareXp } from "../database/careEvents.js";
+import {
+  contributeToCoopEvents,
+  describeCoopContributions,
+} from "../database/coopEvents.js";
 import { CARE_RULES, type CareActionId } from "../utils/careProgression.js";
 import {
   applyXpGain,
@@ -347,9 +351,17 @@ router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Respons
       ],
     );
 
+    // Evento cooperativo «cuidar»: solo suma si el cuidado cubrió una
+    // necesidad real y fue recompensado (mismo criterio anti-spam que la XP).
+    const coopContributions =
+      decision?.reason === "rewarded"
+        ? await contributeToCoopEvents(connection, userId, "cuidar")
+        : [];
+
     await connection.commit();
 
     res.json({
+      coopContributions,
       pet: serializePet(pet, upgrades),
       xpGained: progression.effectiveXpGain,
       evolvedFromStage: progression.evolvedFromStage,
@@ -357,9 +369,9 @@ router.post("/care", requireAuth, async (req: AuthenticatedRequest, res: Respons
         ? {
             reason: decision.reason,
             message:
-              progression.effectiveXpGain > 0
+              (progression.effectiveXpGain > 0
                 ? `${decision.message} (+${progression.effectiveXpGain} XP)`
-                : decision.message,
+                : decision.message) + describeCoopContributions(coopContributions),
             retryInMinutes: decision.retryInMinutes,
           }
         : null,

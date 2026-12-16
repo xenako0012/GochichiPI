@@ -11,6 +11,8 @@ import {
 } from "../components/EvolutionModals";
 import { PetSprite } from "../components/PetSprite";
 import { MobileNav } from "../components/MobileNav";
+import { CoopEventsPanel } from "../components/CoopEventsPanel";
+import { NotificationsPanel } from "../components/NotificationsPanel";
 import {
   STARTER_EGGS,
   type PocketBookState,
@@ -25,6 +27,7 @@ import {
   clearAuthSession,
   consumePocketSnackOnServer,
   discoverPocketCoinOnServer,
+  fetchNotificationsFromServer,
   fetchPetFromServer,
   fetchPocketFromServer,
   getAuthToken,
@@ -122,11 +125,14 @@ export function PetPage() {
     toStage: PetStage;
   } | null>(null);
   const [authUser] = useState(() => readStoredAuthUser());
-  const [hasUnreadNotifs, setHasUnreadNotifs] = useState(true);
+  const [hasUnreadNotifs, setHasUnreadNotifs] = useState(false);
   const [isOpeningBook, setIsOpeningBook] = useState(false);
-  const [openModal, setOpenModal] = useState<HeaderModalKind>(() =>
-    searchParams.get("modal") === "cuenta" ? "cuenta" : null,
-  );
+  const [openModal, setOpenModal] = useState<HeaderModalKind>(() => {
+    const modal = searchParams.get("modal");
+    return modal === "cuenta" || modal === "eventos" || modal === "notificaciones"
+      ? modal
+      : null;
+  });
   const activeRoomCode = searchParams.get("room");
   const [toast, setToast] = useState<{ icon: string; text: string } | null>(null);
 
@@ -181,6 +187,20 @@ export function PetPage() {
     qs.set("from", "/mascota");
     navigate(`/minijuegos/${legacyMg}?${qs.toString()}`, { replace: true });
   }, [activeRoomCode, navigate, searchParams]);
+
+  // Punto rojo de avisos: solo si hay notificaciones reales sin leer en MySQL.
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    let active = true;
+    fetchNotificationsFromServer()
+      .then(({ unreadCount }) => {
+        if (active) setHasUnreadNotifs(unreadCount > 0);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Si hay sesión iniciada con JWT, hidrata monedas, inventario, decoraciones y mascota desde MySQL.
   useEffect(() => {
@@ -1163,6 +1183,12 @@ export function PetPage() {
               <div className="flex flex-col gap-2.5 text-xs">
                 {openModal === "eventos" && (
                   <>
+                    <CoopEventsPanel
+                      soundEnabled={soundEnabled}
+                      onCoinsChange={(nextCoins) =>
+                        setPocket((prev) => ({ ...prev, coins: nextCoins }))
+                      }
+                    />
                     <div className="forest-card p-3 bg-[var(--hud-accent-soft)] flex flex-col gap-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-pixel-ui font-bold text-xs text-[var(--hud-accent)]">
@@ -1333,6 +1359,13 @@ export function PetPage() {
 
                 {openModal === "notificaciones" && (
                   <>
+                    <NotificationsPanel
+                      onUnreadChange={(unreadCount) => setHasUnreadNotifs(unreadCount > 0)}
+                      onNavigate={() => setOpenModal(null)}
+                    />
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--hud-accent)] pt-1">
+                      ESTADO DE TU MASCOTA
+                    </div>
                     <div className="forest-card p-2.5">
                       ✨ <b>{petName}</b> se encuentra en <b>{currentEvoForm.title}</b> (Nivel {petLevel}, {petXp}/{xpRequiredForLevel(petLevel)} XP).
                     </div>

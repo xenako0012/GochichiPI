@@ -19,6 +19,7 @@ Requiere Pillow (pip install Pillow) solo para recomprimir las capturas.
 import base64
 import io
 import os
+import re
 
 from PIL import Image
 
@@ -40,6 +41,8 @@ CAPTURAS = [
     "personajes-claro-cosmorion-movil",
     "v10-pausa-salto-ritmico", "v10-secuencia-luces-pista",
     "v10-catalogo-sin-marcas",
+    "v12-solicitud-recibida", "v12-amigos-claro", "v12-eventos-progreso",
+    "v12-notificaciones", "v12-amigos-movil",
 ]
 
 HEADER = ("// GENERADO por scripts/generar_imagenes_embebidas.py — no editar a mano.\n"
@@ -73,18 +76,49 @@ def write_module(path, export_name, entries):
     print(path, os.path.getsize(path), "bytes")
 
 
-def main():
-    pets = [(name, data_uri_png(os.path.join(
-        ROOT, "GochichiPI", "public", "pets", name + ".png"))) for name in PETS]
-    write_module(os.path.join(ROOT, "GochichiPI", "src", "assets",
-                              "petSpritesData.ts"), "PET_SPRITE_DATA", pets)
+def existing_entries(module_path):
+    """Entradas ya embebidas en un módulo generado (clave -> data URI)."""
+    if not os.path.exists(module_path):
+        return {}
+    with open(module_path, encoding="utf-8") as f:
+        return dict(re.findall(r'^  "([^"]+)": "(data:[^"]+)",$', f.read(), re.M))
 
-    caps = [(name, data_uri_jpeg(os.path.join(
-        ROOT, "InicioBGC", "public", "documentos", "imagenes",
-        name + ".png"))) for name in CAPTURAS]
-    write_module(os.path.join(ROOT, "InicioBGC", "src", "app",
-                              "imagenes-embebidas.ts"),
-                 "IMAGENES_EMBEBIDAS", caps)
+
+def resolve_entries(names, source_path, module_path, encode):
+    """PNG presente -> se embebe de nuevo; PNG ausente -> se conserva la
+    entrada ya embebida (los PNG originales no viajan en el repositorio,
+    solo su data URI). Falla solo si no hay ni PNG ni entrada previa."""
+    previous = existing_entries(module_path)
+    entries = []
+    for name in names:
+        path = source_path(name)
+        if os.path.exists(path):
+            entries.append((name, encode(path)))
+        elif name in previous:
+            entries.append((name, previous[name]))
+        else:
+            raise SystemExit(f"Falta {path} y no hay entrada embebida previa de {name}")
+    return entries
+
+
+def main():
+    pets_module = os.path.join(ROOT, "GochichiPI", "src", "assets",
+                               "petSpritesData.ts")
+    pets = resolve_entries(
+        PETS,
+        lambda name: os.path.join(ROOT, "GochichiPI", "public", "pets",
+                                  name + ".png"),
+        pets_module, data_uri_png)
+    write_module(pets_module, "PET_SPRITE_DATA", pets)
+
+    caps_module = os.path.join(ROOT, "InicioBGC", "src", "app",
+                               "imagenes-embebidas.ts")
+    caps = resolve_entries(
+        CAPTURAS,
+        lambda name: os.path.join(ROOT, "InicioBGC", "public", "documentos",
+                                  "imagenes", name + ".png"),
+        caps_module, data_uri_jpeg)
+    write_module(caps_module, "IMAGENES_EMBEBIDAS", caps)
 
 
 if __name__ == "__main__":
