@@ -9,6 +9,8 @@ import {
 } from "../database/rooms.js";
 import { verifyAuthToken, type AuthTokenPayload } from "../middleware/auth.js";
 import { getHexMatchView, isHexMember } from "../database/hexChess.js";
+import { partySessions } from "../database/partySessions.js";
+import { isPartyGameId, type PartyAck } from "../types/partySession.js";
 import { setRealtimeIo } from "./realtimeHub.js";
 
 interface AuthenticatedSocket extends Socket {
@@ -48,6 +50,10 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
     }
     socket.data.auth = payload;
     next();
+  });
+
+  partySessions.setListener((session) => {
+    io.to(`room:${session.roomCode}`).emit("party:state", { session });
   });
 
   io.on("connection", (socket: AuthenticatedSocket) => {
@@ -132,11 +138,15 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
       const room = await findRoomByCode(code);
       if (!room || room.host_user_id !== auth.userId) return;
       const detail = await getRoomDetail(room);
+      const partySession = isPartyGameId(gameId)
+        ? await partySessions.launch(detail, gameId)
+        : null;
 
       io.to(`room:${code}`).emit("room:launch-minigame", {
         code,
         gameId,
-        seed: Math.floor(Math.random() * 1_000_000),
+        sessionId: partySession?.id ?? null,
+        seed: partySession?.seed ?? Math.floor(Math.random() * 1_000_000),
         byUsername: auth.username,
         members: detail.members.map((m) => ({
           userId: m.userId,
@@ -208,6 +218,151 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
       },
     );
 
+    const partyAck = (ack: unknown, result: PartyAck) => {
+      if (typeof ack === "function") (ack as (value: PartyAck) => void)(result);
+    };
+    const partyError = (ack: unknown, error: unknown) => {
+      partyAck(ack, {
+        ok: false,
+        message: error instanceof Error ? error.message : "No se pudo actualizar la partida party.",
+      });
+    };
+    const requirePartyRoom = async (rawCode: unknown) => {
+      const code = normalizeRoomCode(rawCode);
+      if (!code) throw new Error("Código de salón no válido.");
+      const room = await findRoomByCode(code);
+      if (!room) throw new Error("El salón ya no existe.");
+      if (!(await isRoomMember(room.id, auth.userId))) {
+        throw new Error("No perteneces a este salón.");
+      }
+      return { code, room, detail: await getRoomDetail(room) };
+    };
+
+    socket.on(
+      "party:enter",
+      async (
+        payload: { code?: string; gameId?: string; sessionId?: string; forceNew?: boolean },
+        ack?: unknown,
+      ) => {
+        try {
+          if (!isPartyGameId(payload?.gameId)) throw new Error("Minijuego party no reconocido.");
+          const { code, detail } = await requirePartyRoom(payload.code);
+          await socket.join(`room:${code}`);
+          const session = await partySessions.enter({
+            room: detail,
+            gameId: payload.gameId,
+            userId: auth.userId,
+            socketId: socket.id,
+            sessionId: typeof payload.sessionId === "string" ? payload.sessionId : undefined,
+            forceNew: Boolean(payload.forceNew),
+          });
+          partyAck(ack, { ok: true, session });
+        } catch (error) {
+          partyError(ack, error);
+        }
+      },
+    );
+
+    socket.on(
+      "party:ready",
+      (payload: { sessionId?: string; ready?: boolean }, ack?: unknown) => {
+        try {
+          if (!payload?.sessionId) throw new Error("Falta la sesión party.");
+          partyAck(ack, {
+            ok: true,
+            session: partySessions.setReady(payload.sessionId, auth.userId, Boolean(payload.ready)),
+          });
+        } catch (error) {
+          partyError(ack, error);
+        }
+      },
+    );
+
+    socket.on(
+      "party:configure-bots",
+      (payload: { sessionId?: string; includeBots?: boolean }, ack?: unknown) => {
+        try {
+          if (!payload?.sessionId) throw new Error("Falta la sesión party.");
+          partyAck(ack, {
+            ok: true,
+            session: partySessions.configureBots(
+              payload.sessionId,
+              auth.userId,
+              Boolean(payload.includeBots),
+            ),
+          });
+        } catch (error) {
+          partyError(ack, error);
+        }
+      },
+    );
+
+    socket.on("party:start", (payload: { sessionId?: string }, ack?: unknown) => {
+      try {
+        if (!payload?.sessionId) throw new Error("Falta la sesión party.");
+        partyAck(ack, { ok: true, session: partySessions.start(payload.sessionId, auth.userId) });
+      } catch (error) {
+        partyError(ack, error);
+      }
+    });
+
+    socket.on(
+      "party:action",
+      async (
+        payload: { sessionId?: string; action?: string; data?: Record<string, unknown> },
+        ack?: unknown,
+      ) => {
+        try {
+          if (!payload?.sessionId || typeof payload.action !== "string") {
+            throw new Error("Acción party incompleta.");
+          }
+          const session = await partySessions.action({
+            sessionId: payload.sessionId,
+            userId: auth.userId,
+            action: payload.action,
+            data: payload.data,
+          });
+          partyAck(ack, { ok: true, session });
+        } catch (error) {
+          partyError(ack, error);
+        }
+      },
+    );
+
+    socket.on("party:leave", (payload: { sessionId?: string }, ack?: unknown) => {
+      try {
+        if (!payload?.sessionId) throw new Error("Sesión party incompleta.");
+        partySessions.disconnect(auth.userId, socket.id, true);
+        partyAck(ack, { ok: true, session: partySessions.get(payload.sessionId) ?? undefined });
+      } catch (error) {
+        partyError(ack, error);
+      }
+    });
+
+    socket.on(
+      "party:rematch",
+      async (payload: { code?: string; gameId?: string }, ack?: unknown) => {
+        try {
+          if (!isPartyGameId(payload?.gameId)) throw new Error("Minijuego party no reconocido.");
+          const { code, detail } = await requirePartyRoom(payload.code);
+          if (detail.hostUserId !== auth.userId) {
+            throw new Error("Solo la anfitriona puede crear la revancha.");
+          }
+          await socket.join(`room:${code}`);
+          const session = await partySessions.enter({
+            room: detail,
+            gameId: payload.gameId,
+            userId: auth.userId,
+            socketId: socket.id,
+            forceNew: true,
+          });
+          partyAck(ack, { ok: true, session });
+        } catch (error) {
+          partyError(ack, error);
+        }
+      },
+    );
+
     // Posición en tiempo real dentro del Mapa del Poblado (/mapa) entre miembros del salón.
     socket.on(
       "room:village-move",
@@ -259,6 +414,7 @@ export function initSocketServer(httpServer: HttpServer, corsOrigin: string): Se
     });
 
     socket.on("disconnect", () => {
+      partySessions.disconnect(auth.userId, socket.id);
       const nextCount = Math.max(0, (onlineSocketCounts.get(auth.userId) ?? 1) - 1);
       if (nextCount === 0) {
         onlineSocketCounts.delete(auth.userId);

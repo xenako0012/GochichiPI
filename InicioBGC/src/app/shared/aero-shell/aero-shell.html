@@ -241,6 +241,16 @@
           </a>
 
           <a
+            routerLink="/bitacora/party-multijugador-real"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'party'"
+            [attr.aria-current]="activeSection() === 'party' ? 'page' : null"
+          >
+            <span class="pill-orb orb-rose" aria-hidden="true"></span>
+            <span>PARTY REAL</span>
+          </a>
+
+          <a
             routerLink="/bitacora/relicpocket-v8"
             class="aerolog-nav-pill"
             [class.is-active]="activeSection() === 'v8'"

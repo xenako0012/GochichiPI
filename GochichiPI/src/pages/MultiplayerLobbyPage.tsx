@@ -111,12 +111,14 @@ export function MultiplayerLobbyPage() {
       code?: string;
       gameId?: MinigameId;
       seed?: number;
+      sessionId?: string | null;
       byUsername?: string;
     }) => {
       if (!payload.gameId) return;
       const qs = new URLSearchParams();
       if (payload.code) qs.set("room", payload.code);
       if (payload.seed) qs.set("seed", String(payload.seed));
+      if (payload.sessionId) qs.set("session", payload.sessionId);
       qs.set("from", "/salones");
       setStatusMessage(
         `${payload.byUsername ?? "El anfitrión"} lanzó el minijuego. Abriendo consola retro...`,

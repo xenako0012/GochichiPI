@@ -18,6 +18,11 @@ import {
 import { getRealtimeSocket } from "../services/socket";
 import type { EggId } from "../types/game";
 import {
+  isPartyGameId,
+  type PartyAck,
+  type PartySessionView,
+} from "../types/partySession";
+import {
   getMinigameInfo,
   normalizeMinigameId,
   type MinigameId,
@@ -42,6 +47,8 @@ export function MinigameConsolePage() {
   const resolvedGameId: MinigameId = normalizeMinigameId(params.gameId) ?? "rhythm";
   const gameInfo = getMinigameInfo(resolvedGameId);
   const roomCode = searchParams.get("room");
+  const sessionId = searchParams.get("session");
+  const isPartyGame = isPartyGameId(resolvedGameId);
   const returnTo = searchParams.get("from") || (roomCode ? "/salones" : "/minijuegos");
   const initialSeed = Number(searchParams.get("seed")) || 12345;
 
@@ -66,7 +73,7 @@ export function MinigameConsolePage() {
     () => typeof document !== "undefined" && document.documentElement.classList.contains("dark-mode"),
   );
 
-  const [phase, setPhase] = useState<ConsolePhase>("ready");
+  const [localPhase, setPhase] = useState<ConsolePhase>("ready");
   const [countdownNum, setCountdownNum] = useState(3);
   const [paused, setPaused] = useState(false);
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
@@ -78,6 +85,9 @@ export function MinigameConsolePage() {
   const [roomMembers, setRoomMembers] = useState<RoomMemberInfo[]>([]);
   const [roomScores, setRoomScores] = useState<LivePlayerScore[]>([]);
   const [disconnectNotice, setDisconnectNotice] = useState<string | null>(null);
+  const [partySession, setPartySession] = useState<PartySessionView | null>(null);
+  const [partyError, setPartyError] = useState<string | null>(null);
+  const [includeBotsSolo, setIncludeBotsSolo] = useState(false);
 
   const [lastLocalResult, setLastLocalResult] = useState<MinigameResult | null>(null);
   const [validatedOutcome, setValidatedOutcome] = useState<CompleteMinigameResponse | null>(null);
@@ -154,6 +164,34 @@ export function MinigameConsolePage() {
     if (!socket) return;
     socket.emit("room:subscribe", { code: roomCode });
 
+    const enterParty = () => {
+      if (!isPartyGame) return;
+      socket.emit(
+        "party:enter",
+        { code: roomCode, gameId: resolvedGameId, sessionId: sessionId ?? undefined },
+        (ack: PartyAck) => {
+          if (!active) return;
+          if (ack.ok && ack.session) {
+            setPartySession(ack.session);
+            setSeed(ack.session.seed);
+            setPartyError(null);
+          } else {
+            setPartyError(ack.message ?? "No se pudo entrar en la sesión party.");
+          }
+        },
+      );
+    };
+    enterParty();
+    socket.on("connect", enterParty);
+
+    const onPartyState = (payload: { session?: PartySessionView }) => {
+      if (!active || !payload.session) return;
+      if (payload.session.roomCode !== roomCode || payload.session.gameId !== resolvedGameId) return;
+      setPartySession(payload.session);
+      setSeed(payload.session.seed);
+    };
+    socket.on("party:state", onPartyState);
+
     const onRoomUpdated = (payload: { room?: { members?: RoomMemberInfo[] } }) => {
       if (payload.room?.members) {
         setRoomMembers(payload.room.members);
@@ -210,12 +248,68 @@ export function MinigameConsolePage() {
 
     return () => {
       active = false;
+      socket.off("connect", enterParty);
+      socket.off("party:state", onPartyState);
       socket.off("room:updated", onRoomUpdated);
       socket.off("room:game-score", onScore);
       socket.off("room:game-action", onAction);
       socket.off("room:member-disconnected", onMemberDisconnected);
     };
-  }, [currentUserId, resolvedGameId, roomCode]);
+  }, [currentUserId, isPartyGame, resolvedGameId, roomCode, sessionId]);
+
+  const phase: ConsolePhase = partySession
+    ? partySession.status === "waiting"
+      ? "ready"
+      : partySession.status === "countdown"
+        ? "countdown"
+        : partySession.status === "playing"
+          ? "playing"
+          : "results"
+    : localPhase;
+
+  const partyMine = partySession?.result?.find((player) => player.userId === currentUserId) ?? null;
+  const effectiveValidatedOutcome: CompleteMinigameResponse | null =
+    partySession?.status === "finished" && partyMine?.reward
+      ? {
+          gameId: partySession.gameId,
+          score: partyMine.score,
+          bestScore: partyMine.reward.bestScore,
+          isNewBest: partyMine.reward.isNewBest,
+          coinsEarned: partyMine.reward.coinsEarned,
+          xpGained: partyMine.reward.xpGained,
+          totalCoins: partyMine.reward.totalCoins,
+          pet: partyMine.reward.pet,
+          evolvedFromStage: partyMine.reward.evolvedFromStage,
+        }
+      : validatedOutcome;
+  const effectiveLastResult: MinigameResult | null =
+    partySession?.status === "finished"
+      ? {
+          gameId: partySession.gameId,
+          score: partyMine?.score ?? 0,
+          coinsEarned: partyMine?.reward?.coinsEarned ?? 0,
+          happinessDelta: 0,
+          energyDelta: 0,
+          summary: partyMine
+            ? `Resultado compartido del salón: puesto ${partyMine.placement ?? "-"} con ${partyMine.score} puntos.`
+            : "Resultado compartido del salón validado en MySQL.",
+        }
+      : lastLocalResult;
+  const effectiveCoins = effectiveValidatedOutcome?.totalCoins ?? coins;
+  const effectivePetLevel = effectiveValidatedOutcome?.pet?.level ?? petLevel;
+  const effectivePetXp = effectiveValidatedOutcome?.pet?.xp ?? petXp;
+  const effectivePetStage = (effectiveValidatedOutcome?.pet
+    ? Math.min(3, Math.max(1, effectiveValidatedOutcome.pet.stage))
+    : petStage) as PetStage;
+  const effectivePersonalBest = effectiveValidatedOutcome?.bestScore ?? personalBest;
+
+  useEffect(() => {
+    if (partySession?.status === "playing") {
+      startedAtRef.current = partySession.startsAt
+        ? new Date(partySession.startsAt).getTime()
+        : Date.now();
+    }
+  }, [partySession?.startsAt, partySession?.status]);
 
   // Cuenta atrás 3-2-1 respetando prefers-reduced-motion.
   useEffect(() => {
@@ -231,13 +325,21 @@ export function MinigameConsolePage() {
     }
 
     const timer = window.setInterval(() => {
+      if (partySession?.startsAt) {
+        const remaining = Math.ceil((new Date(partySession.startsAt).getTime() - Date.now()) / 1000);
+        setCountdownNum(Math.max(0, remaining));
+        if (remaining <= 0) {
+          window.clearInterval(timer);
+          startedAtRef.current = Date.now();
+            }
+        return;
+      }
       setCountdownNum((prev) => {
         if (prev <= 1) {
           window.clearInterval(timer);
           ForestSoundFX.playJump(soundEnabled);
           startedAtRef.current = Date.now();
-          setPhase("playing");
-          return 0;
+              return 0;
         }
         ForestSoundFX.blip(soundEnabled);
         return prev - 1;
@@ -245,10 +347,45 @@ export function MinigameConsolePage() {
     }, 700);
 
     return () => window.clearInterval(timer);
-  }, [phase, soundEnabled]);
+  }, [partySession?.startsAt, phase, soundEnabled]);
+
+  const handlePartyAction = (action: string, data: Record<string, unknown> = {}) => {
+    if (!partySession) return;
+    getRealtimeSocket()?.emit(
+      "party:action",
+      { sessionId: partySession.id, action, data },
+      (ack: PartyAck) => {
+        if (ack.ok && ack.session) {
+          setPartySession(ack.session);
+          setPartyError(null);
+        } else if (ack.message) {
+          setPartyError(ack.message);
+        }
+      },
+    );
+  };
 
   const startCountdown = () => {
     ForestSoundFX.blip(soundEnabled);
+    if (roomCode && isPartyGame) {
+      if (!partySession) {
+        setPartyError("Sincronizando la sesión party con el servidor…");
+        return;
+      }
+      getRealtimeSocket()?.emit(
+        "party:start",
+        { sessionId: partySession.id },
+        (ack: PartyAck) => {
+          if (ack.ok && ack.session) {
+            setPartySession(ack.session);
+            setPartyError(null);
+          } else {
+            setPartyError(ack.message ?? "No se pudo iniciar la partida party.");
+          }
+        },
+      );
+      return;
+    }
     setPaused(false);
     setDisconnectNotice(null);
     setLastLocalResult(null);
@@ -267,14 +404,21 @@ export function MinigameConsolePage() {
     }
   };
 
+  const leavePartyAndExit = (destination = returnTo) => {
+    if (partySession && partySession.status !== "finished") {
+      getRealtimeSocket()?.emit("party:leave", { sessionId: partySession.id });
+    }
+    navigate(destination);
+  };
+
   const handleRequestExit = () => {
     ForestSoundFX.blip(soundEnabled);
-    if (phase === "playing") {
+    if (phase === "playing" || phase === "countdown") {
       setPaused(true);
       setConfirmExitOpen(true);
       return;
     }
-    navigate(returnTo);
+    leavePartyAndExit();
   };
 
   const handleGameCompleted = async (result: MinigameResult) => {
@@ -339,6 +483,28 @@ export function MinigameConsolePage() {
   };
 
   const handlePlayAgain = () => {
+    if (roomCode && isPartyGame) {
+      if (partySession?.hostUserId !== currentUserId) {
+        setPartyError("La anfitriona debe crear la revancha para todo el salón.");
+        return;
+      }
+      getRealtimeSocket()?.emit(
+        "party:rematch",
+        { code: roomCode, gameId: resolvedGameId },
+        (ack: PartyAck) => {
+          if (ack.ok && ack.session) {
+            setPartySession(ack.session);
+            setSeed(ack.session.seed);
+            setRunKey((k) => k + 1);
+            setPhase("ready");
+            setPartyError(null);
+          } else {
+            setPartyError(ack.message ?? "No se pudo crear la revancha.");
+          }
+        },
+      );
+      return;
+    }
     setRunKey((k) => k + 1);
     setSeed(Math.floor(10000 + Math.random() * 900000));
     startCountdown();
@@ -393,7 +559,7 @@ export function MinigameConsolePage() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
             <span className="px-2.5 py-1.5 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)] font-pixel-ui text-[10px] font-bold">
-              🪙 {coins}
+              🪙 {effectiveCoins}
             </span>
 
             <button
@@ -487,11 +653,11 @@ export function MinigameConsolePage() {
                 />
                 <div className="text-left">
                   <div className="font-pixel-ui text-[10px] font-bold opacity-75">
-                    JUGADOR PREPARADO · NV.{petLevel}
+                    JUGADOR PREPARADO · NV.{effectivePetLevel}
                   </div>
                   <div className="font-pixel-title text-sm">{petName}</div>
                   <div className="text-xs opacity-85 mt-0.5">
-                    Récord personal: <strong>{personalBest} pts</strong> ({timesPlayed} partidas)
+                    Récord personal: <strong>{effectivePersonalBest} pts</strong> ({timesPlayed} partidas)
                   </div>
                 </div>
               </div>
@@ -523,44 +689,148 @@ export function MinigameConsolePage() {
                   </div>
                 </div>
 
-                {roomCode && (
-                  <div className="p-2.5 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)]">
-                    <div className="font-pixel-ui text-[10px] font-bold mb-1.5">
-                      👥 SALA DE ESPERA DEL SALÓN {roomCode} ({roomMembers.length} CONECTADOS)
+                {roomCode && isPartyGame && (
+                  <div className="p-2.5 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)] space-y-2">
+                    <div className="font-pixel-ui text-[10px] font-bold">
+                      👥 SALA DE ESPERA PARTY {roomCode}
+                      {partySession
+                        ? ` · ${partySession.players.filter((player) => player.entered && player.connected && !player.isBot).length} PERSONAS EN LA CONSOLA`
+                        : " · SINCRONIZANDO"}
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {roomMembers.length > 0 ? (
-                        roomMembers.map((m) => (
+                    {partySession ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {partySession.players.map((player) => (
                           <span
-                            key={m.userId}
+                            key={player.key}
                             className="px-2.5 py-1 rounded-lg border border-[var(--border-retro)] bg-[var(--bg-surface)] font-pixel-ui text-[10px] font-bold"
                           >
-                            {m.username} {m.isHost ? "★" : ""}
+                            {player.isBot ? player.username : `${player.username} (${player.petName})`}
+                            {player.isHost ? " ★ anfitriona" : ""}
+                            {" · "}
+                            {!player.entered
+                              ? "aún no ha entrado"
+                              : !player.connected
+                                ? "desconectada"
+                                : player.ready
+                                  ? "lista ✓"
+                                  : "esperando"}
                           </span>
-                        ))
-                      ) : (
-                        <span className="text-xs opacity-75">Sincronizando miembros del salón...</span>
-                      )}
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-xs opacity-75">Sincronizando sesión party con el servidor...</span>
+                    )}
+                    <p className="text-xs opacity-85 m-0">
+                      {partySession?.gameState.message}
+                    </p>
+                    {partySession?.hostUserId === currentUserId ? (
+                      <label className="flex items-start gap-2 text-xs font-semibold cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={partySession.includeBots}
+                          onChange={(event) => {
+                            getRealtimeSocket()?.emit(
+                              "party:configure-bots",
+                              { sessionId: partySession.id, includeBots: event.target.checked },
+                              (ack: PartyAck) => {
+                                if (ack.ok && ack.session) setPartySession(ack.session);
+                                else setPartyError(ack.message ?? "No se pudo cambiar la opción CPU.");
+                              },
+                            );
+                          }}
+                        />
+                        <span>
+                          Rellenar plazas libres con CPU etiquetadas. Si ya hay otra persona, jugaréis entre personas; la CPU solo entra si tú lo aceptas.
+                        </span>
+                      </label>
+                    ) : (
+                      <p className="text-xs opacity-85 m-0">
+                        {partySession?.includeBots
+                          ? "La anfitriona ha aceptado CPU etiquetadas para las plazas libres."
+                          : "Sin CPU: solo personas del salón."}
+                      </p>
+                    )}
+                    {partyError && (
+                      <div className="p-2 rounded-lg border border-red-600 bg-red-50 text-red-900 text-xs font-semibold" role="alert">
+                        {partyError}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {roomCode && !isPartyGame && (
+                  <div className="p-2.5 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)]">
+                    <div className="font-pixel-ui text-[10px] font-bold mb-1.5">
+                      👥 SALÓN {roomCode} ({roomMembers.length} MIEMBROS)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {roomMembers.map((m) => (
+                        <span key={m.userId} className="px-2.5 py-1 rounded-lg border border-[var(--border-retro)] bg-[var(--bg-surface)] font-pixel-ui text-[10px] font-bold">
+                          {m.username} {m.isHost ? "★" : ""}
+                        </span>
+                      ))}
                     </div>
                   </div>
+                )}
+
+                {!roomCode && (
+                  <label className="flex items-start gap-2 text-xs font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={includeBotsSolo}
+                      onChange={(event) => setIncludeBotsSolo(event.target.checked)}
+                    />
+                    <span>Añadir CPU etiquetadas como rivales o compañeras. Sin marcar, juegas en solitario.</span>
+                  </label>
                 )}
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3 w-full">
+                {roomCode && isPartyGame && partySession && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const mine = partySession.players.find((player) => player.userId === currentUserId);
+                      getRealtimeSocket()?.emit(
+                        "party:ready",
+                        { sessionId: partySession.id, ready: !mine?.ready },
+                        (ack: PartyAck) => {
+                          if (ack.ok && ack.session) {
+                            setPartySession(ack.session);
+                            setPartyError(null);
+                          } else {
+                            setPartyError(ack.message ?? "No se pudo marcar lista.");
+                          }
+                        },
+                      );
+                    }}
+                    className="retro-btn min-h-12 px-5 py-3 font-pixel-ui text-xs font-bold"
+                    style={{ backgroundColor: "var(--bg-surface)", color: "var(--text-main)" }}
+                  >
+                    {partySession.players.find((player) => player.userId === currentUserId)?.ready
+                      ? "✓ ESTOY LISTA"
+                      : "MARCARME LISTA"}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={startCountdown}
-                  className="retro-btn min-h-12 px-7 py-3 font-pixel-title text-xs sm:text-sm"
+                  disabled={Boolean(roomCode && isPartyGame && (!partySession || partySession.hostUserId !== currentUserId))}
+                  className="retro-btn min-h-12 px-7 py-3 font-pixel-title text-xs sm:text-sm disabled:opacity-50"
                   style={{
                     backgroundColor: "var(--accent-primary)",
                     color: "var(--accent-text)",
                   }}
                 >
-                  ▶ {roomCode ? "INICIAR CUENTA ATRÁS EN SALA" : "¡PREPARADO · EMPEZAR!"}
+                  ▶ {roomCode && isPartyGame
+                    ? partySession?.hostUserId === currentUserId
+                      ? "INICIAR CUENTA ATRÁS EN SALA"
+                      : "ESPERANDO A LA ANFITRIONA"
+                    : "¡PREPARADO · EMPEZAR!"}
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate("/minijuegos")}
+                  onClick={() => leavePartyAndExit("/minijuegos")}
                   className="retro-btn min-h-12 px-4 py-3 font-pixel-ui text-xs font-bold"
                   style={{
                     backgroundColor: "var(--bg-surface)",
@@ -590,19 +860,24 @@ export function MinigameConsolePage() {
           {phase === "playing" && (
             <div className="relative w-full h-full flex-1 flex flex-col">
               <MinigameOverlay
-                key={`${resolvedGameId}-${runKey}`}
+                key={`${resolvedGameId}-${partySession?.id ?? runKey}`}
                 gameId={resolvedGameId}
                 petName={petName}
                 eggId={eggId}
-                stage={petStage}
+                stage={effectivePetStage}
                 paused={paused}
                 embeddedInConsole
-                coins={coins}
+                coins={effectiveCoins}
                 energy={energy}
                 happiness={happiness}
                 soundEnabled={soundEnabled}
                 roomCode={roomCode}
-                seed={seed}
+                seed={partySession?.seed ?? seed}
+                roomMembers={roomMembers}
+                currentUserId={currentUserId}
+                partySession={partySession}
+                includeBots={partySession?.includeBots ?? includeBotsSolo}
+                onPartyAction={handlePartyAction}
                 onSpendCoins={(amount) => {
                   if (coins < amount) return false;
                   setCoins((c) => Math.max(0, c - amount));
@@ -675,7 +950,7 @@ export function MinigameConsolePage() {
                   <span className="px-3 py-1 rounded-full border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)] font-pixel-ui text-[10px] font-bold">
                     🏁 PARTIDA FINALIZADA
                   </span>
-                  {validatedOutcome?.isNewBest && (
+                  {effectiveValidatedOutcome?.isNewBest && (
                     <span className="px-3 py-1 rounded-full bg-[#f4b942] text-[#18181b] font-pixel-ui text-[10px] font-bold">
                       ★ ¡NUEVO RÉCORD PERSONAL!
                     </span>
@@ -684,10 +959,10 @@ export function MinigameConsolePage() {
 
                 <div>
                   <h2 className="font-pixel-title text-2xl sm:text-3xl">
-                    {validatedOutcome?.score ?? lastLocalResult?.score ?? 0} PTS
+                    {effectiveValidatedOutcome?.score ?? effectiveLastResult?.score ?? 0} PTS
                   </h2>
                   <p className="text-xs sm:text-sm opacity-85 mt-1">
-                    {lastLocalResult?.summary ?? `¡Gran sesión de ${gameInfo.title}!`}
+                    {effectiveLastResult?.summary ?? `¡Gran sesión de ${gameInfo.title}!`}
                   </p>
                 </div>
 
@@ -703,24 +978,24 @@ export function MinigameConsolePage() {
                   </div>
                 )}
 
-                {validatedOutcome && (
+                {effectiveValidatedOutcome && (
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="p-2.5 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)]">
                       <span className="block font-pixel-ui text-[9px] opacity-75">MONEDAS</span>
                       <strong className="font-pixel-title text-sm">
-                        +{validatedOutcome.coinsEarned} 🪙
+                        +{effectiveValidatedOutcome.coinsEarned} 🪙
                       </strong>
                     </div>
                     <div className="p-2.5 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)]">
                       <span className="block font-pixel-ui text-[9px] opacity-75">EXPERIENCIA</span>
                       <strong className="font-pixel-title text-sm">
-                        +{validatedOutcome.xpGained} XP
+                        +{effectiveValidatedOutcome.xpGained} XP
                       </strong>
                     </div>
                     <div className="p-2.5 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)]">
                       <span className="block font-pixel-ui text-[9px] opacity-75">MEJOR MARCA</span>
                       <strong className="font-pixel-title text-sm">
-                        {validatedOutcome.bestScore}
+                        {effectiveValidatedOutcome.bestScore}
                       </strong>
                     </div>
                   </div>
@@ -730,7 +1005,7 @@ export function MinigameConsolePage() {
                 <div className="p-3 rounded-xl border border-[var(--border-retro)] bg-[var(--bg-subtle)] flex items-center gap-3 text-left">
                   <PetSprite
                     eggId={eggId}
-                    stage={petStage}
+                    stage={effectivePetStage}
                     mood="happy"
                     className="w-12 h-12 shrink-0"
                     label={petName}
@@ -738,26 +1013,33 @@ export function MinigameConsolePage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between font-pixel-ui text-[10px] font-bold">
                       <span>
-                        {petName.toUpperCase()} · NV.{petLevel} (ETAPA {petStage}/3)
+                        {petName.toUpperCase()} · NV.{effectivePetLevel} (ETAPA {effectivePetStage}/3)
                       </span>
-                      <span>{petXp}/{xpRequiredForLevel(petLevel)} XP</span>
+                      <span>{effectivePetXp}/{xpRequiredForLevel(effectivePetLevel)} XP</span>
                     </div>
                     <div className="mt-1 h-2 rounded-full bg-black/15 overflow-hidden">
                       <div
                         className="h-full bg-[var(--accent-primary)] transition-all duration-300"
-                        style={{ width: `${Math.min(100, Math.max(5, (petXp / xpRequiredForLevel(petLevel)) * 100))}%` }}
+                        style={{ width: `${Math.min(100, Math.max(5, (effectivePetXp / xpRequiredForLevel(effectivePetLevel)) * 100))}%` }}
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Clasificación compartida si hay salón multijugador */}
-                {roomScores.length > 0 && (
+                {(partySession?.result?.length || roomScores.length > 0) && (
                   <div className="p-3 rounded-xl border-2 border-[var(--border-retro)] bg-[var(--bg-subtle)] text-left space-y-1.5">
                     <div className="font-pixel-ui text-[10px] font-bold">
                       🏆 MARCADOR COMPARTIDO DEL SALÓN {roomCode}
                     </div>
-                    {roomScores.map((entry, idx) => (
+                    {(partySession?.result
+                      ? partySession.result.map((player) => ({
+                          userId: player.key,
+                          username: `${player.username}${player.connected ? "" : " · desconectada"}`,
+                          score: player.score,
+                        }))
+                      : roomScores
+                    ).map((entry, idx) => (
                       <div
                         key={entry.userId}
                         className="flex items-center justify-between text-xs font-semibold"
@@ -781,11 +1063,15 @@ export function MinigameConsolePage() {
                       color: "var(--accent-text)",
                     }}
                   >
-                    🔄 JUGAR OTRA VEZ
+                    🔄 {roomCode && isPartyGame
+                      ? partySession?.hostUserId === currentUserId
+                        ? "CREAR REVANCHA PARA EL SALÓN"
+                        : "ESPERAR REVANCHA DE LA ANFITRIONA"
+                      : "JUGAR OTRA VEZ"}
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate(returnTo)}
+                    onClick={() => leavePartyAndExit()}
                     className="retro-btn min-h-12 py-3 font-pixel-ui text-xs font-bold"
                   >
                     ⬅ VOLVER
@@ -843,7 +1129,7 @@ export function MinigameConsolePage() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate(returnTo)}
+                onClick={() => leavePartyAndExit()}
                 className="retro-btn min-h-11 py-2 font-pixel-ui text-[10px] font-bold"
               >
                 SALIR SIN GUARDAR

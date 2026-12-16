@@ -3,6 +3,7 @@ import type { RoomMemberInfo } from "../services/api";
 import { getRealtimeSocket } from "../services/socket";
 import type { EggId } from "../types/game";
 import type { MinigameId, MinigameResult } from "../types/minigames";
+import type { PartySessionView } from "../types/partySession";
 import { ForestSoundFX } from "../utils/retroSound";
 import { PetSprite } from "./PetSprite";
 
@@ -31,6 +32,9 @@ interface PartyProps {
   currentUserId: string | null;
   seed: number;
   liveScores: LivePlayerScore[];
+  partySession?: PartySessionView | null;
+  includeBots?: boolean;
+  onPartyAction?: (action: string, data?: Record<string, unknown>) => void;
   onPublishScore: (score: number, combo?: number, status?: string) => void;
   onComplete: (result: MinigameResult) => void;
   onExit: () => void;
@@ -60,6 +64,8 @@ function SpaCleanGame({
   soundEnabled,
   roomCode,
   liveScores,
+  partySession,
+  onPartyAction,
   onPublishScore,
   onComplete,
   onExit,
@@ -79,7 +85,10 @@ function SpaCleanGame({
   const bubbleIdRef = useRef(1);
   const finishedRef = useRef(false);
 
-  const cleanedCount = spots.filter((s) => s.cleaned).length;
+  const effectiveSpots = partySession
+    ? spots.map((spot) => ({ ...spot, cleaned: partySession.gameState.cleanedSpotIds.includes(spot.id) }))
+    : spots;
+  const cleanedCount = effectiveSpots.filter((s) => s.cleaned).length;
   const percent = Math.round((cleanedCount / spots.length) * 100);
 
   // Recibe limpieza cooperativa de otros jugadores del salón en vivo.
@@ -111,7 +120,9 @@ function SpaCleanGame({
     setCleanedByMe(nextMe);
     onPublishScore(nextMe * 60, nextMe, `${nextMe} manchas`);
 
-    if (roomCode) {
+    if (partySession && onPartyAction) {
+      onPartyAction("scrub", { spotId: spot.id });
+    } else if (roomCode) {
       getRealtimeSocket()?.emit("room:game-action", {
         code: roomCode,
         gameId: "spa_clean",
@@ -128,6 +139,7 @@ function SpaCleanGame({
   };
 
   useEffect(() => {
+    if (partySession) return;
     if (percent >= 100 && !finishedRef.current) {
       finishedRef.current = true;
       const pts = 400 + timeLeft * 30;
@@ -142,24 +154,24 @@ function SpaCleanGame({
         });
       }, 450);
     }
-  }, [onComplete, percent, petName, timeLeft]);
+  }, [onComplete, partySession, percent, petName, timeLeft]);
 
   useEffect(() => {
     if (paused) return;
-    const t = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(t);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const update = () => {
+      if (partySession?.endsAt) {
+        setTimeLeft(Math.max(0, Math.ceil((new Date(partySession.endsAt).getTime() - Date.now()) / 1000)));
+      } else {
+        setTimeLeft((prev) => Math.max(0, prev - 1));
+      }
+    };
+    update();
+    const t = window.setInterval(update, 500);
     return () => window.clearInterval(t);
-  }, [paused]);
+  }, [paused, partySession?.endsAt]);
 
   useEffect(() => {
-    if (timeLeft > 0 || finishedRef.current) return;
+    if (partySession || timeLeft > 0 || finishedRef.current) return;
     finishedRef.current = true;
     const pts = cleanedCount * 40;
     onComplete({
@@ -170,7 +182,7 @@ function SpaCleanGame({
       energyDelta: 0,
       summary: `Limpieza al ${percent}%: ¡${petName} quedó mucho más fresca!`,
     });
-  }, [cleanedCount, onComplete, percent, petName, timeLeft]);
+  }, [cleanedCount, onComplete, partySession, percent, petName, timeLeft]);
 
   return (
     <div className="minigame-stage">
@@ -198,7 +210,7 @@ function SpaCleanGame({
       </div>
 
       <div className="minigame-center-banner font-pixel-ui text-xs">
-        ¡PASA EL RATÓN O PULSA SOBRE EL BARRO Y HOJAS PARA HACER BURBUJAS! ({cleanedCount}/{spots.length})
+        ¡PASA EL RATÓN O PULSA SOBRE EL BARRO Y HOJAS PARA HACER BURBUJAS! ({cleanedCount}/{effectiveSpots.length})
       </div>
 
       <div className="spa-board forest-panel relative flex-1 overflow-hidden flex items-center justify-center">
@@ -209,7 +221,7 @@ function SpaCleanGame({
           </span>
         </div>
 
-        {spots.map(
+        {effectiveSpots.map(
           (spot) =>
             !spot.cleaned && (
               <button
@@ -263,11 +275,14 @@ function LookAwayGame({
   roomMembers,
   currentUserId,
   seed,
+  partySession,
+  includeBots = false,
+  onPartyAction,
   onPublishScore,
   onComplete,
   onExit,
 }: PartyProps) {
-  const isLiveRoom = Boolean(roomCode && roomMembers.length > 1);
+  const isLiveRoom = Boolean(partySession || (roomCode && roomMembers.length > 1));
   const [round, setRound] = useState(1);
   const [playerDir, setPlayerDir] = useState<LookDir>("up");
   const [rivalDir, setRivalDir] = useState<LookDir | null>(null);
@@ -289,8 +304,12 @@ function LookAwayGame({
     }
     return [
       { id: "you", name: petName, username: "Tú", egg: eggId, isYou: true, alive: true, dir: "up" as LookDir },
-      { id: "luna", name: "LunaPixel", username: "CPU", egg: "huevo2" as EggId, isYou: false, alive: true, dir: "left" as LookDir },
-      { id: "kiko", name: "Kiko.exe", username: "CPU", egg: "huevo3" as EggId, isYou: false, alive: true, dir: "right" as LookDir },
+      ...(includeBots
+        ? [
+            { id: "luna", name: "LunaPixel", username: "CPU", egg: "huevo2" as EggId, isYou: false, alive: true, dir: "left" as LookDir },
+            { id: "kiko", name: "Kiko", username: "CPU", egg: "huevo3" as EggId, isYou: false, alive: true, dir: "right" as LookDir },
+          ]
+        : []),
     ];
   });
   const [banner, setBanner] = useState(
@@ -325,7 +344,9 @@ function LookAwayGame({
   const sendDirection = useCallback(
     (dir: LookDir) => {
       setPlayerDir(dir);
-      if (roomCode) {
+      if (partySession && onPartyAction) {
+        onPartyAction("pick", { dir });
+      } else if (roomCode) {
         getRealtimeSocket()?.emit("room:game-action", {
           code: roomCode,
           gameId: "look_away",
@@ -334,7 +355,7 @@ function LookAwayGame({
         });
       }
     },
-    [roomCode],
+    [onPartyAction, partySession, roomCode],
   );
 
   const resolveRound = useCallback(
@@ -405,23 +426,34 @@ function LookAwayGame({
   );
 
   useEffect(() => {
-    if (phase !== "choose" || paused) return;
-    const t = window.setInterval(() => {
-      setCountdown((c) => (c <= 1 ? 0 : c - 1));
-    }, 1000);
+    if (paused) return;
+    const update = () => {
+      if (partySession?.gameState.deadlineAt) {
+        setCountdown(Math.max(0, Math.ceil((new Date(partySession.gameState.deadlineAt).getTime() - Date.now()) / 1000)));
+      } else if (phase === "choose") {
+        setCountdown((c) => (c <= 1 ? 0 : c - 1));
+      }
+    };
+    update();
+    const t = window.setInterval(update, 500);
     return () => window.clearInterval(t);
-  }, [paused, phase]);
+  }, [partySession?.gameState.deadlineAt, paused, phase]);
 
   useEffect(() => {
-    if (phase === "choose" && countdown === 0 && !paused) {
+    if (!partySession && phase === "choose" && countdown === 0 && !paused) {
       const t = window.setTimeout(() => resolveRound(playerDir), 0);
       return () => window.clearTimeout(t);
     }
-  }, [countdown, paused, phase, playerDir, resolveRound]);
+  }, [countdown, partySession, paused, phase, playerDir, resolveRound]);
 
+  const keyboardPhase = partySession
+    ? partySession.gameState.phase === "reveal"
+      ? "reveal"
+      : "choose"
+    : phase;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (phase !== "choose") return;
+      if (keyboardPhase !== "choose") return;
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") sendDirection("up");
       else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") sendDirection("down");
       else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") sendDirection("left");
@@ -433,35 +465,60 @@ function LookAwayGame({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isLiveRoom, phase, playerDir, resolveRound, sendDirection]);
+  }, [isLiveRoom, keyboardPhase, playerDir, resolveRound, sendDirection]);
+
+  const effectiveRound = partySession?.gameState.round ?? round;
+  const effectivePhase = partySession
+    ? partySession.gameState.phase === "reveal"
+      ? "reveal"
+      : "choose"
+    : phase;
+  const effectiveRivalDir = partySession?.gameState.rivalDir ?? rivalDir;
+  const effectiveMembers = partySession
+    ? partySession.players
+        .filter((player) => player.entered || player.isBot)
+        .map((player) => ({
+          id: player.key,
+          name: player.petName,
+          username: player.isBot ? "CPU" : player.username,
+          egg: player.eggId,
+          isYou: player.userId === currentUserId,
+          alive: player.alive,
+          dir: partySession.gameState.revealedPicks[player.key] ?? ("up" as LookDir),
+          connected: player.connected,
+          status: player.status,
+          score: player.score,
+        }))
+    : members.map((member) => ({ ...member, connected: true, status: "", score: 0 }));
+  const effectiveBanner = partySession?.gameState.message ?? banner;
 
   return (
     <div className="minigame-stage">
       <div className="minigame-top-row">
         <div className="forest-card px-3.5 py-2">
           <div className="font-pixel-ui text-[10px] font-bold">
-            ¡MIRA FUERA! · RONDA {round}/5 {isLiveRoom ? `· SALÓN ${roomCode}` : ""}
+            ¡MIRA FUERA! · RONDA {effectiveRound}/5 {isLiveRoom ? `· SALÓN ${roomCode}` : ""}
           </div>
           <div className="text-[11px] opacity-80">Cuenta atrás: {countdown}s</div>
         </div>
         <div
           className={`forest-card px-4 py-2 font-pixel-ui text-[10px] transition-transform duration-300 ${
-            phase === "reveal" ? "scale-110 ring-2 ring-amber-400" : ""
+            effectivePhase === "reveal" ? "scale-110 ring-2 ring-amber-400" : ""
           }`}
         >
-          RIVAL SEÑALA: {rivalDir ? `${DIR_META[rivalDir].arrow} ${DIR_META[rivalDir].label}` : "👀 PENSANDO..."}
+          RIVAL SEÑALA: {effectiveRivalDir ? `${DIR_META[effectiveRivalDir].arrow} ${DIR_META[effectiveRivalDir].label}` : "👀 PENSANDO..."}
         </div>
         <button type="button" onClick={onExit} className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold">
           SALIR
         </button>
       </div>
 
-      <div className="minigame-center-banner font-pixel-ui text-xs">{banner}</div>
+      <div className="minigame-center-banner font-pixel-ui text-xs">{effectiveBanner}</div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 my-auto">
-        {members.map((m) => {
+        {effectiveMembers.map((m) => {
           const activeTransform =
-            phase === "reveal"
+            effectivePhase === "reveal"
               ? DIR_META[m.dir].transform
               : m.isYou
                 ? DIR_META[playerDir].transform
@@ -483,9 +540,11 @@ function LookAwayGame({
                 {m.name} <span className="opacity-65 text-[9px]">({m.username})</span>
               </strong>
               <span className="forest-pill font-pixel-ui text-[10px]">
-                {!m.alive
-                  ? "💥 ELIMINADO"
-                  : phase === "reveal"
+                {!m.connected
+                  ? "DESCONECTADA"
+                  : !m.alive
+                    ? "💥 ELIMINADO"
+                    : effectivePhase === "reveal"
                     ? `${DIR_META[m.dir].arrow} ${DIR_META[m.dir].label}`
                     : m.isYou
                       ? `MIRANDO: ${DIR_META[playerDir].arrow}`
@@ -502,10 +561,10 @@ function LookAwayGame({
             <button
               key={d}
               type="button"
-              disabled={phase !== "choose"}
+              disabled={effectivePhase !== "choose"}
               onClick={() => {
                 sendDirection(d);
-                if (!isLiveRoom) resolveRound(d);
+                if (!partySession && !isLiveRoom) resolveRound(d);
               }}
               className={`forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold ${
                 playerDir === d ? "forest-btn-primary" : ""
@@ -534,10 +593,13 @@ function CalderoBoomGame({
   roomMembers,
   currentUserId,
   seed,
+  partySession,
+  includeBots = false,
+  onPartyAction,
   onComplete,
   onExit,
 }: PartyProps) {
-  const isLiveRoom = Boolean(roomCode && roomMembers.length > 1);
+  const isLiveRoom = Boolean(partySession || (roomCode && roomMembers.length > 1));
   const [round, setRound] = useState(1);
   const bombIdx = seededIndex(seed, round * 7, 5);
   const [pressedBtns, setPressedBtns] = useState<number[]>([]);
@@ -552,9 +614,13 @@ function CalderoBoomGame({
     }
     return [
       { id: "you", name: petName, alive: true, isYou: true },
-      { id: "luna", name: "LunaPixel", alive: true, isYou: false },
-      { id: "momo", name: "Momo", alive: true, isYou: false },
-      { id: "kiko", name: "Kiko.exe", alive: true, isYou: false },
+      ...(includeBots
+        ? [
+            { id: "luna", name: "CPU · LunaPixel", alive: true, isYou: false },
+            { id: "momo", name: "CPU · Momo", alive: true, isYou: false },
+            { id: "kiko", name: "CPU · Kiko", alive: true, isYou: false },
+          ]
+        : []),
     ];
   });
   const [turnIdx, setTurnIdx] = useState(0);
@@ -654,7 +720,7 @@ function CalderoBoomGame({
 
   // Turno automático solo en modo solitario (cuando no hay sala real).
   useEffect(() => {
-    if (isLiveRoom || paused) return;
+    if (partySession || isLiveRoom || paused) return;
     const current = players[turnIdx];
     if (exploded || !current || current.isYou || !current.alive) return;
     const available = [0, 1, 2, 3, 4].filter((i) => !pressedBtns.includes(i));
@@ -664,11 +730,13 @@ function CalderoBoomGame({
       applyButtonPress(pick);
     }, 900);
     return () => window.clearTimeout(t);
-  }, [applyButtonPress, exploded, isLiveRoom, paused, players, pressedBtns, turnIdx]);
+  }, [applyButtonPress, exploded, isLiveRoom, partySession, paused, players, pressedBtns, turnIdx]);
 
   const handleMyPress = (idx: number) => {
     if (paused) return;
-    if (isLiveRoom && roomCode) {
+    if (partySession && onPartyAction) {
+      onPartyAction("press", { button: idx });
+    } else if (isLiveRoom && roomCode) {
       getRealtimeSocket()?.emit("room:game-action", {
         code: roomCode,
         gameId: "caldero_boom",
@@ -680,29 +748,51 @@ function CalderoBoomGame({
     }
   };
 
-  const isYourTurn = players[turnIdx]?.isYou && !exploded;
-  const tensionScale = 1 + pressedBtns.length * 0.1;
+  const effectivePlayers = partySession
+    ? partySession.players
+        .filter((player) => player.entered || player.isBot)
+        .map((player) => ({
+          id: player.key,
+          name: player.isBot ? player.username : player.username,
+          alive: player.alive,
+          isYou: player.userId === currentUserId,
+          connected: player.connected,
+          score: player.score,
+          status: player.status,
+        }))
+    : players.map((player) => ({ ...player, connected: true, score: 0, status: "" }));
+  const effectiveTurnIdx = partySession
+    ? Math.max(0, effectivePlayers.findIndex((player) => player.id === partySession.gameState.turnPlayerKey))
+    : turnIdx;
+  const effectivePressed = partySession?.gameState.pressedButtons ?? pressedBtns;
+  const effectiveExploded = partySession
+    ? partySession.gameState.explodedButton !== null
+    : exploded;
+  const effectiveRound = partySession?.gameState.round ?? round;
+  const effectiveStatus = partySession?.gameState.message ?? status;
+  const isYourTurn = effectivePlayers[effectiveTurnIdx]?.isYou && !effectiveExploded;
+  const tensionScale = 1 + effectivePressed.length * 0.1;
 
   return (
     <div className="minigame-stage">
       <div className="minigame-top-row">
         <div className="forest-card px-3.5 py-2">
           <div className="font-pixel-ui text-[10px] font-bold">
-            CALDERO HUMEANTE · RONDA {round} {isLiveRoom ? `· SALÓN ${roomCode}` : ""}
+            CALDERO HUMEANTE · RONDA {effectiveRound} {isLiveRoom ? `· SALÓN ${roomCode}` : ""}
           </div>
           <div className="text-[11px] opacity-80">
-            Quedan {5 - pressedBtns.length} válvulas · Riesgo: {Math.round(100 / Math.max(1, 5 - pressedBtns.length))}%
+            Quedan {5 - effectivePressed.length} válvulas · Riesgo: {Math.round(100 / Math.max(1, 5 - effectivePressed.length))}%
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {players.map((p, idx) => (
+          {effectivePlayers.map((p, idx) => (
             <span
               key={p.id}
               className={`forest-pill font-pixel-ui text-[9px] ${
-                !p.alive ? "opacity-40 line-through" : idx === turnIdx ? "ring-2 ring-amber-400" : ""
+                !p.alive || !p.connected ? "opacity-40 line-through" : idx === effectiveTurnIdx ? "ring-2 ring-amber-400" : ""
               }`}
             >
-              {p.name}
+              {p.name} · {p.score}{!p.connected ? " · desconectada" : ""}
             </span>
           ))}
         </div>
@@ -711,23 +801,23 @@ function CalderoBoomGame({
         </button>
       </div>
 
-      <div className="minigame-center-banner font-pixel-ui text-xs">{status}</div>
+      <div className="minigame-center-banner font-pixel-ui text-xs">{effectiveStatus}</div>
 
       <div
         className={`forest-panel p-5 sm:p-6 max-w-2xl w-full mx-auto my-auto text-center space-y-5 transition-all duration-300 ${
-          exploded ? "caldero-shake ring-4 ring-red-500" : ""
+          effectiveExploded ? "caldero-shake ring-4 ring-red-500" : ""
         }`}
       >
         <div
           className="text-5xl transition-transform duration-300 inline-block"
-          style={{ transform: `scale(${exploded ? 1.45 : tensionScale})` }}
+          style={{ transform: `scale(${effectiveExploded ? 1.45 : tensionScale})` }}
         >
-          {exploded ? "🧪💥🫧" : pressedBtns.length >= 3 ? "⚗️💨💨" : "🍯💨"}
+          {effectiveExploded ? "🧪💥🫧" : effectivePressed.length >= 3 ? "⚗️💨💨" : "🍯💨"}
         </div>
         <div className="grid grid-cols-5 gap-3">
           {[0, 1, 2, 3, 4].map((idx) => {
-            const used = pressedBtns.includes(idx);
-            const isBomb = used && idx === bombIdx;
+            const used = effectivePressed.includes(idx);
+            const isBomb = partySession ? idx === partySession.gameState.explodedButton : used && idx === bombIdx;
             return (
               <button
                 key={idx}
@@ -752,7 +842,7 @@ function CalderoBoomGame({
 
       <div className="minigame-bottom-row">
         <div className="forest-card px-3.5 py-2 font-pixel-ui text-[10px]">
-          {isYourTurn ? "¡ES TU TURNO! PULSA UN BOTÓN" : `TURNO EN VIVO DE ${players[turnIdx]?.name.toUpperCase()}...`}
+          {isYourTurn ? "¡ES TU TURNO! PULSA UN BOTÓN" : `TURNO EN VIVO DE ${effectivePlayers[effectiveTurnIdx]?.name.toUpperCase()}...`}
         </div>
       </div>
     </div>
@@ -778,7 +868,10 @@ function BuffetFrenzyGame({
   paused = false,
   soundEnabled,
   roomCode,
+  seed,
   liveScores,
+  partySession,
+  includeBots = false,
   onPublishScore,
   onComplete,
   onExit,
@@ -820,7 +913,7 @@ function BuffetFrenzyGame({
             setPlayerDishes(nextTotal);
             onPublishScore(nextTotal * 120, nextStreak, `${nextTotal} platillos`);
             ForestSoundFX.eat(soundEnabled);
-            const nextOrder = BUFFET_STATIONS[Math.floor(Math.random() * BUFFET_STATIONS.length)];
+            const nextOrder = BUFFET_STATIONS[seededIndex(seed, nextTotal + streak + 1, BUFFET_STATIONS.length)];
             setOrder({ id: nextOrder.id, name: nextOrder.name, icon: nextOrder.icon });
             setBanner(
               nextStreak >= 2
@@ -837,24 +930,22 @@ function BuffetFrenzyGame({
         return { x: nx, y: ny };
       });
     },
-    [helperPos.x, helperPos.y, holding, onPublishScore, order.id, order.name, playerDishes, soundEnabled, streak],
+    [helperPos.x, helperPos.y, holding, onPublishScore, order.id, order.name, playerDishes, seed, soundEnabled, streak],
   );
 
   useEffect(() => {
     if (paused) return;
     const t = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(t);
-          return 0;
-        }
-        return prev - 1;
-      });
-      setHelperPos((p) => ({ x: p.x === 2 ? 1 : 2, y: Math.floor(Math.random() * 3) }));
-      if (!roomCode && Math.random() < 0.25) setRivalDishes((r) => r + 1);
+      if (partySession?.endsAt) {
+        setTimeLeft(Math.max(0, Math.ceil((new Date(partySession.endsAt).getTime() - Date.now()) / 1000)));
+      } else {
+        setTimeLeft((prev) => Math.max(0, prev - 1));
+      }
+      setHelperPos((p) => ({ x: p.x === 2 ? 1 : 2, y: seededIndex(seed, timeLeft, 3) }));
+      if (!roomCode && includeBots && Math.random() < 0.25) setRivalDishes((r) => r + 1);
     }, 1000);
     return () => window.clearInterval(t);
-  }, [paused, roomCode]);
+  }, [includeBots, partySession?.endsAt, paused, roomCode, seed, timeLeft]);
 
   useEffect(() => {
     if (timeLeft > 0) return;
@@ -899,7 +990,7 @@ function BuffetFrenzyGame({
             BUFÉ FRENÉTICO · 00:{String(timeLeft).padStart(2, "0")} {feverActive ? "🔥 FIEBRE ×2" : ""}
           </div>
           <div className="text-[11px] opacity-80">
-            {petName}: {playerDishes} platillos {!roomCode ? `· Rival CPU: ${rivalDishes}` : ""}
+            {petName}: {playerDishes} platillos {!roomCode && includeBots ? `· Rival CPU: ${rivalDishes}` : ""}
           </div>
         </div>
         <div className="forest-card px-4 py-2 font-pixel-ui text-[10px] flex items-center gap-2">
@@ -977,6 +1068,7 @@ function EsporaGolfGame({
   roomCode,
   seed,
   liveScores,
+  partySession,
   onPublishScore,
   onComplete,
   onExit,
@@ -1084,7 +1176,7 @@ function EsporaGolfGame({
           <div className="font-pixel-ui text-[10px] font-bold">
             GOLF ESPORA-BOMBA {roomCode ? `· SALÓN ${roomCode}` : ""}
           </div>
-          <div className="text-[11px] opacity-80">Lanzamiento {ballIndex}/10</div>
+          <div className="text-[11px] opacity-80">Lanzamiento {ballIndex}/10{partySession ? ` · ${partySession.players.filter((player) => player.entered || player.isBot).length} jugadoras` : ""}</div>
         </div>
         <div className="forest-card px-4 py-2 font-pixel-ui text-xs font-bold">{score} PTS</div>
         <button type="button" onClick={onExit} className="forest-btn px-3 py-2 font-pixel-ui text-[10px] font-bold">
