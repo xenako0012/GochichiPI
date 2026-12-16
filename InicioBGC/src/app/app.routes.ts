@@ -36,5 +36,10 @@ export const routes: Routes = [
     title: 'RelicPocket - V6 | Documentación RelicPocket',
     loadComponent: () => import('./pages/relicpocket-v6/relicpocket-v6').then((page) => page.RelicPocketV6),
   },
+  {
+    path: 'bitacora/relicpocket-v7',
+    title: 'RelicPocket - V7 | Documentación RelicPocket',
+    loadComponent: () => import('./pages/relicpocket-v7/relicpocket-v7').then((page) => page.RelicPocketV7),
+  },
   { path: '**', redirectTo: '' },
 ];

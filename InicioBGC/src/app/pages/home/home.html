@@ -120,7 +120,16 @@
             [class.cat-active]="versionFilter() === 'all'"
           >
             <span>Ver todas las versiones</span>
-            <span>(6)</span>
+            <span>(7)</span>
+          </button>
+          <button
+            type="button"
+            (click)="setVersionFilter('v7')"
+            class="cat-row"
+            [class.cat-active]="versionFilter() === 'v7'"
+          >
+            <span>V7 · Ajedrez &amp; Niveles</span>
+            <span>(16 dic)</span>
           </button>
           <button
             type="button"
@@ -273,8 +282,8 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-              <a routerLink="/bitacora/relicpocket-v6" class="aero-gloss-btn-primary">
-                <span>Ver último avance (V6)</span>
+              <a routerLink="/bitacora/relicpocket-v7" class="aero-gloss-btn-primary">
+                <span>Ver último avance (V7)</span>
                 <span aria-hidden="true">↗</span>
               </a>
               <a href="#avances" class="aero-gloss-btn">
@@ -287,7 +296,7 @@
 
         <div class="bg-[#f4fbff] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-900">
           <span>✓ Porque la documentación sí es importante.</span>
-          <span class="font-bold text-sky-800">✦ 06 versiones registradas · Archivo vivo</span>
+          <span class="font-bold text-sky-800">✦ 07 versiones registradas · Archivo vivo</span>
         </div>
       </section>
 
@@ -320,8 +329,46 @@
         <div class="p-4 sm:p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-sky-900/90">
             <span>Entradas cronológicas desde la propuesta inicial hasta la consola arcade dedicada.</span>
-            <span class="aero-badge-lime">06 documentos</span>
+            <span class="aero-badge-lime">07 documentos</span>
           </div>
+
+          <!-- ENTRADA 07: RELICPOCKET - V7 -->
+          @if (showV7()) {
+            <article class="post-entry" aria-labelledby="entry-v7-title">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="entry-num-pill">07</span>
+                  <div>
+                    <span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-sky-700">
+                      VERIFICACIÓN + FASE 3 · VERSIÓN 7
+                    </span>
+                    <time datetime="2026-12-16" class="text-[13px] font-bold text-sky-950">
+                      Miércoles, 16 de diciembre de 2026
+                    </time>
+                  </div>
+                </div>
+                <span class="aero-badge-lime">✦ Último avance</span>
+              </div>
+
+              <h2 id="entry-v7-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
+                RelicPocket - V7 · Arranque reparado, niveles sin spam y Ajedrez Relic
+              </h2>
+              <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
+                Verificación real de las fases 1-2 con MariaDB local: corregida la collation que impedía arrancar el backend, rediseñada la subida de niveles (mimar sin parar ya no evoluciona) y nuevo <em>Ajedrez Relic</em> contra la máquina en su ventana consola, con la partida guardada en MySQL.
+              </p>
+
+              <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <a routerLink="/bitacora/relicpocket-v7" class="aero-gloss-btn-primary">
+                  <span>Abrir cuaderno V7</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          }
+
+          @if (showV7() && (showV6() || showV5() || showV4() || showV3() || showV2() || showV1())) {
+            <hr class="aero-dashed-hr" />
+          }
 
           <!-- ENTRADA 06: RELICPOCKET - V6 -->
           @if (showV6()) {
@@ -338,7 +385,6 @@
                     </time>
                   </div>
                 </div>
-                <span class="aero-badge-lime">✦ Último avance</span>
               </div>
 
               <h2 id="entry-v6-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">

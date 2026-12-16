@@ -239,6 +239,16 @@
             <span class="pill-orb orb-amber" aria-hidden="true"></span>
             <span>V6 · CONSOLA</span>
           </a>
+
+          <a
+            routerLink="/bitacora/relicpocket-v7"
+            class="aerolog-nav-pill"
+            [class.is-active]="activeSection() === 'v7'"
+            [attr.aria-current]="activeSection() === 'v7' ? 'page' : null"
+          >
+            <span class="pill-orb orb-aqua" aria-hidden="true"></span>
+            <span>V7 · AJEDREZ</span>
+          </a>
         </nav>
 
         <!-- CUERPO DEL PORTAL -->

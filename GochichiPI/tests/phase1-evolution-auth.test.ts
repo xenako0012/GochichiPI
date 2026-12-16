@@ -94,7 +94,7 @@ test("Integración API + MySQL: registro validado, mascota, mejora, evolución, 
     });
     assert.equal(dupSelRes.status, 409);
 
-    // 4. Desbloqueo de mejora Amuleto de Rocío (60 monedas, +30 XP base -> +38 XP) y cuidados hasta evolucionar
+    // 4. Desbloqueo de mejora Amuleto de Rocío (60 monedas, +15 XP base) y minijuegos hasta evolucionar
     const upgRes = await fetch(`${API_BASE}/pet/upgrade`, {
       method: "POST",
       headers: authHeaders,
@@ -109,22 +109,24 @@ test("Integración API + MySQL: registro validado, mascota, mejora, evolución, 
     assert.equal(upgData.coins, 180);
     assert.ok(upgData.upgrades.includes("amuleto_rocio"));
 
-    // Cuidados sucesivos para alcanzar Nivel 2 y despertar Etapa 2 (Florabrote)
+    // La XP principal viene de jugar: dos minijuegos validados en servidor
+    // llevan al Nivel 2 y, con el amuleto, despiertan la Etapa 2 (Florabrote).
+    // Repetir cuidados ya no basta (ver phase3-progression).
     let evolvedDetected = false;
-    for (let i = 0; i < 3; i += 1) {
-      const careRes = await fetch(`${API_BASE}/pet/care`, {
+    for (let i = 0; i < 3 && !evolvedDetected; i += 1) {
+      const gameRes = await fetch(`${API_BASE}/minigames/complete`, {
         method: "POST",
         headers: authHeaders,
-        body: JSON.stringify({ action: "play" }),
+        body: JSON.stringify({ gameId: "rhythm", score: 6000, durationSec: 40 }),
       });
-      assert.equal(careRes.status, 200);
-      const careData = (await careRes.json()) as {
+      assert.equal(gameRes.status, 200);
+      const gameData = (await gameRes.json()) as {
         evolvedFromStage: number | null;
-        pet: { stage: number; formName: string };
+        pet: { stage: number; formName: string } | null;
       };
-      if (careData.evolvedFromStage === 1 && careData.pet.stage === 2) {
+      if (gameData.evolvedFromStage === 1 && gameData.pet?.stage === 2) {
         evolvedDetected = true;
-        assert.equal(careData.pet.formName, "Florabrote");
+        assert.equal(gameData.pet.formName, "Florabrote");
       }
     }
     assert.equal(evolvedDetected, true, "La mascota debe evolucionar de Etapa 1 a Etapa 2 en MySQL");
@@ -167,6 +169,8 @@ test("Integración API + MySQL: registro validado, mascota, mejora, evolución, 
     assert.equal(c2.status, 429);
   } finally {
     if (createdUserId) {
+      await pool.query(`DELETE FROM minigame_scores WHERE user_id = ?`, [createdUserId]);
+      await pool.query(`DELETE FROM pet_care_events WHERE user_id = ?`, [createdUserId]);
       await pool.query(`DELETE FROM pet_upgrades WHERE user_id = ?`, [createdUserId]);
       await pool.query(`DELETE FROM user_settings WHERE user_id = ?`, [createdUserId]);
       await pool.query(`DELETE FROM pocket_inventory WHERE user_id = ?`, [createdUserId]);
