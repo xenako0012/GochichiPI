@@ -1,0 +1,139 @@
+<app-aero-shell activeSection="v8" motto="cuaderno 08 · ajedrez hexagonal para 6 jugadores, salón propio y bots">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v8-title">
+      <div class="aero-winbar-blue">
+        <span>ENTRADA 08 · AJEDREZ HEXAGONAL 6 JUGADORES · RELICPOCKET - V8</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
+      </div>
+
+      <div class="p-5 sm:p-6 bg-gradient-to-r from-[#effaff] via-[#ffffff] to-[#f1fce8]">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-800 font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            <a routerLink="/" fragment="avances" class="hover:underline">Bitácora</a> /
+            RelicPocket - V8
+          </span>
+          <span class="aero-badge-lime">16 de diciembre de 2026 · Rama yan/ajedrez-hexagonal-6</span>
+        </div>
+
+        <h1 id="v8-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold text-[#0b3e66] m-0">
+          RelicPocket <span class="text-sky-600">- V8</span> · Ajedrez Hexagonal para 6 jugadores
+        </h1>
+        <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5 mb-0">
+          El modo estrella multijugador: <strong>seis ejércitos en un tablero hexagonal de 127 casillas</strong>, con salón propio de 6 y código para invitar, bots que rellenan los asientos vacíos y sustituyen a quien agota su temporizador, y todo el estado guardado en MySQL con el servidor como autoridad. El <strong>Ajedrez Relic clásico contra la máquina se mantiene intacto</strong> en <code>/minijuegos/ajedrez</code>; el hexagonal vive en <code>/minijuegos/ajedrez-hexagonal</code> y se accede también desde la tarjeta de minijuegos de la mascota, en teléfono, tablet y ordenador.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v7" class="aero-gloss-btn">← Ver V7</a>
+          <span class="aero-badge-lime">✓ Motor compartido cliente/servidor</span>
+          <span class="aero-badge-sky">✓ Tests contra API + Socket.IO + MariaDB reales</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v8-p1">
+      <div class="aero-winbar-green">
+        <span id="v8-p1">1 · REGLAS DEL HEXAGONAL</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span></span>
+      </div>
+
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Tablero y ejércitos:</strong> hexágono de radio 6 (127 casillas) en coordenadas axiales. Cada asiento tiene 10 piezas —fila trasera de torre, caballo, rey, dama y alfil centrada en su borde, con 5 peones delante desplazados un paso hacia el alfil (con los peones alineados, la dama nacía capturable por un peón vecino y las seis damas caían en la primera ronda; comprobado y corregido)— y los seis ejércitos se generan por rotación de 60°, así que la posición inicial es totalmente simétrica (verificado por test: 60 piezas, ninguna casilla compartida, nadie en jaque al empezar). Es un tablero denso: hay contacto entre ejércitos vecinos desde las primeras jugadas.</li>
+          <li><strong>Movimientos:</strong> torre en las 6 direcciones ortogonales hexagonales, alfil en las 6 diagonales, dama en las 12, rey un paso en las 12 y caballo saltando a las 12 casillas del anillo 3 que la dama no alcanza. El peón avanza un paso hacia el centro en la dirección de su asiento, captura en las 2 diagonales delanteras, puede dar <strong>doble paso inicial</strong> (sin captura al paso) y <strong>promociona a dama automáticamente</strong> al llegar a la proyección del borde opuesto. <strong>Sin enroque</strong>, decisión documentada: con seis reyes en los bordes no hay una casilla de refugio natural.</li>
+          <li><strong>Legalidad:</strong> una jugada solo es legal si no deja a tu rey en jaque por ningún rival vivo, y está prohibido capturar reyes.</li>
+          <li><strong>Eliminaciones:</strong> turnos rotativos saltando eliminados. Si al empezar tu turno no tienes jugadas legales quedas eliminado: <strong>jaque mate</strong> si estás en jaque (bonus de +10 puntos para quien hizo la última jugada) o <strong>ahogado</strong> si no lo estás (sin bonus). Tus piezas quedan <strong>neutrales</strong> —ocupan casilla y se pueden capturar, pero no atacan ni se mueven— y tu rey se retira del tablero para que no bloquee. Rendirse es eliminación voluntaria. Gana el último en pie.</li>
+          <li><strong>Puntos y recompensas:</strong> capturas según valor (peón 1, caballo/alfil 3, torre 5, dama 9) y +10 por eliminación por mate. Ganar da 60 monedas y 70 XP; caer eliminado también recompensa según tus puntos (8 + puntos monedas, con tope), entregado <strong>una sola vez por jugador</strong> y validado en servidor.</li>
+        </ul>
+
+        <div class="overflow-x-auto pt-1">
+          <table class="w-full text-left border-collapse text-[12px]">
+            <thead>
+              <tr class="border-b border-[#8cc4e2] text-sky-800">
+                <th scope="col" class="py-2 pr-3 font-extrabold">Asiento</th>
+                <th scope="col" class="py-2 pr-3 font-extrabold">Color (paleta RelicPocket)</th>
+                <th scope="col" class="py-2 font-extrabold">Hex</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-dashed divide-sky-200">
+              @for (row of seats; track row.seat) {
+                <tr>
+                  <th scope="row" class="py-2 pr-3 font-bold text-sky-950">{{ row.seat }}</th>
+                  <td class="py-2 pr-3">
+                    <span class="inline-block w-3 h-3 rounded-full border border-black/30 align-middle mr-1.5" [style.background-color]="row.hex"></span>{{ row.color }}
+                  </td>
+                  <td class="py-2 font-mono">{{ row.hex }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v8-p2">
+      <div class="aero-winbar-blue">
+        <span id="v8-p2">2 · SALÓN PROPIO DE 6, BOTS Y TEMPORIZADOR</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span></span>
+      </div>
+
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Salón propio:</strong> los salones party existentes admiten máximo 4 y no se han tocado. El hexagonal tiene su propio salón de 6 con código de 6 caracteres y tablas nuevas en MySQL (<code>hex_chess_matches</code> y <code>hex_chess_players</code>, creadas de forma idempotente y compatibles con MariaDB). Crear, unirse por código, sala de espera con asientos y empezar solo el anfitrión.</li>
+          <li><strong>Bots:</strong> si el anfitrión lo elige, los asientos vacíos los ocupan bots al empezar (si no, hacen falta 6 personas). El bot valora captura material, bonus de eliminación, promoción, dar jaque, acercarse a reyes rivales y no regalar la pieza movida, con un poco de aleatoriedad. Tras cada jugada humana, el servidor juega los turnos de los bots en cadena con una pequeña pausa, persistiendo y difundiendo cada paso por Socket.IO (<code>hex:updated</code>, con membresía verificada en base de datos al suscribirse).</li>
+          <li><strong>Temporizador por turno</strong> configurable al crear (15/30/60/90/120 s): si se agota, <strong>un bot juega por ese asiento</strong> y queda registrado en el historial. Nadie queda eliminado por desconexión: el asiento se conserva, al volver sigues jugando, y si el servidor se reinicia los temporizadores se reprograman al arrancar y cualquier turno vencido se resuelve al consultar el estado.</li>
+          <li><strong>Ventana consola</strong> con la carcasa dorada y la LCD de siempre: tablero SVG de hexágonos sin deformar, girado para que tu ejército quede abajo según tu asiento, piezas con glifos en el color de cada jugador, movimientos legales resaltados, último movimiento y rey en jaque destacados, lista de los 6 jugadores con puntos y turno, cuenta atrás, historial en español, rendición y salida con confirmación, y pantalla de resultados con clasificación y recompensas.</li>
+        </ul>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="aero-badge-sky">HEXAGONAL · ORDENADOR</span>
+              <span class="text-[11px] text-sky-700 font-mono">/minijuegos/ajedrez-hexagonal</span>
+            </div>
+            <img
+              src="/documentos/imagenes/v8-hexagonal-consola.png"
+              alt="Ventana consola del Ajedrez Hexagonal en ordenador: tablero de 127 casillas con seis ejércitos de colores, lista de jugadores con bots y turno, e historial de jugadas"
+              loading="lazy"
+              class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+            />
+            <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+              Partida real de humano contra bots: tablero girado con tu ejército (Terracota) abajo y la ronda avanzando por Socket.IO.
+            </figcaption>
+          </figure>
+
+          <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="aero-badge-lime">HEXAGONAL · TELÉFONO</span>
+              <span class="text-[11px] text-sky-700 font-mono">390 × 844</span>
+            </div>
+            <img
+              src="/documentos/imagenes/v8-hexagonal-movil.png"
+              alt="Ventana consola del Ajedrez Hexagonal en un teléfono: tablero completo sin deformarse, jugadores e historial debajo"
+              loading="lazy"
+              class="w-full h-auto rounded border border-[#bde0f2] shadow-sm"
+            />
+            <figcaption class="text-[12px] text-sky-950/90 leading-snug">
+              La misma partida en teléfono: el SVG mantiene su proporción y las casillas son objetivos táctiles cómodos.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v8-p3">
+      <div class="aero-winbar-green">
+        <span id="v8-p3">3 · ARCHIVOS, PRUEBAS Y LIMITACIONES</span>
+        <span class="aero-winctrls" aria-hidden="true"><span class="aero-winbtn aero-winbtn-green">_</span><span class="aero-winbtn aero-winbtn-green">□</span><span class="aero-winbtn aero-winbtn-green">×</span></span>
+      </div>
+
+      <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
+        <ul class="m-0 pl-5 space-y-1.5">
+          <li><strong>Archivos principales:</strong> motor puro compartido <code>src/utils/hexChess.ts</code>; servidor autoritativo <code>src/database/hexChess.ts</code> con rutas <code>src/routes/hexChess.routes.ts</code> (<code>/api/hex-chess</code>), suscripción Socket.IO en <code>src/realtime/socketServer.ts</code> y tablas en <code>src/database/ensureSchema.ts</code>; página <code>src/pages/HexChessPage.tsx</code>, cliente en <code>src/services/api.ts</code>, ruta en <code>src/App.tsx</code> y tarjeta de acceso en <code>src/pages/PetPage.tsx</code>. Sin dependencias nuevas.</li>
+          <li><strong>Pruebas ejecutadas:</strong> suite completa <code>npm test</code> en verde (<strong>25/25 tests</strong>) contra la API y MariaDB locales reales, incluida la nueva <code>tests/phase5-hex-chess.test.ts</code> (motor: simetría sin colisiones, movimientos de cada pieza, peón/promoción, jaque y pieza clavada, mate con neutrales y bonus, ahogado sin bonus, rotación saltando eliminados, ninguna dama capturable al empezar y bot legal; integración: crear/unirse/empezar con bots, jugada ilegal y fuera de turno rechazadas, dos humanos viendo el mismo estado, difusión Socket.IO, cadena de bots, temporizador vencido resuelto por bot y recompensa entregada exactamente una vez). Además, lint sin errores, tipos (<code>tsc -b</code>) y builds de <code>GochichiPI</code> e <code>InicioBGC</code> correctos, y partida real humano contra 5 bots jugada por API y en navegador (ordenador y teléfono, sin desbordamiento horizontal en móvil) para las capturas de esta entrada.</li>
+          <li><strong>Limitaciones honestas:</strong> las partidas completas entre 6 ejércitos pueden ser largas (eliminar exige mate o ahogado; la rendición y el temporizador mantienen el ritmo, y caer eliminado ya entrega recompensa según tus puntos). El catálogo completo de <code>/minijuegos</code> sigue pendiente: de momento el acceso real es la tarjeta junto al ajedrez clásico en la pantalla de la mascota. Las capturas PNG de esta entrada se generan en local y quedan en el árbol de trabajo, porque el conector de GitHub no sube binarios: hay que subirlas a mano igual que las de la V7 para que se vean en el repositorio.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>
