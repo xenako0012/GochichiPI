@@ -152,7 +152,7 @@ export function MinigameConsolePage() {
         if (petRes.pet) {
           const synced = hydrateStarterSelectionFromServer(petRes.pet);
           setSavedSelection(synced);
-          setPetStage((Math.min(3, Math.max(1, petRes.pet.stage ?? 1)) as PetStage));
+          setPetStage((Math.min(4, Math.max(1, petRes.pet.stage ?? 1)) as PetStage));
           setPetLevel(petRes.pet.level ?? 1);
           setPetXp(petRes.pet.xp ?? 0);
           setEnergy(petRes.pet.energy ?? 85);
@@ -337,16 +337,16 @@ export function MinigameConsolePage() {
       "Recompensa de minijuego",
     );
     if (partyMine.reward.evolvedFromStage && partyMine.reward.pet) {
-      const nextStage = Math.min(3, Math.max(1, partyMine.reward.pet.stage));
+      const nextStage = Math.min(4, Math.max(1, partyMine.reward.pet.stage));
       if (partyMine.reward.evolvedFromStage < nextStage) {
-        avisos.exito(`¡${petName} ha evolucionado a su etapa ${nextStage} de 3!`, "¡Evolución!");
+        avisos.exito(`¡${petName} ha evolucionado a su etapa ${nextStage} de 4!`, "¡Evolución!");
       }
     }
   }, [avisos, partyMine, partySession?.id, partySession?.status, petName]);
   const effectivePetLevel = effectiveValidatedOutcome?.pet?.level ?? petLevel;
   const effectivePetXp = effectiveValidatedOutcome?.pet?.xp ?? petXp;
   const effectivePetStage = (effectiveValidatedOutcome?.pet
-    ? Math.min(3, Math.max(1, effectiveValidatedOutcome.pet.stage))
+    ? Math.min(4, Math.max(1, effectiveValidatedOutcome.pet.stage))
     : petStage) as PetStage;
   const effectivePersonalBest = effectiveValidatedOutcome?.bestScore ?? personalBest;
 
@@ -561,7 +561,7 @@ export function MinigameConsolePage() {
         }
         setPetLevel(res.pet.level);
         setPetXp(res.pet.xp);
-        const nextStage = Math.min(3, Math.max(1, res.pet.stage)) as PetStage;
+        const nextStage = Math.min(4, Math.max(1, res.pet.stage)) as PetStage;
         setPetStage(nextStage);
         setEnergy(res.pet.energy);
         setHappiness(res.pet.happiness);
@@ -579,9 +579,9 @@ export function MinigameConsolePage() {
         });
 
         if (res.evolvedFromStage && res.evolvedFromStage < nextStage) {
-          avisos.exito(`¡${petName} ha evolucionado a su etapa ${nextStage} de 3!`, "¡Evolución!");
+          avisos.exito(`¡${petName} ha evolucionado a su etapa ${nextStage} de 4!`, "¡Evolución!");
           setEvolutionCelebration({
-            fromStage: Math.min(3, Math.max(1, res.evolvedFromStage)) as PetStage,
+            fromStage: Math.min(4, Math.max(1, res.evolvedFromStage)) as PetStage,
             toStage: nextStage,
           });
         }
@@ -1149,7 +1149,7 @@ export function MinigameConsolePage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between font-pixel-ui text-[10px] font-bold">
                       <span>
-                        {petName.toUpperCase()} · NV.{effectivePetLevel} (ETAPA {effectivePetStage}/3)
+                        {petName.toUpperCase()} · NV.{effectivePetLevel} (ETAPA {effectivePetStage}/4)
                       </span>
                       <span>{effectivePetXp}/{xpRequiredForLevel(effectivePetLevel)} XP</span>
                     </div>

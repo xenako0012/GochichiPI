@@ -34,10 +34,11 @@ interface MinigameOverlayProps {
   onExit: () => void;
 }
 
+// Paleta de las nuevas apariencias: escarabajo verde, conejo-flor rojo y medusa violeta.
 const PET_PALETTES: Record<EggId, { body: string; shade: string; accent: string }> = {
-  huevo1: { body: "#266873", shade: "#184650", accent: "#39a86b" },
-  huevo2: { body: "#e884a4", shade: "#c05276", accent: "#f4b942" },
-  huevo3: { body: "#2f64c2", shade: "#1e4185", accent: "#f4b942" },
+  huevo1: { body: "#2e9e5b", shade: "#1c6b3c", accent: "#f0a832" },
+  huevo2: { body: "#e2483d", shade: "#a82c26", accent: "#f59e42" },
+  huevo3: { body: "#6d5bd0", shade: "#453a8f", accent: "#7fd4f2" },
 };
 
 const MUSHROOM_NODES = [
@@ -914,7 +915,7 @@ export function MinigameOverlay({
         };
 
         drawCollector(st.p1x, st.phase1, palette.body, palette.shade, palette.accent, eggId);
-        drawCollector(st.p2x, st.phase2, "#e884a4", "#c05276", "#f4b942", "huevo2");
+        drawCollector(st.p2x, st.phase2, "#e2483d", "#a82c26", "#f59e42", "huevo2");
 
         ctx.font = "bold 16px monospace";
         ctx.textAlign = "center";

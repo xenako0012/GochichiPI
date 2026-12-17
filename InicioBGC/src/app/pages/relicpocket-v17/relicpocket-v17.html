@@ -1,0 +1,175 @@
+<app-aero-shell
+  activeSection="v17"
+  motto="v17 · nuevas apariencias y forma suprema"
+>
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v17-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 17 · Nuevas apariencias y forma suprema</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            RelicPocket V17
+          </span>
+          <span class="aero-badge-lime">17 de diciembre de 2026 · Rama yan/nuevas-apariencias</span>
+        </div>
+        <h1 id="v17-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket V17 · nuevas apariencias y forma suprema
+        </h1>
+        <p>
+          Belén subió a <code>GochichiPI/public/evolutions</code> tres criaturas
+          nuevas —<strong>escarabajo, conejo-flor y medusa</strong>— cada una con
+          forma intermedia, final y suprema, y decidió que
+          <strong>sustituyen a las especies actuales</strong>. El mapeo respeta el
+          color de cada huevo: el <strong>escarabajo verde</strong> pasa a la línea
+          de Brotito, el <strong>conejo-flor rojo</strong> a la de Orejitas y la
+          <strong>medusa azul y violeta</strong> a la de Cometín. Como la carpeta no
+          trae forma base, la etapa 1 se conserva tal cual, y la forma suprema se
+          convierte en una <strong>nueva etapa 4</strong>: cada mascota ahora
+          evoluciona tres veces.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v16" class="aero-gloss-btn">← Ver V16</a>
+          <a routerLink="/cueva" class="aero-gloss-btn-primary">Entrar en la Cueva</a>
+          <span class="aero-badge-lime">✓ Tres líneas nuevas</span>
+          <span class="aero-badge-sky">✓ Etapa 4 suprema al nivel 10</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v17-antes-despues">
+      <div class="aero-winbar-green">
+        <span id="v17-antes-despues">1 · Antes y después: el mapeo por color</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Los nombres de especie y de etapa se mantienen —Brotito, Florabrote y
+          Arboris; Orejitas, Lunareja y Celestina; Cometín, Astrolín y
+          Cosmorion— y solo la etapa 4 estrena nombre:
+          <strong>Arboris Supremo, Celestina Suprema y Cosmorion Supremo</strong>.
+          Los textos de evolución se reescriben para describir lo que se ve:
+          cuernos dorados y coraza verde en el escarabajo, pétalos rojos y flores
+          naranjas en la coneja, campana violeta y media luna dorada en la medusa.
+          Las ilustraciones se sirven desde <code>public/evolutions</code>, donde
+          Belén las subió, en vez de embeberse como data URI: pesan entre 0,5 y
+          1,9&nbsp;MB cada una y embeberlas inflaría el paquete del juego en unos
+          12&nbsp;MB; como archivos públicos el navegador las cachea y solo
+          descarga la forma que está en pantalla. La forma base sigue embebida
+          como hasta ahora.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v17-antes-despues']"
+            alt="Comparativa antes y después de las tres líneas: arriba las formas anteriores de planta, conejita rosa y pingüino azul; abajo las nuevas, escarabajo verde, conejo-flor rojo y medusa azul y violeta en su forma suprema"
+            loading="lazy"
+          />
+          <figcaption>Antes (arriba) y después (abajo): cada línea conserva su color y su nombre, cambia la criatura.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v17-seleccion-huevo-ordenador']"
+            alt="Selección de huevo en ordenador con la línea evolutiva completa del huevo elegido: las cuatro etapas en fila, de la forma base a la suprema, con el nivel de cada una"
+            loading="lazy"
+          />
+          <figcaption>En la selección de huevo ya se ve la línea completa: cuatro etapas, con la suprema al nivel 10.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v17-suprema">
+      <div class="aero-winbar-blue">
+        <span id="v17-suprema">2 · La etapa 4 suprema y las mascotas que ya existían</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          La curva de niveles no cambia —cada nivel cuesta 100&nbsp;XP más 50 por
+          nivel— y la forma suprema se alcanza al <strong>nivel 10</strong>, que son
+          2.200&nbsp;XP acumulados: unas dos semanas y media de juego normal tras la
+          etapa 3 del nivel 6. La <strong>Corona Reliquia</strong> también adelanta
+          la suprema, al nivel 9, igual que ya adelantaba la etapa 3 al nivel 5.
+          No hace falta migración de base de datos: la especie y el nivel de cada
+          mascota guardada en MySQL se conservan y simplemente pasa a verse con la
+          nueva apariencia de su etapa; si ya superaba el nivel 10, evoluciona a su
+          forma suprema la próxima vez que se carga su ficha, por el mismo mecanismo
+          que ya corregía la etapa según el nivel.
+        </p>
+        <p>
+          Las nuevas formas aparecen en todas partes donde se veía la mascota: el
+          claro del bosque (con aura de guardián también en la suprema), la
+          selección de huevo con su línea completa, el libro y el árbol de
+          evolución de cuatro tarjetas, la consola de minijuegos, el mapa del
+          poblado, los salones, el party y el libro de amigos. Los contadores de
+          etapa pasan de «/3» a «/4» y las miniaturas pixel del mapa y de los
+          minijuegos de recolección adoptan los colores nuevos: verde escarabajo,
+          rojo flor y violeta medusa.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v17-evolucion-ordenador']"
+            alt="Árbol de evolución en ordenador con las cuatro etapas de la línea elegida en tarjetas: forma base, intermedia, final y suprema, cada una con su imagen nueva y su nivel"
+            loading="lazy"
+          />
+          <figcaption>El árbol de evolución crece a cuatro tarjetas; la última es la forma suprema.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v17-claro-suprema-ordenador']"
+            alt="Claro del bosque en ordenador con la mascota en su forma suprema de etapa 4 y la cabecera indicando etapa 4 de 4"
+            loading="lazy"
+          />
+          <figcaption>En el claro, la forma suprema con su aura de guardián y el contador en etapa 4/4.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v17-movil">
+      <div class="aero-winbar-green">
+        <span id="v17-movil">3 · Móvil y verificación</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          En móvil las ilustraciones se contienen sin deformar y la mascota crece
+          un poco con cada etapa, como antes. Esta entrada es la
+          <strong>V17</strong>, justo después del inventario de pantallas de la
+          V16; en el temario y la Cueva entra en el bloque
+          <strong>Cierre</strong> como la número 19, con su runa de corona, y el
+          cofre de Cierre pasa a pedir también leerla.
+        </p>
+        <div class="capturas-movil">
+          <figure class="captura">
+            <img
+              [src]="imagenes['v17-claro-movil']"
+              alt="Claro de la mascota en móvil con una de las nuevas apariencias en etapa avanzada y la navegación inferior sin tapar"
+              loading="lazy"
+            />
+            <figcaption>En móvil: la nueva apariencia se contiene sin estirarse y sin scroll horizontal.</figcaption>
+          </figure>
+        </div>
+        <p>
+          Verificación con backend Express y MariaDB reales: lint y
+          <code>tsc -b</code> limpios, tests de sprites actualizados (12 formas,
+          mapeo por color, etapa 4 al nivel 10 y al 9 con corona, textos nuevos) y
+          la suite existente del juego, build de GochichiPI y de InicioBGC, y
+          flujos reales en navegador —selección de huevo con la línea completa,
+          claro y árbol de evolución con mascotas llevadas a las etapas 2, 3 y 4—
+          con las capturas de esta entrada revisadas visualmente y embebidas como
+          data URI con <code>scripts/generar_imagenes_embebidas.py</code>.
+        </p>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

@@ -17,21 +17,21 @@ export interface PetSpecies {
   greeting: string;
 }
 
-// Cada huevo da lugar a una criatura con forma propia (planta, conejita o pingüino estelar).
+// Cada huevo da lugar a una criatura con forma propia: brote→escarabajo, conejita→conejo-flor o pingüino→medusa.
 export const PET_SPECIES: Record<EggId, PetSpecies> = {
   huevo1: {
     name: "Brotito",
-    trait: "Criatura planta verde con hojitas que reaccionan a su humor",
+    trait: "Brote verde que madura en escarabajo acorazado de cuernos dorados",
     greeting: "¡HOLA, SOY BROTE!",
   },
   huevo2: {
     name: "Orejitas",
-    trait: "Conejita rosa de orejas caídas y lazo amarillo de la suerte",
+    trait: "Conejita que florece en coneja de pétalos rojos y flores naranjas",
     greeting: "¡HOLI ♥!",
   },
   huevo3: {
     name: "Cometín",
-    trait: "Pingüino azul con cresta de estrella y bufanda naranja",
+    trait: "Pingüino azul que se transforma en medusa violeta de la marea lunar",
     greeting: "¡A EXPLORAR!",
   },
 };

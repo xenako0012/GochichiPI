@@ -1,6 +1,9 @@
 import type { EggId } from "../types/game.js";
 
-export type PetStage = 1 | 2 | 3;
+export type PetStage = 1 | 2 | 3 | 4;
+
+/** Etapa máxima: la forma suprema (etapa 4). */
+export const MAX_PET_STAGE = 4;
 
 export interface EvolutionFormInfo {
   stage: PetStage;
@@ -49,12 +52,25 @@ export const PET_UPGRADES: readonly PetUpgradeDefinition[] = [
     xpBonusPercent: 50,
     instantXp: 40,
     description:
-      "Reliquia ancestral: +40 XP inmediatos, +50% XP adicional y desbloquea la Etapa 3 desde el Nivel 5.",
-    badge: "+40 XP · ETAPA 3 NV.5",
+      "Reliquia ancestral: +40 XP inmediatos, +50% XP adicional, desbloquea la Etapa 3 desde el Nivel 5 y la forma suprema (Etapa 4) desde el Nivel 9.",
+    badge: "+40 XP · ETAPA 3 NV.5 · SUPREMA NV.9",
   },
 ];
 
-export const EVOLUTION_LINES: Record<EggId, readonly [EvolutionFormInfo, EvolutionFormInfo, EvolutionFormInfo]> = {
+/**
+ * Líneas evolutivas (nuevas apariencias de diciembre de 2026): las formas
+ * intermedia, final y suprema de cada especie son las ilustraciones que
+ * Belen subió a `GochichiPI/public/evolutions/` y SUSTITUYEN a las
+ * anteriores. Mapeo: escarabajo verde → línea de Brotito (huevo verde),
+ * conejo-flor rojo → línea de Orejitas (huevo rosa) y medusa azul/violeta
+ * → línea de Cometín (huevo azul). La forma base (etapa 1) se conserva,
+ * porque la carpeta no trae base nueva, y la suprema es la nueva etapa 4.
+ * Los nombres de especie/etapa se mantienen; solo la etapa 4 estrena nombre.
+ */
+export const EVOLUTION_LINES: Record<
+  EggId,
+  readonly [EvolutionFormInfo, EvolutionFormInfo, EvolutionFormInfo, EvolutionFormInfo]
+> = {
   huevo1: [
     {
       stage: 1,
@@ -67,18 +83,26 @@ export const EVOLUTION_LINES: Record<EggId, readonly [EvolutionFormInfo, Evoluti
     {
       stage: 2,
       formName: "Florabrote",
-      title: "Etapa 2 · Brote Florido",
+      title: "Etapa 2 · Escarabajo del Claro",
       minLevel: 3,
-      summary: "Crece a cuatro patas y le florece una gran flor blanca de centro dorado.",
-      visualChange: "Silueta esbelta de cuadrúpedo verde, hojas grandes y flor blanca abierta.",
+      summary: "El brote madura en un escarabajo verde acorazado de cuernos dorados y alas translúcidas.",
+      visualChange: "Caparazón verde brillante, cuerno bifurcado con puntas doradas, pecho crema y alas blancas.",
     },
     {
       stage: 3,
       formName: "Arboris",
-      title: "Etapa 3 · Guardián del Bosque",
+      title: "Etapa 3 · Guardián Acorazado",
       minLevel: 6,
-      summary: "Forma suprema del Huevo Verde: guardián robusto con copa de hojas y flores blancas.",
-      visualChange: "Copa arbórea con dos flores blancas, pelaje verde oscuro y enredaderas.",
+      summary: "Escarabajo guardián de élitros largos y cuernos ramificados que protege el claro.",
+      visualChange: "Élitros verde oscuro hasta el suelo, cuernos como ramas y coraza crema con franjas doradas.",
+    },
+    {
+      stage: 4,
+      formName: "Arboris Supremo",
+      title: "Etapa 4 · Forma Suprema del Bosque",
+      minLevel: 10,
+      summary: "Forma suprema del Huevo Verde: escarabajo ancestral coronado de cuernos y hojas.",
+      visualChange: "Corona de cuernos verdes y dorados, melena de hojas y coraza con gema ámbar en el pecho.",
     },
   ],
   huevo2: [
@@ -93,18 +117,26 @@ export const EVOLUTION_LINES: Record<EggId, readonly [EvolutionFormInfo, Evoluti
     {
       stage: 2,
       formName: "Lunareja",
-      title: "Etapa 2 · Liebre Lunar",
+      title: "Etapa 2 · Coneja Flor",
       minLevel: 3,
-      summary: "Se yergue como liebre rosa de orejas erguidas y cascabel dorado que armoniza el bosque.",
-      visualChange: "Orejas erguidas, cola blanca esponjosa y collar con cascabel dorado.",
+      summary: "Florece como coneja crema envuelta en pétalos rojos y naranjas de flor gigante.",
+      visualChange: "Orejas erguidas crema, melena de pétalos rojos y ojos grandes de mirada tímida.",
     },
     {
       stage: 3,
       formName: "Celestina",
-      title: "Etapa 3 · Emperatriz Lunar",
+      title: "Etapa 3 · Emperatriz Floral",
       minLevel: 6,
-      summary: "Forma suprema del Huevo Rosa: liebre lunar de pelaje lila con capa morada y marca de media luna.",
-      visualChange: "Orejas larguísimas con puntas moradas, capa lunar y broche dorado.",
+      summary: "Coneja floral de pétalos en llamas con flores naranjas coronando sus orejas.",
+      visualChange: "Pétalos rojos más largos, dos flores naranjas sobre las orejas y patitas crema.",
+    },
+    {
+      stage: 4,
+      formName: "Celestina Suprema",
+      title: "Etapa 4 · Forma Suprema Floral",
+      minLevel: 10,
+      summary: "Forma suprema del Huevo Rosa: bailarina coneja con vestido de pétalos y corona de flores.",
+      visualChange: "Orejas larguísimas caídas, vestido de pétalos rojos y naranjas y flores en las manos.",
     },
   ],
   huevo3: [
@@ -119,18 +151,26 @@ export const EVOLUTION_LINES: Record<EggId, readonly [EvolutionFormInfo, Evoluti
     {
       stage: 2,
       formName: "Astrolín",
-      title: "Etapa 2 · Pingüino Explorador",
+      title: "Etapa 2 · Medusa de la Marea",
       minLevel: 3,
-      summary: "Pingüino explorador con mochila de expedición, mapa enrollado y su estrella guía.",
-      visualChange: "Mochila marrón con rollo de mapa, bufanda naranja y estrella en la cresta.",
+      summary: "Se transforma en medusa azul y violeta de campana translúcida y tentáculos como olas.",
+      visualChange: "Campana violeta brillante, cabello-tentáculo azul celeste y corazón rosa en la frente.",
     },
     {
       stage: 3,
       formName: "Cosmorion",
-      title: "Etapa 3 · Capitán Reliquia",
+      title: "Etapa 3 · Medusa Celeste",
       minLevel: 6,
-      summary: "Forma suprema del Huevo Azul: pingüino capitán con gorra, capa azul y anillo orbital dorado.",
-      visualChange: "Gorra de capitán con estrella, capa con ribetes dorados y planeta en órbita.",
+      summary: "Medusa elegante de melena ondulada azul y violeta que flota como una marea tranquila.",
+      visualChange: "Tentáculos largos azul y lila, campana violeta y lazo celeste en el pecho.",
+    },
+    {
+      stage: 4,
+      formName: "Cosmorion Supremo",
+      title: "Etapa 4 · Forma Suprema Lunar",
+      minLevel: 10,
+      summary: "Forma suprema del Huevo Azul: medusa lunar rodeada por una media luna dorada y medusitas.",
+      visualChange: "Media luna dorada con estrellas, campana estrellada y tentáculos azul, lila y rosa.",
     },
   ],
 };
@@ -142,11 +182,13 @@ export const EVOLUTION_LINES: Record<EggId, readonly [EvolutionFormInfo, Evoluti
  *
  * XP para pasar del nivel N al N+1: 100 + (N-1)*50
  *   Nv.1→2: 100 · Nv.2→3: 150 · Nv.3→4: 200 · Nv.4→5: 250 · Nv.5→6: 300
- * Acumulado: Etapa 2 (Nv.3) = 250 XP · Etapa 3 (Nv.6) = 1000 XP.
+ * Acumulado: Etapa 2 (Nv.3) = 250 XP · Etapa 3 (Nv.6) = 1000 XP ·
+ * Etapa 4 suprema (Nv.10) = 2200 XP (Nv.9 = 1750 XP con Corona Reliquia).
  *
  * Ritmo estimado de juego normal (4 minijuegos ≈ 100 XP + cuidados ≈ 30 XP
- * al día): Etapa 2 en unos 2 días y Etapa 3 en unos 7-8 días, alcanzable
- * de sobra antes de febrero sin poder forzarlo repitiendo una sola acción.
+ * al día): Etapa 2 en unos 2 días, Etapa 3 en unos 7-8 días y la forma
+ * suprema (Nv.10) en unas dos semanas y media, alcanzable de sobra antes
+ * de febrero sin poder forzarlo repitiendo una sola acción.
  */
 export function xpRequiredForLevel(level: number): number {
   return 100 + (Math.max(1, Math.floor(level)) - 1) * 50;
@@ -165,9 +207,11 @@ export function computePetStage(level: number, unlockedUpgrades: readonly string
   const hasRelicCrown = unlockedUpgrades.includes("corona_reliquia");
   const hasDewAmulet = unlockedUpgrades.includes("amuleto_rocio");
 
+  const stage4Level = hasRelicCrown ? 9 : 10;
   const stage3Level = hasRelicCrown ? 5 : 6;
   const stage2Level = hasDewAmulet ? 2 : 3;
 
+  if (level >= stage4Level) return 4;
   if (level >= stage3Level) return 3;
   if (level >= stage2Level) return 2;
   return 1;
@@ -208,7 +252,7 @@ export function applyXpGain(params: {
     level += 1;
   }
 
-  const prevStage = (Math.min(3, Math.max(1, params.currentStage || 1)) as PetStage);
+  const prevStage = (Math.min(MAX_PET_STAGE, Math.max(1, params.currentStage || 1)) as PetStage);
   const nextStage = Math.max(prevStage, computePetStage(level, upgrades)) as PetStage;
 
   return {
@@ -222,12 +266,12 @@ export function applyXpGain(params: {
 
 export function getEvolutionForm(eggId: EggId, stage: number): EvolutionFormInfo {
   const line = EVOLUTION_LINES[eggId] ?? EVOLUTION_LINES.huevo1;
-  const clamped = Math.min(3, Math.max(1, Math.round(stage || 1))) as PetStage;
+  const clamped = Math.min(MAX_PET_STAGE, Math.max(1, Math.round(stage || 1))) as PetStage;
   return line[clamped - 1];
 }
 
 export function getNextEvolutionForm(eggId: EggId, stage: number): EvolutionFormInfo | null {
   const line = EVOLUTION_LINES[eggId] ?? EVOLUTION_LINES.huevo1;
-  const clamped = Math.min(3, Math.max(1, Math.round(stage || 1)));
-  return clamped < 3 ? line[clamped] : null;
+  const clamped = Math.min(MAX_PET_STAGE, Math.max(1, Math.round(stage || 1)));
+  return clamped < MAX_PET_STAGE ? line[clamped] : null;
 }

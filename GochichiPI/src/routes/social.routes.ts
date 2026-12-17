@@ -58,7 +58,7 @@ interface SearchRow extends PublicPlayerRow {
 
 function serializePet(row: PublicPlayerRow): PublicPet | null {
   if (!row.pet_name || !row.egg_id) return null;
-  const stage = Math.min(3, Math.max(1, Number(row.stage ?? 1)));
+  const stage = Math.min(4, Math.max(1, Number(row.stage ?? 1)));
   const form = getEvolutionForm(row.egg_id, stage);
   return {
     name: row.pet_name,

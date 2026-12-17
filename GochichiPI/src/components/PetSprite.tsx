@@ -11,10 +11,10 @@ interface PetSpriteProps {
 }
 
 /** Escala dentro de la caja según etapa: la forma crece al evolucionar. */
-const STAGE_SCALE: Record<number, number> = { 1: 0.84, 2: 0.93, 3: 1 };
+const STAGE_SCALE: Record<number, number> = { 1: 0.8, 2: 0.9, 3: 0.96, 4: 1 };
 
 /**
- * Mascota con su sprite de personaje (PNG transparente embebido como data URI).
+ * Mascota con su sprite de personaje (base embebida; etapas 2-4 desde /evolutions).
  * La caja la fija `className` (ancho/alto y animaciones como `animate-bob`);
  * dentro, la imagen se contiene sin deformar, crece con la etapa y el estado
  * de ánimo se expresa con overlays (corazones, Zzz) y micro-movimiento,
@@ -29,7 +29,7 @@ export function PetSprite({
   className,
   label,
 }: PetSpriteProps) {
-  const normalizedStage = Math.min(3, Math.max(1, Math.round(stage || 1)));
+  const normalizedStage = Math.min(4, Math.max(1, Math.round(stage || 1)));
   const scale = STAGE_SCALE[normalizedStage];
   const sleeping = mood === "sleep";
   const cheerful = mood === "happy" || mood === "play";
@@ -45,7 +45,7 @@ export function PetSprite({
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="h-full w-full object-contain [image-rendering:pixelated] [filter:drop-shadow(0_2px_2px_rgba(16,24,32,0.35))]"
+        className="h-full w-full object-contain [filter:drop-shadow(0_2px_2px_rgba(16,24,32,0.35))]"
         style={{
           transform: `scale(${scale})${sleeping ? " rotate(-3deg)" : ""}${
             isBlinking && !sleeping ? " scaleY(0.97)" : ""

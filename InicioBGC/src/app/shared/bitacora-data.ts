@@ -28,7 +28,8 @@ export type SeccionId =
   | 'v13'
   | 'v14'
   | 'v15'
-  | 'v16';
+  | 'v16'
+  | 'v17';
 
 export interface Bloque {
   id: string;
@@ -362,6 +363,21 @@ export const ENTRADAS: readonly Entrada[] = [
     resumen:
       'Cierre académico: las 14 pantallas reales del juego anotadas una a una —ruta, qué hace cada una y cómo se llega—, el mapa de navegación que las conecta y las capturas que faltaban (portada, huevo, intro, entrada consola, libro, mapa y 404) tomadas de la aplicación real.',
     etiquetas: ['14 pantallas', 'mapa de navegación', 'cierre académico'],
+    fecha: '17 de diciembre de 2026',
+  },
+  {
+    id: 'v17',
+    numero: 19,
+    version: 'V17',
+    titulo: 'Nuevas apariencias y forma suprema',
+    titular: 'RelicPocket V17 · nuevas apariencias y forma suprema',
+    ruta: '/bitacora/relicpocket-v17',
+    bloqueId: 'cierre',
+    simbolo: '✿',
+    runa: 'M4 18h16M5 18l-1.5-9L9 13l3-7 3 7 5.5-4L19 18M12 6v3',
+    resumen:
+      'Las tres especies cambian de apariencia: escarabajo verde para la línea de Brotito, conejo-flor rojo para la de Orejitas y medusa azul y violeta para la de Cometín, con una cuarta etapa suprema al nivel 10.',
+    etiquetas: ['nuevas apariencias', 'etapa 4 suprema', 'evolución'],
     fecha: '17 de diciembre de 2026',
   },
 ];

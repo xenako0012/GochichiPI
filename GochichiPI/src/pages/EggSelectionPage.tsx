@@ -35,6 +35,7 @@ import {
   saveStarterSelection,
 } from "../utils/gameStorage";
 import { playRetroBeep } from "../utils/retroSound";
+import { EVOLUTION_LINES } from "../utils/evolution";
 
 // Los perfiles disponibles mantienen las mismas claves que los temas globales de index.css.
 const VISION_OPTIONS: { value: VisionProfile; label: string; short: string }[] = [
@@ -464,9 +465,39 @@ export function EggSelectionPage() {
                     {PET_SPECIES[selectedEgg.id].name}
                   </p>
                   <p className="text-xs leading-relaxed mt-1" style={{ color: "var(--text-muted)" }}>
-                    {PET_SPECIES[selectedEgg.id].trait}. Evolucionará dos veces al subir de nivel.
+                    {PET_SPECIES[selectedEgg.id].trait}. Evolucionará tres veces al subir de nivel, hasta su forma suprema.
                   </p>
                 </div>
+              </div>
+
+              {/* Línea evolutiva completa con las nuevas apariencias */}
+              <div className="mb-5" aria-label="Línea evolutiva completa">
+                <p className="font-pixel-ui text-[10px] mb-2" style={{ color: "var(--text-muted)" }}>
+                  SU LÍNEA EVOLUTIVA · ETAPA 4 SUPREMA AL NIVEL 10
+                </p>
+                <ol className="grid grid-cols-4 gap-2 list-none m-0 p-0">
+                  {EVOLUTION_LINES[selectedEgg.id].map((form) => (
+                    <li
+                      key={form.stage}
+                      className="rounded-xl border-2 border-dashed p-2 flex flex-col items-center gap-1 text-center"
+                      style={{ borderColor: selectedEggColor, backgroundColor: "var(--bg-subtle)" }}
+                    >
+                      <PetSprite
+                        eggId={selectedEgg.id}
+                        stage={form.stage}
+                        mood="idle"
+                        className="w-14 h-14 sm:w-16 sm:h-16"
+                        label={`Etapa ${form.stage}: ${form.formName}`}
+                      />
+                      <span className="font-pixel-ui text-[9px] leading-tight">
+                        {form.formName}
+                      </span>
+                      <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+                        Nv.{form.minLevel}+
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </div>
 
               <div

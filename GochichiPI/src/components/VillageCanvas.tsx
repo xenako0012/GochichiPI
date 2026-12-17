@@ -396,24 +396,34 @@ function drawTinyPet(
   c.ellipse(bx, groundY + 5, 6, 2.5, 0, 0, Math.PI * 2);
   c.fill();
 
+  // Colores de las nuevas apariencias: escarabajo verde, conejo-flor rojo, medusa violeta.
   const mainCol =
-    species === "huevo2" ? "#e884a4" : species === "huevo3" ? "#2f64c2" : "#0f6675";
+    species === "huevo2" ? "#e2483d" : species === "huevo3" ? "#6d5bd0" : "#2e9e5b";
   const hiCol =
-    species === "huevo2" ? "#f4a8c0" : species === "huevo3" ? "#5c8ce6" : "#1c8899";
+    species === "huevo2" ? "#f59e42" : species === "huevo3" ? "#a99bf0" : "#57c785";
 
   fillRect(c, bx - 4, by - 3, 8, 7, "#101d21");
   fillRect(c, bx - 3, by - 2, 6, 5, mainCol);
   fillRect(c, bx - 2, by - 2, 4, 2, hiCol);
 
   if (species === "huevo1") {
-    fillRect(c, bx - 3, by - 6, 3, 2, "#299c7a");
-    fillRect(c, bx + 1, by - 6, 3, 2, "#299c7a");
+    // Cuernos de escarabajo con puntas doradas.
+    fillRect(c, bx - 3, by - 6, 2, 3, "#1c6b3c");
+    fillRect(c, bx + 1, by - 6, 2, 3, "#1c6b3c");
+    fillRect(c, bx - 3, by - 7, 2, 1, "#f0a832");
+    fillRect(c, bx + 1, by - 7, 2, 1, "#f0a832");
   } else if (species === "huevo2") {
-    fillRect(c, bx - 3, by - 7, 2, 4, "#e884a4");
-    fillRect(c, bx + 1, by - 7, 2, 4, "#e884a4");
+    // Orejas crema entre pétalos rojos.
+    fillRect(c, bx - 3, by - 7, 2, 4, "#f7e3c3");
+    fillRect(c, bx + 1, by - 7, 2, 4, "#f7e3c3");
+    fillRect(c, bx - 4, by - 4, 1, 3, "#e2483d");
+    fillRect(c, bx + 3, by - 4, 1, 3, "#e2483d");
   } else {
-    fillRect(c, bx, by - 7, 1, 4, "#facc15");
-    fillRect(c, bx - 1, by - 8, 3, 2, "#facc15");
+    // Campana de medusa violeta con tentáculos celestes.
+    fillRect(c, bx - 3, by - 6, 6, 3, "#8b7ae0");
+    fillRect(c, bx - 3, by + 3, 1, 3, "#7fd4f2");
+    fillRect(c, bx, by + 3, 1, 3, "#7fd4f2");
+    fillRect(c, bx + 2, by + 3, 1, 3, "#7fd4f2");
   }
 
   fillRect(c, bx - 2, by, 1, 1, "#101d21");
