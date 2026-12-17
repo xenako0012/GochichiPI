@@ -403,7 +403,7 @@ export function FriendsBookPanel({
                   <h2 className="font-pixel-ui">{selected.username}</h2>
                   <small>
                     {selected.pet
-                      ? `Mascota: ${selected.pet.name} · ${selected.pet.formName} (etapa ${selected.pet.stage} de 3) · Nivel ${selected.pet.level}`
+                      ? `Mascota: ${selected.pet.name} · ${selected.pet.formName} (etapa ${selected.pet.stage} de 4) · Nivel ${selected.pet.level}`
                       : "Todavía no ha elegido huevo."}
                   </small>
                 </div>

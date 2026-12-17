@@ -69,7 +69,7 @@ async function getUnlockedUpgrades(userId: string): Promise<string[]> {
 }
 
 function serializePet(row: PetRow, upgrades: readonly string[] = []) {
-  const stage = (Math.min(3, Math.max(1, row.stage || 1)) as PetStage);
+  const stage = (Math.min(4, Math.max(1, row.stage || 1)) as PetStage);
   const currentForm = getEvolutionForm(row.egg_id, stage);
   const nextForm = getNextEvolutionForm(row.egg_id, stage);
 
@@ -96,7 +96,9 @@ function serializePet(row: PetRow, upgrades: readonly string[] = []) {
         ? 2
         : nextForm.stage === 3 && upgrades.includes("corona_reliquia")
           ? 5
-          : nextForm.minLevel
+          : nextForm.stage === 4 && upgrades.includes("corona_reliquia")
+            ? 9
+            : nextForm.minLevel
       : null,
     upgrades,
   };

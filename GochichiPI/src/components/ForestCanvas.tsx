@@ -21,10 +21,10 @@ function getPetSpriteImage(eggId: EggId, stage: number): HTMLImageElement | null
   return img;
 }
 
-// Precarga las 9 formas para que la evolución no parpadee al cambiar.
+// Precarga las 12 formas para que la evolución no parpadee al cambiar.
 if (typeof Image !== "undefined") {
   (Object.keys(PET_SPRITES) as EggId[]).forEach((eggId) => {
-    [1, 2, 3].forEach((stage) => getPetSpriteImage(eggId, stage));
+    [1, 2, 3, 4].forEach((stage) => getPetSpriteImage(eggId, stage));
   });
 }
 
@@ -444,7 +444,7 @@ export function ForestCanvas({
     };
 
     const drawCreature = (t: number, speciesId: EggId, petStage = 1) => {
-      const normalizedStage = Math.min(3, Math.max(1, Math.round(petStage || 1)));
+      const normalizedStage = Math.min(4, Math.max(1, Math.round(petStage || 1)));
       const pet = runtimeRef.current.pet;
       const cx = Math.round(pixelW * pet.x);
       const baseCy = Math.round(pixelH * pet.y);
@@ -456,7 +456,7 @@ export function ForestCanvas({
       const cy = baseCy + idleBounce + Math.round(pet.vy);
 
       // Sprite de personaje (data URI embebida): crece con la etapa evolutiva.
-      const spriteH = normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48;
+      const spriteH = normalizedStage === 4 ? 72 : normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48;
       const img = getPetSpriteImage(speciesId, normalizedStage);
       const aspect = img && img.naturalWidth > 0 ? img.naturalWidth / img.naturalHeight : 1;
       const spriteW = Math.round(spriteH * aspect);
@@ -467,8 +467,8 @@ export function ForestCanvas({
       bctx.ellipse(cx, groundY, Math.max(14, spriteW * 0.34), 4, 0, 0, Math.PI * 2);
       bctx.fill();
 
-      // Aura flotante de Guardián Reliquia en Etapa 3
-      if (normalizedStage === 3) {
+      // Aura flotante de Guardián Reliquia en Etapa 3 y forma suprema (4)
+      if (normalizedStage >= 3) {
         for (let k = 0; k < 4; k += 1) {
           const ang = t * 2.4 + (k * Math.PI) / 2;
           const ox = Math.round(cx + Math.cos(ang) * (spriteW / 2 + 4));
@@ -573,12 +573,12 @@ export function ForestCanvas({
      * el buffer (drawCreature).
      */
     const drawPetSpriteOverlay = (t: number, speciesId: EggId, petStage = 1, night = false) => {
-      const normalizedStage = Math.min(3, Math.max(1, Math.round(petStage || 1)));
+      const normalizedStage = Math.min(4, Math.max(1, Math.round(petStage || 1)));
       const img = getPetSpriteImage(speciesId, normalizedStage);
       if (!img || !img.complete || img.naturalWidth === 0) return;
       const pet = runtimeRef.current.pet;
       const view = viewRef.current;
-      const spriteH = ((normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48) / pixelH) * view.h;
+      const spriteH = ((normalizedStage === 4 ? 72 : normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48) / pixelH) * view.h;
       const spriteW = spriteH * (img.naturalWidth / img.naturalHeight);
       const idleBounce =
         pet.state === "sleeping" ? Math.sin(t * 2) * 0.6 : Math.sin(t * 4.5) * 1.4;
