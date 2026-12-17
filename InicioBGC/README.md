@@ -38,6 +38,7 @@ La bitácora se escribe a medida que avanza el proyecto y contiene doce entradas
 - **RelicPocket - V10** (16 de diciembre de 2026): pausa real en los 10 juegos, anti-trampas arcade con nonce en servidor y marcas ajenas retiradas.
 - **RelicPocket - V11** (16 de diciembre de 2026): responsive sin estirar a 390/820/1440 px, canvas con letterboxing LCD, consola sin scroll en móvil, estadísticas en móvil y mapa 16:9.
 - **RelicPocket - V12** (16 de diciembre de 2026): amigos reales con solicitudes y visita al claro, eventos cooperativos con progreso real y recompensa de una sola reclamación, y notificaciones derivadas de hechos reales.
+- **RelicPocket - V13** (16 de diciembre de 2026): rediseño formal retro de InicioBGC (azul marino, crema, rosa azulada y dorado) y Oda, la acompañante chibi original en marco cuadrado con expresiones según el contexto.
 - **Party multijugador real** (entrada especial, 16 de diciembre de 2026): sesión party autoritativa con personas reales, CPU solo opt-in y resultado compartido en MySQL.
 - **Nuevos personajes** (entrada especial, 16 de diciembre de 2026): rediseño de las 3 especies × 3 etapas con sprites originales estilo consola de los 2000 (planta, conejita y pingüino capitán), integrados en claro, selección de huevo, libro, evolución, mapa, salones y party.
 

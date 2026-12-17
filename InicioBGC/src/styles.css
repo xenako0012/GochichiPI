@@ -1,13 +1,155 @@
 @import 'tailwindcss';
 
+/* =========================================================
+   INICIOBGC · IDENTIDAD FORMAL RETRO «PAPEL, TINTA Y ROSA AZUL»
+   Azul marino profundo, blanco, crema, rosa azulada y dorado suave.
+   Sustituye la estética Frutiger Aero (burbujas y brillos) por marcos
+   finos, ornamentos de rosa/lazo y tipografía elegante de sistema.
+   Las clases compartidas conservan su nombre histórico (aero-*) para
+   no tocar el contenido de las entradas V1-V11; solo cambia su piel.
+   ========================================================= */
+
+@theme {
+  --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
+
+  /* La paleta utilitaria que ya usan las páginas se remapea a la nueva
+     identidad: sky = azul marino/rosa azulada, lime/emerald/amber =
+     dorado suave, cyan/rose/blue/indigo/violet = rosa azulada,
+     slate = tinta azulada. Así todas las entradas cambian de piel sin
+     reescribir su contenido. */
+  --color-sky-50: #faf6ec;
+  --color-sky-100: #eef0f7;
+  --color-sky-200: #d8deee;
+  --color-sky-300: #b9c4e2;
+  --color-sky-400: #8ba3d4;
+  --color-sky-500: #5b7fc4;
+  --color-sky-600: #3d5a9e;
+  --color-sky-700: #2c4478;
+  --color-sky-800: #1f3159;
+  --color-sky-900: #16233f;
+  --color-sky-950: #101a30;
+
+  --color-lime-50: #faf3e3;
+  --color-lime-100: #f3e8cf;
+  --color-lime-200: #ead9ae;
+  --color-lime-300: #d9c08a;
+  --color-lime-400: #c4a566;
+  --color-lime-500: #b08d4f;
+  --color-lime-600: #96733c;
+  --color-lime-700: #7c5f2a;
+  --color-lime-800: #5f4820;
+  --color-lime-900: #46351a;
+  --color-lime-950: #2e2210;
+
+  --color-emerald-50: #faf3e3;
+  --color-emerald-100: #f3e8cf;
+  --color-emerald-200: #ead9ae;
+  --color-emerald-300: #d9c08a;
+  --color-emerald-400: #c4a566;
+  --color-emerald-500: #b08d4f;
+  --color-emerald-600: #96733c;
+  --color-emerald-700: #7c5f2a;
+  --color-emerald-800: #5f4820;
+  --color-emerald-900: #46351a;
+  --color-emerald-950: #2e2210;
+
+  --color-amber-50: #faf3e3;
+  --color-amber-100: #f3e8cf;
+  --color-amber-200: #ead9ae;
+  --color-amber-300: #d9c08a;
+  --color-amber-400: #c4a566;
+  --color-amber-500: #b08d4f;
+  --color-amber-600: #96733c;
+  --color-amber-700: #7c5f2a;
+  --color-amber-800: #5f4820;
+  --color-amber-900: #46351a;
+  --color-amber-950: #2e2210;
+
+  --color-cyan-50: #eef2fb;
+  --color-cyan-100: #dbe4f7;
+  --color-cyan-200: #bccdea;
+  --color-cyan-300: #93aede;
+  --color-cyan-400: #6d8cc9;
+  --color-cyan-500: #4c6cb0;
+  --color-cyan-600: #3d5a9e;
+  --color-cyan-700: #2c4478;
+  --color-cyan-800: #1f3159;
+  --color-cyan-900: #16233f;
+  --color-cyan-950: #101a30;
+
+  --color-rose-50: #eef2fb;
+  --color-rose-100: #dbe4f7;
+  --color-rose-200: #bccdea;
+  --color-rose-300: #93aede;
+  --color-rose-400: #6d8cc9;
+  --color-rose-500: #4c6cb0;
+  --color-rose-600: #3d5a9e;
+  --color-rose-700: #2c4478;
+  --color-rose-800: #1f3159;
+  --color-rose-900: #27396b;
+  --color-rose-950: #101a30;
+
+  --color-blue-50: #eef2fb;
+  --color-blue-100: #dbe4f7;
+  --color-blue-200: #bccdea;
+  --color-blue-300: #93aede;
+  --color-blue-400: #6d8cc9;
+  --color-blue-500: #4c6cb0;
+  --color-blue-600: #3d5a9e;
+  --color-blue-700: #2c4478;
+  --color-blue-800: #1f3159;
+  --color-blue-900: #16233f;
+  --color-blue-950: #101a30;
+
+  --color-indigo-50: #eef2fb;
+  --color-indigo-100: #dbe4f7;
+  --color-indigo-200: #bccdea;
+  --color-indigo-300: #93aede;
+  --color-indigo-400: #6d8cc9;
+  --color-indigo-500: #4c6cb0;
+  --color-indigo-600: #3d5a9e;
+  --color-indigo-700: #2c4478;
+  --color-indigo-800: #1f3159;
+  --color-indigo-900: #16233f;
+  --color-indigo-950: #101a30;
+
+  --color-slate-50: #f6f4ee;
+  --color-slate-100: #ece9e0;
+  --color-slate-200: #d8deee;
+  --color-slate-300: #b9c4e2;
+  --color-slate-400: #7d8cb3;
+  --color-slate-500: #5a6a8f;
+  --color-slate-600: #46587c;
+  --color-slate-700: #33456b;
+  --color-slate-800: #223354;
+  --color-slate-900: #16233f;
+  --color-slate-950: #101a30;
+}
+
 :root {
   color-scheme: light;
-  font-family: 'Inter', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 16px;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* Tokens de la identidad formal retro */
+  --tinta: #16233f;
+  --marino: #1b2a52;
+  --marino-2: #27396b;
+  --rosa-azul: #5b7fc4;
+  --rosa-azul-oscura: #3d5a9e;
+  --rosa-clara: #dbe4f7;
+  --crema: #f7f1e3;
+  --papel: #fffdf7;
+  --dorado: #b08d4f;
+  --dorado-texto: #7c5f2a;
+  --dorado-claro: #d9c08a;
+  --marco: #93a5cc;
+  --marco-suave: #c3cde6;
 }
 
 * {
@@ -19,146 +161,136 @@ body {
   min-height: 100%;
   margin: 0;
   scroll-behavior: smooth;
-  color: #163d57;
+  color: var(--tinta);
 }
 
 body {
   min-width: 320px;
-  background: #dff5ff;
+  background: var(--crema);
 }
 
-/* Scrollbar estilo Windows Aero / Aqua */
+/* Titulares con serif elegante de sistema; el cuerpo queda en sans
+   legible para los textos pequeños de la bitácora. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  letter-spacing: 0.01em;
+}
+
+::selection {
+  background: var(--rosa-clara);
+  color: var(--tinta);
+}
+
+/* Scrollbar fina de tinta y dorado */
 ::-webkit-scrollbar {
   width: 11px;
   height: 11px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #e8f8ff;
+  background: var(--crema);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #8ed7ff 0%, #3aa2e8 50%, #2384d1 100%);
+  background: var(--marino-2);
   border-radius: 999px;
-  border: 2px solid #e8f8ff;
+  border: 2px solid var(--crema);
 }
 
 /* =========================================================
-   SISTEMA COMPARTIDO DE VENTANAS FRUTIGER AERO (ESTILO 2006)
+   SISTEMA COMPARTIDO DE MARCOS FORMALES (antes ventanas Aero)
    ========================================================= */
-.aero-winbox {
-  background: #ffffff;
-  border: 1px solid #7fb9d9;
-  border-radius: 6px;
-  box-shadow:
-    0 4px 14px rgba(34, 118, 170, 0.12),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
-  overflow: hidden;
-}
-
+.aero-winbox,
 .aero-winbox-lime {
-  background: #f5fce9;
-  border: 1px solid #86c94c;
-  border-radius: 6px;
+  background: var(--papel);
+  border: 1px solid var(--marino);
+  border-radius: 3px;
   box-shadow:
-    0 4px 14px rgba(72, 148, 30, 0.12),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    inset 0 0 0 3px var(--papel),
+    inset 0 0 0 4px var(--dorado-claro),
+    0 10px 28px rgba(16, 26, 48, 0.14);
   overflow: hidden;
 }
 
-.aero-winbar-blue {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 30px;
-  padding: 5px 8px 5px 11px;
-  background: linear-gradient(180deg, #a8e2ff 0%, #57b5f3 48%, #2e98e6 52%, #74cbfb 100%);
-  border-bottom: 1px solid #59a6d4;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 1px rgba(10, 68, 118, 0.55);
-  user-select: none;
-}
-
+.aero-winbar-blue,
 .aero-winbar-green {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-height: 30px;
-  padding: 5px 8px 5px 11px;
-  background: linear-gradient(180deg, #d7fc8a 0%, #86df30 48%, #63c616 52%, #97ed46 100%);
-  border-bottom: 1px solid #6ab92a;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  min-height: 34px;
+  padding: 6px 10px 6px 14px;
+  background: linear-gradient(180deg, var(--marino-2) 0%, var(--marino) 100%);
+  border-bottom: 2px solid var(--dorado);
+  color: var(--crema);
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  text-shadow: 0 1px 1px rgba(28, 86, 5, 0.55);
   user-select: none;
 }
 
+.aero-winbar-green {
+  background: linear-gradient(180deg, #31457e 0%, var(--marino-2) 100%);
+}
+
+/* Los antiguos botones de ventana se leen como pequeños rombos
+   ornamentales de dorado sobre marino. */
 .aero-winctrls {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
-.aero-winbtn {
-  width: 18px;
-  height: 18px;
-  border-radius: 3px;
+.aero-winbtn,
+.aero-winbtn-green {
+  width: 15px;
+  height: 15px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10.5px;
+  font-size: 9px;
   line-height: 1;
-  font-weight: 800;
-  color: #164b70;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: linear-gradient(180deg, #ffffff 0%, #d4eeff 50%, #b5dffa 100%);
-  box-shadow: inset 0 1px 0 #ffffff;
-}
-
-.aero-winbtn-green {
-  color: #215709;
-  background: linear-gradient(180deg, #ffffff 0%, #e4fac9 50%, #c8f19a 100%);
+  color: var(--dorado-claro);
+  border: 1px solid var(--dorado);
+  transform: rotate(45deg);
+  background: rgba(247, 241, 227, 0.08);
 }
 
 .aero-dashed-hr {
   border: 0;
-  border-top: 1px dashed #b9d9ea;
-  margin: 0.8rem 0;
+  border-top: 1px solid var(--dorado-claro);
+  box-shadow: 0 3px 0 -2px var(--marco-suave);
+  margin: 0.9rem 0;
 }
 
+/* Botones formales: filete fino, sin brillo cristalino */
 .aero-gloss-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
   padding: 0.46rem 1.05rem;
-  border-radius: 999px;
-  border: 1px solid #6db2db;
-  background: linear-gradient(180deg, #ffffff 0%, #e9f7ff 49%, #cfeafd 51%, #eef9ff 100%);
-  box-shadow:
-    0 2px 4px rgba(31, 108, 160, 0.16),
-    inset 0 1px 0 #ffffff;
-  color: #0d4b77;
+  border-radius: 2px;
+  border: 1px solid var(--marino);
+  background: var(--papel);
+  box-shadow: inset 0 0 0 2px var(--papel), inset 0 0 0 3px var(--dorado-claro);
+  color: var(--tinta);
   font-size: 13px;
   font-weight: 700;
+  letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  transition: filter 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .aero-gloss-btn:hover {
-  filter: brightness(1.04);
-  transform: translateY(-1px);
+  background: var(--crema);
+  color: var(--marino-2);
 }
 
 .aero-gloss-btn-primary {
@@ -167,63 +299,141 @@ body {
   justify-content: center;
   gap: 0.4rem;
   padding: 0.48rem 1.15rem;
-  border-radius: 999px;
-  border: 1px solid #2b7eb9;
-  background: linear-gradient(180deg, #86d6ff 0%, #3aa3eb 49%, #1981d4 51%, #3ca7ef 100%);
-  box-shadow:
-    0 2px 7px rgba(18, 98, 160, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  color: #ffffff;
-  text-shadow: 0 1px 1px rgba(8, 56, 98, 0.65);
+  border-radius: 2px;
+  border: 1px solid var(--tinta);
+  background: var(--marino);
+  box-shadow: inset 0 0 0 2px var(--marino), inset 0 0 0 3px var(--dorado);
+  color: var(--crema);
   font-size: 13px;
   font-weight: 700;
+  letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  transition: filter 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s ease;
 }
 
 .aero-gloss-btn-primary:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+  background: var(--marino-2);
 }
 
-.aero-badge-lime {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid #75c734;
-  background: linear-gradient(180deg, #e2fcb4 0%, #a4e84c 50%, #86d92c 100%);
-  color: #164404;
-  font-size: 11.5px;
-  font-weight: 800;
-}
-
+.aero-badge-lime,
 .aero-badge-sky {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid #7cbbe0;
-  background: linear-gradient(180deg, #ffffff 0%, #dff4ff 50%, #c6e9fc 100%);
-  color: #0e4a73;
+  border: 1px solid var(--dorado);
+  background: var(--crema);
+  color: var(--dorado-texto);
   font-size: 11.5px;
   font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.aero-badge-sky {
+  border-color: var(--marco);
+  background: #eef2fb;
+  color: var(--marino-2);
 }
 
 .aero-lcd-font {
-  font-family: 'Orbitron', ui-monospace, monospace;
+  font-family: var(--font-serif);
+  letter-spacing: 0.04em;
 }
 
 .aero-font-display {
-  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-serif);
 }
 
+/* =========================================================
+   REASIGNACIÓN DE COLORES ARBITRARIOS HEREDADOS
+   Las plantillas V1-V11 usan clases con hexadecimales celestes y
+   lima de la etapa Aero. Se reasignan aquí, por grupo, sin tocar
+   su contenido. Se conservan a propósito los colores que son
+   contenido documental (muestrarios de paletas antiguas, pantalla
+   LCD de la consola) porque forman parte de lo que cada entrada
+   cuenta.
+   ========================================================= */
+
+/* Marcos celestes -> filete azul grisáceo */
+[class*='border-[#8cc4e2]'],
+[class*='border-[#bde0f2]'],
+[class*='border-[#b9d9ea]'],
+[class*='border-[#cde8f7]'],
+[class*='border-[#cbe6f5]'],
+[class*='border-[#bfe0f2]'],
+[class*='border-[#a9d5ec]'],
+[class*='border-[#88c2e2]'],
+[class*='border-[#c5e5f6]'],
+[class*='border-[#a5d3ea]'] {
+  border-color: var(--marco) !important;
+}
+
+/* Fondos casi blancos azulados -> papel */
+[class*='bg-[#f8fdff]'],
+[class*='bg-[#f4fbff]'],
+[class*='bg-[#f7fcff]'],
+[class*='bg-[#f9fdff]'],
+[class*='bg-[#f1faff]'] {
+  background-color: var(--papel) !important;
+}
+
+/* Cabeceras degradadas de entrada -> crema, blanco y rosa clara */
+[class*='from-[#effaff]'] {
+  background-image: linear-gradient(
+    90deg,
+    var(--crema) 0%,
+    #ffffff 52%,
+    #e8ecf7 100%
+  ) !important;
+}
+
+[class*='from-[#f3fbff]'] {
+  background-image: linear-gradient(180deg, var(--papel) 0%, var(--crema) 100%) !important;
+}
+
+/* Titulares azul petróleo -> tinta marino */
+[class*='text-[#0b3e66]'] {
+  color: var(--tinta) !important;
+}
+
+/* Acentos lima/verde de interfaz -> dorado y crema */
+[class*='border-[#9fd474]'],
+[class*='border-[#a5d86e]'],
+[class*='border-[#a8d876]'],
+[class*='border-[#a6d973]'],
+[class*='border-[#8cc85a]'] {
+  border-color: var(--dorado) !important;
+}
+
+[class*='bg-[#f3fde4]'],
+[class*='bg-[#f4fce8]'],
+[class*='bg-[#ebfbe0]'] {
+  background-color: var(--crema) !important;
+}
+
+[class*='text-[#27660a]'],
+[class*='text-[#275e0a]'],
+[class*='text-[#224710]'],
+[class*='text-[#1c5e05]'],
+[class*='text-[#1c7b08]'],
+[class*='text-[#2b6b12]'] {
+  color: var(--dorado-texto) !important;
+}
+
+/* Foco visible AA sobre papel y sobre marino */
 button:focus-visible,
 a:focus-visible,
-summary:focus-visible {
-  outline: 2px solid #0b5a96;
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--rosa-azul-oscura);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
 }

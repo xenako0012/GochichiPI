@@ -1,0 +1,286 @@
+:host {
+  position: fixed;
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 70;
+  pointer-events: none;
+  --mirada-x: 0px;
+  --mirada-y: 0px;
+  --cabeza-giro: 0deg;
+  --cabeza-x: 0px;
+  --posicion-x: 0px;
+}
+
+.acompanante-caja {
+  position: relative;
+  width: 132px;
+  transform: translateX(var(--posicion-x));
+  will-change: transform;
+}
+
+.acompanante-boton {
+  pointer-events: auto;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.acompanante-boton:focus-visible,
+.ocultar-acompanante:focus-visible,
+.mostrar-acompanante:focus-visible {
+  outline: 3px solid var(--rosa-azul-oscura, #3d5a9e);
+  outline-offset: 2px;
+}
+
+/* Marco cuadrado elegante, como una foto enmarcada que acompaña al hacer scroll */
+.marco {
+  display: block;
+  position: relative;
+  padding: 7px;
+  background: linear-gradient(145deg, #2b3d68, #16233f 55%, #1f3057);
+  border: 1px solid #b08d4f;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 2px #16233f,
+    inset 0 0 0 3px #d9c08a,
+    0 12px 26px rgba(16, 26, 48, 0.35);
+}
+
+.acompanante-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid #d9c08a;
+  border-radius: 2px;
+}
+
+.placa {
+  display: block;
+  margin-top: 5px;
+  padding: 1px 0 2px;
+  text-align: center;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: #e9d9ae;
+}
+
+/* En estado normal Oda se asoma por el borde inferior del marco */
+.retrato {
+  transform: translateY(44px);
+  transition: transform 0.45s ease;
+}
+
+svg:not([data-estado='normal']) .retrato {
+  transform: translateY(4px);
+}
+
+.cabeza {
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+  transform: translateX(var(--cabeza-x)) rotate(var(--cabeza-giro));
+}
+
+.mirada {
+  transform: translate(var(--mirada-x), var(--mirada-y));
+}
+
+.ojos-turquesa {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.07s ease;
+}
+
+.parpadeando .ojos-turquesa {
+  transform: scaleY(0.08);
+}
+
+/* Expresiones por estado: solo se ve la del estado activo */
+.ojos,
+.boca,
+.cejas,
+.manos-borde,
+.pulgar,
+.palitos {
+  display: none;
+}
+
+svg[data-estado='normal'] .ojos-turquesa,
+svg[data-estado='bien'] .ojos-turquesa,
+svg[data-estado='respondiendo'] .ojos-punto,
+svg[data-estado='positivo'] .ojos-estrella,
+svg[data-estado='triste'] .ojos-llorosos,
+svg[data-estado='normal'] .boca-normal,
+svg[data-estado='respondiendo'] .boca-respondiendo,
+svg[data-estado='bien'] .boca-bien,
+svg[data-estado='positivo'] .boca-positivo,
+svg[data-estado='triste'] .boca-triste,
+svg[data-estado='normal'] .cejas-normal,
+svg[data-estado='respondiendo'] .cejas-normal,
+svg[data-estado='bien'] .cejas-emocion,
+svg[data-estado='positivo'] .cejas-emocion,
+svg[data-estado='triste'] .cejas-triste,
+svg[data-estado='normal'] .manos-borde,
+svg[data-estado='bien'] .pulgar,
+svg[data-estado='positivo'] .palitos {
+  display: block;
+}
+
+svg[data-estado='positivo'] .palitos {
+  animation: oda-palitos 0.5s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+}
+
+@keyframes oda-palitos {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+/* Desplazamiento suave del marco cuando pasea por el borde inferior */
+.caminando .retrato {
+  animation: oda-balanceo 0.56s ease-in-out infinite;
+}
+
+@keyframes oda-balanceo {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+/* Bocadillo de papel con filete dorado */
+.bocadillo {
+  position: absolute;
+  right: 62%;
+  bottom: calc(100% - 18px);
+  width: 218px;
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  background: var(--papel, #fffdf7);
+  color: var(--tinta, #16233f);
+  border: 1px solid var(--marino, #1b2a52);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 2px var(--papel, #fffdf7),
+    inset 0 0 0 3px var(--dorado-claro, #d9c08a),
+    0 10px 24px rgba(16, 26, 48, 0.22);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.45;
+  pointer-events: none;
+  animation: bocadillo-entra 0.25s ease;
+  z-index: 2;
+}
+
+.bocadillo::after {
+  content: '';
+  position: absolute;
+  right: 26px;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: var(--papel, #fffdf7);
+  border-right: 1px solid var(--marino, #1b2a52);
+  border-bottom: 1px solid var(--marino, #1b2a52);
+  transform: rotate(45deg);
+}
+
+@keyframes bocadillo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ocultar-acompanante {
+  pointer-events: auto;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--dorado, #b08d4f);
+  background: var(--papel, #fffdf7);
+  color: var(--tinta, #16233f);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(16, 26, 48, 0.22);
+  z-index: 3;
+}
+
+.ocultar-acompanante:hover {
+  background: var(--crema, #f7f1e3);
+}
+
+.mostrar-acompanante {
+  pointer-events: auto;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--marino, #1b2a52);
+  background: var(--papel, #fffdf7);
+  color: var(--tinta, #16233f);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(16, 26, 48, 0.2);
+}
+
+.mostrar-acompanante:hover {
+  background: var(--crema, #f7f1e3);
+}
+
+/* En móvil, marco pequeño sin tapar el contenido */
+@media (max-width: 640px) {
+  :host {
+    right: 8px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+
+  .acompanante-caja {
+    width: 84px;
+  }
+
+  .placa {
+    font-size: 9px;
+  }
+
+  .bocadillo {
+    right: 48%;
+    width: min(190px, calc(100vw - 120px));
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retrato,
+  .ojos-turquesa {
+    transition: none;
+  }
+
+  .caminando .retrato,
+  svg[data-estado='positivo'] .palitos,
+  .bocadillo {
+    animation: none;
+  }
+}
