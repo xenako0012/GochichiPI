@@ -1,0 +1,440 @@
+<app-aero-shell
+  activeSection="v16"
+  motto="v16 · inventario de pantallas y mapa de navegación"
+>
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v16-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 16 · Inventario de pantallas y mapa de navegación</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            RelicPocket V16
+          </span>
+          <span class="aero-badge-lime">17 de diciembre de 2026 · Rama yan/iniciobgc-inventario-v16</span>
+        </div>
+        <h1 id="v16-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket V16 · catorce pantallas, un mapa
+        </h1>
+        <p>
+          El enunciado del proyecto pedía <strong>al menos 12 pantallas realmente
+          distintas, anotadas, y un mapa de navegación</strong>. Esta entrada de cierre
+          las reúne todas en un solo sitio: <strong>14 pantallas</strong> contrastadas
+          una a una contra las rutas reales del juego (<code>App.tsx</code>), el mapa
+          que las conecta y las capturas que aún faltaban en la bitácora —portada,
+          selección de huevo, intro, entrada consola, libro, mapa y 404—, tomadas de
+          la aplicación real con una cuenta de demostración, sin datos personales.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v15" class="aero-gloss-btn">← Ver V15</a>
+          <a routerLink="/cueva" class="aero-gloss-btn-primary">Entrar en la Cueva</a>
+          <span class="aero-badge-lime">✓ 14 pantallas anotadas</span>
+          <span class="aero-badge-sky">✓ Mapa de navegación propio</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v16-inventario">
+      <div class="aero-winbar-green">
+        <span id="v16-inventario">1 · Inventario anotado de pantallas</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Cada fila es una pantalla que existe hoy en el juego, con su ruta, qué hace
+          y cómo se llega a ella. La número 13, la party en salón, no tiene ruta
+          propia: vive dentro de <code>/salones</code> como sala de espera y partida
+          compartida. La ruta antigua <code>/entrada-tamagotchi</code> redirige a
+          <code>/entrada-consola</code> y no cuenta como pantalla aparte.
+        </p>
+        <div class="inventario-scroll">
+          <table class="inventario">
+            <caption>Las 14 pantallas de RelicPocket, verificadas contra las rutas del juego</caption>
+            <colgroup>
+              <col style="width: 4%" />
+              <col style="width: 16%" />
+              <col style="width: 20%" />
+              <col style="width: 34%" />
+              <col style="width: 26%" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Pantalla</th>
+                <th scope="col">Ruta</th>
+                <th scope="col">Qué hace</th>
+                <th scope="col">Cómo se llega</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><strong>Portada</strong></td>
+                <td class="ruta">/</td>
+                <td>Presentación del juego, inicio de sesión y registro, mascota destacada y evento cooperativo real en curso con su progreso de MySQL.</td>
+                <td>Es la puerta de entrada; también desde «Volver al inicio» en la selección de huevo.</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><strong>Selección de huevo</strong></td>
+                <td class="ruta">/seleccion-huevo</td>
+                <td>Elegir especie —Brotito, Orejitas o Cometín— con vista previa «Así nacerá» y estadísticas base. Al confirmar, el vínculo queda bloqueado.</td>
+                <td>Al crear la cuenta en la portada; si aún no tienes mascota, el libro te devuelve aquí.</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><strong>Intro / tutorial</strong></td>
+                <td class="ruta">/intro</td>
+                <td>Guía de bolsillo en 5 pasos: medidores, botones de cuidado, tienda, amistades y eventos cooperativos. Solo aparece la primera vez.</td>
+                <td>Al confirmar el huevo por primera vez; se puede saltar.</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><strong>Entrada consola</strong></td>
+                <td class="ruta">/entrada-consola</td>
+                <td>Transición de consola portátil: la carcasa se acerca, la LCD muestra tu huevo y tu mascota, y se apaga antes de entrar al claro.</td>
+                <td>Al terminar o saltar la intro. La ruta antigua <span class="ruta">/entrada-tamagotchi</span> redirige aquí.</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><strong>Claro / mascota</strong></td>
+                <td class="ruta">/mascota</td>
+                <td>La pantalla principal: tu mascota en el claro, medidores, cuidados, avisos reales, notificaciones y acceso a todo lo demás.</td>
+                <td>Tras la entrada consola; desde cualquier pantalla con «Volver al claro» o la navegación inferior en móvil.</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><strong>Libro de Bolsillo</strong></td>
+                <td class="ruta">/libro</td>
+                <td>Objetos, comida e inventario con monedas reales, y pestaña de amigos: solicitudes, la mascota de cada amigo y visita de solo lectura a su claro.</td>
+                <td>Desde el claro y desde la navegación inferior en móvil.</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><strong>Salones</strong></td>
+                <td class="ruta">/salones</td>
+                <td>Salones multijugador con personas reales: crear o unirse con código, sala de espera y panel de eventos cooperativos.</td>
+                <td>Desde el claro, el catálogo y el mapa; también en la navegación inferior móvil.</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td><strong>Mapa / poblado</strong></td>
+                <td class="ruta">/mapa</td>
+                <td>El poblado compartido de tu grupo: tu casa, las casas de tus amigos, mercado, plaza de salones y riego de huertos con límite diario.</td>
+                <td>Desde el claro, paseando con tu mascota por el poblado.</td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td><strong>Catálogo de minijuegos</strong></td>
+                <td class="ruta">/minijuegos</td>
+                <td>10 tarjetas en 3 secciones —individuales, party y ajedreces— con objetivo, controles, recompensa y tu récord real guardado en MySQL.</td>
+                <td>Desde el claro y la navegación inferior en móvil (Juegos).</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td><strong>Consola de minijuego</strong></td>
+                <td class="ruta">/minijuegos/:gameId</td>
+                <td>La ventana consola del minijuego elegido, con pausa real y recompensa validada en servidor. Un juego que no existe cae en la 404 amable.</td>
+                <td>Tocando una tarjeta del catálogo; al salir se vuelve al catálogo.</td>
+              </tr>
+              <tr>
+                <td>11</td>
+                <td><strong>Ajedrez clásico</strong></td>
+                <td class="ruta">/minijuegos/ajedrez</td>
+                <td>Partida completa contra la máquina como modo tranquilo: movimientos legales resaltados e historial de jugadas.</td>
+                <td>Desde su tarjeta en la sección de ajedrez del catálogo.</td>
+              </tr>
+              <tr>
+                <td>12</td>
+                <td><strong>Ajedrez hexagonal</strong></td>
+                <td class="ruta">/minijuegos/ajedrez-hexagonal</td>
+                <td>El modo estrella multijugador: tablero hexagonal de 127 casillas para 6 jugadores, salón con código y bots solo en los asientos vacíos.</td>
+                <td>Desde el catálogo y también desde los salones.</td>
+              </tr>
+              <tr>
+                <td>13</td>
+                <td><strong>Party en salón</strong></td>
+                <td class="ruta">desde /salones</td>
+                <td>Sala de espera party con quién entró y quién está lista, y resultado compartido idéntico en todos los navegadores, sin CPU disfrazada.</td>
+                <td>Creando o uniéndote a un salón y lanzando un minijuego party.</td>
+              </tr>
+              <tr>
+                <td>14</td>
+                <td><strong>Página no encontrada</strong></td>
+                <td class="ruta">*</td>
+                <td>404 amable en español —«Este sendero no existe»— con aviso rojo de la V15 y vuelta al claro o al catálogo. Nunca una pantalla en blanco.</td>
+                <td>Con cualquier URL que no exista, o un minijuego inventado en el catálogo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v16-mapa">
+      <div class="aero-winbar-blue">
+        <span id="v16-mapa">2 · Mapa de navegación</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          El recorrido tiene forma de embudo y luego de estrella: se entra por la
+          portada, se elige huevo, se aprende en la intro y se cruza la entrada
+          consola hasta el <strong>claro, que es el centro</strong> desde el que se
+          va y se vuelve al libro, los salones, el mapa y el catálogo. Del catálogo
+          cuelgan la consola de minijuego y los dos ajedreces; de los salones, la
+          party y también el hexagonal. La 404 rescata hacia el claro o el catálogo.
+        </p>
+        <div class="mapa-scroll">
+          <svg
+            class="mapa-svg"
+            viewBox="0 0 780 600"
+            role="img"
+            aria-labelledby="mapa-titulo mapa-desc"
+          >
+            <title id="mapa-titulo">Mapa de navegación de RelicPocket</title>
+            <desc id="mapa-desc">
+              Portada, selección de huevo, intro y entrada consola llevan en cadena
+              al claro. El claro conecta en ida y vuelta con el libro, los salones,
+              el mapa y el catálogo de minijuegos. Del catálogo cuelgan la consola
+              de minijuego, el ajedrez clásico y el hexagonal; de los salones, la
+              party. La página 404 devuelve al claro o al catálogo.
+            </desc>
+            <defs>
+              <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0L10 5L0 10z" fill="#2c4478" />
+              </marker>
+              <marker id="flecha-rescate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0L10 5L0 10z" fill="#b3543f" />
+              </marker>
+            </defs>
+
+            <!-- Flechas de avance y de ida y vuelta -->
+            <g fill="none" stroke="#2c4478" stroke-width="2.4">
+              <path d="M164 43h12" marker-end="url(#flecha)" />
+              <path d="M328 43h12" marker-end="url(#flecha)" />
+              <path d="M492 43h12" marker-end="url(#flecha)" />
+              <path d="M582 70C582 160 472 192 446 260" marker-end="url(#flecha)" />
+              <path d="M305 284L170 212" marker-start="url(#flecha)" marker-end="url(#flecha)" />
+              <path d="M305 320L170 392" marker-start="url(#flecha)" marker-end="url(#flecha)" />
+              <path d="M475 284L610 212" marker-start="url(#flecha)" marker-end="url(#flecha)" />
+              <path d="M475 320L610 392" marker-start="url(#flecha)" marker-end="url(#flecha)" />
+              <path d="M90 426v82" marker-end="url(#flecha)" />
+              <path d="M648 426C556 478 434 492 366 508" marker-end="url(#flecha)" />
+              <path d="M688 426L524 508" marker-end="url(#flecha)" />
+              <path d="M714 426L702 508" marker-end="url(#flecha)" />
+            </g>
+            <!-- Rescate desde la 404 -->
+            <g fill="none" stroke="#b3543f" stroke-width="2.2" stroke-dasharray="6 5">
+              <path d="M678 70L466 260" marker-end="url(#flecha-rescate)" />
+              <path d="M764 43h8v356h-8" marker-end="url(#flecha-rescate)" />
+            </g>
+
+            <!-- Cadena de entrada -->
+            <g font-family="inherit" text-anchor="middle">
+              <g>
+                <rect x="16" y="16" width="148" height="54" rx="12" fill="#f2c879" stroke="#16233f" stroke-width="2" />
+                <text x="90" y="40" font-size="15" font-weight="700" fill="#16233f">1 · Portada</text>
+                <text x="90" y="59" font-size="11.5" fill="#5f4820">/</text>
+              </g>
+              <g>
+                <rect x="180" y="16" width="148" height="54" rx="12" fill="#f2c879" stroke="#16233f" stroke-width="2" />
+                <text x="254" y="40" font-size="15" font-weight="700" fill="#16233f">2 · Huevo</text>
+                <text x="254" y="59" font-size="11.5" fill="#5f4820">/seleccion-huevo</text>
+              </g>
+              <g>
+                <rect x="344" y="16" width="148" height="54" rx="12" fill="#f2c879" stroke="#16233f" stroke-width="2" />
+                <text x="418" y="40" font-size="15" font-weight="700" fill="#16233f">3 · Intro</text>
+                <text x="418" y="59" font-size="11.5" fill="#5f4820">/intro</text>
+              </g>
+              <g>
+                <rect x="508" y="16" width="148" height="54" rx="12" fill="#f2c879" stroke="#16233f" stroke-width="2" />
+                <text x="582" y="40" font-size="15" font-weight="700" fill="#16233f">4 · Entrada consola</text>
+                <text x="582" y="59" font-size="11.5" fill="#5f4820">/entrada-consola</text>
+              </g>
+              <g>
+                <rect x="656" y="16" width="108" height="54" rx="12" fill="#fdf6e3" stroke="#b3543f" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="710" y="40" font-size="15" font-weight="700" fill="#b3543f">14 · 404</text>
+                <text x="710" y="59" font-size="11.5" fill="#5f4820">cualquier otra URL</text>
+              </g>
+
+              <!-- Estrella alrededor del claro -->
+              <g>
+                <rect x="16" y="176" width="148" height="54" rx="12" fill="#eef2fb" stroke="#2c4478" stroke-width="2" />
+                <text x="90" y="200" font-size="15" font-weight="700" fill="#16233f">6 · Libro</text>
+                <text x="90" y="219" font-size="11.5" fill="#5f4820">/libro</text>
+              </g>
+              <g>
+                <rect x="16" y="372" width="148" height="54" rx="12" fill="#eef2fb" stroke="#2c4478" stroke-width="2" />
+                <text x="90" y="396" font-size="15" font-weight="700" fill="#16233f">7 · Salones</text>
+                <text x="90" y="415" font-size="11.5" fill="#5f4820">/salones</text>
+              </g>
+              <g>
+                <rect x="616" y="176" width="148" height="54" rx="12" fill="#eef2fb" stroke="#2c4478" stroke-width="2" />
+                <text x="690" y="200" font-size="15" font-weight="700" fill="#16233f">8 · Mapa</text>
+                <text x="690" y="219" font-size="11.5" fill="#5f4820">/mapa</text>
+              </g>
+              <g>
+                <rect x="616" y="372" width="148" height="54" rx="12" fill="#eef2fb" stroke="#2c4478" stroke-width="2" />
+                <text x="690" y="396" font-size="15" font-weight="700" fill="#16233f">9 · Catálogo</text>
+                <text x="690" y="415" font-size="11.5" fill="#5f4820">/minijuegos</text>
+              </g>
+              <g>
+                <rect x="305" y="268" width="170" height="66" rx="14" fill="#16233f" stroke="#b08d4f" stroke-width="2.5" />
+                <text x="390" y="297" font-size="17" font-weight="800" fill="#fdf6e3">5 · Claro / mascota</text>
+                <text x="390" y="319" font-size="12" fill="#f2c879">/mascota · el centro</text>
+              </g>
+
+              <!-- Hijas de salones y catálogo -->
+              <g>
+                <rect x="16" y="516" width="148" height="56" rx="12" fill="#fdf6e3" stroke="#7c5f2a" stroke-width="2" />
+                <text x="90" y="541" font-size="15" font-weight="700" fill="#16233f">13 · Party en salón</text>
+                <text x="90" y="560" font-size="11.5" fill="#5f4820">desde /salones</text>
+              </g>
+              <g>
+                <rect x="232" y="516" width="164" height="56" rx="12" fill="#fdf6e3" stroke="#7c5f2a" stroke-width="2" />
+                <text x="314" y="541" font-size="15" font-weight="700" fill="#16233f">10 · Consola minijuego</text>
+                <text x="314" y="560" font-size="11.5" fill="#5f4820">/minijuegos/:gameId</text>
+              </g>
+              <g>
+                <rect x="412" y="516" width="164" height="56" rx="12" fill="#fdf6e3" stroke="#7c5f2a" stroke-width="2" />
+                <text x="494" y="541" font-size="15" font-weight="700" fill="#16233f">11 · Ajedrez clásico</text>
+                <text x="494" y="560" font-size="11.5" fill="#5f4820">/minijuegos/ajedrez</text>
+              </g>
+              <g>
+                <rect x="592" y="516" width="172" height="56" rx="12" fill="#fdf6e3" stroke="#7c5f2a" stroke-width="2" />
+                <text x="678" y="541" font-size="15" font-weight="700" fill="#16233f">12 · Ajedrez hexagonal</text>
+                <text x="678" y="560" font-size="11.5" fill="#5f4820">también desde salones</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <p class="mapa-leyenda">
+          <span><strong>→</strong> avance en la cadena de entrada</span>
+          <span><strong>↔</strong> ida y vuelta desde el claro</span>
+          <span><strong>┄→</strong> rescate desde la 404</span>
+          <span>En móvil, el mapa y la tabla se deslizan dentro de su marco.</span>
+        </p>
+        <p>
+          En <strong>teléfono y tablet</strong> la estrella se aplana en la
+          <strong>navegación inferior</strong> —Claro · Juegos · Salones · Libro ·
+          Cuenta—, visible en las capturas móviles de abajo: conecta las pantallas
+          5, 9, 7 y 6 desde cualquier punto sin pasar por el claro, y «Cuenta» abre
+          su modal sobre <code>/mascota</code>. El mapa y la party se alcanzan desde
+          el claro y los salones, como en ordenador.
+        </p>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v16-capturas">
+      <div class="aero-winbar-green">
+        <span id="v16-capturas">3 · Las capturas que faltaban</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Claro, catálogo, party, ajedreces, personajes, amigos y eventos ya tenían
+          captura en las entradas V7–V15. Estas siete son las que faltaban, tomadas
+          del juego real en ordenador —y libro y mapa también en móvil— con backend
+          Express y MariaDB locales y una cuenta de demostración (Nebula, un
+          Cometín recién nacido), sin ningún dato personal.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v16-portada-ordenador']"
+            alt="Portada de RelicPocket en ordenador: acceso y registro en el centro, novedades con el evento cooperativo Festival del Rocío Luminoso a la izquierda y la consola con la mascota destacada Nebula a la derecha"
+            loading="lazy"
+          />
+          <figcaption>1 · Portada (<code>/</code>): acceso, evento cooperativo real en curso y mascota destacada.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v16-seleccion-huevo-ordenador']"
+            alt="Selección de huevo en ordenador con los tres huevos —verde, rosa y azul— y el panel del huevo verde seleccionado con su vista previa «Así nacerá: Brotito» y estadísticas base"
+            loading="lazy"
+          />
+          <figcaption>2 · Selección de huevo (<code>/seleccion-huevo</code>): tres especies y vista previa «Así nacerá».</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v16-intro-ordenador']"
+            alt="Intro tutorial en ordenador, paso 1 de 5, «Mira sus medidores», con la tarjeta de Nebula y sus medidores de hambre, felicidad, energía e higiene"
+            loading="lazy"
+          />
+          <figcaption>3 · Intro (<code>/intro</code>): la guía de bolsillo en 5 pasos, solo la primera vez.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v16-entrada-consola-ordenador']"
+            alt="Entrada consola en ordenador: la carcasa amarilla de la Relic-Pocket con la LCD encendida mostrando el huevo azul, el nombre Nebula y «Preparando tu aventura»"
+            loading="lazy"
+          />
+          <figcaption>4 · Entrada consola (<code>/entrada-consola</code>): la transición de carcasa antes del claro.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v16-libro-ordenador']"
+            alt="Libro de Bolsillo en ordenador abierto por Objetos, con el Farolillo de Bosque colocado en el claro, el monedero con 240 monedas y la ficha de Nebula, especie Cometín"
+            loading="lazy"
+          />
+          <figcaption>6 · Libro de Bolsillo (<code>/libro</code>): objetos, comida, inventario y amigos en pestañas.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v16-mapa-ordenador']"
+            alt="Mapa del poblado en ordenador: tu casa con el huerto, el mercado de comida, la plaza de salones con el molino, el río y parcelas libres para las casas de tus amigos"
+            loading="lazy"
+          />
+          <figcaption>8 · Mapa (<code>/mapa</code>): el poblado del grupo, con tu casa, mercado y plaza de salones.</figcaption>
+        </figure>
+        <div class="capturas-movil">
+          <figure class="captura">
+            <img
+              [src]="imagenes['v16-libro-movil']"
+              alt="Libro de Bolsillo en móvil con las pestañas de objetos, comida, inventario y amigos y la navegación inferior Claro, Juegos, Salones, Libro y Cuenta con Libro activa"
+              loading="lazy"
+            />
+            <figcaption>El libro en móvil, con la navegación inferior siempre a mano.</figcaption>
+          </figure>
+          <figure class="captura">
+            <img
+              [src]="imagenes['v16-mapa-movil']"
+              alt="Mapa del poblado en móvil con tu casa, el mercado y la plaza de salones, y la navegación inferior Claro, Juegos, Salones, Libro y Cuenta"
+              loading="lazy"
+            />
+            <figcaption>El poblado en móvil, sin estirar y con la misma navegación inferior.</figcaption>
+          </figure>
+        </div>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v16-404-ordenador']"
+            alt="Página no encontrada en ordenador: «Este sendero no existe», con botones para volver al claro o ver el catálogo y el aviso rojo de error abajo a la izquierda"
+            loading="lazy"
+          />
+          <figcaption>14 · Página no encontrada (<code>*</code>): 404 amable con vuelta al claro o al catálogo.</figcaption>
+        </figure>
+        <p>
+          La entrada se suma al bloque <strong>Cierre</strong> del temario, la portada
+          y la Cueva como la número 18, con su runa propia —una estrella de brújula—:
+          el cofre de Cierre ahora pide también leer esta entrada. Ado y el sistema
+          de avisos quedan intactos. Verificación: inventario contrastado contra las
+          rutas reales de <code>App.tsx</code>, capturas del juego real revisadas una
+          a una, build de InicioBGC, tests del catálogo de la bitácora actualizados
+          a 18 entradas y esta misma entrada revisada en ordenador y en móvil antes
+          de subirla.
+        </p>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

@@ -1,0 +1,113 @@
+:host {
+  display: block;
+}
+
+.captura {
+  margin: 1.2rem 0;
+}
+
+.captura img {
+  width: 100%;
+  border: 1px solid rgba(124, 95, 42, 0.4);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(90, 64, 20, 0.16);
+}
+
+.captura figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.92rem;
+  color: #5f4820;
+}
+
+.capturas-movil {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.capturas-movil .captura {
+  margin: 0;
+}
+
+/* Inventario: tabla legible en ordenador y con desplazamiento
+   horizontal propio en pantallas estrechas, sin romper la página. */
+.inventario-scroll {
+  overflow-x: auto;
+  border: 1px solid rgba(124, 95, 42, 0.4);
+  border-radius: 14px;
+  background: #fdf6e3;
+}
+
+.inventario {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.94rem;
+}
+
+.inventario caption {
+  text-align: left;
+  padding: 0.8rem 1rem 0.2rem;
+  font-weight: 700;
+  color: #5f4820;
+}
+
+.inventario th,
+.inventario td {
+  padding: 0.55rem 0.8rem;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(124, 95, 42, 0.22);
+}
+
+.inventario thead th {
+  background: #16233f;
+  color: #fdf6e3;
+  text-align: left;
+}
+
+.inventario tbody tr:nth-child(even) {
+  background: rgba(217, 192, 138, 0.16);
+}
+
+.inventario td:first-child {
+  font-weight: 800;
+  color: #7c5f2a;
+  text-align: center;
+}
+
+.inventario .ruta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+  color: #2c4478;
+}
+
+/* Mapa de navegación: SVG propio que escala con el ancho; en móvil
+   conserva un mínimo legible y se desplaza dentro de su marco. */
+.mapa-scroll {
+  overflow-x: auto;
+  border: 1px solid rgba(124, 95, 42, 0.4);
+  border-radius: 14px;
+  background:
+    radial-gradient(700px 300px at 50% 0%, rgba(242, 200, 121, 0.18), transparent 60%),
+    #fdf6e3;
+  padding: 0.6rem;
+}
+
+.mapa-svg {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+}
+
+.mapa-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin-top: 0.7rem;
+  font-size: 0.92rem;
+  color: #5f4820;
+}
