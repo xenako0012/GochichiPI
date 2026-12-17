@@ -55,6 +55,7 @@ CAPTURAS = [
     "v14-portada-ordenador", "v14-entrada-ordenador",
     "v14-cueva-ordenador", "v14-entrada-movil", "v14-cueva-movil",
     "v14-cofre-abriendose", "v14-coleccion-cofres", "v14-cofre-movil",
+    "v14-avisos-ordenador",
 ]
 
 # Imágenes que necesitan transparencia: se embeben como PNG tal cual

@@ -233,9 +233,71 @@
       </div>
     </section>
 
+    <section class="aero-winbox" aria-labelledby="v14-avisos">
+      <div class="aero-winbar-green">
+        <span id="v14-avisos">6 · Avisos de colores</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Todo lo que puede salir bien, mal o quedarse a medias ahora se cuenta con la misma
+          tarjeta de alerta, adaptada de un diseño de Uiverse.io (Cybercom682, licencia MIT,
+          con su crédito en el código): borde izquierdo de color, icono circular de
+          información, fondo tintado que se aclara al pasar el ratón y un ligero zoom con
+          transición (sin zoom si se prefiere menos movimiento). Hay cuatro tipos, y estos
+          son de verdad, pruébalos:
+        </p>
+        <div class="ejemplos-avisos">
+          <app-aviso
+            tipo="exito"
+            titulo="Runa encendida"
+            mensaje="Has leído una entrada hasta el final: su runa se ha encendido (+1 llave). También avisa así la recompensa conseguida en un cofre."
+            [cerrable]="false"
+          />
+          <app-aviso
+            tipo="info"
+            titulo="Sin resultados"
+            mensaje="Sin resultados para «dragones» en el buscador del temario o de la Cueva. Prueba con otra palabra."
+            [cerrable]="false"
+          />
+          <app-aviso
+            tipo="aviso"
+            titulo="Cofre bloqueado"
+            mensaje="El cofre sigue bloqueado: te faltan entradas por leer hasta el final para desbloquearlo. También avisa si buscas con el campo vacío."
+            [cerrable]="false"
+          />
+          <app-aviso
+            tipo="error"
+            titulo="Sin llaves"
+            mensaje="No tienes llaves: repetir el sorteo cuesta 1 llave y tienes 0. La página no encontrada se anuncia igual, en rojo, junto a Oda triste."
+            [cerrable]="false"
+          />
+        </div>
+        <p>
+          Los avisos del momento (runa encendida, cofre desbloqueado, recompensa conseguida,
+          cofre bloqueado, sin llaves…) se apilan en la esquina inferior izquierda, sin tapar
+          a Oda en su marco de la derecha; los de éxito e información se cierran solos a los
+          pocos segundos y los de aviso y error esperan a que los cierres con su botón. Se
+          anuncian a lector de pantalla con <code>role="status"</code> (éxito e información)
+          y <code>role="alert"</code> (aviso y error), y el buscador sin resultados y la
+          página no encontrada los llevan integrados en la propia página.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v14-avisos-ordenador']"
+            alt="Pila de avisos de colores en la esquina inferior izquierda de la Cueva: información azul de cofre ya abierto, aviso amarillo de cofre bloqueado, éxito verde de recompensa conseguida y error rojo sin llaves, con Oda en su marco a la derecha"
+            loading="lazy"
+          />
+          <figcaption>Los cuatro avisos apilados en la Cueva, sin tapar a Oda.</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="aero-winbox" aria-labelledby="v14-tecnica">
       <div class="aero-winbar-green">
-        <span id="v14-tecnica">6 · Cómo se hizo y verificación</span>
+        <span id="v14-tecnica">7 · Cómo se hizo y verificación</span>
         <span class="aero-winctrls" aria-hidden="true">
           <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
         </span>
@@ -250,9 +312,9 @@
           probada con azar controlado. Las capturas de esta entrada y la criatura de llama
           cósmica —sin el fondo blanco, con transparencia— viajan embebidas como data URI
           con <code>scripts/generar_imagenes_embebidas.py</code>, igual que en versiones
-          anteriores. Verificación: build y tests de InicioBGC en verde y capturas de
-          portada, entrada, Cueva, cofre y colección en ordenador y móvil revisadas
-          visualmente.
+          anteriores. Verificación: build y tests de InicioBGC en verde (incluidos los del
+          servicio y el componente de avisos) y capturas de portada, entrada, Cueva, cofre,
+          colección y avisos en ordenador y móvil revisadas visualmente.
         </p>
       </div>
     </section>

@@ -1,3 +1,10 @@
 :host {
   display: block;
 }
+
+/* Aviso rojo de error sobre el texto, junto a Oda triste en su marco */
+.aviso-error-pagina {
+  display: block;
+  max-width: 34rem;
+  margin-top: 0.9rem;
+}

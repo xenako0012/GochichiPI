@@ -1,0 +1,177 @@
+/* From Uiverse.io by Cybercom682 - https://uiverse.io/Cybercom682/empty-wolverine-58
+   MIT License, Copyright (c) Cybercom682
+   Adaptación al CSS del proyecto de la tarjeta original (Tailwind):
+   border-l-4, p-2, rounded-lg, flex items-center, transition
+   duration-300, hover:bg-*-200 y hover:scale-105, con los mismos
+   colores (fondo *-100, borde *-500, texto *-900) y sus versiones
+   oscuras. */
+
+:host {
+  display: block;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-left: 4px solid;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  transform-origin: left center;
+  transition:
+    background-color 300ms ease,
+    transform 300ms ease;
+}
+
+.aviso:hover {
+  transform: scale(1.05);
+}
+
+.aviso-icono {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.aviso-texto {
+  flex: 1 1 auto;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aviso-titulo {
+  font-weight: 800;
+}
+
+.aviso-cerrar {
+  flex: none;
+  align-self: flex-start;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.aviso-cerrar:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.aviso-cerrar:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 1px;
+  opacity: 1;
+}
+
+/* Éxito: verde (bg-green-100, border-green-500, texto green-900) */
+.aviso-exito {
+  background: #dcfce7;
+  border-left-color: #22c55e;
+  color: #14532d;
+  box-shadow: 0 10px 24px rgba(20, 83, 45, 0.22);
+}
+.aviso-exito .aviso-icono {
+  color: #22c55e;
+}
+.aviso-exito:hover {
+  background: #bbf7d0;
+}
+
+/* Información: azul (bg-blue-100, border-blue-500, texto blue-900) */
+.aviso-info {
+  background: #dbeafe;
+  border-left-color: #3b82f6;
+  color: #1e3a8a;
+  box-shadow: 0 10px 24px rgba(30, 58, 138, 0.22);
+}
+.aviso-info .aviso-icono {
+  color: #3b82f6;
+}
+.aviso-info:hover {
+  background: #bfdbfe;
+}
+
+/* Aviso: amarillo (bg-yellow-100, border-yellow-500, texto yellow-900) */
+.aviso-aviso {
+  background: #fef9c3;
+  border-left-color: #eab308;
+  color: #713f12;
+  box-shadow: 0 10px 24px rgba(113, 63, 18, 0.22);
+}
+.aviso-aviso .aviso-icono {
+  color: #ca8a04;
+}
+.aviso-aviso:hover {
+  background: #fef08a;
+}
+
+/* Error: rojo (bg-red-100, border-red-500, texto red-900) */
+.aviso-error {
+  background: #fee2e2;
+  border-left-color: #ef4444;
+  color: #7f1d1d;
+  box-shadow: 0 10px 24px rgba(127, 29, 29, 0.22);
+}
+.aviso-error .aviso-icono {
+  color: #ef4444;
+}
+.aviso-error:hover {
+  background: #fecaca;
+}
+
+/* Versiones oscuras del original (fondo *-900 tintado, texto *-100) */
+@media (prefers-color-scheme: dark) {
+  .aviso-exito {
+    background: #052e16;
+    color: #dcfce7;
+  }
+  .aviso-exito:hover {
+    background: #14532d;
+  }
+  .aviso-info {
+    background: #172554;
+    color: #dbeafe;
+  }
+  .aviso-info:hover {
+    background: #1e3a8a;
+  }
+  .aviso-aviso {
+    background: #422006;
+    color: #fef9c3;
+  }
+  .aviso-aviso:hover {
+    background: #713f12;
+  }
+  .aviso-error {
+    background: #450a0a;
+    color: #fee2e2;
+  }
+  .aviso-error:hover {
+    background: #7f1d1d;
+  }
+  .aviso-cerrar:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* Sin escala ni transición si la persona prefiere menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .aviso {
+    transition: none;
+  }
+  .aviso:hover {
+    transform: none;
+  }
+}
