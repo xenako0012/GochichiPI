@@ -91,6 +91,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/relicpocket-v14/relicpocket-v14').then((page) => page.RelicPocketV14),
   },
   {
+    path: 'bitacora/relicpocket-v15',
+    title: 'RelicPocket - V15 | Documentación RelicPocket',
+    loadComponent: () => import('./pages/relicpocket-v15/relicpocket-v15').then((page) => page.RelicPocketV15),
+  },
+  {
     path: 'cueva',
     title: 'Cueva de las Reliquias | Documentación RelicPocket',
     loadComponent: () => import('./pages/cueva/cueva').then((page) => page.Cueva),

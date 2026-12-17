@@ -26,6 +26,7 @@ import {
 import { ForestSoundFX } from "../utils/retroSound";
 import { MobileNav } from "../components/MobileNav";
 import { FriendsBookPanel } from "../components/FriendsBookPanel";
+import { useAvisos } from "../components/avisos-context";
 
 type RibbonFilter = "all" | "active" | "featured";
 
@@ -131,13 +132,13 @@ function readVisionClass(): string {
  */
 export function BookPage() {
   const navigate = useNavigate();
+  const avisos = useAvisos();
   const [searchParams, setSearchParams] = useSearchParams();
   const [savedSelection] = useState(() => readStarterSelection());
 
   const [activeTab, setActiveTab] = useState<PocketBookTab>(() => parseTab(searchParams.get("tab")));
   const [ribbonFilter, setRibbonFilter] = useState<RibbonFilter>("all");
   const [selectedSlotId, setSelectedSlotId] = useState<string>("lantern");
-  const [bookNotice, setBookNotice] = useState<string | null>(null);
   const [petStage, setPetStage] = useState(1);
 
   const [pocket, setPocket] = useState<PocketBookState>(() =>
@@ -214,6 +215,12 @@ export function BookPage() {
         });
       } catch {
         // Conserva el estado local si el servidor no está disponible.
+        if (active) {
+          avisos.error(
+            "No se pudo sincronizar el libro con el servidor: ves tu copia local y las compras pueden no guardarse.",
+            "Sin conexión con el servidor",
+          );
+        }
       }
     }
 
@@ -221,13 +228,8 @@ export function BookPage() {
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (!bookNotice) return;
-    const t = window.setTimeout(() => setBookNotice(null), 3000);
-    return () => window.clearTimeout(t);
-  }, [bookNotice]);
 
   if (!savedSelection) return null;
 
@@ -334,10 +336,11 @@ export function BookPage() {
   const handleToggleDecor = (key: keyof ForestDecorations) => {
     ForestSoundFX.blip(soundEnabled);
     const nextPlaced = !pocket.decorations[key];
-    setBookNotice(
+    avisos.info(
       nextPlaced
         ? "Decoración colocada en el claro de " + petName + "."
         : "Decoración guardada en tu mochila.",
+      "Decoración",
     );
     setPocket((prev) => ({
       ...prev,
@@ -353,7 +356,10 @@ export function BookPage() {
     if (!snack) return;
     if (pocket.coins < snack.price) {
       ForestSoundFX.blip(soundEnabled);
-      setBookNotice("No tienes suficientes monedas para comprar este snack.");
+      avisos.aviso(
+        `No tienes suficientes monedas para comprar ${snack.name}: cuesta ${snack.price} 🪙 y tienes ${pocket.coins} 🪙. Gana más en los minijuegos.`,
+        "Te faltan monedas",
+      );
       return;
     }
     ForestSoundFX.eat(soundEnabled);
@@ -364,7 +370,7 @@ export function BookPage() {
         s.id === snackId ? { ...s, count: s.count + 1 } : s,
       ),
     }));
-    setBookNotice(`Compraste +1 ${snack.name}.`);
+    avisos.exito(`Compraste +1 ${snack.name} por ${snack.price} 🪙.`, "Compra realizada");
     if (getAuthToken()) {
       void buyPocketItemOnServer(snackId, 1).catch(() => {});
     }
@@ -395,7 +401,10 @@ export function BookPage() {
     } catch {
       // Ignora restricciones de almacenamiento.
     }
-    setBookNotice(`¡${petName} se ha comido un ${snack.name}! Vuelve al claro para ver su animación.`);
+    avisos.exito(
+      `¡${petName} se ha comido un ${snack.name}! Vuelve al claro para ver su animación.`,
+      "¡Ñam!",
+    );
     if (getAuthToken()) {
       void consumePocketSnackOnServer(snackId).catch(() => {});
     }
@@ -671,13 +680,6 @@ export function BookPage() {
                         DAR A {petName.toUpperCase()}
                       </button>
                     </div>
-                  )}
-
-
-                  {bookNotice && (
-                    <p className="book-notice font-pixel-ui" role="status">
-                      {bookNotice}
-                    </p>
                   )}
                 </div>
               </section>

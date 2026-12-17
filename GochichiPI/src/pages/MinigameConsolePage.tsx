@@ -4,6 +4,7 @@ import { EvolutionCelebrationModal } from "../components/EvolutionModals";
 import { MinigameOverlay } from "../components/MinigameOverlay";
 import type { LivePlayerScore } from "../components/PartyMinigames";
 import { PetSprite } from "../components/PetSprite";
+import { useAvisos } from "../components/avisos-context";
 import {
   buyLightsHint,
   completeMinigameOnServer,
@@ -44,6 +45,7 @@ import { ForestSoundFX } from "../utils/retroSound";
 type ConsolePhase = "ready" | "countdown" | "playing" | "results";
 
 export function MinigameConsolePage() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const params = useParams<{ gameId: string }>();
   const [searchParams] = useSearchParams();
@@ -88,15 +90,12 @@ export function MinigameConsolePage() {
   const [timesPlayed, setTimesPlayed] = useState<number>(0);
   const [roomMembers, setRoomMembers] = useState<RoomMemberInfo[]>([]);
   const [roomScores, setRoomScores] = useState<LivePlayerScore[]>([]);
-  const [disconnectNotice, setDisconnectNotice] = useState<string | null>(null);
   const [partySession, setPartySession] = useState<PartySessionView | null>(null);
-  const [partyError, setPartyError] = useState<string | null>(null);
   const [includeBotsSolo, setIncludeBotsSolo] = useState(false);
 
   const [lastLocalResult, setLastLocalResult] = useState<MinigameResult | null>(null);
   const [validatedOutcome, setValidatedOutcome] = useState<CompleteMinigameResponse | null>(null);
   const [submittingResult, setSubmittingResult] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [evolutionCelebration, setEvolutionCelebration] = useState<{
     fromStage: PetStage;
     toStage: PetStage;
@@ -202,9 +201,9 @@ export function MinigameConsolePage() {
           if (ack.ok && ack.session) {
             setPartySession(ack.session);
             setSeed(ack.session.seed);
-            setPartyError(null);
+            
           } else {
-            setPartyError(ack.message ?? "No se pudo entrar en la sesión party.");
+            avisos.error(ack.message ?? "No se pudo entrar en la sesión party.", "Party");
           }
         },
       );
@@ -264,8 +263,9 @@ export function MinigameConsolePage() {
 
     const onMemberDisconnected = (payload: { userId?: string; username?: string }) => {
       if (!payload.userId || payload.userId === currentUserId) return;
-      setDisconnectNotice(
+      avisos.aviso(
         `${payload.username ?? "Un jugador"} se ha desconectado del salón. Tu partida continúa y tu recompensa quedará guardada.`,
+        "Desconexión en el salón",
       );
     };
 
@@ -283,7 +283,7 @@ export function MinigameConsolePage() {
       socket.off("room:game-action", onAction);
       socket.off("room:member-disconnected", onMemberDisconnected);
     };
-  }, [currentUserId, isPartyGame, resolvedGameId, roomCode, sessionId]);
+  }, [avisos, currentUserId, isPartyGame, resolvedGameId, roomCode, sessionId]);
 
   const phase: ConsolePhase = partySession
     ? partySession.status === "waiting"
@@ -324,6 +324,25 @@ export function MinigameConsolePage() {
         }
       : lastLocalResult;
   const effectiveCoins = effectiveValidatedOutcome?.totalCoins ?? coins;
+
+  // Recompensa party: aviso verde una sola vez al llegar el resultado.
+  const partyRewardAvisadaRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (partySession?.status !== "finished" || !partyMine?.reward) return;
+    const clave = `${partySession.id}-${partyMine.userId}`;
+    if (partyRewardAvisadaRef.current === clave) return;
+    partyRewardAvisadaRef.current = clave;
+    avisos.exito(
+      `Resultado del salón guardado en MySQL: +${partyMine.reward.coinsEarned} 🪙 y +${partyMine.reward.xpGained} XP.`,
+      "Recompensa de minijuego",
+    );
+    if (partyMine.reward.evolvedFromStage && partyMine.reward.pet) {
+      const nextStage = Math.min(3, Math.max(1, partyMine.reward.pet.stage));
+      if (partyMine.reward.evolvedFromStage < nextStage) {
+        avisos.exito(`¡${petName} ha evolucionado a su etapa ${nextStage} de 3!`, "¡Evolución!");
+      }
+    }
+  }, [avisos, partyMine, partySession?.id, partySession?.status, petName]);
   const effectivePetLevel = effectiveValidatedOutcome?.pet?.level ?? petLevel;
   const effectivePetXp = effectiveValidatedOutcome?.pet?.xp ?? petXp;
   const effectivePetStage = (effectiveValidatedOutcome?.pet
@@ -410,9 +429,9 @@ export function MinigameConsolePage() {
       (ack: PartyAck) => {
         if (ack.ok && ack.session) {
           setPartySession(ack.session);
-          setPartyError(null);
+          
         } else if (ack.message) {
-          setPartyError(ack.message);
+          avisos.error(ack.message, "Party");
         }
       },
     );
@@ -422,7 +441,7 @@ export function MinigameConsolePage() {
     ForestSoundFX.blip(soundEnabled);
     if (roomCode && isPartyGame) {
       if (!partySession) {
-        setPartyError("Sincronizando la sesión party con el servidor…");
+        avisos.aviso("Sincronizando la sesión party con el servidor… espera un momento.", "Party");
         return;
       }
       getRealtimeSocket()?.emit(
@@ -431,9 +450,9 @@ export function MinigameConsolePage() {
         (ack: PartyAck) => {
           if (ack.ok && ack.session) {
             setPartySession(ack.session);
-            setPartyError(null);
+            
           } else {
-            setPartyError(ack.message ?? "No se pudo iniciar la partida party.");
+            avisos.error(ack.message ?? "No se pudo iniciar la partida party.", "Party");
           }
         },
       );
@@ -450,10 +469,10 @@ export function MinigameConsolePage() {
         return session;
       })
       .catch(() => null);
-    setDisconnectNotice(null);
+    
     setLastLocalResult(null);
     setValidatedOutcome(null);
-    setSubmitError(null);
+    
     setCountdownNum(3);
     setPhase("countdown");
 
@@ -502,7 +521,7 @@ export function MinigameConsolePage() {
     setPaused(false);
     setPhase("results");
     setSubmittingResult(true);
-    setSubmitError(null);
+    
 
     try {
       const session = sessionRef.current ?? (await sessionPromiseRef.current);
@@ -523,11 +542,23 @@ export function MinigameConsolePage() {
       sessionRef.current = null;
       sessionPromiseRef.current = null;
       setValidatedOutcome(res);
+      avisos.exito(
+        res.coinsEarned > 0 || res.xpGained > 0
+          ? `Recompensa guardada en MySQL: +${res.coinsEarned} 🪙 y +${res.xpGained} XP${res.isNewBest ? " ¡y nuevo récord personal!" : ""}.`
+          : "Partida guardada. Con 0 puntos no se pagan monedas ni XP: ¡a por la siguiente ronda!",
+        "Recompensa de minijuego",
+      );
       setCoins(res.totalCoins);
       setPersonalBest(res.bestScore);
       setTimesPlayed((n) => n + 1);
 
       if (res.pet) {
+        if (res.pet.level > petLevel) {
+          avisos.exito(
+            `¡${petName} ha subido al nivel ${res.pet.level}!`,
+            "¡Subida de nivel!",
+          );
+        }
         setPetLevel(res.pet.level);
         setPetXp(res.pet.xp);
         const nextStage = Math.min(3, Math.max(1, res.pet.stage)) as PetStage;
@@ -548,6 +579,7 @@ export function MinigameConsolePage() {
         });
 
         if (res.evolvedFromStage && res.evolvedFromStage < nextStage) {
+          avisos.exito(`¡${petName} ha evolucionado a su etapa ${nextStage} de 3!`, "¡Evolución!");
           setEvolutionCelebration({
             fromStage: Math.min(3, Math.max(1, res.evolvedFromStage)) as PetStage,
             toStage: nextStage,
@@ -555,10 +587,11 @@ export function MinigameConsolePage() {
         }
       }
     } catch (err) {
-      setSubmitError(
+      avisos.error(
         err instanceof Error
           ? err.message
           : "No se pudo validar la recompensa con el servidor.",
+        "Recompensa no validada",
       );
     } finally {
       setSubmittingResult(false);
@@ -568,7 +601,7 @@ export function MinigameConsolePage() {
   const handlePlayAgain = () => {
     if (roomCode && isPartyGame) {
       if (partySession?.hostUserId !== currentUserId) {
-        setPartyError("La anfitriona debe crear la revancha para todo el salón.");
+        avisos.aviso("La anfitriona debe crear la revancha para todo el salón.", "Revancha");
         return;
       }
       getRealtimeSocket()?.emit(
@@ -580,9 +613,9 @@ export function MinigameConsolePage() {
             setSeed(ack.session.seed);
             setRunKey((k) => k + 1);
             setPhase("ready");
-            setPartyError(null);
+            
           } else {
-            setPartyError(ack.message ?? "No se pudo crear la revancha.");
+            avisos.error(ack.message ?? "No se pudo crear la revancha.", "Revancha");
           }
         },
       );
@@ -712,22 +745,6 @@ export function MinigameConsolePage() {
           </div>
         )}
 
-        {/* AVISO DE DESCONEXIÓN EN SALÓN MULTIJUGADOR */}
-        {disconnectNotice && (
-          <div
-            className="mb-2.5 px-3 py-2 rounded-xl border-2 border-[var(--border-retro)] bg-amber-100 text-amber-950 text-xs font-semibold flex items-center justify-between gap-2"
-            role="status"
-          >
-            <span>⚠️ {disconnectNotice}</span>
-            <button
-              type="button"
-              onClick={() => setDisconnectNotice(null)}
-              className="font-pixel-ui text-[10px] underline"
-            >
-              OK
-            </button>
-          </div>
-        )}
 
         {/* PANTALLA LCD PRINCIPAL DE LA CONSOLA */}
         <main
@@ -839,7 +856,7 @@ export function MinigameConsolePage() {
                               { sessionId: partySession.id, includeBots: event.target.checked },
                               (ack: PartyAck) => {
                                 if (ack.ok && ack.session) setPartySession(ack.session);
-                                else setPartyError(ack.message ?? "No se pudo cambiar la opción CPU.");
+                                else avisos.error(ack.message ?? "No se pudo cambiar la opción CPU.", "Party");
                               },
                             );
                           }}
@@ -854,11 +871,6 @@ export function MinigameConsolePage() {
                           ? "La anfitriona ha aceptado CPU etiquetadas para las plazas libres."
                           : "Sin CPU: solo personas del salón."}
                       </p>
-                    )}
-                    {partyError && (
-                      <div className="p-2 rounded-lg border border-red-600 bg-red-50 text-red-900 text-xs font-semibold" role="alert">
-                        {partyError}
-                      </div>
                     )}
                   </div>
                 )}
@@ -902,9 +914,9 @@ export function MinigameConsolePage() {
                         (ack: PartyAck) => {
                           if (ack.ok && ack.session) {
                             setPartySession(ack.session);
-                            setPartyError(null);
+                            
                           } else {
-                            setPartyError(ack.message ?? "No se pudo marcar lista.");
+                            avisos.error(ack.message ?? "No se pudo marcar lista.", "Party");
                           }
                         },
                       );
@@ -990,7 +1002,13 @@ export function MinigameConsolePage() {
                     const res = await buyLightsHint(session);
                     setCoins(res.totalCoins);
                     return true;
-                  } catch {
+                  } catch (err) {
+                    avisos.aviso(
+                      err instanceof Error
+                        ? err.message
+                        : "No tienes monedas suficientes para comprar la pista (cuesta 10 🪙).",
+                      "Pista no comprada",
+                    );
                     return false;
                   }
                 }}
@@ -1095,11 +1113,6 @@ export function MinigameConsolePage() {
                   </div>
                 ) : null}
 
-                {submitError && (
-                  <div className="p-3 rounded-xl border-2 border-red-600 bg-red-50 text-red-900 text-xs font-semibold">
-                    ⚠️ {submitError}
-                  </div>
-                )}
 
                 {effectiveValidatedOutcome && (
                   <div className="grid grid-cols-3 gap-2 text-center">

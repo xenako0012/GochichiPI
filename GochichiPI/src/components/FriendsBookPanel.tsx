@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PetSprite } from "./PetSprite";
+import { useAvisos } from "./avisos-context";
 import type { EggId } from "../types/game";
 import {
   acceptFriendRequestOnServer,
@@ -68,6 +69,7 @@ export function FriendsBookPanel({
   petStage,
   soundEnabled,
 }: FriendsBookPanelProps) {
+  const avisos = useAvisos();
   const [data, setData] = useState<FriendsResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(() =>
     getAuthToken() ? null : "Inicia sesión para ver y añadir amigos reales del poblado.",
@@ -77,7 +79,6 @@ export function FriendsBookPanel({
   const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<SelectedPlayer | null>(null);
   const [clearing, setClearing] = useState<FriendClearingInfo | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const searchTimer = useRef<number | null>(null);
 
@@ -106,12 +107,6 @@ export function FriendsBookPanel({
     };
   }, [refresh]);
 
-  useEffect(() => {
-    if (!notice) return;
-    const t = window.setTimeout(() => setNotice(null), 4500);
-    return () => window.clearTimeout(t);
-  }, [notice]);
-
   const runSearch = useCallback(async (value: string) => {
     const trimmed = value.trim();
     if (trimmed.length < 2) {
@@ -124,11 +119,15 @@ export function FriendsBookPanel({
       const { players } = await searchPlayersOnServer(trimmed);
       setResults(players);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "No se pudo buscar cuidadores.");
+      avisos.error(
+        error instanceof Error ? error.message : "No se pudo buscar cuidadores.",
+        "Búsqueda fallida",
+      );
       setResults([]);
     } finally {
       setSearching(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleQueryChange = (value: string) => {
@@ -144,8 +143,8 @@ export function FriendsBookPanel({
   };
 
   /** Tras cada acción: recarga MySQL y resincroniza la selección. */
-  const afterAction = async (message: string, userId: string) => {
-    setNotice(message);
+  const afterAction = async (message: string, userId: string, titulo: string) => {
+    avisos.exito(message, titulo);
     const fresh = await refresh();
     if (query.trim().length >= 2) await runSearch(query);
     if (!fresh) return;
@@ -172,16 +171,23 @@ export function FriendsBookPanel({
     setClearing(null);
   };
 
-  const runAction = async (action: () => Promise<{ message: string }>, userId: string) => {
+  const runAction = async (
+    action: () => Promise<{ message: string }>,
+    userId: string,
+    tituloExito = "Amigos",
+  ) => {
     if (busy) return;
     setBusy(true);
     try {
       const { message } = await action();
       ForestSoundFX.love(soundEnabled);
-      await afterAction(message, userId);
+      await afterAction(message, userId, tituloExito);
     } catch (error) {
       ForestSoundFX.blip(soundEnabled);
-      setNotice(error instanceof Error ? error.message : "Algo salió mal. Inténtalo de nuevo.");
+      avisos.error(
+        error instanceof Error ? error.message : "Algo salió mal. Inténtalo de nuevo.",
+        "No se pudo completar",
+      );
     } finally {
       setBusy(false);
     }
@@ -194,9 +200,15 @@ export function FriendsBookPanel({
       const info = await fetchFriendClearingOnServer(player.userId);
       setClearing(info);
       ForestSoundFX.love(soundEnabled);
-      setNotice(`Estás visitando el claro de ${player.username} (solo lectura).`);
+      avisos.info(
+        `Estás visitando el claro de ${player.username} (solo lectura).`,
+        "Visita al claro",
+      );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "No se pudo visitar ese claro.");
+      avisos.error(
+        error instanceof Error ? error.message : "No se pudo visitar ese claro.",
+        "Visita fallida",
+      );
     } finally {
       setBusy(false);
     }
@@ -468,6 +480,7 @@ export function FriendsBookPanel({
                 void runAction(
                   () => sendFriendRequestOnServer(selected.userId),
                   selected.userId,
+                  "Solicitud enviada",
                 )
               }
               className="forest-btn forest-btn-primary w-full py-2.5 font-pixel-ui text-xs font-bold disabled:opacity-45"
@@ -485,6 +498,7 @@ export function FriendsBookPanel({
                   void runAction(
                     () => acceptFriendRequestOnServer(selected.friendshipId as string),
                     selected.userId,
+                    "¡Nuevo amigo!",
                   )
                 }
                 className="forest-btn forest-btn-primary py-2.5 px-2 font-pixel-ui text-[10px] font-bold disabled:opacity-45"
@@ -498,6 +512,7 @@ export function FriendsBookPanel({
                   void runAction(
                     () => rejectFriendRequestOnServer(selected.friendshipId as string),
                     selected.userId,
+                    "Solicitud rechazada",
                   )
                 }
                 className="forest-btn py-2.5 px-2 font-pixel-ui text-[10px] font-bold disabled:opacity-45"
@@ -512,7 +527,11 @@ export function FriendsBookPanel({
               type="button"
               disabled={busy}
               onClick={() =>
-                void runAction(() => removeFriendOnServer(selected.userId), selected.userId)
+                void runAction(
+                  () => removeFriendOnServer(selected.userId),
+                  selected.userId,
+                  "Solicitud cancelada",
+                )
               }
               className="forest-btn w-full py-2.5 font-pixel-ui text-xs font-bold disabled:opacity-45"
             >
@@ -534,19 +553,17 @@ export function FriendsBookPanel({
                 type="button"
                 disabled={busy}
                 onClick={() =>
-                  void runAction(() => removeFriendOnServer(selected.userId), selected.userId)
+                  void runAction(
+                    () => removeFriendOnServer(selected.userId),
+                    selected.userId,
+                    "Amigo eliminado",
+                  )
                 }
                 className="forest-btn py-2.5 px-2 font-pixel-ui text-[10px] font-bold disabled:opacity-45"
               >
                 ELIMINAR AMIGO
               </button>
             </div>
-          )}
-
-          {notice && (
-            <p className="book-notice font-pixel-ui" role="status">
-              {notice}
-            </p>
           )}
         </div>
       </section>

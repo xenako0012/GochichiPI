@@ -26,7 +26,8 @@ export type SeccionId =
   | 'v11'
   | 'v12'
   | 'v13'
-  | 'v14';
+  | 'v14'
+  | 'v15';
 
 export interface Bloque {
   id: string;
@@ -40,7 +41,7 @@ export interface Bloque {
 
 export interface Entrada {
   id: Exclude<SeccionId, 'inicio' | 'cueva' | 'error'>;
-  /** Posición en el temario (1..16). */
+  /** Posición en el temario (1..17). */
   numero: number;
   /** Etiqueta corta: «V1», «Especial»… */
   version: string;
@@ -85,7 +86,7 @@ export const BLOQUES: readonly Bloque[] = [
   {
     id: 'cierre',
     nombre: 'Cierre',
-    descripcion: 'Responsive, amigos y eventos, y la documentación que se ordena.',
+    descripcion: 'Responsive, amigos y eventos, la documentación que se ordena y los avisos de colores.',
     color: '#e79a86',
     colorSuave: 'rgba(231, 154, 134, 0.20)',
   },
@@ -330,6 +331,21 @@ export const ENTRADAS: readonly Entrada[] = [
     resumen:
       'La documentación se ordena como un temario: barra lateral con bloques y progreso de lectura real, páginas crema con resumen e índice, y la Cueva de las Reliquias, donde leer cada entrada enciende su runa y completar un bloque desbloquea su cofre de recompensas coleccionables.',
     etiquetas: ['temario', 'cueva', 'runas y cofres'],
+    fecha: '17 de diciembre de 2026',
+  },
+  {
+    id: 'v15',
+    numero: 17,
+    version: 'V15',
+    titulo: 'Avisos de colores en el juego',
+    titular: 'RelicPocket V15 · el juego avisa en colores',
+    ruta: '/bitacora/relicpocket-v15',
+    bloqueId: 'cierre',
+    simbolo: '✉',
+    runa: 'M4 6h16v12H4Z M4 7l8 6 8-6M12 13v5',
+    resumen:
+      'El componente de avisos que nació en InicioBGC llega a GochichiPI: éxito verde, información azul, aviso amarillo y error rojo en login, compras, cuidados, amigos, salones y recompensas, con hover que aclara y escala y cierre accesible.',
+    etiquetas: ['avisos de colores', 'Uiverse.io', 'accesibilidad'],
     fecha: '17 de diciembre de 2026',
   },
 ];

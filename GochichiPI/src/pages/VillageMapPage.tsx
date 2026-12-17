@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PetSprite } from "../components/PetSprite";
 import { MobileNav } from "../components/MobileNav";
+import { useAvisos } from "../components/avisos-context";
 import { VillageCanvas } from "../components/VillageCanvas";
 import {
   CORE_BUILDINGS,
@@ -100,6 +101,7 @@ function readLocalFurniture(): Record<string, boolean> {
 }
 
 export function VillageMapPage() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const [savedSelection] = useState(() => readStarterSelection());
   const [currentUser] = useState(() => readStoredAuthUser());
@@ -428,13 +430,14 @@ export function VillageMapPage() {
         setPocket((prev) => ({ ...prev, coins: res.coins }));
       }
     }
-    setToast({
-      icon: "💧",
-      text:
-        reward > 0
-          ? `¡Has regado el huerto de ${activeHouse.ownerName}! (+${reward} monedas)`
-          : message || `¡Has regado el huerto de ${activeHouse.ownerName}!`,
-    });
+    if (reward > 0) {
+      avisos.exito(
+        `¡Has regado el huerto de ${activeHouse.ownerName}! (+${reward} monedas)`,
+        "Huerto regado",
+      );
+    } else {
+      avisos.info(message || `¡Has regado el huerto de ${activeHouse.ownerName}!`, "Huerto regado");
+    }
   };
 
   const handleBuyMarketSnack = (snackId: string) => {
@@ -442,7 +445,10 @@ export function VillageMapPage() {
     if (!snack) return;
     if (pocket.coins < snack.price) {
       ForestSoundFX.blip(soundEnabled);
-      setToast({ icon: "🪙", text: "No tienes suficientes monedas." });
+      avisos.aviso(
+        `No tienes suficientes monedas para ${snack.name}: cuesta ${snack.price} 🪙 y tienes ${pocket.coins} 🪙.`,
+        "Te faltan monedas",
+      );
       return;
     }
     ForestSoundFX.eat(soundEnabled);
@@ -454,7 +460,7 @@ export function VillageMapPage() {
     if (getAuthToken()) {
       void buyPocketItemOnServer(snackId, 1).catch(() => {});
     }
-    setToast({ icon: "🧺", text: `Compraste +1 ${snack.name} en el Mercado Comida.` });
+    avisos.exito(`Compraste +1 ${snack.name} en el Mercado Comida.`, "Compra realizada");
   };
 
   const handleToggleOutdoorDecor = (key: keyof ForestDecorations, label: string) => {
@@ -484,18 +490,22 @@ export function VillageMapPage() {
       setNewRoomInput("");
       setPrimaryRoomCode(res.room.code);
       ForestSoundFX.love(soundEnabled);
-      setToast({ icon: "🎉", text: `Salón creado con código ${res.room.code}. ¡Compártelo!` });
+      avisos.exito(`Salón creado con código ${res.room.code}. ¡Compártelo!`, "Salón creado");
       await loadVillageRooms();
     } catch (error) {
-      setToast({
-        icon: "⚠️",
-        text: error instanceof Error ? error.message : "No se pudo crear el salón.",
-      });
+      avisos.error(
+        error instanceof Error ? error.message : "No se pudo crear el salón.",
+        "Salón no creado",
+      );
     }
   };
 
   const handleQuickJoinRoom = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!joinInput.trim()) {
+      avisos.aviso("Escribe el código del salón al que quieres unirte.", "Falta el código");
+      return;
+    }
     if (!getAuthToken()) {
       navigate("/salones");
       return;
@@ -505,14 +515,19 @@ export function VillageMapPage() {
       setJoinInput("");
       setPrimaryRoomCode(res.room.code);
       ForestSoundFX.love(soundEnabled);
-      setToast({ icon: "🏘️", text: `¡Te uniste al salón ${res.room.code}! Sus casas aparecen en el mapa.` });
+      avisos.exito(
+        `¡Te uniste al salón ${res.room.code}! Sus casas aparecen en el mapa.`,
+        "¡Ya estás dentro!",
+      );
       await loadVillageRooms();
       setOpenModal(null);
     } catch (error) {
-      setToast({
-        icon: "⚠️",
-        text: error instanceof Error ? error.message : "Código no encontrado.",
-      });
+      avisos.error(
+        error instanceof Error
+          ? error.message
+          : "Ese código no corresponde a ningún salón. Revisa que esté bien escrito.",
+        "Código no válido",
+      );
     }
   };
 
@@ -1140,7 +1155,7 @@ export function VillageMapPage() {
                       type="button"
                       onClick={() => {
                         void navigator.clipboard?.writeText(primaryRoomCode);
-                        setToast({ icon: "📋", text: `Código ${primaryRoomCode} copiado.` });
+                        avisos.exito(`Código ${primaryRoomCode} copiado.`, "Código copiado");
                       }}
                       className="village-neo-btn px-3 py-1.5 text-[10px]"
                     >

@@ -1,0 +1,175 @@
+<app-aero-shell
+  activeSection="v15"
+  motto="v15 · avisos de colores también en GochichiPI"
+>
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v15-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 15 · Avisos de colores en el juego</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            RelicPocket V15
+          </span>
+          <span class="aero-badge-lime">17 de diciembre de 2026 · Rama yan/gochichipi-avisos-v15</span>
+        </div>
+        <h1 id="v15-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket V15 · el juego avisa en colores
+        </h1>
+        <p>
+          El componente de avisos que Belén trajo para InicioBGC también va a ser para
+          GochichiPI: «eso también va a ser para GochichiPI». La V15 lo lleva al juego
+          como componente React reutilizable —<strong>éxito verde, información azul,
+          aviso amarillo y error rojo</strong>— adaptado a la estética retro crema,
+          marino, terracota y dorado, y lo conecta donde algo puede quedar mal
+          rellenado o fallar. El diseño viene de Uiverse.io (Cybercom682,
+          <code>empty-wolverine-58</code>) con su crédito y licencia MIT en el código.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v14" class="aero-gloss-btn">← Ver V14</a>
+          <a routerLink="/cueva" class="aero-gloss-btn-primary">Entrar en la Cueva</a>
+          <span class="aero-badge-lime">✓ Cuatro tipos, un solo sistema</span>
+          <span class="aero-badge-sky">✓ Crédito MIT en el código</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v15-componente">
+      <div class="aero-winbar-green">
+        <span id="v15-componente">1 · El componente: pila, hover y cierre accesible</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Cada aviso lleva <strong>fondo tintado, borde izquierdo de color, icono
+          circular</strong> con forma propia por tipo —no solo color, para que se
+          distingan también con daltonismo—, título en tipografía pixel y botón de
+          cerrar con etiqueta accesible. Al pasar el ratón el fondo
+          <strong>se aclara y la tarjeta escala 1.05 en 300&nbsp;ms</strong>; con
+          <code>prefers-reduced-motion</code> no hay escala ni animación de entrada.
+          Éxito e información se cierran solos a los <strong>6 segundos</strong>
+          (<code>role="status"</code>, sin interrumpir); aviso y error
+          <strong>persisten</strong> hasta que los cierras (<code>role="alert"</code>),
+          porque un error que desaparece solo no da tiempo a leerlo. Repetir el mismo
+          aviso lo sustituye en vez de apilar copias, y la pila guarda como máximo
+          cuatro.
+        </p>
+        <p>
+          La pila flota abajo a la izquierda en ordenador; en teléfono y tablet se
+          coloca <strong>por encima de la navegación inferior móvil</strong>, sin
+          taparla, y en la <strong>consola de minijuegos</strong> se va arriba a la
+          derecha, bajo la cabecera, para no cubrir la LCD ni los botones de la
+          carcasa. Sobrevive al cambio de ruta: el «¡cuenta creada!» te acompaña a la
+          selección de huevo. Por dentro es un provider con hook
+          (<code>useAvisos()</code>: <code>exito</code>, <code>info</code>,
+          <code>aviso</code>, <code>error</code>) y la lógica pura —rol, autocierre,
+          deduplicación y tope— vive aparte y está probada sin navegador.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v15-login-avisos-ordenador']"
+            alt="Pantalla de inicio de sesión de RelicPocket en ordenador con dos avisos apilados abajo a la izquierda: amarillo de falta el correo y rojo de credenciales incorrectas, este último aclarado y escalado por el hover"
+            loading="lazy"
+          />
+          <figcaption>Login en ordenador: campo vacío en amarillo y credenciales incorrectas en rojo, con el hover aclarando y escalando el error.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v15-donde">
+      <div class="aero-winbar-blue">
+        <span id="v15-donde">2 · Dónde avisa cada color</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p><strong>🟢 Éxito:</strong> cuenta creada y sesión iniciada, mascota que
+          nace, compra realizada en el libro y en el mercado del poblado, solicitud
+          de amistad enviada y aceptada, salón creado y código copiado, recompensa
+          de minijuego y de evento cooperativo reclamada, recompensa de ajedrez,
+          cuidado que cubre una necesidad real, subida de nivel y evolución.</p>
+        <p><strong>🔵 Información:</strong> necesitas una cuenta para guardar tu
+          progreso, modo vista local sin servidor, visita al claro de un amigo en
+          solo lectura, decoración colocada o guardada, enfriamiento de cuidados,
+          salida de un salón y lanzamiento de minijuego del anfitrión.</p>
+        <p><strong>🟡 Aviso:</strong> campos vacíos o mal rellenados —correo,
+          contraseña, nombre de usuario, nombre de la mascota, nombre y código de
+          salón, mensaje de chat vacío—, compra sin monedas suficientes (dice
+          cuánto cuesta y cuánto tienes), cuidado con la estadística ya llena
+          (<strong>0&nbsp;XP</strong>, como manda la progresión anti-spam), mascota
+          cansada para jugar, pista de luces sin monedas y desconexión en el salón.</p>
+        <p><strong>🔴 Error:</strong> credenciales incorrectas, fallos de servidor
+          o conexión al sincronizar, código de salón inválido, búsqueda y acciones
+          de amigos que fallan, recompensa que no se puede validar o reclamar,
+          mejora no desbloqueada y página no encontrada. Los mensajes sueltos de
+          antes quedan sustituidos por esta pila; solo se quedan en su panel los
+          errores de carga con contexto propio —amigos, eventos y notificaciones— y
+          la narración ambiental del claro y del mapa, que es parte de la escena.</p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v15-compra-libro-ordenador']"
+            alt="Libro de Bolsillo en la pestaña Comida con la Burger Estrella seleccionada, 15 monedas en el monedero y dos avisos: verde de compra realizada y amarillo de te faltan monedas con el precio y el saldo"
+            loading="lazy"
+          />
+          <figcaption>En el libro: la última compra en verde y la siguiente, ya sin monedas, en amarillo con precio y saldo.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v15-salon-invalido-ordenador']"
+            alt="Pantalla de salones con el código ZZZZ99 escrito y un aviso rojo abajo a la izquierda: código no válido, no existe ningún salón activo con ese código"
+            loading="lazy"
+          />
+          <figcaption>Código de salón inválido: error rojo que persiste hasta cerrarlo.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v15-movil">
+      <div class="aero-winbar-green">
+        <span id="v15-movil">3 · Móvil, oscuro y verificación</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          En móvil la pila deja libre la navegación inferior y no hay scroll
+          horizontal; en modo oscuro cada tipo usa su tinte profundo con texto claro
+          y el mismo borde de color. La entrada se suma al bloque
+          <strong>Cierre</strong> del temario y de la Cueva como la número 17, con su
+          runa propia: el cofre de Cierre ahora pide también leer esta entrada.
+        </p>
+        <div class="capturas-movil">
+          <figure class="captura">
+            <img
+              [src]="imagenes['v15-cuidado-movil']"
+              alt="Claro de la mascota en móvil con dos avisos sobre la navegación inferior: verde de buen cuidado con más 10 XP y amarillo de ya está cubierta, la higiene llena no da XP"
+              loading="lazy"
+            />
+            <figcaption>En móvil: cuidado recompensado en verde y estadística llena en amarillo, sobre la navegación inferior sin taparla.</figcaption>
+          </figure>
+        </div>
+        <p>
+          Verificación con backend Express y MariaDB reales: lint y
+          <code>tsc -b</code> limpios, tests nuevos de la lógica de avisos
+          (rol, autocierre de 6&nbsp;s, deduplicación, tope de pila, CSS de hover y
+          movimiento reducido y conexiones por tipo) y la suite existente del juego,
+          build de GochichiPI y de InicioBGC, y flujos reales en navegador
+          —login vacío y con credenciales malas, registro, nombre de mascota vacío,
+          compras hasta quedarse sin monedas, cuidado con la higiene llena en móvil
+          y código de salón inválido— con las capturas de esta entrada revisadas
+          visualmente y embebidas como data URI con
+          <code>scripts/generar_imagenes_embebidas.py</code>.
+        </p>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

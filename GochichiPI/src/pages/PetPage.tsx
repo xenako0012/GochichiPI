@@ -11,6 +11,7 @@ import {
 } from "../components/EvolutionModals";
 import { PetSprite } from "../components/PetSprite";
 import { MobileNav } from "../components/MobileNav";
+import { useAvisos } from "../components/avisos-context";
 import { CoopEventsPanel } from "../components/CoopEventsPanel";
 import { NotificationsPanel } from "../components/NotificationsPanel";
 import {
@@ -34,6 +35,7 @@ import {
   readStoredAuthUser,
   sendPetCareAction,
   unlockPetUpgradeOnServer,
+  type CareFeedback,
 } from "../services/api";
 import {
   getEvolutionForm,
@@ -95,6 +97,7 @@ function SegmentedBar({ value }: { value: number }) {
 
 /** Pantalla principal del hábitat del bosque con libro de bolsillo cerrado y vínculo bloqueado. */
 export function PetPage() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [savedSelection, setSavedSelection] = useState(() => readStarterSelection());
@@ -326,6 +329,25 @@ export function PetPage() {
     setToast({ icon, text });
   }, []);
 
+  /**
+   * Feedback de cuidado del servidor como aviso de color (V15): verde si el
+   * cuidado dio XP, amarillo si la estadística ya estaba llena (0 XP) y
+   * azul si es un enfriamiento o el tope diario.
+   */
+  const mostrarCareFeedback = useCallback(
+    (feedback: CareFeedback | null | undefined) => {
+      if (!feedback) return;
+      if (feedback.reason === "rewarded") {
+        avisos.exito(feedback.message, "¡Buen cuidado!");
+      } else if (feedback.reason === "stat_full") {
+        avisos.aviso(`${feedback.message} (0 XP)`, "Ya está cubierta");
+      } else {
+        avisos.info(feedback.message, "Cuidado sin XP por ahora");
+      }
+    },
+    [avisos],
+  );
+
   const spawnParticles = useCallback((type: CanvasParticleType, count = 6) => {
     const pet = runtimeRef.current.pet;
     for (let i = 0; i < count; i += 1) {
@@ -374,7 +396,15 @@ export function PetPage() {
     stage?: number;
     evolvedFromStage?: number | null;
   }) => {
-    if (typeof payload.level === "number") setPetLevel(payload.level);
+    if (typeof payload.level === "number") {
+      if (payload.level > petLevel) {
+        avisos.exito(
+          `¡${petName} ha subido al nivel ${payload.level}! Sigue cuidándola para ver su próxima forma.`,
+          "¡Subida de nivel!",
+        );
+      }
+      setPetLevel(payload.level);
+    }
     if (typeof payload.xp === "number") setPetXp(payload.xp);
     if (typeof payload.stage === "number") {
       const nextSt = Math.min(3, Math.max(1, payload.stage)) as PetStage;
@@ -382,6 +412,10 @@ export function PetPage() {
       if (payload.evolvedFromStage && payload.evolvedFromStage < nextSt) {
         ForestSoundFX.love(soundEnabled);
         spawnParticles("star", 14);
+        avisos.exito(
+          `¡${petName} ha evolucionado a su etapa ${nextSt} de 3!`,
+          "¡Evolución!",
+        );
         setEvolutionCelebration({
           fromStage: Math.min(3, Math.max(1, payload.evolvedFromStage)) as PetStage,
           toStage: nextSt,
@@ -404,9 +438,15 @@ export function PetPage() {
         evolvedFromStage: res.evolvedFromStage,
       });
       ForestSoundFX.love(soundEnabled);
-      showForestToast("✨", `¡Mejora activada! Nivel ${res.pet.level ?? petLevel} (${res.pet.xp ?? petXp}/${xpRequiredForLevel(res.pet.level ?? petLevel)} XP).`);
+      avisos.exito(
+        `¡Mejora activada! Nivel ${res.pet.level ?? petLevel} (${res.pet.xp ?? petXp}/${xpRequiredForLevel(res.pet.level ?? petLevel)} XP).`,
+        "Mejora desbloqueada",
+      );
     } catch (err) {
-      showForestToast("⚠️", err instanceof Error ? err.message : "No se pudo desbloquear la mejora.");
+      avisos.error(
+        err instanceof Error ? err.message : "No se pudo desbloquear la mejora.",
+        "Mejora no desbloqueada",
+      );
     } finally {
       setBusyUpgradeId(null);
     }
@@ -452,7 +492,7 @@ export function PetPage() {
           void consumePocketSnackOnServer(nextSnack.id)
             .then((res) => {
               applyServerProgression(res);
-              if (res.careFeedback) showForestToast("✨", res.careFeedback.message);
+              mostrarCareFeedback(res.careFeedback);
             })
             .catch(() => {});
         }
@@ -483,7 +523,7 @@ export function PetPage() {
                 stage: res.pet.stage,
                 evolvedFromStage: res.evolvedFromStage,
               });
-              if (res.careFeedback) showForestToast("✨", res.careFeedback.message);
+              mostrarCareFeedback(res.careFeedback);
             })
             .catch(() => {});
         }
@@ -504,9 +544,9 @@ export function PetPage() {
     } else if (action === "jugar") {
       if (pocket.stats.energia <= 10) {
         ForestSoundFX.blip(soundEnabled);
-        showForestToast(
-          "🌙",
+        avisos.aviso(
           `${petName} está cansada (${Math.round(pocket.stats.energia)}%). Activa LUZ OFF para descansar antes de jugar.`,
+          "Necesita descansar",
         );
         return;
       }
@@ -516,14 +556,15 @@ export function PetPage() {
       ForestSoundFX.clean(soundEnabled);
       if (getAuthToken()) {
         void sendPetCareAction("clean")
-          .then((res) =>
+          .then((res) => {
             applyServerProgression({
               level: res.pet.level,
               xp: res.pet.xp,
               stage: res.pet.stage,
               evolvedFromStage: res.evolvedFromStage,
-            }),
-          )
+            });
+            mostrarCareFeedback(res.careFeedback);
+          })
           .catch(() => {});
       }
       setPocket((prev) => ({
@@ -549,7 +590,7 @@ export function PetPage() {
               stage: res.pet.stage,
               evolvedFromStage: res.evolvedFromStage,
             });
-            if (res.careFeedback) showForestToast("✨", res.careFeedback.message);
+            mostrarCareFeedback(res.careFeedback);
           })
           .catch(() => {});
       }
@@ -592,12 +633,12 @@ export function PetPage() {
         void discoverPocketCoinOnServer(5)
           .then((res) => {
             setPocket((prev) => ({ ...prev, coins: res.coins }));
-            showForestToast("🍄", "Setas del bosque: ¡Has encontrado +5 monedas de bolsillo!");
+            avisos.exito("Setas del bosque: ¡Has encontrado +5 monedas de bolsillo!", "¡Monedas!");
           })
           .catch((err) => {
-            showForestToast(
-              "🍄",
+            avisos.info(
               err instanceof Error ? err.message : "Espera un poco para buscar más setas.",
+              "Setas del bosque",
             );
           });
       }

@@ -14,6 +14,7 @@ import { MultiplayerLobbyPage } from './pages/MultiplayerLobbyPage';
 import { PetPage } from './pages/PetPage';
 import { ConsolaLoadingPage } from './pages/TamagotchiLoadingPage';
 import { VillageMapPage } from './pages/VillageMapPage';
+import { AvisosProvider } from './components/Avisos';
 /** Un minijuego desconocido no cae en silencio a otro: pantalla amable. */
 function MinigameRoute() {
   const { gameId } = useParams<{ gameId: string }>();
@@ -34,6 +35,8 @@ export function App() {
   return (
     // BrowserRouter permite cambiar de página sin recargar todo el documento.
     <BrowserRouter>
+      {/* Avisos de colores (V15): pila global, sobrevive al cambio de ruta. */}
+      <AvisosProvider>
       <Routes>
         {/* Página pública de inicio, acceso y presentación del juego. */}
         <Route path="/" element={<LandingPage />} />
@@ -62,6 +65,7 @@ export function App() {
         {/* URL desconocida: pantalla amable, nunca en blanco. */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </AvisosProvider>
     </BrowserRouter>
   );
 }
