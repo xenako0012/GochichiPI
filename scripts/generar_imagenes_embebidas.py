@@ -148,7 +148,17 @@ def main():
 
     ruta_caps = os.path.join(ROOT, "InicioBGC", "src", "app",
                              "imagenes-embebidas.ts")
-    previas = entradas_existentes(ruta_caps)
+    # El módulo se parte en dos mitades (imagenes-embebidas-1/2.ts) porque
+    # el archivo único superó el tamaño máximo de la subida de texto a
+    # GitHub; imagenes-embebidas.ts queda como re-export que las une.
+    rutas_partes = [
+        os.path.join(ROOT, "InicioBGC", "src", "app",
+                     f"imagenes-embebidas-{n}.ts")
+        for n in (1, 2)
+    ]
+    previas = {}
+    for ruta in [ruta_caps] + rutas_partes:
+        previas.update(entradas_existentes(ruta))
     caps = []
     for name in CAPTURAS:
         ruta = buscar_captura(name)
@@ -166,7 +176,17 @@ def main():
             caps.append((name, previas[name]))
         else:
             raise SystemExit(f"Falta la imagen {name} y no estaba embebida")
-    write_module(ruta_caps, "IMAGENES_EMBEBIDAS", caps)
+    mitad = (len(caps) + 1) // 2
+    write_module(rutas_partes[0], "IMAGENES_EMBEBIDAS_1", caps[:mitad])
+    write_module(rutas_partes[1], "IMAGENES_EMBEBIDAS_2", caps[mitad:])
+    with open(ruta_caps, "w", encoding="utf-8") as f:
+        f.write(HEADER)
+        f.write("// Une las dos mitades generadas; ver el script para el porqué.\n")
+        f.write("import { IMAGENES_EMBEBIDAS_1 } from './imagenes-embebidas-1';\n")
+        f.write("import { IMAGENES_EMBEBIDAS_2 } from './imagenes-embebidas-2';\n\n")
+        f.write("export const IMAGENES_EMBEBIDAS: Record<string, string> = {\n")
+        f.write("  ...IMAGENES_EMBEBIDAS_1,\n  ...IMAGENES_EMBEBIDAS_2,\n};\n")
+    print(ruta_caps, os.path.getsize(ruta_caps), "bytes")
 
 
 if __name__ == "__main__":
