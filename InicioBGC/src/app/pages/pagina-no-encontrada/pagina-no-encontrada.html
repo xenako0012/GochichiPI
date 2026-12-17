@@ -1,0 +1,25 @@
+<app-aero-shell activeSection="error" motto="esta página se ha perdido entre los papeles">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="error-title">
+      <div class="aero-winbar-blue">
+        <span>PÁGINA NO ENCONTRADA</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn">_</span><span class="aero-winbtn">□</span><span class="aero-winbtn">×</span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <h1 id="error-title" class="aero-font-display text-3xl font-extrabold text-[#0b3e66] m-0">
+          Esta página no está en el archivo
+        </h1>
+        <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5">
+          Oda ha buscado entre los papeles y no aparece. Puede que el enlace esté mal escrito o que
+          la entrada aún no exista. Vuelve a la portada o abre la bitácora para seguir leyendo.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2.5">
+          <a routerLink="/" class="aero-gloss-btn-primary"><span>Volver a la portada</span></a>
+          <a routerLink="/" fragment="avances" class="aero-gloss-btn"><span>Explorar la bitácora</span></a>
+        </div>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

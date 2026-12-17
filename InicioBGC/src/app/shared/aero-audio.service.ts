@@ -9,7 +9,7 @@ export class AeroAudioService {
   private ambientOscillators: OscillatorNode[] = [];
 
   readonly isPlaying = signal(false);
-  readonly statusMessage = signal('Pulsa ▶ para activar la música ambiental Aero.');
+  readonly statusMessage = signal('Pulsa ▶ para activar el nocturno del archivo.');
 
   toggleAmbient(): void {
     if (this.isPlaying()) {
@@ -19,7 +19,7 @@ export class AeroAudioService {
     this.startAmbient();
   }
 
-  playBubblePop(startFreq = 660, endFreq = 260): void {
+  playChime(startFreq = 660, endFreq = 260): void {
     if (!isPlatformBrowser(this.platformId)) return;
     try {
       const context = this.getAudioContext();
@@ -74,7 +74,7 @@ export class AeroAudioService {
       }
 
       this.isPlaying.set(true);
-      this.statusMessage.set('Reproduciendo: Crystal Horizon (Web Audio)');
+      this.statusMessage.set('Reproduciendo: Nocturno del archivo (Web Audio)');
     } catch {
       this.statusMessage.set('Audio ambiental no disponible en este navegador.');
     }

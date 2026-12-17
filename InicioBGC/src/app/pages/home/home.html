@@ -1,4 +1,4 @@
-<app-aero-shell activeSection="inicio" motto="una bitácora viva · estética frutiger aero 2006">
+<app-aero-shell activeSection="inicio" motto="una bitácora viva · papel, tinta y una rosa azul">
   <!-- GRID PRINCIPAL DE 3 COLUMNAS ESTILO AEROLOG. -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- ===================================================
@@ -38,9 +38,9 @@
 
           <!-- 4 mini botones glossy -->
           <div class="flex items-center justify-center gap-2" aria-hidden="true">
-            <span class="mini-square-badge">🫧</span>
-            <span class="mini-square-badge">🌿</span>
-            <span class="mini-square-badge">💧</span>
+            <span class="mini-square-badge">❀</span>
+            <span class="mini-square-badge">❦</span>
+            <span class="mini-square-badge">♡</span>
             <span class="mini-square-badge">✦</span>
           </div>
 
@@ -49,7 +49,7 @@
           <div class="grid grid-cols-2 gap-2 text-[12px]">
             <div class="border-r border-dashed border-sky-200 pr-2">
               <span class="block text-sky-700 text-[10.5px] uppercase font-bold">Entradas</span>
-              <strong class="text-sky-950 font-extrabold text-base">06</strong>
+              <strong class="text-sky-950 font-extrabold text-base">15</strong>
             </div>
             <div>
               <span class="block text-sky-700 text-[10.5px] uppercase font-bold">Módulos MVP</span>
@@ -120,7 +120,16 @@
             [class.cat-active]="versionFilter() === 'all'"
           >
             <span>Ver todas las versiones</span>
-            <span>(14)</span>
+            <span>(15)</span>
+          </button>
+          <button
+            type="button"
+            (click)="setVersionFilter('v13')"
+            class="cat-row"
+            [class.cat-active]="versionFilter() === 'v13'"
+          >
+            <span>V13 · Rediseño formal</span>
+            <span>(16 dic)</span>
           </button>
           <button
             type="button"
@@ -128,7 +137,7 @@
             class="cat-row"
             [class.cat-active]="versionFilter() === 'v12'"
           >
-            <span>V12 · Amigos y eventos reales</span>
+            <span>V12 · Amigos y eventos</span>
             <span>(16 dic)</span>
           </button>
           <button
@@ -293,48 +302,51 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-3 h-3 rounded-full bg-sky-500 border border-white flex-shrink-0" aria-hidden="true"></span>
             <span class="truncate font-semibold text-sky-900">
-              Bienvenido a la documentación viva de RelicPocket ~
+              Bienvenida a la documentación viva de RelicPocket ❦
             </span>
           </div>
-          <span class="aero-badge-lime flex-shrink-0">2006 AERO</span>
+          <span class="aero-badge-lime flex-shrink-0">❦ ARCHIVO FORMAL</span>
         </div>
 
-        <!-- Imagen Frutiger Aero + placa translúcida -->
-        <div class="relative h-[290px] sm:h-[330px] overflow-hidden border-b border-[#88c2e2]">
-          <img
-            ngSrc="/documentos/imagenes/aero-hero-bg.jpg"
-            width="1344"
-            height="756"
-            priority
-            alt="Paisaje Frutiger Aero con cielo azul, torres ecológicas de cristal, colinas verdes, agua cristalina y burbujas"
-            class="w-full h-full object-cover"
-          />
-          <div class="hero-scrim" aria-hidden="true"></div>
+        <!-- Telón teatral propio en SVG: arco marino, rosa azul y lazo -->
+        <div class="hero-telon relative h-[290px] sm:h-[330px] overflow-hidden border-b border-[#b08d4f]">
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="hero-noche" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#27396b" />
+                <stop offset="0.55" stop-color="#16233f" />
+                <stop offset="1" stop-color="#101a30" />
+              </linearGradient>
+            </defs>
+            <rect width="800" height="360" fill="url(#hero-noche)" />
+            <g fill="#d9c08a">
+              <path d="M120 60 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" />
+              <path d="M660 44 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5 Z" />
+              <path d="M560 110 l2 5.5 5.5 2 -5.5 2 -2 5.5 -2 -5.5 -5.5 -2 5.5 -2 Z" />
+              <path d="M210 120 l2 5.5 5.5 2 -5.5 2 -2 5.5 -2 -5.5 -5.5 -2 5.5 -2 Z" />
+              <circle cx="330" cy="52" r="2.4" /><circle cx="470" cy="70" r="2" />
+              <circle cx="90" cy="150" r="2" /><circle cx="720" cy="140" r="2.4" />
+            </g>
+            <path d="M400 26 C520 26 610 110 610 360 L190 360 C190 110 280 26 400 26 Z" fill="none" stroke="#b08d4f" stroke-width="2" />
+            <path d="M400 42 C505 42 592 118 592 360 L208 360 C208 118 295 42 400 42 Z" fill="none" stroke="rgba(219,228,247,0.35)" stroke-width="1" />
+            <g transform="translate(312 -4)">
+              <path d="M400 118 C372 96 340 98 332 78 C352 66 386 78 400 100 C414 78 448 66 468 78 C460 98 428 96 400 118 Z" fill="#0d1526" stroke="#b08d4f" stroke-width="1.4" />
+              <path d="M388 114 L376 152 L394 140 L400 156 L406 140 L424 152 L412 114 Z" fill="#16233f" stroke="#b08d4f" stroke-width="1.2" />
+              <circle cx="400" cy="88" r="19" fill="#5b7fc4" />
+              <circle cx="385" cy="97" r="13" fill="#7d9bd6" />
+              <circle cx="415" cy="97" r="13" fill="#46639f" />
+              <circle cx="400" cy="100" r="11" fill="#3d5a9e" />
+              <path d="M392 91 a9 9 0 1 1 9 9 a5.5 5.5 0 1 0 -5.5 -5.5" fill="none" stroke="#dbe4f7" stroke-width="2.6" stroke-linecap="round" />
+            </g>
+            <path d="M0 360 L0 300 C140 268 260 306 400 292 C540 278 660 268 800 300 L800 360 Z" fill="#0d1526" opacity="0.75" />
+            <path d="M0 360 L0 326 C160 300 300 330 430 320 C560 310 680 302 800 326 L800 360 Z" fill="#101a30" />
+          </svg>
 
-          <!-- Burbujas interactivas sobre el banner -->
-          <div class="absolute inset-0 z-10 pointer-events-none" role="group" aria-label="Burbujas interactivas">
-            @for (bubble of heroBubbles(); track bubble.id) {
-              <button
-                type="button"
-                class="hero-bubble"
-                [class.popped]="bubble.popped"
-                [style.left.%]="bubble.left"
-                [style.bottom.%]="bubble.bottom"
-                [style.width.px]="bubble.size"
-                [style.height.px]="bubble.size"
-                [style.animationDuration]="bubble.duration + 's'"
-                [style.animationDelay]="bubble.delay + 's'"
-                (click)="popHeroBubble(bubble.id)"
-                [attr.aria-label]="bubble.popped ? 'Burbuja explotada' : 'Explotar burbuja'"
-              ></button>
-            }
-          </div>
-
-          <!-- Placa de cristal izquierda -->
+          <!-- Placa de papel -->
           <div class="relative z-20 h-full p-5 sm:p-6 flex flex-col justify-between">
-            <div class="max-w-[440px] rounded-md border border-white/85 bg-white/78 backdrop-blur-md p-4 shadow-md space-y-2">
+            <div class="max-w-[440px] rounded-sm border border-[#b08d4f] bg-[#fffdf7]/95 p-4 shadow-md space-y-2">
               <div class="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase text-sky-800">
-                <span>✦ UNA BITÁCORA DIGITAL EN EVOLUCIÓN</span>
+                <span>❦ UNA BITÁCORA DIGITAL EN EVOLUCIÓN</span>
               </div>
               <h1 id="page-title" class="aero-font-display text-xl sm:text-2xl font-extrabold text-[#0b3e66] leading-tight m-0">
                 La desinformación no será la causa si suspendo.
@@ -345,8 +357,8 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-              <a routerLink="/bitacora/relicpocket-v12" class="aero-gloss-btn-primary">
-                <span>Ver último avance (V12 Amigos y eventos reales)</span>
+              <a routerLink="/bitacora/relicpocket-v13" class="aero-gloss-btn-primary">
+                <span>Ver último avance (V13 · Rediseño formal)</span>
                 <span aria-hidden="true">↗</span>
               </a>
               <a href="#avances" class="aero-gloss-btn">
@@ -359,20 +371,20 @@
 
         <div class="bg-[#f4fbff] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-sky-900">
           <span>✓ Porque la documentación sí es importante.</span>
-          <span class="font-bold text-sky-800">✦ 12 versiones y 2 entradas especiales registradas · Archivo vivo</span>
+          <span class="font-bold text-sky-800">❦ 13 versiones y 2 entradas especiales registradas · Archivo vivo</span>
         </div>
       </section>
 
       <!-- VENTANA CENTRAL 2: + UNA NOTA SOBRE EL DISEÑO -->
-      <section class="aero-winbox" aria-label="Nota sobre la estética Frutiger Aero">
+      <section class="aero-winbox" aria-label="Nota sobre la nueva identidad formal">
         <div class="px-4 py-3 flex items-start gap-3 text-[13px] text-sky-950/90 leading-relaxed">
-          <span class="text-sky-500 text-lg flex-shrink-0" aria-hidden="true">💧</span>
+          <span class="text-sky-500 text-lg flex-shrink-0" aria-hidden="true">❀</span>
           <div>
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 mb-0.5">
               + UNA NOTA SOBRE EL DISEÑO
             </div>
             <p class="m-0">
-              La estética <strong>Frutiger Aero</strong> es algo que me pareció una buena idea para usar como base de diseño: combinar elementos naturales, agua y ventanas cristalinas de los 2000 con una interfaz clara y original.
+              La bitácora estrena una identidad <strong>formal y retro</strong>: azul marino profundo, blanco, crema, rosa azulada y dorado suave, con marcos finos, ornamentos de rosa y lazo y una pequeña acompañante que sigue el cursor. La etapa anterior queda contada en las entradas V1-V12, tal y como fue.
             </p>
           </div>
         </div>
@@ -392,8 +404,44 @@
         <div class="p-4 sm:p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-sky-900/90">
             <span>Entradas cronológicas desde la propuesta inicial hasta la consola arcade dedicada.</span>
-            <span class="aero-badge-lime">14 documentos</span>
+            <span class="aero-badge-lime">15 documentos</span>
           </div>
+
+          <!-- ENTRADA 13: RELICPOCKET - V13 -->
+          @if (showV13()) {
+            <article class="post-entry" aria-labelledby="entry-v13-title">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="entry-num-pill">13</span>
+                  <div>
+                    <span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-sky-700">
+                      REDISEÑO FORMAL RETRO · VERSIÓN 13
+                    </span>
+                    <time datetime="2026-12-16" class="text-[13px] font-bold text-sky-950">
+                      Miércoles, 16 de diciembre de 2026
+                    </time>
+                  </div>
+                </div>
+                <span class="aero-badge-lime">❦ Último avance</span>
+              </div>
+              <h2 id="entry-v13-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
+                RelicPocket - V13 · Papel, tinta y una rosa azul: adiós burbujas
+              </h2>
+              <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
+                InicioBGC cambia de piel por completo: azul marino profundo, blanco, crema, rosa
+                azulada y dorado suave, marcos finos, tipografía elegante de sistema y Oda, la
+                acompañante chibi original en SVG dentro de un marco cuadrado: se asoma por el
+                borde, sigue el cursor de reojo y cambia de expresión según lo que pase en la
+                página. Contenido, rutas e imágenes de V1-V12, intactos.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <a routerLink="/bitacora/relicpocket-v13" class="aero-gloss-btn-primary">
+                  <span>Abrir cuaderno V13</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          }
 
           <!-- ENTRADA 12: RELICPOCKET - V12 -->
           @if (showV12()) {
@@ -410,17 +458,17 @@
                     </time>
                   </div>
                 </div>
-                <span class="aero-badge-lime">✦ Último avance</span>
+                <span class="aero-badge-lime">✦ Avance anterior</span>
               </div>
               <h2 id="entry-v12-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
                 RelicPocket - V12 · Amigos y eventos cooperativos reales
               </h2>
               <p class="text-[13.5px] text-sky-950/85 leading-relaxed mt-1.5">
-                Adiós a los amigos inventados del Libro, al progreso de eventos sembrado
-                (340/1200 que nadie había aportado) y a las notificaciones fijas: solicitudes
-                de amistad entre cuentas reales con visita al claro en solo lectura, tres
-                eventos cooperativos que solo avanzan regando, jugando y cuidando de verdad,
-                recompensa reclamable una sola vez y avisos nacidos de hechos reales en MySQL.
+                Adiós a los amigos inventados del Libro, al progreso de eventos sembrado y a las
+                notificaciones fijas: solicitudes de amistad entre cuentas reales con visita al
+                claro en solo lectura, tres eventos cooperativos que solo avanzan regando, jugando
+                y cuidando de verdad, recompensa reclamable una sola vez y avisos nacidos de
+                hechos reales en MySQL.
               </p>
               <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
                 <a routerLink="/bitacora/relicpocket-v12" class="aero-gloss-btn-primary">
@@ -431,7 +479,7 @@
             </article>
           }
 
-          @if (showV12() && (showV11() || showV10() || showV9() || showPersonajes() || showParty() || showV8() || showV7() || showV6() || showV5() || showV4() || showV3() || showV2() || showV1())) {
+          @if ((showV13() || showV12()) && (showV11() || showV10() || showV9() || showPersonajes() || showParty() || showV8() || showV7() || showV6() || showV5() || showV4() || showV3() || showV2() || showV1())) {
             <hr class="aero-dashed-hr" />
           }
 
@@ -450,6 +498,7 @@
                     </time>
                   </div>
                 </div>
+                <span class="aero-badge-lime">✦ Avance anterior</span>
               </div>
               <h2 id="entry-v11-title" class="aero-font-display text-xl font-extrabold text-[#0b3e66] mt-2.5">
                 RelicPocket - V11 · Responsive sin estirar en teléfono, tablet y ordenador
@@ -970,7 +1019,7 @@
             </article>
           }
 
-          @if (!showV12() && !showV11() && !showV10() && !showV9() && !showPersonajes() && !showParty() && !showV8() && !showV7() && !showV6() && !showV5() && !showV4() && !showV3() && !showV2() && !showV1()) {
+          @if (!showV4() && !showV3() && !showV2() && !showV1()) {
             <div class="p-4 text-center text-sm text-sky-900 bg-[#f4fbff] rounded border border-dashed border-sky-300">
               No hay entradas que coincidan con «{{ searchTerm() }}».
               <button type="button" (click)="updateSearch(''); setVersionFilter('all')" class="underline font-bold ml-1 cursor-pointer bg-transparent border-0 text-sky-700">
@@ -1039,7 +1088,7 @@
               <span class="disc-hole"></span>
             </div>
             <div class="text-[12px] font-bold text-cyan-100 mt-2 truncate">
-              Crystal Horizon (Aero).wav
+              Nocturno del archivo.wav
             </div>
             <div class="text-[10.5px] text-sky-200/90">
               {{ audio.isPlaying() ? 'Reproduciendo en vivo' : 'En pausa · Web Audio' }}
@@ -1051,7 +1100,7 @@
           </div>
 
           <div class="flex items-center justify-center gap-2">
-            <button type="button" (click)="audio.playBubblePop(500, 720)" class="aero-gloss-btn !px-2.5 !py-1.5 !text-[11px]" aria-label="Sonido de burbuja">
+            <button type="button" (click)="audio.playChime(500, 720)" class="aero-gloss-btn !px-2.5 !py-1.5 !text-[11px]" aria-label="Campanilla grave">
               ⏮
             </button>
             <button
@@ -1062,7 +1111,7 @@
             >
               {{ audio.isPlaying() ? '⏸ PAUSE' : '▶ PLAY' }}
             </button>
-            <button type="button" (click)="audio.playBubblePop(720, 460)" class="aero-gloss-btn !px-2.5 !py-1.5 !text-[11px]" aria-label="Efecto chispa">
+            <button type="button" (click)="audio.playChime(720, 460)" class="aero-gloss-btn !px-2.5 !py-1.5 !text-[11px]" aria-label="Campanilla aguda">
               ⏭
             </button>
           </div>
@@ -1109,7 +1158,7 @@
 
           <div class="flex items-center justify-center gap-1.5">
             <button type="button" (click)="interactPet('feed')" class="aero-gloss-btn !px-2.5 !py-1 !text-[11px]" title="Alimentar">
-              💧 Comida
+              ❀ Comida
             </button>
             <button type="button" (click)="interactPet('play')" class="aero-gloss-btn !px-2.5 !py-1 !text-[11px]" title="Mimar">
               ♥ Mimar
@@ -1144,7 +1193,7 @@
           </div>
 
           <p class="m-0">
-            <strong>Una documentación viva.</strong> Cada cuaderno (V1, V2, V3 y V4) conserva el proceso completo manteniendo la estética de escritorio y consola 2000s.
+            <strong>Una documentación viva.</strong> Cada cuaderno conserva el proceso completo; desde la V12 el archivo viste de azul marino, crema y rosa azulada.
           </p>
 
           <div class="flex items-center justify-end pt-1 border-t border-dashed border-[#a6d973]">

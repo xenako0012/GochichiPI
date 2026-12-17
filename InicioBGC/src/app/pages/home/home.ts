@@ -12,17 +12,7 @@ import { RouterLink } from '@angular/router';
 import { AeroAudioService } from '../../shared/aero-audio.service';
 import { AeroPortalShell } from '../../shared/aero-shell/aero-shell';
 
-interface Bubble {
-  id: number;
-  left: number;
-  bottom: number;
-  size: number;
-  duration: number;
-  delay: number;
-  popped: boolean;
-}
-
-type VersionFilter = 'all' | 'v12' | 'v11' | 'v10' | 'v9' | 'personajes' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
+type VersionFilter = 'all' | 'v13' | 'v12' | 'v11' | 'v10' | 'v9' | 'personajes' | 'party' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'v2' | 'v1';
 
 @Component({
   selector: 'app-home',
@@ -35,7 +25,6 @@ export class Home {
   private readonly platformId = inject(PLATFORM_ID);
   protected readonly audio = inject(AeroAudioService);
 
-  private readonly bubbleTimers = new Map<number, ReturnType<typeof setTimeout>>();
   private petPulseTimer: ReturnType<typeof setTimeout> | undefined;
 
   private readonly clockNow = signal<Date | null>(null);
@@ -43,16 +32,9 @@ export class Home {
   protected readonly searchTerm = signal('');
 
   protected readonly petHappiness = signal(95);
-  protected readonly petSprite = signal('💧');
+  protected readonly petSprite = signal('🌱');
   protected readonly petStatusText = signal('¡Broti explora el archivo!');
   protected readonly petPulsing = signal(false);
-
-  protected readonly heroBubbles = signal<Bubble[]>([
-    { id: 1, left: 10, bottom: 12, size: 22, duration: 5.2, delay: 0.1, popped: false },
-    { id: 2, left: 32, bottom: 18, size: 16, duration: 4.5, delay: 1.0, popped: false },
-    { id: 3, left: 68, bottom: 14, size: 24, duration: 5.8, delay: 0.6, popped: false },
-    { id: 4, left: 88, bottom: 16, size: 18, duration: 4.8, delay: 1.4, popped: false },
-  ]);
 
   protected readonly timeHoursMinutes = computed(() => {
     const now = this.clockNow();
@@ -76,6 +58,16 @@ export class Home {
           month: 'short',
         }).format(now)
       : 'Sincronizando...';
+  });
+
+  protected readonly showV13 = computed(() => {
+    const f = this.versionFilter();
+    const q = this.searchTerm().trim().toLowerCase();
+    const filterOk = f === 'all' || f === 'v13';
+    const queryOk =
+      !q ||
+      'relicpocket v13 rediseno formal retro azul marino rosa lazo oda personaje acompanante iniciobgc papel tinta marco'.includes(q);
+    return filterOk && queryOk;
   });
 
   protected readonly showV12 = computed(() => {
@@ -239,8 +231,6 @@ export class Home {
     this.destroyRef.onDestroy(() => {
       if (clockTimer !== undefined) clearInterval(clockTimer);
       if (this.petPulseTimer !== undefined) clearTimeout(this.petPulseTimer);
-      for (const timer of this.bubbleTimers.values()) clearTimeout(timer);
-      this.bubbleTimers.clear();
     });
   }
 
@@ -259,35 +249,18 @@ export class Home {
     this.petPulseTimer = setTimeout(() => this.petPulsing.set(false), 300);
 
     if (action === 'feed') {
-      this.petSprite.set('🫧');
-      this.petStatusText.set('¡Gotita fresca! +Energía');
-      this.audio.playBubblePop(540, 860);
+      this.petSprite.set('❀');
+      this.petStatusText.set('¡Merienda servida! +Energía');
+      this.audio.playChime(540, 860);
     } else if (action === 'play') {
       this.petSprite.set('💚');
       this.petStatusText.set('¡Broti está feliz contigo!');
-      this.audio.playBubblePop(660, 980);
+      this.audio.playChime(660, 980);
     } else {
       this.petSprite.set('📖');
       this.petStatusText.set('Libro de Bolsillo al día');
-      this.audio.playBubblePop(440, 680);
+      this.audio.playChime(440, 680);
     }
   }
 
-  protected popHeroBubble(id: number): void {
-    this.heroBubbles.update((bubbles) =>
-      bubbles.map((b) => (b.id === id ? { ...b, popped: true } : b)),
-    );
-    this.audio.playBubblePop(660, 260);
-
-    const prev = this.bubbleTimers.get(id);
-    if (prev !== undefined) clearTimeout(prev);
-
-    const timer = setTimeout(() => {
-      this.heroBubbles.update((bubbles) =>
-        bubbles.map((b) => (b.id === id ? { ...b, popped: false } : b)),
-      );
-      this.bubbleTimers.delete(id);
-    }, 650);
-    this.bubbleTimers.set(id, timer);
-  }
 }

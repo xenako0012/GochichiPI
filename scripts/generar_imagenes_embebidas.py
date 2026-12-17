@@ -48,6 +48,10 @@ CAPTURAS = [
     "v11-mapa-movil-antes", "v11-mapa-movil-despues",
     "v12-solicitud-recibida", "v12-amigos-claro", "v12-eventos-progreso",
     "v12-notificaciones", "v12-amigos-movil",
+    "v13-portada-ordenador", "v13-portada-movil",
+    "v13-entrada-v12-ordenador",
+    "v13-oda-normal", "v13-oda-respondiendo", "v13-oda-bien",
+    "v13-oda-positivo", "v13-oda-triste", "v13-oda-movil",
 ]
 
 HEADER = ("// GENERADO por scripts/generar_imagenes_embebidas.py — no editar a mano.\n"
@@ -81,49 +85,62 @@ def write_module(path, export_name, entries):
     print(path, os.path.getsize(path), "bytes")
 
 
-def existing_entries(module_path):
-    """Entradas ya embebidas en un módulo generado (clave -> data URI)."""
-    if not os.path.exists(module_path):
+def entradas_existentes(path):
+    """Lee las entradas ya embebidas en un módulo generado.
+
+    Las capturas fuente de versiones antiguas no siempre están en el
+    árbol de trabajo; sin esto, regenerar el módulo las perdería.
+    """
+    if not os.path.exists(path):
         return {}
-    with open(module_path, encoding="utf-8") as f:
-        return dict(re.findall(r'^  "([^"]+)": "(data:[^"]+)",$', f.read(), re.M))
+    with open(path, encoding="utf-8") as f:
+        return dict(re.findall(r'"([^"]+)":\s*"(data:[^"]+)"', f.read()))
 
 
-def resolve_entries(names, source_path, module_path, encode):
-    """PNG presente -> se embebe de nuevo; PNG ausente -> se conserva la
-    entrada ya embebida (los PNG originales no viajan en el repositorio,
-    solo su data URI). Falla solo si no hay ni PNG ni entrada previa."""
-    previous = existing_entries(module_path)
-    entries = []
-    for name in names:
-        path = source_path(name)
-        if os.path.exists(path):
-            entries.append((name, encode(path)))
-        elif name in previous:
-            entries.append((name, previous[name]))
-        else:
-            raise SystemExit(f"Falta {path} y no hay entrada embebida previa de {name}")
-    return entries
+def buscar_captura(name):
+    """Busca el PNG fuente de una captura de InicioBGC.
+
+    Primero en public/documentos/imagenes y, si no está, en
+    InicioBGC/capturas-v13 (capturas fuente sin versionar).
+    """
+    for carpeta in (os.path.join(ROOT, "InicioBGC", "public", "documentos",
+                                 "imagenes"),
+                    os.path.join(ROOT, "InicioBGC", "capturas-v13")):
+        ruta = os.path.join(carpeta, name + ".png")
+        if os.path.exists(ruta):
+            return ruta
+    return None
 
 
 def main():
-    pets_module = os.path.join(ROOT, "GochichiPI", "src", "assets",
-                               "petSpritesData.ts")
-    pets = resolve_entries(
-        PETS,
-        lambda name: os.path.join(ROOT, "GochichiPI", "public", "pets",
-                                  name + ".png"),
-        pets_module, data_uri_png)
-    write_module(pets_module, "PET_SPRITE_DATA", pets)
+    ruta_pets = os.path.join(ROOT, "GochichiPI", "src", "assets",
+                             "petSpritesData.ts")
+    previas = entradas_existentes(ruta_pets)
+    pets = []
+    for name in PETS:
+        ruta = os.path.join(ROOT, "GochichiPI", "public", "pets",
+                            name + ".png")
+        if os.path.exists(ruta):
+            pets.append((name, data_uri_png(ruta)))
+        elif name in previas:
+            pets.append((name, previas[name]))
+        else:
+            raise SystemExit(f"Falta el sprite {name} y no estaba embebido")
+    write_module(ruta_pets, "PET_SPRITE_DATA", pets)
 
-    caps_module = os.path.join(ROOT, "InicioBGC", "src", "app",
-                               "imagenes-embebidas.ts")
-    caps = resolve_entries(
-        CAPTURAS,
-        lambda name: os.path.join(ROOT, "InicioBGC", "public", "documentos",
-                                  "imagenes", name + ".png"),
-        caps_module, data_uri_jpeg)
-    write_module(caps_module, "IMAGENES_EMBEBIDAS", caps)
+    ruta_caps = os.path.join(ROOT, "InicioBGC", "src", "app",
+                             "imagenes-embebidas.ts")
+    previas = entradas_existentes(ruta_caps)
+    caps = []
+    for name in CAPTURAS:
+        ruta = buscar_captura(name)
+        if ruta is not None:
+            caps.append((name, data_uri_jpeg(ruta)))
+        elif name in previas:
+            caps.append((name, previas[name]))
+        else:
+            raise SystemExit(f"Falta la captura {name} y no estaba embebida")
+    write_module(ruta_caps, "IMAGENES_EMBEBIDAS", caps)
 
 
 if __name__ == "__main__":

@@ -10,9 +10,10 @@
   left: 0.75rem;
   transform: translateY(-200%);
   padding: 0.6rem 1rem;
-  border-radius: 0.5rem;
-  color: #ffffff;
-  background: #0b5a96;
+  border-radius: 2px;
+  border: 1px solid var(--dorado);
+  color: var(--crema);
+  background: var(--marino);
   font-weight: 700;
   font-size: 0.85rem;
   text-decoration: none;
@@ -22,19 +23,20 @@
   transform: translateY(0);
 }
 
-.aerolog-desktop {
+/* Fondo de papel crema con viñeta teatral marino en los bordes */
+.archivo-fondo {
   position: relative;
   min-height: 100vh;
   padding: 0.9rem 0.9rem 2.5rem;
   background:
-    radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.95) 0%, transparent 32%),
-    radial-gradient(circle at 86% 18%, rgba(186, 238, 255, 0.8) 0%, transparent 40%),
-    linear-gradient(180deg, #cbeeff 0%, #e7f9ff 36%, #f4fcff 70%, #d7f7ee 100%);
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(39, 57, 107, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 45% at 50% 112%, rgba(91, 127, 196, 0.14) 0%, transparent 60%),
+    linear-gradient(180deg, #f3ead6 0%, var(--crema) 34%, #fbf7ec 68%, #efe6d2 100%);
   background-attachment: fixed;
   overflow-x: hidden;
 }
 
-.aerolog-bg-pattern {
+.archivo-patron {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -43,63 +45,14 @@
   pointer-events: none;
 }
 
-.aerolog-outer-orbs {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.outer-orb {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  background: radial-gradient(
-    circle at 32% 28%,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(224, 246, 255, 0.45) 45%,
-    rgba(130, 212, 248, 0.25) 85%,
-    rgba(255, 255, 255, 0.82) 100%
-  );
-  box-shadow: 0 8px 24px rgba(45, 148, 200, 0.14);
-}
-
-.orb-tl {
-  width: 112px;
-  height: 112px;
-  top: 7%;
-  left: 1.5%;
-}
-
-.orb-tr {
-  width: 84px;
-  height: 84px;
-  top: 14%;
-  right: 2%;
-}
-
-.orb-bl {
-  width: 72px;
-  height: 72px;
-  bottom: 12%;
-  left: 3%;
-}
-
-.orb-br {
-  width: 96px;
-  height: 96px;
-  bottom: 18%;
-  right: 2%;
-}
-
-.aerolog-shell-wrap {
+.archivo-envoltura {
   position: relative;
   z-index: 2;
   max-width: 1620px;
   margin-inline: auto;
 }
 
-.aerolog-microbar {
+.archivo-microbarra {
   max-width: 1220px;
   margin: 0 auto 0.5rem;
   display: flex;
@@ -107,60 +60,63 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 11px;
+  font-family: var(--font-serif);
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #3d6d89;
+  color: var(--marino-2);
 }
 
-.micro-dot {
+.micro-rombo {
   display: inline-block;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: #67d428;
-  box-shadow: 0 0 6px #67d428;
-  margin-right: 5px;
+  transform: rotate(45deg);
+  background: var(--dorado);
+  margin-right: 7px;
 }
 
-.aerolog-stage {
+.archivo-escenario {
   display: flex;
   align-items: flex-start;
   justify-content: center;
   gap: 1rem;
 }
 
-.aerolog-gadget-left,
-.aerolog-gadget-right {
+.archivo-lateral-izq,
+.archivo-lateral-der {
   display: none;
-  width: 184px;
+  width: 196px;
   flex-shrink: 0;
   position: sticky;
   top: 1rem;
 }
 
 @media (min-width: 1440px) {
-  .aerolog-gadget-left,
-  .aerolog-gadget-right {
+  .archivo-lateral-izq,
+  .archivo-lateral-der {
     display: block;
   }
 }
 
-.aerolog-portal-frame {
+/* Marco central: doble filete marino y dorado sobre papel */
+.archivo-marco {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   max-width: 1220px;
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid #9bd1ea;
-  border-radius: 8px;
-  padding: 0.85rem 1rem 1rem;
+  background: rgba(255, 253, 247, 0.94);
+  border: 1px solid var(--marino);
+  border-radius: 3px;
+  padding: 0.9rem 1rem 1rem;
   box-shadow:
-    0 14px 36px rgba(24, 114, 168, 0.16),
-    inset 0 1px 0 #ffffff;
-  backdrop-filter: blur(8px);
+    inset 0 0 0 3px rgba(255, 253, 247, 0.94),
+    inset 0 0 0 4px var(--dorado-claro),
+    0 18px 44px rgba(16, 26, 48, 0.2);
 }
 
-.aerolog-brand-header {
+.archivo-cabecera {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -169,132 +125,77 @@
   padding: 0.3rem 0.35rem 0.8rem;
 }
 
-.portal-orb-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px solid #ffffff;
-  background: radial-gradient(circle at 35% 30%, #e0faff 0%, #37a9eb 52%, #197ac5 100%);
-  box-shadow: 0 2px 6px rgba(18, 108, 170, 0.35), inset 0 -2px 4px rgba(56, 212, 132, 0.55);
-  position: relative;
+.cabecera-rosa {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
 }
 
-.portal-orb-icon::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 6px;
-  width: 9px;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.portal-wordmark {
-  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: #16486b;
+.cabecera-marca {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--tinta);
   line-height: 1;
 }
 
-.aerolog-pill-nav {
+/* Índice formal: pestañas de archivo con rombo dorado */
+.archivo-indice {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 7px 9px;
-  background: linear-gradient(180deg, #f3fbff 0%, #dcf2fd 100%);
-  border: 1px solid #95cbe6;
-  border-radius: 7px;
-  box-shadow: inset 0 1px 0 #ffffff;
+  align-items: stretch;
+  gap: 0.35rem;
+  padding: 6px;
+  background: var(--crema);
+  border: 1px solid var(--marino);
+  box-shadow: inset 0 0 0 2px var(--crema), inset 0 0 0 3px var(--dorado-claro);
+  border-radius: 2px;
   overflow-x: auto;
+  scrollbar-width: thin;
 }
 
-.nav-home-circle {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1px solid #59ad22;
-  background: linear-gradient(180deg, #d7fc8c 0%, #7ad826 50%, #5bbf12 100%);
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
-
-.aerolog-nav-pill {
+.indice-enlace {
   flex: 1 0 auto;
-  min-width: 112px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid #96cae4;
-  background: linear-gradient(180deg, #ffffff 0%, #eef9ff 50%, #d8f0fc 52%, #f4fbff 100%);
-  box-shadow:
-    0 1px 4px rgba(34, 118, 170, 0.14),
-    inset 0 1px 0 #ffffff;
-  color: #195177;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--tinta);
+  font-family: var(--font-serif);
   font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.aerolog-nav-pill:hover {
-  border-color: #4ea3d4;
-  background: linear-gradient(180deg, #ffffff 0%, #e0f5ff 50%, #c5e8fa 52%, #ebf8ff 100%);
+.indice-enlace:hover {
+  background: #fffdf7;
+  border-color: var(--dorado-claro);
 }
 
-.aerolog-nav-pill.is-active {
-  border-color: #3693cc;
-  background: linear-gradient(180deg, #eaf8ff 0%, #bfe8fc 50%, #9ad9f8 52%, #d8f2ff 100%);
-  color: #0b3c61;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.85) inset,
-    0 2px 6px rgba(24, 116, 172, 0.22);
+.indice-enlace.is-active {
+  background: var(--marino);
+  border-color: var(--tinta);
+  box-shadow: inset 0 0 0 2px var(--marino), inset 0 0 0 3px var(--dorado);
+  color: var(--crema);
 }
 
-.pill-orb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 1px 2px rgba(10, 60, 100, 0.25);
+.indice-rombo {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--rosa-azul);
+  flex-shrink: 0;
 }
 
-.orb-sky {
-  background: radial-gradient(circle at 30% 30%, #ffffff, #38bdf8 55%, #0284c7);
-}
-
-.orb-mint {
-  background: radial-gradient(circle at 30% 30%, #ffffff, #34d399 55%, #059669);
-}
-
-.orb-lime {
-  background: radial-gradient(circle at 30% 30%, #ffffff, #a3e635 55%, #4d7c0f);
-}
-
-.orb-amber {
-  background: radial-gradient(circle at 30% 30%, #ffffff, #fbbf24 55%, #d97706);
-}
-
-.orb-aqua {
-  background: radial-gradient(circle at 30% 30%, #ffffff, #22d3ee 55%, #0e7490);
-}
-
-.orb-rose {
-  background: radial-gradient(circle at 30% 30%, #ffffff, #fb7185 55%, #be123c);
+.indice-enlace.is-active .indice-rombo {
+  background: var(--dorado-claro);
 }
 
 .cal-day-link {
@@ -302,134 +203,55 @@
   align-items: center;
   justify-content: center;
   padding: 3px 0;
-  border-radius: 3px;
-  background: #d7f1ff;
-  border: 1px solid #67b6e3;
-  color: #0b4c78;
+  border-radius: 2px;
+  background: #eef2fb;
+  border: 1px solid var(--marco);
+  color: var(--marino-2);
   font-weight: 800;
   text-decoration: none;
 }
 
-.cal-day-link.cal-today {
-  background: #cef89e;
-  border-color: #6cc222;
-  color: #164903;
+.cal-day-link:hover {
+  background: var(--rosa-clara);
 }
 
-.aquarium-tank {
-  position: relative;
-  height: 168px;
-  border-radius: 4px;
-  border: 1px solid #69b5db;
-  background: linear-gradient(180deg, #b8edff 0%, #5fc5f5 48%, #2c9ed8 88%, #d7ecc6 89%, #b4d88c 100%);
-  overflow: hidden;
+.cal-day-link.cal-today {
+  background: var(--marino);
+  border-color: var(--dorado);
+  color: var(--crema);
+}
+
+.rosa-grande {
+  width: 104px;
+  height: 104px;
+  margin-inline: auto;
   display: block;
 }
 
-.tank-sand {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 16px;
-  background: linear-gradient(180deg, #d7f2a4 0%, #99cf59 100%);
-  border-top: 1px solid #ffffff;
-}
-
-.tank-fish {
-  position: absolute;
-  font-size: 18px;
-  animation: swimFish 5s ease-in-out infinite;
-}
-
-.tank-fish.f1 {
-  top: 26%;
-  left: 20%;
-}
-
-.tank-fish.f2 {
-  top: 52%;
-  right: 18%;
-  animation-delay: 1.3s;
-}
-
-.tank-fish.f3 {
-  top: 38%;
-  left: 52%;
-  font-size: 15px;
-  animation-delay: 2.1s;
-}
-
-.aquarium-excited .tank-fish {
-  animation-duration: 1.2s;
-}
-
-.tank-bubble {
-  position: absolute;
-  bottom: 20px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1px solid #ffffff;
-  background: rgba(255, 255, 255, 0.5);
-  animation: tankRise 3.5s linear infinite;
-}
-
-.tank-bubble.b1 {
-  left: 22%;
-}
-
-.tank-bubble.b2 {
-  left: 58%;
-  width: 9px;
-  height: 9px;
-  animation-delay: 1.1s;
-}
-
-.tank-bubble.b3 {
-  left: 78%;
-  animation-delay: 2.2s;
-}
-
-@keyframes swimFish {
-  0%,
-  100% {
-    transform: translateX(0) translateY(0);
-  }
-  50% {
-    transform: translateX(12px) translateY(-6px);
-  }
-}
-
-@keyframes tankRise {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(-130px);
-    opacity: 0;
-  }
-}
-
-.aerolog-footer {
+.archivo-pie {
   margin-top: 1rem;
   padding-top: 0.75rem;
-  border-top: 1px dashed #9ccde6;
+  border-top: 1px solid var(--dorado-claro);
+  box-shadow: 0 -3px 0 -2px var(--marco-suave);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   font-size: 12px;
-  color: #3a6b88;
+  color: var(--marino-2);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tank-fish,
-  .tank-bubble {
-    animation: none;
-  }
+.pie-subir {
+  color: var(--marino-2);
+  font-weight: 700;
+  font-size: 11.5px;
+  background: transparent;
+  border: 0;
+  padding: 0.25rem 0.4rem;
+  cursor: pointer;
+}
+
+.pie-subir:hover {
+  text-decoration: underline;
 }
