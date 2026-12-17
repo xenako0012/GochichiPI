@@ -59,6 +59,10 @@ CAPTURAS = [
     "v14-avisos-ordenador",
     "v15-login-avisos-ordenador", "v15-compra-libro-ordenador",
     "v15-cuidado-movil", "v15-salon-invalido-ordenador",
+    "v16-portada-ordenador", "v16-seleccion-huevo-ordenador",
+    "v16-intro-ordenador", "v16-entrada-consola-ordenador",
+    "v16-libro-ordenador", "v16-mapa-ordenador",
+    "v16-libro-movil", "v16-mapa-movil", "v16-404-ordenador",
 ]
 
 # Imágenes que necesitan transparencia: se embeben como PNG tal cual
@@ -112,13 +116,14 @@ def buscar_captura(name):
     """Busca el PNG fuente de una captura de InicioBGC.
 
     Primero en public/documentos/imagenes y, si no está, en
-    InicioBGC/capturas-v13, capturas-v14 o capturas-v15 (capturas fuente sin versionar).
+    InicioBGC/capturas-v13, capturas-v14, capturas-v15 o capturas-v16 (capturas fuente sin versionar).
     """
     for carpeta in (os.path.join(ROOT, "InicioBGC", "public", "documentos",
                                  "imagenes"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v13"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v14"),
-                    os.path.join(ROOT, "InicioBGC", "capturas-v15")):
+                    os.path.join(ROOT, "InicioBGC", "capturas-v15"),
+                    os.path.join(ROOT, "InicioBGC", "capturas-v16")):
         ruta = os.path.join(carpeta, name + ".png")
         if os.path.exists(ruta):
             return ruta

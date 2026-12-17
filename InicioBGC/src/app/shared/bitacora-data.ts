@@ -27,7 +27,8 @@ export type SeccionId =
   | 'v12'
   | 'v13'
   | 'v14'
-  | 'v15';
+  | 'v15'
+  | 'v16';
 
 export interface Bloque {
   id: string;
@@ -41,7 +42,7 @@ export interface Bloque {
 
 export interface Entrada {
   id: Exclude<SeccionId, 'inicio' | 'cueva' | 'error'>;
-  /** Posición en el temario (1..17). */
+  /** Posición en el temario (1..18). */
   numero: number;
   /** Etiqueta corta: «V1», «Especial»… */
   version: string;
@@ -86,7 +87,7 @@ export const BLOQUES: readonly Bloque[] = [
   {
     id: 'cierre',
     nombre: 'Cierre',
-    descripcion: 'Responsive, amigos y eventos, la documentación que se ordena y los avisos de colores.',
+    descripcion: 'Responsive, amigos y eventos, la documentación que se ordena, los avisos de colores y el inventario final de pantallas.',
     color: '#e79a86',
     colorSuave: 'rgba(231, 154, 134, 0.20)',
   },
@@ -346,6 +347,21 @@ export const ENTRADAS: readonly Entrada[] = [
     resumen:
       'El componente de avisos que nació en InicioBGC llega a GochichiPI: éxito verde, información azul, aviso amarillo y error rojo en login, compras, cuidados, amigos, salones y recompensas, con hover que aclara y escala y cierre accesible.',
     etiquetas: ['avisos de colores', 'Uiverse.io', 'accesibilidad'],
+    fecha: '17 de diciembre de 2026',
+  },
+  {
+    id: 'v16',
+    numero: 18,
+    version: 'V16',
+    titulo: 'Inventario de pantallas y mapa',
+    titular: 'RelicPocket V16 · catorce pantallas, un mapa',
+    ruta: '/bitacora/relicpocket-v16',
+    bloqueId: 'cierre',
+    simbolo: '❖',
+    runa: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z',
+    resumen:
+      'Cierre académico: las 14 pantallas reales del juego anotadas una a una —ruta, qué hace cada una y cómo se llega—, el mapa de navegación que las conecta y las capturas que faltaban (portada, huevo, intro, entrada consola, libro, mapa y 404) tomadas de la aplicación real.',
+    etiquetas: ['14 pantallas', 'mapa de navegación', 'cierre académico'],
     fecha: '17 de diciembre de 2026',
   },
 ];

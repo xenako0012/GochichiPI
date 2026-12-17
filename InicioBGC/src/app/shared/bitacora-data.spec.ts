@@ -1,22 +1,23 @@
 import { BLOQUES, ENTRADAS, entradaPorId, entradasDeBloque } from './bitacora-data';
 
 describe('Catálogo de la bitácora', () => {
-  it('tiene 17 entradas numeradas en orden, de V1 a V15 con dos especiales', () => {
-    expect(ENTRADAS.length).toBe(17);
+  it('tiene 18 entradas numeradas en orden, de V1 a V16 con dos especiales', () => {
+    expect(ENTRADAS.length).toBe(18);
     expect(ENTRADAS.map((entrada) => entrada.numero)).toEqual(
-      Array.from({ length: 17 }, (_, i) => i + 1),
+      Array.from({ length: 18 }, (_, i) => i + 1),
     );
     expect(ENTRADAS[0].version).toBe('V1');
     expect(ENTRADAS[16].version).toBe('V15');
+    expect(ENTRADAS[17].version).toBe('V16');
     expect(ENTRADAS.filter((entrada) => entrada.version === 'Especial').length).toBe(2);
   });
 
-  it('reparte las entradas en cuatro bloques (Cierre crece con la V15)', () => {
+  it('reparte las entradas en cuatro bloques (Cierre crece con la V16)', () => {
     expect(BLOQUES.length).toBe(4);
     expect(entradasDeBloque('origenes').length).toBe(4);
     expect(entradasDeBloque('construccion').length).toBe(4);
     expect(entradasDeBloque('compartido').length).toBe(4);
-    expect(entradasDeBloque('cierre').length).toBe(5);
+    expect(entradasDeBloque('cierre').length).toBe(6);
   });
 
   it('cada entrada tiene ruta, resumen, símbolo y etiquetas únicos', () => {
@@ -34,8 +35,9 @@ describe('Catálogo de la bitácora', () => {
     }
   });
 
-  it('entradaPorId encuentra la V15 y no inventa secciones', () => {
+  it('entradaPorId encuentra la V15 y la V16 y no inventa secciones', () => {
     expect(entradaPorId('v15')?.titulo).toContain('Avisos de colores');
+    expect(entradaPorId('v16')?.titulo).toContain('Inventario de pantallas');
     expect(entradaPorId('inicio')).toBeUndefined();
     expect(entradaPorId('cueva')).toBeUndefined();
   });
