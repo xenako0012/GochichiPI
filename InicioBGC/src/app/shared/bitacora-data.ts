@@ -29,7 +29,8 @@ export type SeccionId =
   | 'v14'
   | 'v15'
   | 'v16'
-  | 'v17';
+  | 'v17'
+  | 'v18';
 
 export interface Bloque {
   id: string;
@@ -43,7 +44,7 @@ export interface Bloque {
 
 export interface Entrada {
   id: Exclude<SeccionId, 'inicio' | 'cueva' | 'error'>;
-  /** Posición en el temario (1..18). */
+  /** Posición en el temario (1..20). */
   numero: number;
   /** Etiqueta corta: «V1», «Especial»… */
   version: string;
@@ -88,7 +89,7 @@ export const BLOQUES: readonly Bloque[] = [
   {
     id: 'cierre',
     nombre: 'Cierre',
-    descripcion: 'Responsive, amigos y eventos, la documentación que se ordena, los avisos de colores y el inventario final de pantallas.',
+    descripcion: 'Responsive, amigos y eventos, la documentación que se ordena, los avisos de colores, el inventario de pantallas, las nuevas apariencias y el chat de Ado.',
     color: '#e79a86',
     colorSuave: 'rgba(231, 154, 134, 0.20)',
   },
@@ -378,6 +379,21 @@ export const ENTRADAS: readonly Entrada[] = [
     resumen:
       'Las tres especies cambian de apariencia: escarabajo verde para la línea de Brotito, conejo-flor rojo para la de Orejitas y medusa azul y violeta para la de Cometín, con una cuarta etapa suprema al nivel 10.',
     etiquetas: ['nuevas apariencias', 'etapa 4 suprema', 'evolución'],
+    fecha: '17 de diciembre de 2026',
+  },
+  {
+    id: 'v18',
+    numero: 20,
+    version: 'V18',
+    titulo: 'Ado responde: su chat local',
+    titular: 'RelicPocket V18 · Ado responde desde la bitácora',
+    ruta: '/bitacora/relicpocket-v18',
+    bloqueId: 'cierre',
+    simbolo: '✎',
+    runa: 'M4 5h16v11H9l-5 4V5Z M8 9.5h8M8 12.5h5',
+    resumen:
+      'Ado estrena chat en InicioBGC: al pulsar su marco se abre una conversación que responde solo desde una base de conocimiento escrita para el proyecto —22 temas con palabras clave, sin API ni conexión—, enlaza a la entrada que respalda cada respuesta y, si no sabe algo, lo dice con cara triste en vez de inventarlo.',
+    etiquetas: ['chat de Ado', 'sin API', 'base de conocimiento'],
     fecha: '17 de diciembre de 2026',
   },
 ];

@@ -107,6 +107,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/relicpocket-v17/relicpocket-v17').then((page) => page.RelicPocketV17),
   },
   {
+    path: 'bitacora/relicpocket-v18',
+    title: 'RelicPocket - V18 | Documentación RelicPocket',
+    loadComponent: () => import('./pages/relicpocket-v18/relicpocket-v18').then((page) => page.RelicPocketV18),
+  },
+  {
     path: 'cueva',
     title: 'Cueva de las Reliquias | Documentación RelicPocket',
     loadComponent: () => import('./pages/cueva/cueva').then((page) => page.Cueva),

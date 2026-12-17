@@ -1,0 +1,165 @@
+<app-aero-shell activeSection="v18" motto="v18 · ado responde desde la bitácora">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v18-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 18 · Ado responde: su chat local</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span> <a routerLink="/" class="hover:underline">Inicio</a> / RelicPocket V18 </span>
+          <span class="aero-badge-lime"
+            >17 de diciembre de 2026 · Rama yan/iniciobgc-chat-ado-v18</span
+          >
+        </div>
+        <h1 id="v18-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket V18 · Ado responde desde la bitácora
+        </h1>
+        <p>
+          Ado ya no solo acompaña: <strong>responde preguntas</strong>. Al pulsar su marco cuadrado
+          se abre un chat junto a ella, con saludo, preguntas sugeridas pulsables y campo de texto,
+          para consultar la web sin salir de InicioBGC. Belén decidió el modo
+          <strong>local, sin API</strong>: Ado contesta únicamente desde una
+          <strong>base de conocimiento escrita para el proyecto</strong> —22 temas con palabras
+          clave, respuesta en su voz, entrada enlazada y expresión—, así que no necesita clave ni
+          conexión, funciona sin internet el día de la defensa y dice exactamente lo que escribimos.
+          El chat vive <strong>solo en InicioBGC</strong>; el juego GochichiPI no se toca en esta
+          versión.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v17" class="aero-gloss-btn">← Ver V17</a>
+          <a routerLink="/cueva" class="aero-gloss-btn-primary">Entrar en la Cueva</a>
+          <span class="aero-badge-lime">✓ 22 temas en su base</span>
+          <span class="aero-badge-sky">✓ Sin API, sin conexión</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v18-como">
+      <div class="aero-winbar-green">
+        <span id="v18-como">1 · Cómo responde Ado</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Cada tema de la base (<code>ado-conocimiento.ts</code>) lleva palabras clave con sinónimos
+          y variantes: qué es RelicPocket, las especies y sus evoluciones, cómo subir de nivel, los
+          minijuegos, el multijugador real, el ajedrez hexagonal de 6, amigos y eventos, la Cueva,
+          los cofres y sus probabilidades, los avisos de colores, las 14 pantallas, las nuevas
+          apariencias o las tecnologías. El motor (<code>chat-ado-logica.ts</code>) normaliza la
+          pregunta —minúsculas, sin acentos, sin puntuación— y puntúa cada tema: una palabra clave
+          que aparece suma su longitud, de forma que lo específico («cueva», «ajedrez») gana a lo
+          genérico («qué es»), y las variantes con la misma raíz cuentan sin listarlas todas
+          (<em>minijuego/minijuegos</em>,
+          <em>evoluciona/evolución</em>, <em>cofre/cofres</em>). Así «ajedrez hexagonal», «xp» o
+          «subir nivel mascota» llegan a su tema igual que la pregunta bien escrita.
+        </p>
+        <p>
+          Mientras «piensa» Ado pone sus <strong>ojos de punto</strong> y al responder cambia de
+          expresión según el tema: <strong>pulgar arriba</strong> en lo general,
+          <strong>ojos de estrella y palitos</strong> en los temas estrella (ajedrez de 6, cofres,
+          minijuegos…) y <strong>cara triste</strong> cuando no sabe. Casi cada respuesta trae su
+          enlace <strong>«Lo cuento en la VX →»</strong> a la entrada de la bitácora que la
+          respalda, para que consultar la web sea literal: preguntar por el ajedrez lleva a la V8,
+          por los cofres a la V14 y por las pantallas a la V16.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v18-chat-ordenador']"
+            alt="InicioBGC en ordenador con el chat de Ado abierto junto a su marco: saludo, pregunta sugerida del ajedrez de 6 jugadores pulsada, respuesta de Ado con enlace «Lo cuento en la V8», preguntas sugeridas y campo de texto; Ado con ojos de estrella y palitos luminosos"
+            loading="lazy"
+          />
+          <figcaption>
+            El chat abierto junto al marco: pregunta sugerida, respuesta con su enlace a la V8 y Ado
+            en modo estrella.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v18-no-sabe">
+      <div class="aero-winbar-blue">
+        <span id="v18-no-sabe">2 · Cuando no sabe, no inventa</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Si ninguna coincidencia basta, Ado no rellena huecos: responde con su
+          <strong>fallback honesto</strong> —«eso no lo tengo en mi bitácora todavía»—, pone cara
+          triste y sugiere temas que sí conoce. Es la ventaja del modo local frente a una API de IA:
+          nunca inventará datos del proyecto delante del profesor. Enviar el campo vacío tampoco
+          pasa desapercibido: salta el <strong>aviso amarillo</strong> de los avisos de colores y el
+          campo se marca como no válido. Y enseñarle algo nuevo es añadir un tema a la base con sus
+          palabras clave; la respuesta, el enlace y la expresión salen de ahí.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v18-chat-no-sabe-ordenador']"
+            alt="Chat de Ado en ordenador tras preguntarle la capital de Francia: Ado responde que eso no lo tiene en su bitácora y sugiere temas que sí conoce, con cara triste en su marco, y el aviso amarillo de campo vacío en la esquina inferior izquierda"
+            loading="lazy"
+          />
+          <figcaption>
+            Fallback honesto con cara triste y, abajo a la izquierda, el aviso amarillo al enviar el
+            campo vacío.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v18-movil">
+      <div class="aero-winbar-green">
+        <span id="v18-movil">3 · Accesible, en móvil y verificación</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          El chat se maneja con teclado: al abrirlo el foco va al campo, <strong>Esc</strong> lo
+          cierra y devuelve el foco a Ado, la conversación se anuncia con <code>aria-live</code> y
+          el botón de Ado declara <code>aria-expanded</code>. Respeta
+          <code>prefers-reduced-motion</code> (sin animaciones y respuesta casi inmediata) y
+          mientras conversa Ado deja de pasear por el borde inferior. En móvil el panel se pega al
+          marco pequeño sin tapar toda la pantalla ni provocar scroll horizontal. Esta entrada es la
+          <strong>V18</strong>, tras las nuevas apariencias de la V17; en el temario y la Cueva
+          entra en el bloque <strong>Cierre</strong> como la número 20, con su runa de bocadillo, y
+          el cofre de Cierre pasa a pedir también leerla.
+        </p>
+        <div class="capturas-movil">
+          <figure class="captura">
+            <img
+              [src]="imagenes['v18-chat-movil']"
+              alt="Chat de Ado en móvil junto a su marco pequeño, con la respuesta sobre la Cueva de las Reliquias y su enlace a la V14, preguntas sugeridas y campo de texto sin desbordar la pantalla"
+              loading="lazy"
+            />
+            <figcaption>
+              En móvil: el panel cabe junto al marco, sin scroll horizontal y sin tapar el
+              contenido.
+            </figcaption>
+          </figure>
+        </div>
+        <p>
+          Verificación: tests de preguntas sobre el motor —variantes sin acentos y con sinónimos,
+          las seis sugeridas con su enlace correcto, la pregunta canónica de cada uno de los 22
+          temas respondiéndose a sí misma y tema desconocido con fallback—, tests del panel
+          (abrir/cerrar, sugerida con enlace, campo vacío con aviso amarillo, Esc con vuelta de
+          foco), build de InicioBGC y flujos reales en navegador en ordenador y móvil, con las
+          capturas de esta entrada tomadas de la aplicación real y embebidas como data URI con
+          <code>scripts/generar_imagenes_embebidas.py</code>.
+        </p>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>
