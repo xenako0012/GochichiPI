@@ -71,7 +71,7 @@
   color: #e9d9ae;
 }
 
-/* En estado normal Oda se asoma por el borde inferior del marco */
+/* En estado normal Ado se asoma por el borde inferior del marco */
 .retrato {
   transform: translateY(44px);
   transition: transform 0.45s ease;

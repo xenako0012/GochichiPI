@@ -1,0 +1,32 @@
+<!-- From Uiverse.io by Cybercom682 - https://uiverse.io/Cybercom682/empty-wolverine-58
+     MIT License, Copyright (c) Cybercom682 -->
+<div class="aviso aviso-{{ tipo() }}" [attr.role]="rol()">
+  <svg
+    class="aviso-icono"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    stroke-width="2"
+    aria-hidden="true"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M13 16h-1v-4h1m0-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+    />
+  </svg>
+  <p class="aviso-texto">
+    <strong class="aviso-titulo">{{ tituloVisible() }}:</strong>
+    {{ mensaje() }}
+  </p>
+  @if (cerrable()) {
+    <button
+      type="button"
+      class="aviso-cerrar"
+      (click)="cerrar.emit()"
+      [attr.aria-label]="'Cerrar el aviso «' + tituloVisible() + ': ' + mensaje() + '»'"
+    >
+      <span aria-hidden="true">✕</span>
+    </button>
+  }
+</div>

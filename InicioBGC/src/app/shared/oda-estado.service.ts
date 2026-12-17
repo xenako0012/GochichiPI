@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
 /**
- * Estados/expresiones de Oda, la acompañante del archivo:
+ * Estados/expresiones de Ado, la acompañante del archivo:
  * - normal: asomándose por el borde inferior de su marco, mirada de reojo.
  * - respondiendo: carita simple de ojos de punto mientras habla.
  * - bien: pulgar arriba y lengua fuera cuando algo sale bien.

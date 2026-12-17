@@ -27,7 +27,7 @@ export interface InfoRareza {
   probabilidad: number;
   color: string;
   colorSuave: string;
-  /** Cómo reacciona Oda al salir esta rareza. */
+  /** Cómo reacciona Ado al salir esta rareza. */
   reaccionOda: EstadoOda;
 }
 
@@ -79,14 +79,14 @@ export interface Recompensa {
   descripcion: string;
   /** Trazo SVG original (viewBox 0 0 24 24, relleno currentColor). */
   icono: string;
-  /** Solo expresiones de Oda: estado que se muestra al tocarla en la galería. */
+  /** Solo expresiones de Ado: estado que se muestra al tocarla en la galería. */
   estadoOda?: EstadoOda;
 }
 
 export const ETIQUETA_TIPO: Record<TipoRecompensa, string> = {
   reliquia: 'Reliquia',
-  'frase-oda': 'Frase de Oda',
-  'expresion-oda': 'Expresión de Oda',
+  'frase-oda': 'Frase de Ado',
+  'expresion-oda': 'Expresión de Ado',
   insignia: 'Insignia de versión',
 };
 
@@ -105,7 +105,7 @@ export const RECOMPENSAS: readonly Recompensa[] = [
     nombre: '«Cada página enciende una lucecita»',
     rareza: 'comun',
     tipo: 'frase-oda',
-    descripcion: 'Oda lo dice bajito, como quien enciende las lámparas del archivo al anochecer.',
+    descripcion: 'Ado lo dice bajito, como quien enciende las lámparas del archivo al anochecer.',
     icono: 'M4 5h16v10H9l-5 4V5Zm4 4h8v2H8V9Zm0 3.4h5.4V14H8v-1.6Z',
   },
   {
@@ -129,7 +129,7 @@ export const RECOMPENSAS: readonly Recompensa[] = [
     nombre: '«Guardo tu sitio entre estas páginas»',
     rareza: 'comun',
     tipo: 'frase-oda',
-    descripcion: 'Oda deja una rosa azulada marcando la página, por si vuelves mañana.',
+    descripcion: 'Ado deja una rosa azulada marcando la página, por si vuelves mañana.',
     icono: 'M5 3h14v18l-7-4.6L5 21V3Zm2.4 2.4v11.2L12 13.7l4.6 2.9V5.4H7.4Z',
   },
   {
@@ -143,18 +143,18 @@ export const RECOMPENSAS: readonly Recompensa[] = [
   // ---- Raras (25 %) ----
   {
     id: 'rosa-azulada',
-    nombre: 'Rosa Azulada de Oda',
+    nombre: 'Rosa Azulada de Ado',
     rareza: 'rara',
     tipo: 'reliquia',
-    descripcion: 'La rosa del lazo de Oda, en miniatura y sin marchitarse jamás.',
+    descripcion: 'La rosa del lazo de Ado, en miniatura y sin marchitarse jamás.',
     icono: 'M12 3a4.5 4.5 0 1 1-4.5 4.5A4.5 4.5 0 0 1 12 3Zm0 3a1.8 1.8 0 1 0 1.8 1.8A1.8 1.8 0 0 0 12 6Zm-1 6.4c-2.8.6-5.2 2.6-6 5.6 2.6.4 5.2-.8 6.7-3 .2 2.2 1.8 4 4 4.6.4-3-1.2-5.6-3.7-6.4L12 21l-1-8.6Z',
   },
   {
     id: 'oda-pulgar-arriba',
-    nombre: 'Oda con pulgar arriba',
+    nombre: 'Ado con pulgar arriba',
     rareza: 'rara',
     tipo: 'expresion-oda',
-    descripcion: 'La expresión de «bien» de Oda, guardada para cuando la necesites. Tócala en la galería.',
+    descripcion: 'La expresión de «bien» de Ado, guardada para cuando la necesites. Tócala en la galería.',
     icono: 'M7 21v-9H4v9h3Zm1.5 0h7.2c.9 0 1.7-.6 2-1.5l1.6-5.4c.3-1.1-.5-2.1-1.6-2.1h-4l.9-4.2c.2-1.1-.6-2.1-1.7-2.3-1 0-1.9.7-2.2 1.7L8.5 12v9Z',
     estadoOda: 'bien',
   },
@@ -179,7 +179,7 @@ export const RECOMPENSAS: readonly Recompensa[] = [
     nombre: '«Estoy orgullosa de RelicPocket»',
     rareza: 'rara',
     tipo: 'frase-oda',
-    descripcion: 'Oda, con las manos en el marco, mirando la bitácora entera de arriba abajo.',
+    descripcion: 'Ado, con las manos en el marco, mirando la bitácora entera de arriba abajo.',
     icono: 'M12 21s-7.5-4.6-9.3-9C1.3 8.6 3.4 5 6.8 5c2 0 3.9 1.1 5.2 2.9C13.3 6.1 15.2 5 17.2 5c3.4 0 5.5 3.6 4.1 7-1.8 4.4-9.3 9-9.3 9Z',
   },
   // ---- Épicas (10 %) ----
@@ -193,10 +193,10 @@ export const RECOMPENSAS: readonly Recompensa[] = [
   },
   {
     id: 'oda-ojos-estrella',
-    nombre: 'Oda con ojos de estrella',
+    nombre: 'Ado con ojos de estrella',
     rareza: 'epica',
     tipo: 'expresion-oda',
-    descripcion: 'La expresión «positivo» de Oda, con sus palitos luminosos. Tócala en la galería.',
+    descripcion: 'La expresión «positivo» de Ado, con sus palitos luminosos. Tócala en la galería.',
     icono: 'm12 2 2.6 6.2 6.7.6-5 4.5 1.5 6.6L12 16.4 6.2 19.9l1.5-6.6-5-4.5 6.7-.6L12 2Z',
     estadoOda: 'positivo',
   },
@@ -222,7 +222,7 @@ export const RECOMPENSAS: readonly Recompensa[] = [
     nombre: 'Insignia dorada · Guardiana de la Cueva',
     rareza: 'legendaria',
     tipo: 'insignia',
-    descripcion: 'Oda te nombra guardiana honoraria de la Cueva de las Reliquias. Con ceremonia y todo.',
+    descripcion: 'Ado te nombra guardiana honoraria de la Cueva de las Reliquias. Con ceremonia y todo.',
     icono: 'M3 8l4.5 3L12 5l4.5 6L21 8l-1.8 10H4.8L3 8Zm2.4 12h13.2v2H5.4v-2ZM12 11.2l1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6L11 13.2l1-2Z',
   },
 ];

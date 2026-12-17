@@ -29,6 +29,7 @@ PETS = ["brotito", "florabrote", "arboris", "orejitas", "lunareja",
         "celestina", "cometin", "astrolin", "cosmorion"]
 
 CAPTURAS = [
+    "v5-evolucion-claro-etapa2",
     "v7-cuidados-feedback", "v7-ajedrez-consola", "v7-ajedrez-movil",
     "v8-hexagonal-consola", "v8-hexagonal-movil",
     "party-real-sala-espera", "party-real-mira-fuera",
@@ -55,6 +56,7 @@ CAPTURAS = [
     "v14-portada-ordenador", "v14-entrada-ordenador",
     "v14-cueva-ordenador", "v14-entrada-movil", "v14-cueva-movil",
     "v14-cofre-abriendose", "v14-coleccion-cofres", "v14-cofre-movil",
+    "v14-avisos-ordenador",
     "v15-login-avisos-ordenador", "v15-compra-libro-ordenador",
     "v15-cuidado-movil", "v15-salon-invalido-ordenador",
 ]

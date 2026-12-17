@@ -12,6 +12,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AeroAudioService } from '../aero-audio.service';
+import { Aviso } from '../avisos/aviso/aviso';
+import { AvisosService } from '../avisos/avisos.service';
 import {
   BLOQUES,
   bloqueDe,
@@ -52,7 +54,7 @@ function normalizar(texto: string): string {
  */
 @Component({
   selector: 'app-aero-shell',
-  imports: [RouterLink, CofreIcono, RunaIcono],
+  imports: [RouterLink, CofreIcono, RunaIcono, Aviso],
   templateUrl: './aero-shell.html',
   styleUrl: './aero-shell.css',
 })
@@ -63,6 +65,7 @@ export class AeroPortalShell {
   private readonly oda = inject(OdaEstadoService);
   protected readonly audio = inject(AeroAudioService);
   protected readonly cofres = inject(CofresService);
+  private readonly avisos = inject(AvisosService);
 
   readonly activeSection = input<PortalSection>('inicio');
   readonly motto = input('una bitácora viva de diseño web');
@@ -134,6 +137,15 @@ export class AeroPortalShell {
 
   protected actualizarBusqueda(valor: string): void {
     this.busqueda.set(valor);
+  }
+
+  /** Enter con el buscador vacío: aviso en vez de no hacer nada. */
+  protected buscarConEnter(): void {
+    if (this.busqueda().trim()) return;
+    this.avisos.aviso('Escribe algo para buscar una entrada: el campo está vacío.', {
+      titulo: 'Buscador vacío',
+      clave: 'buscador-temario-vacio',
+    });
   }
 
   protected cerrarTemario(): void {

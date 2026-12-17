@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 
 /**
- * Oda, acompañante original del archivo: retrato chibi dibujado por
+ * Ado, acompañante original del archivo: retrato chibi dibujado por
  * piezas en SVG dentro de un marco cuadrado elegante que acompaña al
  * hacer scroll. Pelo largo azul marino, ojos turquesa, camisa blanca
  * y lazo oscuro con rosa azul. Su expresión depende del contexto

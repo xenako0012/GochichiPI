@@ -304,7 +304,6 @@ button.arco-cofre:hover {
   border-color: rgba(246, 236, 212, 0.28);
   background: rgba(23, 18, 14, 0.55);
   color: #d9c8a3;
-  cursor: default;
   opacity: 0.85;
 }
 
@@ -330,7 +329,6 @@ button.arco-cofre:hover {
   border-color: rgba(246, 236, 212, 0.25);
   background: rgba(23, 18, 14, 0.5);
   color: #d9c8a3;
-  cursor: default;
 }
 
 .arco-estado {
@@ -457,8 +455,10 @@ button.arco-cofre:hover {
   margin-top: auto;
 }
 
+/* Aviso azul de «sin resultados» en la galería de la Cueva */
 .sin-resultados {
-  color: #d9c8a3;
+  display: block;
+  max-width: 34rem;
 }
 
 /* Panel de detalle */
@@ -648,11 +648,13 @@ button.arco-cofre:hover {
   cursor: pointer;
 }
 
-.boton-repetir:hover:not(:disabled) {
+.boton-repetir:hover:not(.boton-sin-llaves) {
   background: #f2c879;
 }
 
-.boton-repetir:disabled {
+/* Sin llaves se ve apagado pero sigue pulsable: al intentarlo, un
+   aviso en rojo explica cuántas llaves faltan y cómo ganarlas. */
+.boton-repetir.boton-sin-llaves {
   opacity: 0.45;
   cursor: not-allowed;
 }

@@ -288,7 +288,6 @@ button.cofre-temario:hover {
   border-color: transparent;
   background: transparent;
   opacity: 0.75;
-  cursor: default;
 }
 
 .cofre-temario-bloqueado {
@@ -296,7 +295,6 @@ button.cofre-temario:hover {
   border-color: rgba(246, 236, 212, 0.25);
   background: rgba(23, 18, 14, 0.45);
   opacity: 0.72;
-  cursor: default;
 }
 
 .cofre-temario-bloqueado .candado {
@@ -415,10 +413,10 @@ button.cofre-temario:hover {
   color: #1e6b4f;
 }
 
+/* Aviso azul de «sin resultados» dentro del temario */
 .sin-resultados {
-  color: var(--texto-lateral-suave);
-  font-size: 0.92rem;
-  padding: 0.5rem 0.7rem;
+  display: block;
+  margin: 0.35rem 0.45rem;
 }
 
 .temario-pie {

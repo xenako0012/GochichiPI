@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
+import { AvisosService } from '../avisos/avisos.service';
 import { CLAVE_COFRES, CofresService } from './cofres.service';
 
 describe('CofresService', () => {
   let servicio: CofresService;
+  let avisos: AvisosService;
 
   beforeEach(() => {
     window.localStorage.removeItem(CLAVE_COFRES);
     TestBed.configureTestingModule({});
     servicio = TestBed.inject(CofresService);
+    avisos = TestBed.inject(AvisosService);
     servicio.inicializar();
   });
 
@@ -23,7 +26,8 @@ describe('CofresService', () => {
     expect(servicio.pedirAperturaCofre('origenes', 'Orígenes')).toBe(false);
     servicio.registrarLectura('v4', 'v4');
     expect(servicio.cofreDesbloqueado('origenes')).toBe(true);
-    expect(servicio.aviso()).toContain('desbloqueado');
+    expect(avisos.avisos().at(-1)?.tipo).toBe('exito');
+    expect(avisos.avisos().at(-1)?.mensaje).toContain('desbloqueado');
     expect(servicio.totalLeidas()).toBe(4);
   });
 
@@ -70,7 +74,8 @@ describe('CofresService', () => {
 
     servicio.registrarLectura('v1', 'Gochichi, la propuesta');
     expect(servicio.llaves()).toBe(1);
-    expect(servicio.aviso()).toContain('+1 llave');
+    expect(avisos.avisos().at(-1)?.titulo).toBe('Runa encendida');
+    expect(avisos.avisos().at(-1)?.mensaje).toContain('+1 llave');
     // La misma entrada no vuelve a premiar.
     servicio.registrarLectura('v1', 'Gochichi, la propuesta');
     expect(servicio.llaves()).toBe(1);
@@ -78,6 +83,23 @@ describe('CofresService', () => {
     expect(servicio.pedirRepeticion()).toBe(true);
     expect(servicio.llaves()).toBe(0);
     expect(servicio.sorteoActivo()?.resultado.origen).toBe('llave');
+  });
+
+  it('intentar abrir un cofre bloqueado avisa de cuánto falta', () => {
+    expect(servicio.pedirAperturaCofre('origenes', 'Orígenes')).toBe(false);
+    expect(avisos.avisos().at(-1)?.tipo).toBe('aviso');
+    expect(avisos.avisos().at(-1)?.mensaje).toContain('faltan 4 entradas');
+    servicio.registrarLectura('v1', 'v1');
+    servicio.pedirAperturaCofre('origenes', 'Orígenes');
+    // La misma clave sustituye el aviso en vez de apilarlo.
+    expect(avisos.avisos().filter((aviso) => aviso.titulo === 'Cofre bloqueado')).toHaveLength(1);
+    expect(avisos.avisos().at(-1)?.mensaje).toContain('faltan 3 entradas');
+  });
+
+  it('repetir sin llaves avisa en rojo de cuántas hacen falta', () => {
+    expect(servicio.pedirRepeticion()).toBe(false);
+    expect(avisos.avisos().at(-1)?.tipo).toBe('error');
+    expect(avisos.avisos().at(-1)?.mensaje).toContain('cuesta 1 llave y tienes 0');
   });
 
   it('visitar la Cueva da la llave del día una sola vez', () => {

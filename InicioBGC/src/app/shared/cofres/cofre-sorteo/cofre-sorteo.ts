@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AvisosService } from '../../avisos/avisos.service';
 import { OdaEstadoService } from '../../oda-estado.service';
 import { CofreIcono } from '../cofre-icono/cofre-icono';
 import {
@@ -27,10 +28,10 @@ import { CofresService, type PeticionSorteo } from '../cofres.service';
 type Fase = 'temblando' | 'ruleta' | 'resultado';
 
 const FRASES_ODA: Record<string, string> = {
-  comun: 'Oda asiente: «Todo tesoro empieza siendo pequeño.»',
-  rara: 'Oda abre los ojos: «¡Esto ya brilla de verdad!»',
-  epica: 'Oda levanta el pulgar: «¡Épica! La Cueva está de tu parte.»',
-  legendaria: 'Oda, con ojos de estrella: «¡Legendaria! Esto va a la vitrina mayor.»',
+  comun: 'Ado asiente: «Todo tesoro empieza siendo pequeño.»',
+  rara: 'Ado abre los ojos: «¡Esto ya brilla de verdad!»',
+  epica: 'Ado levanta el pulgar: «¡Épica! La Cueva está de tu parte.»',
+  legendaria: 'Ado, con ojos de estrella: «¡Legendaria! Esto va a la vitrina mayor.»',
 };
 
 interface Confeti {
@@ -46,7 +47,7 @@ interface Confeti {
  *
  * Suspense en tres fases —el cofre tiembla, la ruleta hace pasar las
  * recompensas y al final destella el resultado— con confeti si sale
- * rara o superior y reacción de Oda según la rareza. Con
+ * rara o superior y reacción de Ado según la rareza. Con
  * prefers-reduced-motion se salta directo al resultado. Es un juego
  * sin dinero real: las probabilidades (60/25/10/5) se enseñan siempre
  * y repetir cuesta llaves que solo se ganan leyendo.
@@ -61,6 +62,7 @@ export class CofreSorteo {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly oda = inject(OdaEstadoService);
+  private readonly avisos = inject(AvisosService);
   protected readonly cofres = inject(CofresService);
 
   protected readonly rarezas = RAREZAS;
@@ -121,6 +123,11 @@ export class CofreSorteo {
   }
 
   protected repetir(): void {
+    if (!this.cofres.puedeRepetir()) {
+      // Sin llaves: aviso en rojo y el diálogo se queda abierto.
+      this.cofres.pedirRepeticion();
+      return;
+    }
     // El servicio sustituye la petición y el effect relanza la animación.
     this.cofres.cerrarSorteo();
     this.cofres.pedirRepeticion();
@@ -168,6 +175,16 @@ export class CofreSorteo {
   private reaccionarOda(peticion: PeticionSorteo): void {
     const info = infoRareza(peticion.resultado.recompensa.rareza);
     this.oda.mostrar(info.reaccionOda, info.id === 'legendaria' ? 7000 : 5000);
+    // La recompensa conseguida también queda como aviso de éxito en
+    // la pila, para verla aunque se cierre el diálogo del sorteo.
+    const resultado = peticion.resultado;
+    this.avisos.exito(
+      `Has conseguido «${resultado.recompensa.nombre}» (${info.nombre.toLowerCase()})` +
+        (resultado.esDuplicado
+          ? `, duplicado: ya lo tenías ${resultado.vecesAntes} ${resultado.vecesAntes === 1 ? 'vez' : 'veces'}.`
+          : ', nueva en tu colección.'),
+      { titulo: '¡Recompensa conseguida!', clave: 'recompensa', duracionMs: 9000 },
+    );
   }
 
   private generarConfeti(): Confeti[] {
