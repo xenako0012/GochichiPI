@@ -1,0 +1,20 @@
+<svg
+  viewBox="0 0 48 56"
+  aria-hidden="true"
+  focusable="false"
+  [class.runa-encendida]="encendida()"
+  [style.--color-runa]="color()"
+>
+  <path
+    class="losa"
+    d="M6 54V24a18 18 0 0 1 36 0v30Z"
+  />
+  <path
+    class="grabado"
+    [attr.d]="trazo()"
+    transform="translate(12 18) scale(1)"
+    fill="none"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -27,8 +27,9 @@
           bloques de la bitácora, página crema de lectura y una
           <strong>Cueva de las Reliquias</strong> donde cada entrada enciende su símbolo.
           La estructura se inspira en la plataforma de clase, pero el contenido, los nombres,
-          los símbolos y la identidad azul marino/crema/rosa azulada/dorado son propios de
-          RelicPocket. Las entradas V1-V13 conservan su texto y sus imágenes embebidas;
+          las runas y la identidad azul marino/crema/rosa azulada/dorado son propios de
+          RelicPocket. Y leer tiene premio: cada entrada leída hasta el final enciende su
+          <strong>runa</strong>, y completar un bloque desbloquea su <strong>cofre</strong>. Las entradas V1-V13 conservan su texto y sus imágenes embebidas;
           solo cambia el marco que las presenta.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-3">
@@ -53,8 +54,11 @@
           <strong>Orígenes</strong> (V1-V4), <strong>Construcción</strong> (V5-V8),
           <strong>Multijugador y personajes</strong> (party real, personajes, V9 y V10) y
           <strong>Cierre</strong> (V11-V14)— cada uno con su color, su conteo y su cofre.
-          Al desplegar un bloque aparece la lista numerada con el check de entrada
-          documentada, y la entrada que estás leyendo queda resaltada en dorado.
+          Al desplegar un bloque aparece la lista numerada con la
+          <strong>runa propia de cada entrada</strong> —apagada hasta leerla hasta el final,
+          encendida con el color del bloque después— y su check de leída; la entrada que
+          estás leyendo queda resaltada en dorado. La barra de progreso cuenta lecturas
+          reales, no entradas existentes.
           Arriba, un buscador filtra por palabra clave sin salir de la página; abajo,
           los mini arcos de colores enseñan en qué bloque estás y llevan a la Cueva.
         </p>
@@ -108,21 +112,25 @@
       <div class="p-4">
         <p>
           La Cueva es la bitácora vista como colección: fondo oscuro cálido, un
-          <strong>arco por bloque</strong> con su color y su cofre, y la
+          <strong>arco por bloque</strong> con su color, su barra de progreso y su cofre, y la
           <strong>galería de tarjetas numeradas</strong> donde cada entrada tiene su
-          símbolo propio encendido —la rosa, el caballo, la luna, la llave de sol…—.
-          Al tocar una tarjeta, el panel crema de la derecha muestra su resumen,
-          sus etiquetas y el botón <strong>«Leer esta entrada»</strong>. También se
-          puede buscar una reliquia por nombre. Oda guarda la colección desde su
-          marco cuadrado, como en el resto del archivo.
+          <strong>runa SVG propia</strong> —la estrella, el caballo, la luna, la espiral de la
+          rosa azul…—, apagada hasta leerla y encendida con brillo después. Al tocar una
+          tarjeta, el panel crema de la derecha muestra su resumen, sus etiquetas, si está
+          leída y el botón <strong>«Leer esta entrada»</strong>. También se puede buscar una
+          reliquia por nombre. La guardiana de la Cueva es la
+          <strong>criatura de llama cósmica</strong> —esfera oscura estrellada con espiral
+          blanca y llamas verde y rosa—, que flota sobre los arcos, habla al tocarla y
+          celebra cada cofre que se abre; Oda sigue en su marco cuadrado en el resto de la
+          página.
         </p>
         <figure class="captura">
           <img
             [src]="imagenes['v14-cueva-ordenador']"
-            alt="Cueva de las Reliquias en ordenador: arcos de colores por bloque, galería de tarjetas numeradas con símbolos encendidos y panel de detalle crema"
+            alt="Cueva de las Reliquias en ordenador: la criatura de llama cósmica flotando sobre los arcos de colores por bloque, con su progreso de runas y sus cofres, y panel de detalle crema"
             loading="lazy"
           />
-          <figcaption>La Cueva en ordenador: arcos, galería y panel de detalle.</figcaption>
+          <figcaption>La Cueva en ordenador: la guardiana, los arcos con su progreso y los cofres.</figcaption>
         </figure>
       </div>
     </section>
@@ -166,9 +174,68 @@
       </div>
     </section>
 
+    <section class="aero-winbox" aria-labelledby="v14-cofres">
+      <div class="aero-winbar-blue">
+        <span id="v14-cofres">5 · Runas, cofres y recompensas</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          El progreso es <strong>de lectura real</strong>: al llegar al final de una entrada
+          se enciende su runa en el temario, en la portada y en la Cueva, avanza la barra de
+          su bloque y se gana una llave. Al completar las cuatro entradas de un bloque, su
+          <strong>cofre se desbloquea</strong> —en el arco de la Cueva y junto al bloque en
+          el temario— y se abre una vez gratis con suspense: el cofre tiembla, gira la
+          ruleta de reliquias y destella el resultado, con confeti si sale rara o superior y
+          reacción de Oda según la rareza. Las probabilidades son fijas y visibles:
+          <strong>común 60&nbsp;%, rara 25&nbsp;%, épica 10&nbsp;% y legendaria 5&nbsp;%</strong>.
+          Hay 16 recompensas coleccionables propias —reliquias con su icono SVG, frases de
+          Oda, expresiones suyas que se pueden volver a ver tocándolas e insignias de
+          versión—, con galería, contador y duplicados marcados.
+        </p>
+        <p>
+          Repetir el sorteo cuesta <strong>1 llave</strong>: las llaves solo se ganan leyendo
+          entradas hasta el final y visitando la Cueva una vez al día.
+          <strong>Es un juego de colección sin dinero real</strong>: no se compra ni se paga
+          nada, y la colección vive en el <code>localStorage</code> del navegador. La apertura
+          respeta <code>prefers-reduced-motion</code> (directo al resultado, sin ruleta ni
+          confeti), se maneja con teclado y el resultado se anuncia con
+          <code>aria-live</code>.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v14-cofre-abriendose']"
+            alt="Cofre del bloque Orígenes abriéndose con confeti: ha salido la Rosa Azul Eterna, recompensa legendaria, con las probabilidades del sorteo visibles"
+            loading="lazy"
+          />
+          <figcaption>El cofre de Orígenes destella una legendaria: la Rosa Azul Eterna.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v14-coleccion-cofres']"
+            alt="Galería de la colección de los cofres con recompensas obtenidas, duplicados marcados y huecos por descubrir, junto a las probabilidades y el botón de repetir sorteo con llave"
+            loading="lazy"
+          />
+          <figcaption>La colección: obtenidas, duplicados y por descubrir.</figcaption>
+        </figure>
+        <div class="capturas-movil">
+          <figure class="captura">
+            <img
+              [src]="imagenes['v14-cofre-movil']"
+              alt="Sorteo del cofre en móvil: recompensa épica con confeti, probabilidades y botones de repetir, ver la colección y cerrar"
+              loading="lazy"
+            />
+            <figcaption>El sorteo en móvil, sin scroll horizontal.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <section class="aero-winbox" aria-labelledby="v14-tecnica">
       <div class="aero-winbar-green">
-        <span id="v14-tecnica">5 · Cómo se hizo y verificación</span>
+        <span id="v14-tecnica">6 · Cómo se hizo y verificación</span>
         <span class="aero-winctrls" aria-hidden="true">
           <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
         </span>
@@ -176,13 +243,16 @@
       <div class="p-4">
         <p>
           Un catálogo único (<code>bitacora-data.ts</code>) alimenta el temario, el hero
-          de cada entrada, la paginación, la portada y la Cueva, para que añadir la V15
-          sea añadir una fila. El índice «En esta página» se construye desde los
-          encabezados reales de cada entrada, sin duplicar listas a mano. Las capturas
-          de esta entrada viajan embebidas como data URI con
-          <code>scripts/generar_imagenes_embebidas.py</code>, igual que en versiones
+          de cada entrada, la paginación, la portada y la Cueva —runas incluidas—, para que
+          añadir la V15 sea añadir una fila. El índice «En esta página» se construye desde
+          los encabezados reales de cada entrada, sin duplicar listas a mano. La lógica de
+          cofres, rarezas, llaves, colección y desbloqueo por lectura es pura y está
+          probada con azar controlado. Las capturas de esta entrada y la criatura de llama
+          cósmica —sin el fondo blanco, con transparencia— viajan embebidas como data URI
+          con <code>scripts/generar_imagenes_embebidas.py</code>, igual que en versiones
           anteriores. Verificación: build y tests de InicioBGC en verde y capturas de
-          portada, entrada y Cueva en ordenador y móvil revisadas visualmente.
+          portada, entrada, Cueva, cofre y colección en ordenador y móvil revisadas
+          visualmente.
         </p>
       </div>
     </section>

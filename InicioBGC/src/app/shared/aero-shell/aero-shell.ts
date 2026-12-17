@@ -21,6 +21,9 @@ import {
   type Entrada,
   type SeccionId,
 } from '../bitacora-data';
+import { CofreIcono } from '../cofres/cofre-icono/cofre-icono';
+import { CofresService } from '../cofres/cofres.service';
+import { RunaIcono } from '../runa-icono/runa-icono';
 import { OdaEstadoService } from '../oda-estado.service';
 
 /** Alias histórico: las páginas pasan su sección con este tipo. */
@@ -49,7 +52,7 @@ function normalizar(texto: string): string {
  */
 @Component({
   selector: 'app-aero-shell',
-  imports: [RouterLink],
+  imports: [RouterLink, CofreIcono, RunaIcono],
   templateUrl: './aero-shell.html',
   styleUrl: './aero-shell.css',
 })
@@ -59,6 +62,7 @@ export class AeroPortalShell {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly oda = inject(OdaEstadoService);
   protected readonly audio = inject(AeroAudioService);
+  protected readonly cofres = inject(CofresService);
 
   readonly activeSection = input<PortalSection>('inicio');
   readonly motto = input('una bitácora viva de diseño web');
@@ -136,6 +140,15 @@ export class AeroPortalShell {
     this.temarioAbierto.set(false);
   }
 
+  protected colorBloque(bloqueId: string): string {
+    return BLOQUES.find((bloque) => bloque.id === bloqueId)?.color ?? '#e3ac55';
+  }
+
+  /** Cofre del bloque en el temario: se desbloquea leyendo el bloque. */
+  protected abrirCofre(bloqueId: string, nombreBloque: string): void {
+    this.cofres.pedirAperturaCofre(bloqueId, nombreBloque);
+  }
+
   /**
    * Índice «En esta página»: se construye desde los encabezados reales
    * del contenido proyectado (barras de sección de las entradas o h2 con
@@ -191,13 +204,21 @@ export class AeroPortalShell {
     const alDesplazar = (): void => {
       if (celebrado) return;
       const alto = document.documentElement.scrollHeight;
-      if (alto < window.innerHeight * 1.6) return;
+      // Llegar al final de la página (en entradas cortas, tras unos
+      // segundos en ella gracias al temporizador de abajo).
       if (window.scrollY + window.innerHeight >= alto - 240) {
         celebrado = true;
         this.oda.mostrar('bien', 5000);
+        // Leer la entrada hasta el final da una llave para los cofres.
+        const entrada = this.entradaActual();
+        if (entrada) this.cofres.registrarLectura(entrada.id, entrada.titulo);
       }
     };
     window.addEventListener('scroll', alDesplazar, { passive: true });
-    this.destroyRef.onDestroy(() => window.removeEventListener('scroll', alDesplazar));
+    const temporizador = setTimeout(alDesplazar, 4000);
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('scroll', alDesplazar);
+      clearTimeout(temporizador);
+    });
   }
 }
