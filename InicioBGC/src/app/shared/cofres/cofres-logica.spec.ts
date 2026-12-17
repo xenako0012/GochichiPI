@@ -34,7 +34,7 @@ describe('Catálogo de recompensas de los cofres', () => {
     }
   });
 
-  it('Oda reacciona respondiendo en común/rara y bien/positivo en épica/legendaria', () => {
+  it('Ado reacciona respondiendo en común/rara y bien/positivo en épica/legendaria', () => {
     const reaccion = Object.fromEntries(RAREZAS.map((rareza) => [rareza.id, rareza.reaccionOda]));
     expect(reaccion).toEqual({
       comun: 'respondiendo',

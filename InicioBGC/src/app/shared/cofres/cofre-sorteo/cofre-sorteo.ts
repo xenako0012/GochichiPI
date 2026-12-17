@@ -28,10 +28,10 @@ import { CofresService, type PeticionSorteo } from '../cofres.service';
 type Fase = 'temblando' | 'ruleta' | 'resultado';
 
 const FRASES_ODA: Record<string, string> = {
-  comun: 'Oda asiente: «Todo tesoro empieza siendo pequeño.»',
-  rara: 'Oda abre los ojos: «¡Esto ya brilla de verdad!»',
-  epica: 'Oda levanta el pulgar: «¡Épica! La Cueva está de tu parte.»',
-  legendaria: 'Oda, con ojos de estrella: «¡Legendaria! Esto va a la vitrina mayor.»',
+  comun: 'Ado asiente: «Todo tesoro empieza siendo pequeño.»',
+  rara: 'Ado abre los ojos: «¡Esto ya brilla de verdad!»',
+  epica: 'Ado levanta el pulgar: «¡Épica! La Cueva está de tu parte.»',
+  legendaria: 'Ado, con ojos de estrella: «¡Legendaria! Esto va a la vitrina mayor.»',
 };
 
 interface Confeti {
@@ -47,7 +47,7 @@ interface Confeti {
  *
  * Suspense en tres fases —el cofre tiembla, la ruleta hace pasar las
  * recompensas y al final destella el resultado— con confeti si sale
- * rara o superior y reacción de Oda según la rareza. Con
+ * rara o superior y reacción de Ado según la rareza. Con
  * prefers-reduced-motion se salta directo al resultado. Es un juego
  * sin dinero real: las probabilidades (60/25/10/5) se enseñan siempre
  * y repetir cuesta llaves que solo se ganan leyendo.

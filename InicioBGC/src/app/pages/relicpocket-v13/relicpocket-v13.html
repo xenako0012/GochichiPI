@@ -119,14 +119,14 @@
 
     <section class="aero-winbox" aria-labelledby="v13-p2">
       <div class="aero-winbar-green">
-        <span id="v13-p2">2 · Oda, la acompañante del archivo</span>
+        <span id="v13-p2">2 · Ado, la acompañante del archivo</span>
         <span class="aero-winctrls" aria-hidden="true">
           <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
         </span>
       </div>
       <div class="p-4 space-y-3 text-[13px] text-sky-950/90 leading-relaxed">
         <p class="m-0">
-          En la esquina inferior derecha vive <strong>Oda</strong>, una personaje
+          En la esquina inferior derecha vive <strong>Ado</strong>, una personaje
           <strong>original dibujada por piezas en SVG</strong> dentro de un
           <strong>marco cuadrado elegante</strong> —marino con doble filete dorado y placa con su
           nombre—, como una foto enmarcada que nos acompaña fija al hacer scroll: pelo largo azul
@@ -147,27 +147,27 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
             <span class="aero-badge-sky">Normal · se asoma y mira de reojo</span>
-            <img [src]="imagenes['v13-oda-normal']" alt="Oda asomándose por el borde inferior de su marco cuadrado, agarrándolo con las manos y mirando de reojo" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
+            <img [src]="imagenes['v13-oda-normal']" alt="Ado asomándose por el borde inferior de su marco cuadrado, agarrándolo con las manos y mirando de reojo" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
           </figure>
           <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
             <span class="aero-badge-sky">Respondiendo · ojos de punto</span>
-            <img [src]="imagenes['v13-oda-respondiendo']" alt="Oda con carita simple de ojos de punto y sonrisa mientras responde" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
+            <img [src]="imagenes['v13-oda-respondiendo']" alt="Ado con carita simple de ojos de punto y sonrisa mientras responde" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
           </figure>
           <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
             <span class="aero-badge-sky">Bien · pulgar arriba</span>
-            <img [src]="imagenes['v13-oda-bien']" alt="Oda con el pulgar arriba en primer plano, lengua fuera y ojos turquesa" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
+            <img [src]="imagenes['v13-oda-bien']" alt="Ado con el pulgar arriba en primer plano, lengua fuera y ojos turquesa" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
           </figure>
           <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
             <span class="aero-badge-sky">Positivo · ojos de estrella</span>
-            <img [src]="imagenes['v13-oda-positivo']" alt="Oda emocionada con ojos de estrella y palitos luminosos azules en ambas manos" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
+            <img [src]="imagenes['v13-oda-positivo']" alt="Ado emocionada con ojos de estrella y palitos luminosos azules en ambas manos" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
           </figure>
           <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
             <span class="aero-badge-sky">Triste · ojos llorosos</span>
-            <img [src]="imagenes['v13-oda-triste']" alt="Oda con ojos llorosos y lágrimas, como en la página no encontrada" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
+            <img [src]="imagenes['v13-oda-triste']" alt="Ado con ojos llorosos y lágrimas, como en la página no encontrada" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
           </figure>
           <figure class="m-0 rounded border border-[#8cc4e2] bg-[#f8fdff] p-2.5 space-y-2">
-            <span class="aero-badge-sky">Oda en móvil · 390 px</span>
-            <img [src]="imagenes['v13-oda-movil']" alt="Marco cuadrado de Oda pequeño en la esquina inferior del móvil, sin tapar el contenido" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
+            <span class="aero-badge-sky">Ado en móvil · 390 px</span>
+            <img [src]="imagenes['v13-oda-movil']" alt="Marco cuadrado de Ado pequeño en la esquina inferior del móvil, sin tapar el contenido" class="w-full rounded border border-[#8cc4e2]" loading="lazy" />
           </figure>
         </div>
       </div>
@@ -186,7 +186,7 @@
           <li><strong>Foco visible</strong> de 3 px en enlaces, botones y campos, también sobre la acompañante; enlace «Saltar al contenido» conservado.</li>
           <li><strong>Modo oscuro</strong>: InicioBGC no tenía modo oscuro, así que no había nada que adaptar; la identidad es de papel claro por diseño.</li>
           <li><strong>Capturas embebidas</strong> como data URI con <code>scripts/generar_imagenes_embebidas.py</code>, ampliado para conservar las entradas antiguas cuando su PNG fuente no está en el árbol y para buscar las capturas nuevas en <code>InicioBGC/capturas-v13/</code> y conservar las de amigos y eventos de la V12 al regenerar.</li>
-          <li><strong>Verificación</strong>: <code>ng build</code> correcto y tests en verde, incluidos los de Oda (se muestra en su marco, responde al clic con ojos de punto, cambia de expresión por estado y se oculta/vuelve). Capturas revisadas de la portada, la entrada V12 con la nueva piel, los cinco estados de Oda y el móvil (390 px).</li>
+          <li><strong>Verificación</strong>: <code>ng build</code> correcto y tests en verde, incluidos los de Ado (se muestra en su marco, responde al clic con ojos de punto, cambia de expresión por estado y se oculta/vuelve). Capturas revisadas de la portada, la entrada V12 con la nueva piel, los cinco estados de Ado y el móvil (390 px).</li>
         </ul>
         <p class="m-0">
           El logotipo DocsBGC y el de RelicPocket se conservan tal cual, aunque sus azules y verdes

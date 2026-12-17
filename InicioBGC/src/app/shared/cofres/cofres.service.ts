@@ -190,7 +190,7 @@ export class CofresService {
     const { estado, llaveGanada } = registrarVisitaCueva(this.estado(), hoy);
     if (!llaveGanada) return;
     this.guardar(estado);
-    this.avisos.exito('Oda te da la llave de hoy por visitar la Cueva: +1 llave.', {
+    this.avisos.exito('Ado te da la llave de hoy por visitar la Cueva: +1 llave.', {
       titulo: 'Llave del día',
       clave: 'llave-cueva',
     });

@@ -313,8 +313,8 @@ export const ENTRADAS: readonly Entrada[] = [
     simbolo: '✧',
     runa: 'M12 12a2 2 0 1 1 2 2 4.2 4.2 0 1 1-4.2-4.2 7.4 7.4 0 1 1 7.4 7.4',
     resumen:
-      'InicioBGC estrena identidad formal retro —azul marino, crema, rosa azulada y dorado— y Oda, la acompañante chibi de cinco expresiones que vive en su marco cuadrado.',
-    etiquetas: ['identidad', 'Oda', 'formal retro'],
+      'InicioBGC estrena identidad formal retro —azul marino, crema, rosa azulada y dorado— y Ado, la acompañante chibi de cinco expresiones que vive en su marco cuadrado.',
+    etiquetas: ['identidad', 'Ado', 'formal retro'],
     fecha: '16 de diciembre de 2026',
   },
   {

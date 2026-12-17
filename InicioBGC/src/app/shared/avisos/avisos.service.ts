@@ -46,7 +46,7 @@ export const MAX_AVISOS = 4;
  *
  * Cualquier componente puede disparar un aviso con exito()/info()/
  * aviso()/error(); la pila (app-avisos-pila, esquina inferior
- * izquierda, sin tapar a Oda) los muestra y se pueden cerrar a mano.
+ * izquierda, sin tapar a Ado) los muestra y se pueden cerrar a mano.
  * Éxito e información se cierran solos a los 6 segundos; aviso y
  * error se quedan hasta que se cierran, para que no se pierda nada
  * importante. Repetir la misma clave sustituye el aviso anterior

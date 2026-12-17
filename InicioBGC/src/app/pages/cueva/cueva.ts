@@ -53,7 +53,7 @@ function normalizar(texto: string): string {
  * visitando la Cueva. Juego sin dinero real; todo vive en
  * localStorage. La guardiana es la criatura de llama cósmica de
  * Belén, flotando sobre los arcos y reaccionando a cada sorteo;
- * Oda sigue en su marco en el resto de la página.
+ * Ado sigue en su marco en el resto de la página.
  */
 @Component({
   selector: 'app-cueva',
@@ -137,7 +137,7 @@ export class Cueva {
       'Cada runa encendida es una entrada leída hasta el final.',
       'Completa un bloque y su cofre se desbloqueará solo.',
       'Sin dinero de verdad, ¿eh? Aquí solo valen las llaves de leer.',
-      'Oda guarda el archivo; yo guardo la Cueva. Buen equipo.',
+      'Ado guarda el archivo; yo guardo la Cueva. Buen equipo.',
       'Las legendarias salen un 5 % de las veces. Paciencia cósmica.',
     ];
     this.fraseIndex = (this.fraseIndex + 1) % frases.length;
@@ -196,7 +196,7 @@ export class Cueva {
     return infoRareza(recompensa.rareza);
   }
 
-  /** Las expresiones coleccionadas se pueden volver a ver en Oda. */
+  /** Las expresiones coleccionadas se pueden volver a ver en Ado. */
   protected tocarRecompensa(recompensa: Recompensa): void {
     if (recompensa.estadoOda && this.cofres.vecesObtenida(recompensa.id) > 0) {
       this.oda.mostrar(recompensa.estadoOda, 5000);
