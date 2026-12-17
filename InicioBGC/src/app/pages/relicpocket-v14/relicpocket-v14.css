@@ -29,3 +29,11 @@
 .capturas-movil .captura {
   margin: 0;
 }
+
+/* Ejemplos vivos de los cuatro avisos en la entrada V14 */
+.ejemplos-avisos {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 36rem;
+  margin: 1rem 0;
+}

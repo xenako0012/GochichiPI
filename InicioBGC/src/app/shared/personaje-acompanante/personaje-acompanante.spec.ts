@@ -56,7 +56,7 @@ describe('PersonajeAcompanante', () => {
     oda.mostrar('normal');
     fixture.detectChanges();
     expect(element.querySelector('svg')?.getAttribute('data-estado')).toBe('normal');
-    expect(element.querySelector('.placa')?.textContent).toContain('ODA');
+    expect(element.querySelector('.placa')?.textContent).toContain('ADO');
   });
 
   it('al hacer clic muestra un bocadillo con una frase', () => {

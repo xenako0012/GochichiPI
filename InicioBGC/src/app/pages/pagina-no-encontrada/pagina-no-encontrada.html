@@ -11,8 +11,17 @@
         <h1 id="error-title" class="aero-font-display text-3xl font-extrabold text-[#0b3e66] m-0">
           Esta página no está en el archivo
         </h1>
+        <app-aviso
+          class="aviso-error-pagina"
+          tipo="error"
+          titulo="Página no encontrada"
+          [mensaje]="
+            'La página «' + ruta + '» no existe en la bitácora. Revisa el enlace o vuelve a la portada.'
+          "
+          [cerrable]="false"
+        />
         <p class="text-[13.5px] sm:text-sm text-sky-950/90 leading-relaxed mt-2.5">
-          Oda ha buscado entre los papeles y no aparece. Puede que el enlace esté mal escrito o que
+          Ado ha buscado entre los papeles y no aparece. Puede que el enlace esté mal escrito o que
           la entrada aún no exista. Vuelve a la portada o abre la bitácora para seguir leyendo.
         </p>
         <div class="mt-4 flex flex-wrap gap-2.5">

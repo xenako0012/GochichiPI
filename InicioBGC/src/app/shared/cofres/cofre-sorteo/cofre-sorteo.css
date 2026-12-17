@@ -278,11 +278,13 @@
   color: #2b2118;
 }
 
-.boton-repetir:hover:not(:disabled) {
+.boton-repetir:hover:not(.boton-sin-llaves) {
   background: #f2c879;
 }
 
-.boton-repetir:disabled {
+/* Sin llaves se ve apagado pero sigue pulsable: al intentarlo, un
+   aviso en rojo explica cuántas llaves faltan y cómo ganarlas. */
+.boton-repetir.boton-sin-llaves {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -345,35 +347,6 @@
   }
 }
 
-.aviso-llave {
-  position: fixed;
-  left: 14px;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
-  z-index: 80;
-  max-width: min(340px, calc(100vw - 28px));
-  margin: 0;
-  padding: 0.8rem 1rem;
-  border: 1.5px solid rgba(227, 172, 85, 0.65);
-  border-radius: 14px;
-  background: #241a10;
-  color: #f6ecd4;
-  font-size: 0.92rem;
-  font-weight: 650;
-  line-height: 1.45;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-  animation: aviso-entra 0.35s ease-out both;
-}
-
-@keyframes aviso-entra {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 @media (max-width: 480px) {
   .dialogo {
@@ -395,8 +368,7 @@
   .escenario-destello::before,
   .ruleta,
   .premio,
-  .confeti span,
-  .aviso-llave {
+  .confeti span {
     animation: none;
   }
 }

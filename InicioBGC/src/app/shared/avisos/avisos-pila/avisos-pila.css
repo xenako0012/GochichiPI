@@ -1,0 +1,47 @@
+/* From Uiverse.io by Cybercom682 - https://uiverse.io/Cybercom682/empty-wolverine-58
+   MIT License, Copyright (c) Cybercom682 */
+
+.avisos-pila {
+  position: fixed;
+  left: 14px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  /* Sobre el contenido y sobre el velo del sorteo (90), para que la
+     recompensa conseguida se vea; Ado (70) queda a la derecha. */
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: min(360px, calc(100vw - 28px));
+  pointer-events: none;
+}
+
+.aviso-en-pila {
+  pointer-events: auto;
+  animation: aviso-entra 0.3s ease-out both;
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* En móvil Ado ocupa 84px a la derecha: la pila no la tapa. */
+@media (max-width: 640px) {
+  .avisos-pila {
+    left: 10px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    width: min(320px, calc(100vw - 112px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-en-pila {
+    animation: none;
+  }
+}
