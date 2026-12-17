@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PetSprite } from "../components/PetSprite";
 import { MobileNav } from "../components/MobileNav";
+import { useAvisos } from "../components/avisos-context";
 import {
   clearAuthSession,
   createMultiplayerRoom,
@@ -31,6 +32,7 @@ interface ChatMessage {
 
 export function MultiplayerLobbyPage() {
   const navigate = useNavigate();
+  const avisos = useAvisos();
   const [token] = useState(() => getAuthToken());
   const [currentUser] = useState(() => readStoredAuthUser());
   const [isDark] = useState(
@@ -47,33 +49,35 @@ export function MultiplayerLobbyPage() {
   const [joinCode, setJoinCode] = useState("");
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const loadLobbyData = useCallback(async (preferredCode?: string) => {
-    if (!getAuthToken()) return;
-    try {
-      const [roomsRes, playersRes] = await Promise.all([
-        fetchMyRooms(),
-        fetchDirectoryPlayers(),
-      ]);
-      setMyRooms(roomsRes.rooms);
-      setPlayers(playersRes.players);
+  const loadLobbyData = useCallback(
+    async (preferredCode?: string) => {
+      if (!getAuthToken()) return;
+      try {
+        const [roomsRes, playersRes] = await Promise.all([
+          fetchMyRooms(),
+          fetchDirectoryPlayers(),
+        ]);
+        setMyRooms(roomsRes.rooms);
+        setPlayers(playersRes.players);
 
-      const targetCode = preferredCode ?? roomsRes.rooms[0]?.code;
-      if (targetCode) {
-        const detailRes = await fetchRoomDetail(targetCode);
-        setActiveRoom(detailRes.room);
-      } else {
-        setActiveRoom(null);
+        const targetCode = preferredCode ?? roomsRes.rooms[0]?.code;
+        if (targetCode) {
+          const detailRes = await fetchRoomDetail(targetCode);
+          setActiveRoom(detailRes.room);
+        } else {
+          setActiveRoom(null);
+        }
+      } catch (error) {
+        avisos.error(
+          error instanceof Error ? error.message : "No se pudieron cargar los salones.",
+          "Salones no cargados",
+        );
       }
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "No se pudieron cargar los salones.",
-      );
-    }
-  }, []);
+    },
+    [avisos],
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -121,8 +125,9 @@ export function MultiplayerLobbyPage() {
       if (payload.seed) qs.set("seed", String(payload.seed));
       if (payload.sessionId) qs.set("session", payload.sessionId);
       qs.set("from", "/salones");
-      setStatusMessage(
+      avisos.info(
         `${payload.byUsername ?? "El anfitrión"} lanzó el minijuego. Abriendo consola retro...`,
+        "¡A jugar!",
       );
       window.setTimeout(() => {
         navigate(`/minijuegos/${payload.gameId}?${qs.toString()}`);
@@ -140,7 +145,7 @@ export function MultiplayerLobbyPage() {
       socket.off("room:chat", handleChat);
       socket.off("room:launch-minigame", handleLaunchMinigame);
     };
-  }, [navigate, token]);
+  }, [avisos, navigate, token]);
 
   // Suscribe el socket al salón activo para recibir eventos solo de ese grupo.
   useEffect(() => {
@@ -155,8 +160,10 @@ export function MultiplayerLobbyPage() {
 
   const handleCreateRoom = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
-    setStatusMessage(null);
+    if (!newRoomName.trim()) {
+      avisos.aviso("Pon un nombre a tu salón para poder crearlo.", "Falta el nombre");
+      return;
+    }
     setBusy(true);
     try {
       const res = await createMultiplayerRoom(newRoomName.trim());
@@ -164,10 +171,16 @@ export function MultiplayerLobbyPage() {
       setNewRoomName("");
       setChatMessages([]);
       setActiveRoom(res.room);
-      setStatusMessage(`Salón creado. Comparte el código ${res.room.code} con tus amigos.`);
+      avisos.exito(
+        `Salón creado. Comparte el código ${res.room.code} con tus amigos.`,
+        "Salón creado",
+      );
       await loadLobbyData(res.room.code);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "No se pudo crear el salón.");
+      avisos.error(
+        error instanceof Error ? error.message : "No se pudo crear el salón.",
+        "Salón no creado",
+      );
     } finally {
       setBusy(false);
     }
@@ -175,8 +188,17 @@ export function MultiplayerLobbyPage() {
 
   const handleJoinRoom = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
-    setStatusMessage(null);
+    if (!joinCode.trim()) {
+      avisos.aviso("Escribe el código del salón al que quieres unirte.", "Falta el código");
+      return;
+    }
+    if (joinCode.trim().length < 6) {
+      avisos.aviso(
+        "El código del salón tiene 6 caracteres: revisa que lo has escrito entero.",
+        "Código incompleto",
+      );
+      return;
+    }
     setBusy(true);
     try {
       const res = await joinMultiplayerRoom(joinCode);
@@ -184,10 +206,15 @@ export function MultiplayerLobbyPage() {
       setJoinCode("");
       setChatMessages([]);
       setActiveRoom(res.room);
-      setStatusMessage(`Te uniste al salón ${res.room.name} (${res.room.code}).`);
+      avisos.exito(`Te uniste al salón ${res.room.name} (${res.room.code}).`, "¡Ya estás dentro!");
       await loadLobbyData(res.room.code);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "No se pudo unir al salón.");
+      avisos.error(
+        error instanceof Error
+          ? error.message
+          : "Ese código no corresponde a ningún salón. Revisa que esté bien escrito.",
+        "Código no válido",
+      );
     } finally {
       setBusy(false);
     }
@@ -196,16 +223,18 @@ export function MultiplayerLobbyPage() {
   const handleLeaveRoom = async () => {
     if (!activeRoom) return;
     setBusy(true);
-    setErrorMessage(null);
     try {
       await leaveMultiplayerRoom(activeRoom.code);
       ForestSoundFX.blip(soundEnabled);
       setChatMessages([]);
-      setStatusMessage(`Saliste del salón ${activeRoom.code}.`);
+      avisos.info(`Saliste del salón ${activeRoom.code}.`, "Salón");
       setActiveRoom(null);
       await loadLobbyData();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "No se pudo salir del salón.");
+      avisos.error(
+        error instanceof Error ? error.message : "No se pudo salir del salón.",
+        "No se pudo salir",
+      );
     } finally {
       setBusy(false);
     }
@@ -216,16 +245,20 @@ export function MultiplayerLobbyPage() {
     try {
       await navigator.clipboard.writeText(activeRoom.code);
       ForestSoundFX.blip(soundEnabled);
-      setStatusMessage(`Código ${activeRoom.code} copiado al portapapeles.`);
+      avisos.exito(`Código ${activeRoom.code} copiado al portapapeles.`, "Código copiado");
     } catch {
-      setStatusMessage(`Comparte este código: ${activeRoom.code}`);
+      avisos.info(`Comparte este código: ${activeRoom.code}`, "Código del salón");
     }
   };
 
   const handleSendChat = (e: React.FormEvent) => {
     e.preventDefault();
     const socket = getRealtimeSocket();
-    if (!socket || !activeRoom || !chatInput.trim()) return;
+    if (!chatInput.trim()) {
+      avisos.aviso("Escribe algo antes de enviar el mensaje.", "Mensaje vacío");
+      return;
+    }
+    if (!socket || !activeRoom) return;
     socket.emit("room:chat", { code: activeRoom.code, text: chatInput.trim() });
     setChatInput("");
   };
@@ -311,22 +344,11 @@ export function MultiplayerLobbyPage() {
           </div>
         ) : (
           <>
-            {(statusMessage || errorMessage) && (
-              <div
-                role="status"
-                className="forest-panel px-4 py-2.5 text-xs font-medium"
-                style={{
-                  borderColor: errorMessage ? "var(--accent-primary)" : "var(--hud-accent)",
-                }}
-              >
-                {errorMessage ?? statusMessage}
-              </div>
-            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               {/* Columna izquierda: Crear salón, Unirse por código, Mis salones */}
               <div className="lg:col-span-4 flex flex-col gap-4">
-                <form onSubmit={handleCreateRoom} className="forest-panel p-4 space-y-3">
+                <form onSubmit={handleCreateRoom} className="forest-panel p-4 space-y-3" noValidate>
                   <div className="font-pixel-ui text-xs font-bold text-[var(--hud-accent)]">
                     1. CREAR NUEVO GRUPO
                   </div>
@@ -347,14 +369,13 @@ export function MultiplayerLobbyPage() {
                   </button>
                 </form>
 
-                <form onSubmit={handleJoinRoom} className="forest-panel p-4 space-y-3">
+                <form onSubmit={handleJoinRoom} className="forest-panel p-4 space-y-3" noValidate>
                   <div className="font-pixel-ui text-xs font-bold text-[var(--hud-accent)]">
                     2. UNIRSE CON CÓDIGO
                   </div>
                   <input
                     type="text"
                     maxLength={6}
-                    required
                     placeholder="EJ. K7P4M9"
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
@@ -362,7 +383,7 @@ export function MultiplayerLobbyPage() {
                   />
                   <button
                     type="submit"
-                    disabled={busy || joinCode.trim().length < 6}
+                    disabled={busy}
                     className="forest-btn w-full py-2.5 font-pixel-ui text-[10px] font-bold disabled:opacity-50"
                   >
                     ENTRAR AL SALÓN

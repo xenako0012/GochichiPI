@@ -10,6 +10,7 @@ import {
   type ChessReward,
 } from "../services/api";
 import { ForestSoundFX } from "../utils/retroSound";
+import { useAvisos } from "../components/avisos-context";
 
 /**
  * Ajedrez Relic: ventana consola propia dentro de la aplicación.
@@ -31,6 +32,7 @@ const squareName = (index: number): string =>
   `${"abcdefgh"[index % 8]}${8 - Math.floor(index / 8)}`;
 
 export function ChessPage() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const backTo = searchParams.get("from") || "/mascota";
@@ -44,7 +46,6 @@ export function ChessPage() {
   );
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(hasSession);
-  const [error, setError] = useState<string | null>(null);
   const [reward, setReward] = useState<ChessReward | null>(null);
   const [confirmResign, setConfirmResign] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -94,7 +95,6 @@ export function ChessPage() {
   const startNew = useCallback(
     async (level: "easy" | "hard") => {
       setBusy(true);
-      setError(null);
       setReward(null);
       setSelected(null);
       setConfirmResign(false);
@@ -104,33 +104,38 @@ export function ChessPage() {
         setDifficulty(level);
         ForestSoundFX.playJump(true);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "No se pudo crear la partida.");
+        avisos.error(err instanceof Error ? err.message : "No se pudo crear la partida.", "Ajedrez Relic");
       } finally {
         setBusy(false);
       }
     },
-    [],
+    [avisos],
   );
 
   const doMove = useCallback(
     async (from: string, to: string, promotion?: string) => {
       if (!match || busy) return;
       setBusy(true);
-      setError(null);
       setSelected(null);
       setPromotionChoice(null);
       try {
         const res = await sendChessMove(match.id, from, to, promotion);
         setMatch(res.match);
-        if (res.reward) setReward(res.reward);
+        if (res.reward) {
+          setReward(res.reward);
+          avisos.exito(
+            `Partida terminada: +${res.reward.coins} 🪙 y +${res.reward.xp} XP para tu mascota.`,
+            "Recompensa de ajedrez",
+          );
+        }
         ForestSoundFX.blip(true);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "No se pudo registrar la jugada.");
+        avisos.error(err instanceof Error ? err.message : "No se pudo registrar la jugada.", "Jugada no registrada");
       } finally {
         setBusy(false);
       }
     },
-    [match, busy],
+    [avisos, match, busy],
   );
 
   const handleSquare = (index: number) => {
@@ -159,10 +164,16 @@ export function ChessPage() {
     try {
       const res = await resignChessMatch(match.id);
       setMatch(res.match);
-      if (res.reward) setReward(res.reward);
+      if (res.reward) {
+        setReward(res.reward);
+        avisos.info(
+          `Partida cerrada: +${res.reward.coins} 🪙 y +${res.reward.xp} XP para tu mascota.`,
+          "Ajedrez Relic",
+        );
+      }
       setConfirmResign(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo cerrar la partida.");
+      avisos.error(err instanceof Error ? err.message : "No se pudo cerrar la partida.", "Ajedrez Relic");
     } finally {
       setBusy(false);
     }
@@ -311,11 +322,6 @@ export function ChessPage() {
                   🔥 DIFÍCIL
                 </button>
               </div>
-              {error && (
-                <p className="text-sm font-semibold" role="alert">
-                  ⚠️ {error}
-                </p>
-              )}
             </div>
           ) : (
             <div className="flex flex-col lg:flex-row gap-4 items-center lg:items-start justify-center">
@@ -494,12 +500,6 @@ export function ChessPage() {
                       </button>
                     )}
                   </div>
-                )}
-
-                {error && (
-                  <p className="text-sm font-semibold" role="alert">
-                    ⚠️ {error}
-                  </p>
                 )}
 
                 <div

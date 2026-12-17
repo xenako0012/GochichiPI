@@ -7,6 +7,7 @@ import {
   type CoopEventInfo,
 } from "../services/api";
 import { ForestSoundFX } from "../utils/retroSound";
+import { useAvisos } from "./avisos-context";
 
 const ACTION_HELP: Record<CoopActionKind, { icon: string; label: string; how: string }> = {
   regar: {
@@ -39,11 +40,11 @@ interface CoopEventsPanelProps {
  * sola vez al completar. Sin progreso sembrado.
  */
 export function CoopEventsPanel({ soundEnabled, onCoinsChange }: CoopEventsPanelProps) {
+  const avisos = useAvisos();
   const [events, setEvents] = useState<CoopEventInfo[] | null>(null);
   const [error, setError] = useState<string | null>(() =>
     getAuthToken() ? null : "Inicia sesión para aportar a los eventos cooperativos del poblado.",
   );
-  const [notice, setNotice] = useState<string | null>(null);
   const [claimingId, setClaimingId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -75,12 +76,15 @@ export function CoopEventsPanel({ soundEnabled, onCoinsChange }: CoopEventsPanel
     try {
       const result = await claimCoopEventRewardOnServer(event.id);
       ForestSoundFX.love(soundEnabled);
-      setNotice(result.message);
+      avisos.exito(result.message, "Recompensa reclamada");
       onCoinsChange?.(result.coins);
       await refresh();
     } catch (err) {
       ForestSoundFX.blip(soundEnabled);
-      setNotice(err instanceof Error ? err.message : "No se pudo reclamar la recompensa.");
+      avisos.error(
+        err instanceof Error ? err.message : "No se pudo reclamar la recompensa.",
+        "Recompensa no reclamada",
+      );
     } finally {
       setClaimingId(null);
     }
@@ -166,12 +170,6 @@ export function CoopEventsPanel({ soundEnabled, onCoinsChange }: CoopEventsPanel
           </article>
         );
       })}
-
-      {notice && (
-        <p className="forest-card p-2.5 font-pixel-ui text-[10px]" role="status">
-          {notice}
-        </p>
-      )}
     </div>
   );
 }

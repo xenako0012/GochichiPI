@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useAvisos } from "../components/avisos-context";
 import { MobileNav } from "../components/MobileNav";
 
 /** Pantalla amable para rutas desconocidas: nunca una página en blanco. */
@@ -9,6 +11,12 @@ export function NotFoundPage({
   title?: string;
   message?: string;
 }) {
+  const avisos = useAvisos();
+  useEffect(() => {
+    avisos.error(message, title);
+    // Solo al llegar a la página perdida.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="catalog-screen forest-hud-root">
       <main className="catalog-shell">

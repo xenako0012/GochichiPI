@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 // Componente reutilizable que muestra la consola LCD y el servicio que obtiene datos del servidor.
 import { RetroConsole } from "../components/RetroConsole";
+import { useAvisos } from "../components/avisos-context";
 import { loginAccount, registerAccount, saveAuthSession } from "../services/api";
 import { fetchLandingData, type LandingDataResponse } from "../services/landingService";
 import type { EggId, EggType, VisionProfile } from "../types/game";
@@ -73,6 +74,7 @@ const FALLBACK_DATA: LandingDataResponse = {
 export function LandingPage() {
   // Permite navegar a otra ruta de la aplicación sin recargar el navegador.
   const navigate = useNavigate();
+  const avisos = useAvisos();
   const [searchParams] = useSearchParams();
   const authRequiredNotice = searchParams.get("auth") === "required";
 
@@ -96,17 +98,24 @@ export function LandingPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [authError, setAuthError] = useState<string | null>(() =>
-    authRequiredNotice
-      ? "Inicia sesión o crea tu cuenta para guardar tu mascota y todo tu progreso en MySQL."
-      : null,
-  );
   const [authSubmitting, setAuthSubmitting] = useState<boolean>(false);
 
   // Datos remotos para eventos y mascota mostrada; incluyen estados de carga y conexión.
   const [data, setData] = useState<LandingDataResponse>(FALLBACK_DATA);
   const [loading, setLoading] = useState<boolean>(true);
   const [offlineMode, setOfflineMode] = useState<boolean>(false);
+
+  // Si llegas aquí porque una pantalla exigía sesión, se explica en azul.
+  useEffect(() => {
+    if (authRequiredNotice) {
+      avisos.info(
+        "Inicia sesión o crea tu cuenta para guardar tu mascota y todo tu progreso en MySQL.",
+        "Necesitas una cuenta",
+      );
+    }
+    // Solo al montar: el aviso no se repite en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Aplica tema, visión cromática y sonido al elemento raíz para compartirlos entre rutas.
   useEffect(() => {
@@ -136,6 +145,10 @@ export function LandingPage() {
         if ((err as Error).name !== "AbortError") {
           setData(FALLBACK_DATA);
           setOfflineMode(true);
+          avisos.info(
+            "No se pudo contactar con el servidor: ves la vista local y tu progreso no se guardará hasta que vuelva la conexión.",
+            "Modo vista local",
+          );
         }
       } finally {
         setLoading(false);
@@ -145,6 +158,7 @@ export function LandingPage() {
     loadLanding();
     // Cancela la consulta si el componente se desmonta antes de recibir una respuesta.
     return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // La mascota usa tintas propias por tipo de huevo para destacar sobre cualquier pantalla LCD.
@@ -153,7 +167,25 @@ export function LandingPage() {
   // Autentica o registra al jugador en el backend y sincroniza su mascota/tutorial.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAuthError(null);
+
+    // Campos mal rellenados: aviso amarillo que dice qué falta, sin enviar.
+    if (authMode === "signup" && !username.trim()) {
+      avisos.aviso("Pon un nombre de usuario para crear tu cuenta.", "Falta tu nombre");
+      return;
+    }
+    if (!email.trim()) {
+      avisos.aviso("Escribe tu correo electrónico para continuar.", "Falta el correo");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      avisos.aviso("Ese correo no parece válido: revisa que lleve @ y un dominio.", "Correo no válido");
+      return;
+    }
+    if (!password) {
+      avisos.aviso("Escribe tu contraseña para continuar.", "Falta la contraseña");
+      return;
+    }
+
     setAuthSubmitting(true);
 
     try {
@@ -163,6 +195,12 @@ export function LandingPage() {
           : await loginAccount({ identifier: email, password });
 
       saveAuthSession(response.token, response.user);
+      avisos.exito(
+        authMode === "signup"
+          ? `¡Cuenta creada! Bienvenida a RelicPocket, ${response.user.username}.`
+          : `¡Hola de nuevo, ${response.user.username}! Tu mascota te esperaba.`,
+        authMode === "signup" ? "Cuenta creada" : "Sesión iniciada",
+      );
 
       if (response.user.tutorialSeen) {
         window.localStorage.setItem(FIRST_RUN_TUTORIAL_STORAGE_KEY, "true");
@@ -186,8 +224,11 @@ export function LandingPage() {
         navigate("/seleccion-huevo");
       }
     } catch (error) {
-      setAuthError(
+      // Credenciales incorrectas o servidor caído: error rojo que persiste
+      // hasta cerrarlo, para que dé tiempo a leer qué ha pasado.
+      avisos.error(
         error instanceof Error ? error.message : "No se pudo conectar con el servidor.",
+        authMode === "signup" ? "No se pudo crear la cuenta" : "No se pudo iniciar sesión",
       );
     } finally {
       setAuthSubmitting(false);
@@ -518,7 +559,7 @@ export function LandingPage() {
               </p>
 
               {/* Formulario controlado: valida campos obligatorios y ejecuta handleSubmit al enviar. */}
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                 {/* El nombre de usuario solo se solicita cuando el usuario quiere crear una cuenta. */}
                 {authMode === "signup" && (
                   <div>
@@ -527,7 +568,6 @@ export function LandingPage() {
                     </label>
                     <input
                       type="text"
-                      required
                       placeholder="BelenRetro"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
@@ -548,7 +588,6 @@ export function LandingPage() {
                   </label>
                   <input
                     type="email"
-                    required
                     placeholder="jugador@relicpocket.app"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -568,7 +607,6 @@ export function LandingPage() {
                   </label>
                   <input
                     type="password"
-                    required
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -581,20 +619,6 @@ export function LandingPage() {
                   />
                 </div>
 
-                {/* Mensaje de error si falla el inicio de sesión o el registro. */}
-                {authError && (
-                  <div
-                    role="alert"
-                    className="rounded-xl border-2 px-3.5 py-2.5 text-xs font-medium"
-                    style={{
-                      backgroundColor: "var(--bg-subtle)",
-                      borderColor: "var(--accent-primary)",
-                      color: "var(--accent-primary)",
-                    }}
-                  >
-                    {authError}
-                  </div>
-                )}
 
                 {/* Botón principal: su texto cambia según si se inicia sesión o se crea una cuenta. */}
                 <button

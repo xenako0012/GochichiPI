@@ -24,6 +24,7 @@ import {
   type HexState,
 } from "../utils/hexChess";
 import { ForestSoundFX } from "../utils/retroSound";
+import { useAvisos } from "../components/avisos-context";
 
 /**
  * Ajedrez Hexagonal Relic: modo estrella multijugador para 6 jugadores.
@@ -57,6 +58,7 @@ function hexPoints(cx: number, cy: number, rotationDeg: number): string {
 }
 
 export function HexChessPage() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const backTo = searchParams.get("from") || "/mascota";
@@ -66,7 +68,6 @@ export function HexChessPage() {
   const [match, setMatch] = useState<HexMatchView | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(hasSession);
-  const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [fillBots, setFillBots] = useState(true);
   const [turnSeconds, setTurnSeconds] = useState(60);
@@ -204,18 +205,20 @@ export function HexChessPage() {
   const run = useCallback(
     async (action: () => Promise<{ match: HexMatchView }>) => {
       setBusy(true);
-      setError(null);
       try {
         const res = await action();
         applyMatch(res.match);
         ForestSoundFX.blip(true);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Algo salió mal en el salón hexagonal.");
+        avisos.error(
+          err instanceof Error ? err.message : "Algo salió mal en el salón hexagonal.",
+          "Ajedrez hexagonal",
+        );
       } finally {
         setBusy(false);
       }
     },
-    [applyMatch, setBusy, setError],
+    [applyMatch, avisos, setBusy],
   );
 
   const handleCell = (q: number, r: number) => {
@@ -415,8 +418,17 @@ export function HexChessPage() {
                   </label>
                   <button
                     type="button"
-                    disabled={busy || joinCode.trim().length !== 6}
-                    onClick={() => void run(() => joinHexMatch(joinCode.trim()))}
+                    disabled={busy}
+                    onClick={() => {
+                      if (joinCode.trim().length !== 6) {
+                        avisos.aviso(
+                          "El código del salón hexagonal tiene 6 caracteres: revisa que lo has escrito entero.",
+                          "Código incompleto",
+                        );
+                        return;
+                      }
+                      void run(() => joinHexMatch(joinCode.trim()));
+                    }}
                     className="retro-btn px-4 py-2 font-pixel-ui text-[11px] font-bold w-full"
                   >
                     UNIRME AL SALÓN
@@ -451,11 +463,6 @@ export function HexChessPage() {
                   monedas y 70 XP; caer eliminado también recompensa según tus puntos.
                 </p>
               </section>
-              {error && (
-                <p className="text-sm font-semibold text-center" role="alert">
-                  ⚠️ {error}
-                </p>
-              )}
             </div>
           ) : (
             <div className="flex flex-col lg:flex-row gap-4 items-center lg:items-start justify-center">
@@ -758,12 +765,6 @@ export function HexChessPage() {
                     </div>
                   )}
                 </section>
-
-                {error && (
-                  <p className="text-sm font-semibold" role="alert">
-                    ⚠️ {error}
-                  </p>
-                )}
 
                 <section
                   className="rounded-2xl border-2 p-3"

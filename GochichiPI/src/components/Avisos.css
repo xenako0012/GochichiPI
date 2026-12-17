@@ -1,0 +1,205 @@
+/* From Uiverse.io by Cybercom682 - https://uiverse.io/Cybercom682/empty-wolverine-58
+   MIT License, Copyright (c) Cybercom682
+   Avisos de colores de RelicPocket (V15): fondo tintado, borde izquierdo de
+   color, icono circular y hover que aclara y escala 1.05 en 300 ms, con la
+   estética retro crema/marino/terracota/dorado del juego (borde tinta,
+   sombra dura y título pixel). Sin escala con prefers-reduced-motion. */
+
+.avisos-pila {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+/* En teléfono y tablet la pila flota por encima de la navegación inferior
+   móvil (fija, ~72 px con su margen), nunca tapándola. */
+@media (max-width: 1023px) {
+  .avisos-pila {
+    left: 12px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    width: min(380px, calc(100vw - 24px));
+  }
+}
+
+/* En la consola de minijuegos la pila se va arriba a la derecha, bajo la
+   cabecera, para no tapar la LCD ni los botones de la carcasa. */
+.avisos-pila--consola {
+  left: auto;
+  right: 16px;
+  top: 118px;
+  bottom: auto;
+}
+@media (max-width: 1023px) {
+  .avisos-pila--consola {
+    right: 12px;
+    top: 132px;
+    bottom: auto;
+  }
+}
+
+.aviso {
+  --aviso-color: #215f99;
+  --aviso-fondo: #e1edf7;
+  --aviso-texto: #173a56;
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+  border: 2px solid var(--border-retro, #2a1c15);
+  border-left: 7px solid var(--aviso-color);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 rgba(42, 28, 21, 0.35);
+  transform-origin: left bottom;
+  transition:
+    transform 300ms ease,
+    background-color 300ms ease;
+  animation: aviso-entra 260ms ease-out;
+}
+.avisos-pila--consola .aviso {
+  transform-origin: right top;
+}
+
+/* Hover (y foco dentro): el fondo se aclara y la tarjeta escala 1.05. */
+.aviso:hover,
+.aviso:focus-within {
+  background: color-mix(in srgb, var(--aviso-fondo) 45%, #ffffff);
+  transform: scale(1.05);
+}
+
+.aviso--exito {
+  --aviso-color: #257a4b;
+  --aviso-fondo: #e0f1e2;
+  --aviso-texto: #17452c;
+}
+.aviso--info {
+  --aviso-color: #215f99;
+  --aviso-fondo: #e1edf7;
+  --aviso-texto: #173a56;
+}
+.aviso--aviso {
+  --aviso-color: #b7791f;
+  --aviso-fondo: #fdf0d0;
+  --aviso-texto: #5c4303;
+}
+.aviso--error {
+  --aviso-color: #b3261e;
+  --aviso-fondo: #fbe3df;
+  --aviso-texto: #5f1712;
+}
+
+/* Modo oscuro: tintes profundos con texto claro, mismo borde de color. */
+.dark-mode .aviso--exito {
+  --aviso-color: #78df9e;
+  --aviso-fondo: #17301f;
+  --aviso-texto: #d8f3df;
+}
+.dark-mode .aviso--info {
+  --aviso-color: #6cb8ff;
+  --aviso-fondo: #16283d;
+  --aviso-texto: #d9ecfd;
+}
+.dark-mode .aviso--aviso {
+  --aviso-color: #f2c14e;
+  --aviso-fondo: #3a2c08;
+  --aviso-texto: #fbeecb;
+}
+.dark-mode .aviso--error {
+  --aviso-color: #ff8a7a;
+  --aviso-fondo: #3d1712;
+  --aviso-texto: #fde0da;
+}
+.dark-mode .aviso:hover,
+.dark-mode .aviso:focus-within {
+  background: color-mix(in srgb, var(--aviso-fondo) 70%, #ffffff);
+}
+
+.aviso__icono {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid var(--aviso-color);
+  color: var(--aviso-color);
+  background: color-mix(in srgb, var(--aviso-fondo) 55%, #ffffff);
+}
+.dark-mode .aviso__icono {
+  background: color-mix(in srgb, var(--aviso-fondo) 60%, #000000);
+}
+
+.aviso__cuerpo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.aviso__titulo {
+  margin: 1px 0 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--aviso-color);
+}
+.aviso__mensaje {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.aviso__cerrar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -4px 0 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.aviso__cerrar:hover {
+  border-color: var(--aviso-color);
+  color: var(--aviso-color);
+}
+.aviso__cerrar:focus-visible {
+  outline: 3px solid var(--aviso-color);
+  outline-offset: 2px;
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Movimiento reducido: sin escala al pasar el ratón y sin animación. */
+@media (prefers-reduced-motion: reduce) {
+  .aviso {
+    animation: none;
+    transition: background-color 300ms ease;
+  }
+  .aviso:hover,
+  .aviso:focus-within {
+    transform: none;
+  }
+}

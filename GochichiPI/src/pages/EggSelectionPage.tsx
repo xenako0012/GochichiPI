@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { EggSprite } from "../components/EggSprite";
+import { useAvisos } from "../components/avisos-context";
 import { PetSprite } from "../components/PetSprite";
 import {
   PET_SPECIES,
@@ -63,12 +64,12 @@ function readVisionProfile(): VisionProfile {
 
 export function EggSelectionPage() {
   const navigate = useNavigate();
+  const avisos = useAvisos();
   const [savedSelection, setSavedSelection] = useState<StarterEggSelection | null>(() =>
     readStarterSelection(),
   );
   const [selectedEggId, setSelectedEggId] = useState<EggId>(savedSelection?.eggId ?? "huevo1");
   const [petName, setPetName] = useState(savedSelection?.petName ?? "");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Exige sesión iniciada para que la mascota creada quede siempre persistida en MySQL;
   // si la cuenta ya tiene mascota en MySQL, restaura su vínculo y entra directo a /mascota.
@@ -125,14 +126,14 @@ export function EggSelectionPage() {
   const handleSelectEgg = (eggId: EggId) => {
     if (isPetLocked && savedSelection) {
       playRetroBeep("locked", soundEnabled);
-      setErrorMessage(
+      avisos.aviso(
         `Ya tienes a ${savedSelection.petName} (${selectedEgg.title}) fijada en crianza. No puedes cambiar a otra mascota mientras siga activa.`,
+        "Mascota ya elegida",
       );
       return;
     }
 
     setSelectedEggId(eggId);
-    setErrorMessage(null);
     playRetroBeep("pet", soundEnabled);
   };
 
@@ -142,8 +143,9 @@ export function EggSelectionPage() {
 
     if (isPetLocked && savedSelection) {
       playRetroBeep("locked", soundEnabled);
-      setErrorMessage(
+      avisos.aviso(
         `Ya tienes a ${savedSelection.petName} asignada. Vuelve a Mi Mascota para seguir con su crianza.`,
+        "Mascota ya elegida",
       );
       return;
     }
@@ -151,7 +153,7 @@ export function EggSelectionPage() {
     const trimmedName = petName.trim();
     if (!trimmedName) {
       playRetroBeep("locked", soundEnabled);
-      setErrorMessage("El nombre de tu mascota es obligatorio para poder avanzar.");
+      avisos.aviso("El nombre de tu mascota es obligatorio para poder avanzar.", "Falta el nombre");
       return;
     }
 
@@ -169,10 +171,11 @@ export function EggSelectionPage() {
         });
       } catch (error) {
         playRetroBeep("locked", soundEnabled);
-        setErrorMessage(
+        avisos.error(
           error instanceof Error
             ? error.message
             : "No se pudo guardar la mascota en el servidor.",
+          "No se pudo guardar",
         );
         return;
       }
@@ -180,11 +183,11 @@ export function EggSelectionPage() {
 
     playRetroBeep("wake", soundEnabled);
     if (!saveStarterSelection(selection)) {
-      setErrorMessage("No se pudo guardar la elección en este navegador. Revisa los permisos de almacenamiento.");
+      avisos.error("No se pudo guardar la elección en este navegador. Revisa los permisos de almacenamiento.", "No se pudo guardar");
       return;
     }
 
-    setErrorMessage(null);
+    avisos.exito(`¡${trimmedName} ha nacido! Cuídala bien en el claro.`, "¡Ha nacido!");
     navigate(hasSeenFirstRunTutorial() ? "/mascota" : "/intro");
   };
 
@@ -509,7 +512,7 @@ export function EggSelectionPage() {
                 </div>
               </div>
 
-              <form onSubmit={handleConfirm} className="space-y-3">
+              <form onSubmit={handleConfirm} className="space-y-3" noValidate>
                 <div>
                   <label htmlFor="starter-pet-name" className="font-pixel-ui text-[10px] block mb-2">
                     NOMBRE DE TU MASCOTA (OBLIGATORIO)
@@ -517,14 +520,12 @@ export function EggSelectionPage() {
                   <input
                     id="starter-pet-name"
                     type="text"
-                    required
                     aria-required="true"
                     value={petName}
                     disabled={isPetLocked}
                     onChange={(event) => {
                       if (isPetLocked) return;
                       setPetName(event.target.value);
-                      setErrorMessage(null);
                     }}
                     placeholder={`Ej. ${selectedEgg.defaultPetName}`}
                     maxLength={18}
@@ -542,12 +543,6 @@ export function EggSelectionPage() {
                       : "Elige un nombre único para tu mascota (campo obligatorio)."}
                   </p>
                 </div>
-
-                {errorMessage && (
-                  <p className="text-sm font-semibold" role="alert" style={{ color: "var(--accent-primary)" }}>
-                    {errorMessage}
-                  </p>
-                )}
 
                 {isPetLocked ? (
                   <button
