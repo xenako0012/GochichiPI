@@ -4,16 +4,21 @@
   </button>
 } @else {
   <div class="acompanante-caja">
-    @if (fraseVisible()) {
-      <p class="bocadillo" role="status" aria-live="polite">{{ frase() }}</p>
-    }
+    <app-chat-ado [abierto]="chatAbierto()" (cerrar)="cerrarChat()" />
 
     <button
+      #botonAdo
       type="button"
       class="acompanante-boton"
-      (click)="saludar()"
-      aria-label="Saludar a Ado, la acompañante del archivo"
-      title="Saludar a Ado"
+      (click)="alternarChat()"
+      [attr.aria-expanded]="chatAbierto()"
+      aria-controls="chat-ado"
+      [attr.aria-label]="
+        chatAbierto()
+          ? 'Cerrar el chat de Ado, la acompañante del archivo'
+          : 'Abrir el chat de Ado, la acompañante del archivo, y preguntarle por el proyecto'
+      "
+      [title]="chatAbierto() ? 'Cerrar el chat de Ado' : 'Pregúntale a Ado'"
     >
       <span class="marco">
         <svg

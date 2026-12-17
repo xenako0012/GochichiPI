@@ -162,54 +162,6 @@ svg[data-estado='positivo'] .palitos {
   }
 }
 
-/* Bocadillo de papel con filete dorado */
-.bocadillo {
-  position: absolute;
-  right: 62%;
-  bottom: calc(100% - 18px);
-  width: 218px;
-  margin: 0;
-  padding: 0.65rem 0.8rem;
-  background: var(--papel, #fffdf7);
-  color: var(--tinta, #16233f);
-  border: 1px solid var(--marino, #1b2a52);
-  border-radius: 3px;
-  box-shadow:
-    inset 0 0 0 2px var(--papel, #fffdf7),
-    inset 0 0 0 3px var(--dorado-claro, #d9c08a),
-    0 10px 24px rgba(16, 26, 48, 0.22);
-  font-family: var(--font-serif, Georgia, serif);
-  font-size: 13.5px;
-  font-style: italic;
-  line-height: 1.45;
-  pointer-events: none;
-  animation: bocadillo-entra 0.25s ease;
-  z-index: 2;
-}
-
-.bocadillo::after {
-  content: '';
-  position: absolute;
-  right: 26px;
-  bottom: -8px;
-  width: 14px;
-  height: 14px;
-  background: var(--papel, #fffdf7);
-  border-right: 1px solid var(--marino, #1b2a52);
-  border-bottom: 1px solid var(--marino, #1b2a52);
-  transform: rotate(45deg);
-}
-
-@keyframes bocadillo-entra {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 .ocultar-acompanante {
   pointer-events: auto;
@@ -264,12 +216,6 @@ svg[data-estado='positivo'] .palitos {
   .placa {
     font-size: 9px;
   }
-
-  .bocadillo {
-    right: 48%;
-    width: min(190px, calc(100vw - 120px));
-    font-size: 12.5px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -279,8 +225,7 @@ svg[data-estado='positivo'] .palitos {
   }
 
   .caminando .retrato,
-  svg[data-estado='positivo'] .palitos,
-  .bocadillo {
+  svg[data-estado='positivo'] .palitos {
     animation: none;
   }
 }

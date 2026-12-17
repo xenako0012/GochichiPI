@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { ChatAdo } from '../chat-ado/chat-ado/chat-ado';
 import { OdaEstadoService } from '../oda-estado.service';
 import {
   afterNextRender,
@@ -8,6 +9,7 @@ import {
   inject,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 
 /**
@@ -16,28 +18,20 @@ import {
  * hacer scroll. Pelo largo azul marino, ojos turquesa, camisa blanca
  * y lazo oscuro con rosa azul. Su expresión depende del contexto
  * (OdaEstadoService): normal asomándose por el borde inferior con
- * mirada de reojo, respondiendo con ojos de punto al hacer clic,
+ * mirada de reojo, respondiendo con ojos de punto mientras piensa,
  * pulgar arriba si algo sale bien, ojos con estrella y palitos
  * luminosos ante algo positivo y ojos llorosos ante un error.
- * Sigue el cursor, parpadea, de vez en cuando su marco se desplaza
- * por el borde inferior y vuelve. Respeta prefers-reduced-motion,
- * se puede ocultar y pausa su bucle rAF fuera de pantalla.
+ * Al pulsarla se abre su chat local (V18, app-chat-ado) junto al
+ * marco; mientras conversa no pasea. Sigue el cursor, parpadea, de
+ * vez en cuando su marco se desplaza por el borde inferior y vuelve.
+ * Respeta prefers-reduced-motion, se puede ocultar y pausa su bucle
+ * rAF fuera de pantalla.
  */
-const FRASES: readonly string[] = [
-  'Hola, Belén. Qué bien te sienta el azul marino a la bitácora.',
-  'He guardado tu sitio entre estas páginas, como siempre.',
-  'Una rosa azul para ti, por cada avance que documentas.',
-  'Si hoy el código se resiste, yo te hago compañía hasta que ceda.',
-  'Tu archivo tiene ya aire de teatro antiguo. Me encanta.',
-  'Descansa un poco la vista; yo vigilo la esquina.',
-  'Cada entrada que escribes es una lucecita más en el telón.',
-  'Estoy orgullosa de lo lejos que ha llegado RelicPocket.',
-];
-
 const CLAVE_OCULTA = 'iniciobgc-acompanante-oculta';
 
 @Component({
   selector: 'app-personaje-acompanante',
+  imports: [ChatAdo],
   templateUrl: './personaje-acompanante.html',
   styleUrl: './personaje-acompanante.css',
 })
@@ -50,13 +44,10 @@ export class PersonajeAcompanante {
   protected readonly estado = this.oda.estado;
 
   protected readonly oculta = signal(false);
-  protected readonly frase = signal('');
-  protected readonly fraseVisible = signal(false);
+  protected readonly chatAbierto = signal(false);
   protected readonly caminando = signal(false);
   protected readonly parpadeando = signal(false);
 
-  private fraseIndex = -1;
-  private fraseTimer: ReturnType<typeof setTimeout> | undefined;
   private parpadeoTimer: ReturnType<typeof setTimeout> | undefined;
 
   private rafId = 0;
@@ -126,25 +117,38 @@ export class PersonajeAcompanante {
         document.removeEventListener('visibilitychange', alCambiarVisibilidad);
         this.observador?.disconnect();
         this.detenerTodo();
-        if (this.fraseTimer !== undefined) clearTimeout(this.fraseTimer);
       });
 
       this.arrancar();
     });
   }
 
-  protected saludar(): void {
-    this.fraseIndex = (this.fraseIndex + 1) % FRASES.length;
-    this.frase.set(FRASES[this.fraseIndex]);
-    this.fraseVisible.set(true);
-    this.oda.mostrar('respondiendo', 5200);
-    if (this.fraseTimer !== undefined) clearTimeout(this.fraseTimer);
-    this.fraseTimer = setTimeout(() => this.fraseVisible.set(false), 5200);
+  private readonly botonAdo = viewChild<ElementRef<HTMLButtonElement>>('botonAdo');
+
+  /** Pulsar a Ado abre o cierra su chat junto al marco. */
+  protected alternarChat(): void {
+    if (this.chatAbierto()) {
+      this.cerrarChat();
+      return;
+    }
+    this.chatAbierto.set(true);
+    // Mientras conversa, Ado se queda quieta en su esquina.
+    this.detenerTodo();
+    this.oda.mostrar('bien', 3200);
+  }
+
+  protected cerrarChat(): void {
+    if (!this.chatAbierto()) return;
+    this.chatAbierto.set(false);
+    this.oda.mostrar('normal');
+    // El foco vuelve a Ado, de donde salió al abrir el chat.
+    this.botonAdo()?.nativeElement.focus();
+    this.arrancar();
   }
 
   protected ocultar(): void {
+    this.chatAbierto.set(false);
     this.oculta.set(true);
-    this.fraseVisible.set(false);
     this.detenerTodo();
     this.guardarPreferencia(true);
   }
@@ -164,7 +168,7 @@ export class PersonajeAcompanante {
   }
 
   private arrancar(): void {
-    if (this.movimientoReducido || this.oculta() || document.hidden || !this.enPantalla) return;
+    if (this.movimientoReducido || this.oculta() || this.chatAbierto() || document.hidden || !this.enPantalla) return;
     if (this.rafId !== 0) return;
     this.proximoPaseo = performance.now() + 14000 + Math.random() * 10000;
     this.ultimoFrame = performance.now();
@@ -204,7 +208,7 @@ export class PersonajeAcompanante {
 
   private readonly bucle = (ahora: number): void => {
     this.rafId = 0;
-    if (this.movimientoReducido || this.oculta() || document.hidden || !this.enPantalla) return;
+    if (this.movimientoReducido || this.oculta() || this.chatAbierto() || document.hidden || !this.enPantalla) return;
     const dt = Math.min(50, ahora - this.ultimoFrame) / 1000;
     this.ultimoFrame = ahora;
 
