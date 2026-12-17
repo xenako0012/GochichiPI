@@ -1,0 +1,190 @@
+<app-aero-shell
+  activeSection="v14"
+  motto="v14 · temario lateral, página crema y Cueva de las Reliquias"
+>
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v14-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 14 · Temario y Cueva de las Reliquias</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span>
+            <a routerLink="/" class="hover:underline">Inicio</a> /
+            RelicPocket V14
+          </span>
+          <span class="aero-badge-lime">17 de diciembre de 2026 · Rama yan/iniciobgc-cueva-v14</span>
+        </div>
+        <h1 id="v14-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket V14 · temario y Cueva de las Reliquias
+        </h1>
+        <p>
+          La V13 se quedó recargada, con demasiadas cajitas. La V14 ordena InicioBGC como un
+          <strong>temario</strong>: fuera la navegación superior, barra lateral oscura con los
+          bloques de la bitácora, página crema de lectura y una
+          <strong>Cueva de las Reliquias</strong> donde cada entrada enciende su símbolo.
+          La estructura se inspira en la plataforma de clase, pero el contenido, los nombres,
+          los símbolos y la identidad azul marino/crema/rosa azulada/dorado son propios de
+          RelicPocket. Las entradas V1-V13 conservan su texto y sus imágenes embebidas;
+          solo cambia el marco que las presenta.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/cueva" class="aero-gloss-btn-primary">Entrar en la Cueva</a>
+          <a routerLink="/bitacora/relicpocket-v13" class="aero-gloss-btn">← Ver V13</a>
+          <span class="aero-badge-lime">✓ Sin nav superior</span>
+          <span class="aero-badge-sky">✓ Oda sigue en su marco</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v14-temario">
+      <div class="aero-winbar-green">
+        <span id="v14-temario">1 · El temario: bloques, checks y buscador</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          La barra lateral azul marino profundo agrupa las 16 entradas en cuatro bloques —
+          <strong>Orígenes</strong> (V1-V4), <strong>Construcción</strong> (V5-V8),
+          <strong>Multijugador y personajes</strong> (party real, personajes, V9 y V10) y
+          <strong>Cierre</strong> (V11-V14)— cada uno con su color, su conteo y su cofre.
+          Al desplegar un bloque aparece la lista numerada con el check de entrada
+          documentada, y la entrada que estás leyendo queda resaltada en dorado.
+          Arriba, un buscador filtra por palabra clave sin salir de la página; abajo,
+          los mini arcos de colores enseñan en qué bloque estás y llevan a la Cueva.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v14-portada-ordenador']"
+            alt="Portada de InicioBGC en ordenador: temario lateral oscuro con bloques y contenido crema con titular grande y caja de resumen"
+            loading="lazy"
+          />
+          <figcaption>Portada en ordenador: temario a la izquierda, página crema en el centro.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v14-pagina">
+      <div class="aero-winbar-blue">
+        <span id="v14-pagina">2 · La página de cada entrada</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Cada entrada abre como una página de concepto: bloque y versión en el kicker,
+          <strong>titular grande</strong>, etiquetas, fecha y una
+          <strong>caja de resumen</strong> que cuenta en dos frases qué se hizo. Después,
+          el contenido completo de siempre, ya sin cajitas: las antiguas barras de ventana
+          son ahora titulares de capítulo sobre el papel crema, con el texto más grande.
+          En ordenador, el índice <strong>«En esta página»</strong> acompaña a la derecha
+          y resalta la sección que estás leyendo; abajo, <strong>anterior y siguiente</strong>
+          con los puntos de progreso de las 16 entradas.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v14-entrada-ordenador']"
+            alt="Entrada de la bitácora en ordenador con titular grande, caja de resumen, índice En esta página a la derecha y temario desplegado"
+            loading="lazy"
+          />
+          <figcaption>Una entrada en ordenador, con su resumen y su índice lateral.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v14-cueva">
+      <div class="aero-winbar-green">
+        <span id="v14-cueva">3 · La Cueva de las Reliquias</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          La Cueva es la bitácora vista como colección: fondo oscuro cálido, un
+          <strong>arco por bloque</strong> con su color y su cofre, y la
+          <strong>galería de tarjetas numeradas</strong> donde cada entrada tiene su
+          símbolo propio encendido —la rosa, el caballo, la luna, la llave de sol…—.
+          Al tocar una tarjeta, el panel crema de la derecha muestra su resumen,
+          sus etiquetas y el botón <strong>«Leer esta entrada»</strong>. También se
+          puede buscar una reliquia por nombre. Oda guarda la colección desde su
+          marco cuadrado, como en el resto del archivo.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v14-cueva-ordenador']"
+            alt="Cueva de las Reliquias en ordenador: arcos de colores por bloque, galería de tarjetas numeradas con símbolos encendidos y panel de detalle crema"
+            loading="lazy"
+          />
+          <figcaption>La Cueva en ordenador: arcos, galería y panel de detalle.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v14-movil">
+      <div class="aero-winbar-blue">
+        <span id="v14-movil">4 · Móvil, Oda y accesibilidad</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          En móvil el temario se colapsa tras el botón «Temario» y entra como cajón
+          lateral, sin scroll horizontal; los arcos de la Cueva pasan a dos columnas
+          y el panel de detalle se coloca bajo la galería. Oda conserva sus
+          <strong>cinco estados</strong> en el marco cuadrado fijo —normal asomándose,
+          respondiendo con ojos de punto, bien con pulgar arriba, positivo con ojos de
+          estrella y triste en la página no encontrada—. El contraste es AA sobre marino
+          y sobre crema, el foco es visible y las animaciones respetan
+          <code>prefers-reduced-motion</code>.
+        </p>
+        <div class="capturas-movil">
+          <figure class="captura">
+            <img
+              [src]="imagenes['v14-entrada-movil']"
+              alt="Entrada de la bitácora en móvil con barra mínima de temario, titular y caja de resumen"
+              loading="lazy"
+            />
+            <figcaption>Entrada en móvil.</figcaption>
+          </figure>
+          <figure class="captura">
+            <img
+              [src]="imagenes['v14-cueva-movil']"
+              alt="Cueva de las Reliquias en móvil con arcos en dos columnas y galería de tarjetas"
+              loading="lazy"
+            />
+            <figcaption>Cueva en móvil.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v14-tecnica">
+      <div class="aero-winbar-green">
+        <span id="v14-tecnica">5 · Cómo se hizo y verificación</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Un catálogo único (<code>bitacora-data.ts</code>) alimenta el temario, el hero
+          de cada entrada, la paginación, la portada y la Cueva, para que añadir la V15
+          sea añadir una fila. El índice «En esta página» se construye desde los
+          encabezados reales de cada entrada, sin duplicar listas a mano. Las capturas
+          de esta entrada viajan embebidas como data URI con
+          <code>scripts/generar_imagenes_embebidas.py</code>, igual que en versiones
+          anteriores. Verificación: build y tests de InicioBGC en verde y capturas de
+          portada, entrada y Cueva en ordenador y móvil revisadas visualmente.
+        </p>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

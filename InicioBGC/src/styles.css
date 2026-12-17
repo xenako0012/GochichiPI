@@ -437,3 +437,124 @@ input:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+/* =========================================================
+   V14 · TEMARIO Y CUEVA DE LAS RELIQUIAS
+   Sin nav superior: temario lateral oscuro y página crema.
+   Las entradas V1-V13 conservan su contenido; sus antiguas
+   «cajitas» (aero-winbox) se aplanan a secciones de lectura:
+   la barra de ventana pasa a titular de capítulo y la primera
+   sección cede el titular y el resumen al hero del marco.
+   ========================================================= */
+
+body {
+  background: #f6ecd4;
+}
+
+.aero-winbox,
+.aero-winbox-lime {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.aero-winbar-blue,
+.aero-winbar-green {
+  display: block;
+  min-height: 0;
+  margin: 2.4rem 0 0.9rem;
+  padding: 0 0 0.55rem;
+  background: transparent;
+  border-bottom: 2px solid rgba(176, 141, 79, 0.45);
+  color: #241a10;
+  font-family: var(--font-sans);
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  font-weight: 850;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  text-transform: none;
+  user-select: text;
+}
+
+.aero-winctrls {
+  display: none;
+}
+
+/* Contenido de una entrada: medida de lectura y texto mayor */
+.contenido-pagina.es-entrada {
+  font-size: 16.5px;
+}
+
+.contenido-pagina.es-entrada .aero-winbox > div {
+  padding-inline: 0;
+}
+
+.contenido-pagina.es-entrada p,
+.contenido-pagina.es-entrada li {
+  font-size: 1.02rem;
+  line-height: 1.72;
+}
+
+.contenido-pagina.es-entrada img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* La primera sección es la cabecera antigua: el hero del marco ya
+   pone titular, etiquetas y resumen; aquí queda su texto completo. */
+.contenido-pagina.es-entrada > div > section:first-child > .aero-winbar-blue,
+.contenido-pagina.es-entrada > div > section:first-child > .aero-winbar-green {
+  display: none;
+}
+
+.contenido-pagina.es-entrada > div > section:first-child h1 {
+  display: none;
+}
+
+.contenido-pagina.es-entrada > div > section:first-child > div > div:first-child {
+  display: none;
+}
+
+.contenido-pagina.es-entrada > div > section:first-child > div {
+  padding-top: 0.4rem;
+  background: transparent !important;
+}
+
+/* Botones e insignias heredados, en la paleta crema/marino */
+.aero-gloss-btn {
+  border-radius: 999px;
+  border-color: rgba(124, 95, 42, 0.55);
+  background: #fdf6e3;
+  box-shadow: none;
+  color: #2b2118;
+  font-size: 14px;
+  padding: 0.55rem 1.2rem;
+}
+
+.aero-gloss-btn:hover {
+  background: #f2c879;
+  color: #2b2118;
+}
+
+.aero-gloss-btn-primary {
+  border-radius: 999px;
+  border-color: #2c4478;
+  background: #3d5a9e;
+  box-shadow: none;
+  color: #fdf6e3;
+  font-size: 14px;
+  padding: 0.55rem 1.2rem;
+}
+
+.aero-gloss-btn-primary:hover {
+  background: #2c4478;
+}
+
+.aero-badge-lime,
+.aero-badge-sky {
+  border-radius: 999px;
+  font-size: 12.5px;
+  padding: 4px 12px;
+}

@@ -1,143 +1,203 @@
-import { isPlatformBrowser, NgOptimizedImage } from '@angular/common';
-import { afterNextRender, Component, DestroyRef, inject, input, PLATFORM_ID, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AeroAudioService } from '../aero-audio.service';
+import {
+  BLOQUES,
+  bloqueDe,
+  ENTRADAS,
+  entradaPorId,
+  entradasDeBloque,
+  type Entrada,
+  type SeccionId,
+} from '../bitacora-data';
 import { OdaEstadoService } from '../oda-estado.service';
 
-export type PortalSection =
-  | 'inicio'
-  | 'bitacora'
-  | 'v1'
-  | 'v2'
-  | 'v3'
-  | 'v4'
-  | 'v5'
-  | 'v6'
-  | 'v7'
-  | 'v8'
-  | 'v9'
-  | 'v10'
-  | 'v11'
-  | 'v12'
-  | 'v13'
-  | 'error'
-  | 'party'
-  | 'personajes';
+/** Alias histórico: las páginas pasan su sección con este tipo. */
+export type PortalSection = SeccionId;
 
-interface CalendarDay {
-  day: number | null;
-  route?: string;
-  label?: string;
-  isToday?: boolean;
+interface ItemIndice {
+  id: string;
+  texto: string;
 }
 
-const FRASES_ROSA: readonly string[] = [
-  'Que hoy te salga todo con la calma de una página bien escrita.',
-  'Una rosa azul para cada avance, por pequeño que parezca.',
-  'El archivo crece despacio, como las cosas hechas con cariño.',
-  'Respira: la bitácora guarda el camino para que no tengas que cargarlo.',
-  'Que tu código compile a la primera y tu té siga caliente.',
-];
+function normalizar(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
 
+/**
+ * Marco de InicioBGC desde la V14: sin navegación superior.
+ *
+ * Barra lateral oscura con el temario de la bitácora (bloques, lista
+ * numerada con checks, buscador y mini arcos hacia la Cueva), contenido
+ * crema con titular grande y caja de resumen, índice «En esta página» a
+ * la derecha en ordenador y anterior/siguiente con puntos de progreso.
+ * El contenido de cada entrada se proyecta tal cual; solo cambia el marco.
+ */
 @Component({
   selector: 'app-aero-shell',
-  imports: [RouterLink, NgOptimizedImage],
+  imports: [RouterLink],
   templateUrl: './aero-shell.html',
   styleUrl: './aero-shell.css',
 })
 export class AeroPortalShell {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly oda = inject(OdaEstadoService);
   protected readonly audio = inject(AeroAudioService);
 
   readonly activeSection = input<PortalSection>('inicio');
   readonly motto = input('una bitácora viva de diseño web');
-  readonly showSideGadgets = input(true);
 
-  protected readonly ornamentosVisibles = signal(true);
-  private fraseIndex = 0;
-  protected readonly fraseRosa = signal(FRASES_ROSA[0]);
+  protected readonly bloques = BLOQUES;
+  protected readonly entradas = ENTRADAS;
+  protected readonly total = ENTRADAS.length;
 
-  protected readonly decCalendar: readonly CalendarDay[] = [
-    { day: null },
-    { day: null },
-    { day: 1 },
-    { day: 2 },
-    { day: 3, route: '/bitacora/gochichi-v1', label: 'V1' },
-    { day: 4 },
-    { day: 5 },
-    { day: 6 },
-    { day: 7 },
-    { day: 8 },
-    { day: 9 },
-    { day: 10, route: '/bitacora/relicpocket-v2', label: 'V2' },
-    { day: 11 },
-    { day: 12 },
-    { day: 13 },
-    { day: 14, route: '/bitacora/relicpocket-v3', label: 'V3' },
-    { day: 15, route: '/bitacora/relicpocket-v4', label: 'V4' },
-    { day: 16, route: '/bitacora/relicpocket-v13', label: 'V13', isToday: true },
-    { day: 17 },
-    { day: 18 },
-    { day: 19 },
-    { day: 20 },
-    { day: 21 },
-    { day: 22 },
-    { day: 23 },
-    { day: 24 },
-    { day: 25 },
-    { day: 26 },
-    { day: 27 },
-    { day: 28 },
-    { day: 29 },
-    { day: 30 },
-    { day: 31 },
-    { day: null },
-    { day: null },
-  ];
+  protected readonly entradaActual = computed(() => entradaPorId(this.activeSection()));
+  protected readonly bloqueActual = computed(() => {
+    const entrada = this.entradaActual();
+    return entrada ? bloqueDe(entrada) : undefined;
+  });
+  protected readonly anterior = computed<Entrada | undefined>(() => {
+    const entrada = this.entradaActual();
+    return entrada ? ENTRADAS[entrada.numero - 2] : undefined;
+  });
+  protected readonly siguiente = computed<Entrada | undefined>(() => {
+    const entrada = this.entradaActual();
+    return entrada ? ENTRADAS[entrada.numero] : undefined;
+  });
+
+  /** Bloques desplegados en el temario; por defecto, el de la entrada actual. */
+  protected readonly desplegados = signal<ReadonlySet<string>>(new Set());
+  protected readonly busqueda = signal('');
+  protected readonly temarioAbierto = signal(false);
+  protected readonly indice = signal<readonly ItemIndice[]>([]);
+  protected readonly indiceActivo = signal('resumen-entrada');
+
+  protected readonly resultados = computed<readonly Entrada[]>(() => {
+    const q = normalizar(this.busqueda().trim());
+    if (!q) return [];
+    return ENTRADAS.filter((entrada) =>
+      normalizar(
+        `${entrada.version} ${entrada.titulo} ${entrada.resumen} ${entrada.etiquetas.join(' ')}`,
+      ).includes(q),
+    );
+  });
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
     afterNextRender(() => {
-      // Oda reacciona al contexto: emoción al abrir la portada o una
-      // entrada, tristeza en la página no encontrada y pulgar arriba
-      // al llegar al final de una entrada larga.
-      if (this.activeSection() === 'error') {
-        this.oda.mostrar('triste', 6000);
-        return;
-      }
-      this.oda.mostrar('positivo', 3800);
-      let celebrado = false;
-      const alDesplazar = (): void => {
-        if (celebrado) return;
-        const alto = document.documentElement.scrollHeight;
-        if (alto < window.innerHeight * 1.6) return;
-        if (window.scrollY + window.innerHeight >= alto - 240) {
-          celebrado = true;
-          this.oda.mostrar('bien', 5000);
-        }
-      };
-      window.addEventListener('scroll', alDesplazar, { passive: true });
-      this.destroyRef.onDestroy(() => window.removeEventListener('scroll', alDesplazar));
+      const bloque = this.bloqueActual();
+      this.desplegados.set(new Set([bloque?.id ?? BLOQUES[0].id]));
+      this.construirIndice();
+      this.reaccionarOda();
     });
   }
 
-  protected toggleOrnamentos(): void {
-    this.ornamentosVisibles.update((value) => !value);
-    this.audio.playChime(740, 520);
+  protected entradasDe(bloqueId: string): readonly Entrada[] {
+    return entradasDeBloque(bloqueId);
   }
 
-  protected otraFrase(): void {
-    this.fraseIndex = (this.fraseIndex + 1) % FRASES_ROSA.length;
-    this.fraseRosa.set(FRASES_ROSA[this.fraseIndex]);
-    this.audio.playChime(660, 880);
+  protected estaDesplegado(bloqueId: string): boolean {
+    // Antes de hidratar, el bloque actual se ve abierto (SSR sin salto).
+    if (this.desplegados().size === 0)
+      return (this.bloqueActual()?.id ?? BLOQUES[0].id) === bloqueId;
+    return this.desplegados().has(bloqueId);
   }
 
-  protected scrollToTop(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  protected alternarBloque(bloqueId: string): void {
+    this.desplegados.update((actual) => {
+      const siguiente = new Set(actual);
+      if (siguiente.has(bloqueId)) siguiente.delete(bloqueId);
+      else siguiente.add(bloqueId);
+      return siguiente;
+    });
+  }
+
+  protected actualizarBusqueda(valor: string): void {
+    this.busqueda.set(valor);
+  }
+
+  protected cerrarTemario(): void {
+    this.temarioAbierto.set(false);
+  }
+
+  /**
+   * Índice «En esta página»: se construye desde los encabezados reales
+   * del contenido proyectado (barras de sección de las entradas o h2 con
+   * id en portada/V14), sin duplicar la lista a mano en cada página.
+   */
+  private construirIndice(): void {
+    const raiz = this.host.nativeElement;
+    const items: ItemIndice[] = [];
+    if (this.entradaActual()) items.push({ id: 'resumen-entrada', texto: 'Resumen' });
+
+    const secciones = raiz.querySelectorAll<HTMLElement>('.contenido-pagina section');
+    secciones.forEach((seccion, indiceSeccion) => {
+      const barra = seccion.querySelector<HTMLElement>(
+        ':scope > .aero-winbar-blue, :scope > .aero-winbar-green',
+      );
+      const titulo = seccion.querySelector<HTMLElement>(':scope h2[id]');
+      // La primera sección de una entrada es su cabecera: ya la cubre el hero.
+      if (this.entradaActual() && indiceSeccion === 0) return;
+      const clonBarra = barra?.cloneNode(true) as HTMLElement | undefined;
+      clonBarra?.querySelector('.aero-winctrls')?.remove();
+      const texto = (clonBarra?.textContent ?? titulo?.textContent ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!texto) return;
+      if (!seccion.id) seccion.id = `seccion-${indiceSeccion + 1}`;
+      items.push({ id: seccion.id, texto: texto.charAt(0) + texto.slice(1).toLowerCase() });
+    });
+    this.indice.set(items.slice(0, 9));
+
+    // Resalta en el índice la sección que se está leyendo.
+    const observador = new IntersectionObserver(
+      (registros) => {
+        for (const registro of registros) {
+          if (registro.isIntersecting) this.indiceActivo.set(registro.target.id);
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    for (const item of this.indice()) {
+      const elemento = document.getElementById(item.id);
+      if (elemento) observador.observe(elemento);
     }
+    this.destroyRef.onDestroy(() => observador.disconnect());
+  }
+
+  private reaccionarOda(): void {
+    if (this.activeSection() === 'error') {
+      this.oda.mostrar('triste', 6000);
+      return;
+    }
+    this.oda.mostrar('positivo', 3800);
+    let celebrado = false;
+    const alDesplazar = (): void => {
+      if (celebrado) return;
+      const alto = document.documentElement.scrollHeight;
+      if (alto < window.innerHeight * 1.6) return;
+      if (window.scrollY + window.innerHeight >= alto - 240) {
+        celebrado = true;
+        this.oda.mostrar('bien', 5000);
+      }
+    };
+    window.addEventListener('scroll', alDesplazar, { passive: true });
+    this.destroyRef.onDestroy(() => window.removeEventListener('scroll', alDesplazar));
   }
 }
