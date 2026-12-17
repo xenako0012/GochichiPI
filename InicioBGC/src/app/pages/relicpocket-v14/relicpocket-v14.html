@@ -1,0 +1,140 @@
+<app-aero-shell activeSection="v14" motto="v14 · menos cajitas, más aire">
+  <article class="entrada">
+    <header appRevelar>
+      <p class="entrada-rotulo">
+        <a routerLink="/">Inicio</a> / <a routerLink="/" fragment="avances">Bitácora</a> /
+        RelicPocket V14 · 17 de diciembre de 2026
+      </p>
+      <h1>RelicPocket V14 · Menos cajitas, más aire</h1>
+      <p class="entrada-entradilla">
+        La estética formal retro de la V13 se vio en pantalla y no gustó: portada recargada
+        tipo foro antiguo, con calendario, tarjetas laterales, índice de cajitas y widgets
+        peleándose por cada rincón. Esta entrada cuenta el segundo rediseño seguido de
+        InicioBGC: un lenguaje editorial limpio, inspirado en webs de agencia con titulares
+        enormes y secciones numeradas, sin copiar contenido, marca ni recursos de ninguna.
+      </p>
+      <div class="entrada-acciones">
+        <a routerLink="/bitacora/relicpocket-v13" class="aero-gloss-btn">← Ver V13</a>
+        <a routerLink="/" class="aero-gloss-btn-primary">Ver la portada nueva ↗</a>
+      </div>
+    </header>
+
+    <section class="ed-seccion" aria-labelledby="v14-p1" appRevelar>
+      <span class="ed-numero" aria-hidden="true">1<span class="ed-numero-acento">.0</span></span>
+      <span class="ed-eyebrow">El cambio</span>
+      <h2 id="v14-p1" class="ed-titulo-seccion">Qué desaparece, qué se queda</h2>
+      <p class="ed-entradilla">
+        Desaparecen el calendario de avances, la tarjeta de la rosa azul, el reproductor,
+        el reloj con mascota, las columnas de «about me» y el índice con diecisiete
+        cajitas. En su lugar: una barra mínima con la marca y tres enlaces, un titular
+        enorme en la portada y la bitácora como lista elegante de entradas numeradas
+        (2.1, 2.2, 2.3…) separadas por filetes finos.
+      </p>
+      <p>
+        Se queda todo lo que importa: el contenido y las rutas de las entradas V1-V13,
+        las imágenes embebidas como data URI, el buscador y el filtro de la portada, la
+        música ambiental y Oda, la acompañante chibi original en su marco cuadrado fijo
+        con sus cinco estados —normal asomándose por el borde, respondiendo con ojos de
+        punto, bien con pulgar arriba, positivo con ojos de estrella y triste llorosa—.
+        La identidad también se conserva: azul marino, blanco/crema, rosa azulada y dorado
+        suave, con el toque retro reducido a las citas en serif itálica y a la propia Oda.
+      </p>
+      @if (imagenes['v14-portada-ordenador']) {
+        <figure>
+          <img
+            [src]="imagenes['v14-portada-ordenador']"
+            alt="Portada editorial de InicioBGC en ordenador: titular enorme, navegación mínima y mucho espacio en blanco"
+          />
+          <figcaption>La portada V14 en ordenador: titular, entradilla, cifras y aire.</figcaption>
+        </figure>
+      }
+      @if (imagenes['v14-portada-movil']) {
+        <figure class="figura-movil">
+          <img
+            [src]="imagenes['v14-portada-movil']"
+            alt="Portada editorial de InicioBGC en móvil, con el titular ocupando la pantalla y Oda en la esquina"
+          />
+          <figcaption>La misma portada en móvil, con Oda en su marco de siempre.</figcaption>
+        </figure>
+      }
+    </section>
+
+    <section class="ed-seccion" aria-labelledby="v14-p2" appRevelar>
+      <span class="ed-numero" aria-hidden="true">2<span class="ed-numero-acento">.0</span></span>
+      <span class="ed-eyebrow">El lenguaje</span>
+      <h2 id="v14-p2" class="ed-titulo-seccion">Tipografía que estructura</h2>
+      <p class="ed-entradilla">
+        La estructura ya no la dan los marcos, la da la tipografía: sans de sistema en
+        peso extra, mayúsculas y tracking muy junto para los titulares; cuerpo grande
+        (17-18 px) con interlineado generoso para leer las entradas sin forzar la vista;
+        rótulos pequeños con tracking ancho para fechas y secciones.
+      </p>
+      <ul class="lista-decisiones">
+        <li>
+          <strong>Secciones numeradas 1.0 / 2.0 / 3.0</strong> en portada (La bitácora,
+          Versiones, El proyecto) y en esta entrada, con subnúmeros 2.1, 2.2… para cada
+          cuaderno de la lista.
+        </li>
+        <li>
+          <strong>Mucho espacio en blanco</strong>: márgenes laterales amplios, separación
+          vertical grande entre secciones y filas de entrada con respiro. El contraste lo
+          pone la tinta marino sobre papel crema.
+        </li>
+        <li>
+          <strong>Animación de aparición al hacer scroll</strong> con
+          <code>IntersectionObserver</code>, suave y una sola vez por bloque. Con
+          <code>prefers-reduced-motion</code> o sin JavaScript, todo el contenido se ve
+          directamente: la animación nunca es requisito para leer.
+        </li>
+        <li>
+          <strong>Entradas antiguas re-vestidas sin reescribirlas</strong>: las clases
+          históricas <code>aero-*</code> cambian de piel en el CSS global —la «ventana»
+          pasa a ser sección abierta con filete superior y su barra un rótulo en
+          mayúsculas— y el cuerpo de V1-V13 sube a tamaño editorial. Los colores que son
+          contenido documental (muestrarios de paletas, pantalla LCD) se respetan.
+        </li>
+        <li>
+          <strong>Accesibilidad AA</strong>: foco visible grueso, navegación mínima con
+          <code>aria-current</code>, enlace para saltar al contenido y textos secundarios
+          con contraste suficiente sobre papel.
+        </li>
+      </ul>
+      @if (imagenes['v14-lista-versiones']) {
+        <figure>
+          <img
+            [src]="imagenes['v14-lista-versiones']"
+            alt="Sección 2.0 Versiones de la portada: lista numerada de entradas con buscador y filtros en píldora"
+          />
+          <figcaption>2.0 Versiones: la bitácora como lista numerada, con buscador y filtros.</figcaption>
+        </figure>
+      }
+      @if (imagenes['v14-entrada-ordenador']) {
+        <figure>
+          <img
+            [src]="imagenes['v14-entrada-ordenador']"
+            alt="Entrada de la bitácora con la nueva tipografía editorial grande y secciones abiertas sin cajitas"
+          />
+          <figcaption>Una entrada antigua con la piel editorial: tipografía grande y sin cajitas.</figcaption>
+        </figure>
+      }
+    </section>
+
+    <section class="ed-seccion" aria-labelledby="v14-p3" appRevelar>
+      <span class="ed-numero" aria-hidden="true">3<span class="ed-numero-acento">.0</span></span>
+      <span class="ed-eyebrow">Verificación</span>
+      <h2 id="v14-p3" class="ed-titulo-seccion">Probado en pantalla</h2>
+      <p class="ed-entradilla">
+        Build de InicioBGC y tests en verde, y capturas reales de la aplicación servida
+        por SSR en ordenador (1440 px) y móvil (390 px) revisadas a ojo: portada, lista
+        de versiones y entrada. Las capturas de esta página viajan embebidas como data
+        URI, igual que las de las versiones anteriores, porque la subida a GitHub
+        disponible solo admite texto.
+      </p>
+      <p>
+        Queda como siempre la última palabra en el PC de Belén: bajar la rama, levantar
+        <code>ng serve</code> y comprobar que el aire nuevo le gusta más que el foro
+        antiguo. Si no, la bitácora lo contará en la V15.
+      </p>
+    </section>
+  </article>
+</app-aero-shell>

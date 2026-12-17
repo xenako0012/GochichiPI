@@ -1,16 +1,19 @@
 @import 'tailwindcss';
 
 /* =========================================================
-   INICIOBGC · IDENTIDAD FORMAL RETRO «PAPEL, TINTA Y ROSA AZUL»
-   Azul marino profundo, blanco, crema, rosa azulada y dorado suave.
-   Sustituye la estética Frutiger Aero (burbujas y brillos) por marcos
-   finos, ornamentos de rosa/lazo y tipografía elegante de sistema.
-   Las clases compartidas conservan su nombre histórico (aero-*) para
-   no tocar el contenido de las entradas V1-V11; solo cambia su piel.
+   INICIOBGC V14 · LENGUAJE EDITORIAL LIMPIO
+   Titulares enormes en mayúsculas, secciones numeradas
+   (1.0 / 2.0 / 3.0), mucho espacio en blanco, filetes finos
+   y contraste fuerte. La identidad se conserva —azul marino,
+   blanco/crema, rosa azulada, dorado suave y un toque retro
+   sutil en citas y en Oda— pero desaparecen el foro antiguo,
+   las cajitas, el calendario y los widgets de la V13.
+   Las clases históricas (aero-*) conservan su nombre para no
+   reescribir las entradas V1-V13; solo cambia su piel.
    ========================================================= */
 
 @theme {
-  --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
   --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
 
   /* La paleta utilitaria que ya usan las páginas se remapea a la nueva
@@ -127,6 +130,7 @@
   --color-slate-950: #101a30;
 }
 
+
 :root {
   color-scheme: light;
   font-family: var(--font-sans);
@@ -136,20 +140,21 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Tokens de la identidad formal retro */
-  --tinta: #16233f;
-  --marino: #1b2a52;
+  /* Tokens de la identidad: la paleta de siempre, con mucho más aire */
+  --tinta: #101a30;
+  --marino: #16233f;
   --marino-2: #27396b;
   --rosa-azul: #5b7fc4;
-  --rosa-azul-oscura: #3d5a9e;
-  --rosa-clara: #dbe4f7;
+  --rosa-azul-oscura: #2f4d8f;
+  --rosa-clara: #e3eaf8;
   --crema: #f7f1e3;
-  --papel: #fffdf7;
+  --papel: #fbf8f1;
   --dorado: #b08d4f;
-  --dorado-texto: #7c5f2a;
+  --dorado-texto: #6f5524;
   --dorado-claro: #d9c08a;
-  --marco: #93a5cc;
-  --marco-suave: #c3cde6;
+  --marco: #c9d2e8;
+  --marco-suave: #dde3f0;
+  --filete: rgba(16, 26, 48, 0.16);
 }
 
 * {
@@ -166,197 +171,306 @@ body {
 
 body {
   min-width: 320px;
-  background: var(--crema);
+  background: var(--papel);
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
-/* Titulares con serif elegante de sistema; el cuerpo queda en sans
-   legible para los textos pequeños de la bitácora. */
+/* Titulares editoriales: sans enorme, en mayúsculas y muy junta.
+   La serif queda solo para citas y acentos (el toque retro sutil). */
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
-  letter-spacing: 0.01em;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
 ::selection {
-  background: var(--rosa-clara);
-  color: var(--tinta);
+  background: var(--marino);
+  color: var(--crema);
 }
 
-/* Scrollbar fina de tinta y dorado */
 ::-webkit-scrollbar {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--crema);
+  background: var(--papel);
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--marino-2);
   border-radius: 999px;
-  border: 2px solid var(--crema);
+  border: 2px solid var(--papel);
 }
 
 /* =========================================================
-   SISTEMA COMPARTIDO DE MARCOS FORMALES (antes ventanas Aero)
+   LENGUAJE EDITORIAL COMPARTIDO (V14)
+   Secciones numeradas tipo 1.0 / 2.0, filetes finos, mucho
+   espacio en blanco y nada de cajitas: la estructura la da
+   la tipografía, no los marcos.
+   ========================================================= */
+.ed-seccion {
+  border-top: 2px solid var(--tinta);
+  padding-top: clamp(1.5rem, 4vw, 2.75rem);
+  margin-top: clamp(4rem, 10vw, 8rem);
+}
+
+.ed-numero {
+  display: block;
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--tinta);
+}
+
+.ed-numero .ed-numero-acento {
+  color: var(--rosa-azul-oscura);
+}
+
+.ed-eyebrow {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rosa-azul-oscura);
+}
+
+.ed-titulo-seccion {
+  margin: 0.6rem 0 0;
+  font-size: clamp(2rem, 5.2vw, 4rem);
+  text-transform: uppercase;
+  max-width: 16ch;
+}
+
+.ed-entradilla {
+  margin-top: 1.5rem;
+  max-width: 62ch;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.65;
+  color: rgba(16, 26, 48, 0.86);
+}
+
+.ed-cita {
+  font-family: var(--font-serif);
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+/* Aparición suave al hacer scroll (directiva appRevelar).
+   Sin JavaScript o con movimiento reducido, todo se ve tal cual:
+   la clase que oculta solo la añade el navegador al observar. */
+.revelar-oculto {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+.revelar-visible {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================================
+   CLASES HISTÓRICAS (aero-*) REINTERPRETADAS EN EDITORIAL
+   Las entradas V1-V13 usan estos nombres; en vez de reescribir
+   su contenido, aquí cambian de piel: la «ventana» pasa a ser
+   una sección abierta con filete superior y su barra de título
+   un rótulo pequeño en mayúsculas.
    ========================================================= */
 .aero-winbox,
 .aero-winbox-lime {
-  background: var(--papel);
-  border: 1px solid var(--marino);
-  border-radius: 3px;
-  box-shadow:
-    inset 0 0 0 3px var(--papel),
-    inset 0 0 0 4px var(--dorado-claro),
-    0 10px 28px rgba(16, 26, 48, 0.14);
-  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--tinta);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  padding-top: 0.25rem;
 }
 
 .aero-winbar-blue,
 .aero-winbar-green {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 34px;
-  padding: 6px 10px 6px 14px;
-  background: linear-gradient(180deg, var(--marino-2) 0%, var(--marino) 100%);
-  border-bottom: 2px solid var(--dorado);
-  color: var(--crema);
-  font-family: var(--font-serif);
-  font-size: 12.5px;
+  gap: 1rem;
+  padding: 0.9rem 0 0.4rem;
+  background: transparent;
+  border: 0;
+  color: var(--rosa-azul-oscura);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   user-select: none;
 }
 
-.aero-winbar-green {
-  background: linear-gradient(180deg, #31457e 0%, var(--marino-2) 100%);
-}
-
-/* Los antiguos botones de ventana se leen como pequeños rombos
-   ornamentales de dorado sobre marino. */
+/* Los rombos de ventana desaparecen: ya no hay ventanas. */
 .aero-winctrls {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.aero-winbtn,
-.aero-winbtn-green {
-  width: 15px;
-  height: 15px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  line-height: 1;
-  color: var(--dorado-claro);
-  border: 1px solid var(--dorado);
-  transform: rotate(45deg);
-  background: rgba(247, 241, 227, 0.08);
+  display: none;
 }
 
 .aero-dashed-hr {
   border: 0;
-  border-top: 1px solid var(--dorado-claro);
-  box-shadow: 0 3px 0 -2px var(--marco-suave);
-  margin: 0.9rem 0;
+  border-top: 1px solid var(--filete);
+  margin: 1.25rem 0;
 }
 
-/* Botones formales: filete fino, sin brillo cristalino */
+/* Botones editoriales: píldora tinta o contorno fino */
 .aero-gloss-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.46rem 1.05rem;
-  border-radius: 2px;
-  border: 1px solid var(--marino);
-  background: var(--papel);
-  box-shadow: inset 0 0 0 2px var(--papel), inset 0 0 0 3px var(--dorado-claro);
+  gap: 0.45rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--tinta);
+  background: transparent;
   color: var(--tinta);
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .aero-gloss-btn:hover {
-  background: var(--crema);
-  color: var(--marino-2);
+  background: var(--rosa-clara);
+  transform: translateY(-1px);
 }
 
 .aero-gloss-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.48rem 1.15rem;
-  border-radius: 2px;
-  border: 1px solid var(--tinta);
-  background: var(--marino);
-  box-shadow: inset 0 0 0 2px var(--marino), inset 0 0 0 3px var(--dorado);
-  color: var(--crema);
-  font-size: 13px;
+  gap: 0.45rem;
+  padding: 0.72rem 1.5rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 0.9375rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease;
 }
 
 .aero-gloss-btn-primary:hover {
   background: var(--marino-2);
+  transform: translateY(-1px);
 }
 
+/* Insignias: texto pequeño en mayúsculas, sin pastilla */
 .aero-badge-lime,
 .aero-badge-sky {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--dorado);
-  background: var(--crema);
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--dorado-texto);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .aero-badge-sky {
-  border-color: var(--marco);
-  background: #eef2fb;
-  color: var(--marino-2);
+  color: var(--rosa-azul-oscura);
 }
 
-.aero-lcd-font {
-  font-family: var(--font-serif);
-  letter-spacing: 0.04em;
-}
-
+.aero-lcd-font,
 .aero-font-display {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+/* =========================================================
+   TIPOGRAFÍA DE LAS ENTRADAS (V1-V14)
+   El contenido antiguo se escribió con textos de 12-14 px
+   dentro de cajitas. Sin tocar su HTML, aquí el cuerpo sube
+   a tamaño editorial y las cajitas interiores se aplanan:
+   fondos casi blancos fuera, sombras fuera, esquinas fuera.
+   Se conservan los colores que son contenido documental
+   (muestrarios de paletas, pantalla LCD de la consola).
+   ========================================================= */
+main .aero-winbox p,
+main .aero-winbox li,
+main .aero-winbox td,
+main .aero-winbox th {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+main .aero-winbox h1 {
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  text-transform: uppercase;
+  margin-top: 0.75rem;
+}
+
+main .aero-winbox h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  text-transform: uppercase;
+  margin-top: 1.5rem;
+}
+
+main .aero-winbox h3 {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  margin-top: 1.25rem;
+}
+
+/* Aplanado de cajitas interiores de las entradas antiguas */
+main .aero-winbox [class*='rounded'],
+main .aero-winbox [class*='shadow'] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+main .aero-winbox img {
+  max-width: 100%;
+  height: auto;
+}
+
+main .aero-winbox figure {
+  margin-inline: 0;
+}
+
+main .aero-winbox figcaption {
+  font-size: 0.875rem;
+  color: rgba(16, 26, 48, 0.72);
+  margin-top: 0.5rem;
+}
+
+main .aero-winbox code {
+  font-size: 0.92em;
+  background: var(--rosa-clara);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
 }
 
 /* =========================================================
    REASIGNACIÓN DE COLORES ARBITRARIOS HEREDADOS
-   Las plantillas V1-V11 usan clases con hexadecimales celestes y
-   lima de la etapa Aero. Se reasignan aquí, por grupo, sin tocar
-   su contenido. Se conservan a propósito los colores que son
-   contenido documental (muestrarios de paletas antiguas, pantalla
-   LCD de la consola) porque forman parte de lo que cada entrada
-   cuenta.
    ========================================================= */
-
-/* Marcos celestes -> filete azul grisáceo */
 [class*='border-[#8cc4e2]'],
 [class*='border-[#bde0f2]'],
 [class*='border-[#b9d9ea]'],
@@ -370,35 +484,24 @@ h3 {
   border-color: var(--marco) !important;
 }
 
-/* Fondos casi blancos azulados -> papel */
 [class*='bg-[#f8fdff]'],
 [class*='bg-[#f4fbff]'],
 [class*='bg-[#f7fcff]'],
 [class*='bg-[#f9fdff]'],
 [class*='bg-[#f1faff]'] {
-  background-color: var(--papel) !important;
+  background-color: transparent !important;
 }
 
-/* Cabeceras degradadas de entrada -> crema, blanco y rosa clara */
-[class*='from-[#effaff]'] {
-  background-image: linear-gradient(
-    90deg,
-    var(--crema) 0%,
-    #ffffff 52%,
-    #e8ecf7 100%
-  ) !important;
-}
-
+/* Cabeceras degradadas de entrada -> papel limpio */
+[class*='from-[#effaff]'],
 [class*='from-[#f3fbff]'] {
-  background-image: linear-gradient(180deg, var(--papel) 0%, var(--crema) 100%) !important;
+  background-image: none !important;
 }
 
-/* Titulares azul petróleo -> tinta marino */
 [class*='text-[#0b3e66]'] {
   color: var(--tinta) !important;
 }
 
-/* Acentos lima/verde de interfaz -> dorado y crema */
 [class*='border-[#9fd474]'],
 [class*='border-[#a5d86e]'],
 [class*='border-[#a8d876]'],
@@ -428,12 +531,26 @@ a:focus-visible,
 summary:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--rosa-azul-oscura);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html,
   body {
     scroll-behavior: auto;
+  }
+
+  .revelar-oculto {
+    opacity: 1;
+    transform: none;
+  }
+
+  .revelar-visible {
+    transition: none;
+  }
+
+  .aero-gloss-btn:hover,
+  .aero-gloss-btn-primary:hover {
+    transform: none;
   }
 }

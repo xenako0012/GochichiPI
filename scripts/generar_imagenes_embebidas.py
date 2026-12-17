@@ -52,6 +52,8 @@ CAPTURAS = [
     "v13-entrada-v12-ordenador",
     "v13-oda-normal", "v13-oda-respondiendo", "v13-oda-bien",
     "v13-oda-positivo", "v13-oda-triste", "v13-oda-movil",
+    "v14-portada-ordenador", "v14-portada-movil",
+    "v14-lista-versiones", "v14-entrada-ordenador",
 ]
 
 HEADER = ("// GENERADO por scripts/generar_imagenes_embebidas.py — no editar a mano.\n"
@@ -101,10 +103,11 @@ def buscar_captura(name):
     """Busca el PNG fuente de una captura de InicioBGC.
 
     Primero en public/documentos/imagenes y, si no está, en
-    InicioBGC/capturas-v13 (capturas fuente sin versionar).
+    InicioBGC/capturas-v13 o capturas-v14 (capturas fuente sin versionar).
     """
     for carpeta in (os.path.join(ROOT, "InicioBGC", "public", "documentos",
                                  "imagenes"),
+                    os.path.join(ROOT, "InicioBGC", "capturas-v14"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v13")):
         ruta = os.path.join(carpeta, name + ".png")
         if os.path.exists(ruta):
