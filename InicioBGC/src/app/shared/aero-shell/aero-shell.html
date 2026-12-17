@@ -72,10 +72,17 @@
 
     <div class="temario-titulo">
       <h2>Temario</h2>
-      <span>{{ total }}/{{ total }} documentadas</span>
+      <span>{{ cofres.totalLeidas() }}/{{ total }} leídas</span>
     </div>
-    <div class="progreso" role="img" [attr.aria-label]="'Bitácora completa: ' + total + ' de ' + total + ' entradas documentadas'">
-      <span [style.width.%]="100"></span>
+    <div
+      class="progreso"
+      role="progressbar"
+      aria-label="Progreso de lectura de la bitácora"
+      [attr.aria-valuenow]="cofres.totalLeidas()"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="total"
+    >
+      <span [style.width.%]="(cofres.totalLeidas() / total) * 100"></span>
     </div>
 
     <nav class="temario-lista" aria-label="Entradas de la bitácora por bloques">
@@ -92,8 +99,16 @@
                   (click)="cerrarTemario()"
                 >
                   <span class="numero">{{ entrada.numero }}</span>
+                  <app-runa-icono
+                    class="runa-temario"
+                    [trazo]="entrada.runa"
+                    [encendida]="cofres.entradaLeida(entrada.id)"
+                    [color]="colorBloque(entrada.bloqueId)"
+                  />
                   <span class="titulo-entrada">{{ entrada.titulo }}</span>
-                  <span class="check" aria-label="documentada">✓</span>
+                  @if (cofres.entradaLeida(entrada.id)) {
+                    <span class="check" aria-label="leída">✓</span>
+                  }
                 </a>
               </li>
             }
@@ -104,28 +119,80 @@
       } @else {
         @for (bloque of bloques; track bloque.id) {
           <section class="bloque" [class.bloque-actual]="bloqueActual()?.id === bloque.id">
-            <h3>
-              <button
-                type="button"
-                class="bloque-boton"
-                (click)="alternarBloque(bloque.id)"
-                [attr.aria-expanded]="estaDesplegado(bloque.id)"
-              >
-                <span class="punto-bloque" [style.background]="bloque.color" aria-hidden="true"></span>
-                <span class="nombre-bloque">{{ bloque.nombre }}</span>
-                <span class="conteo-bloque">
-                  {{ entradasDe(bloque.id).length }}/{{ entradasDe(bloque.id).length }}
-                </span>
-                <span class="cofre" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18">
-                    <path d="M3 10 a9 6 0 0 1 18 0 Z" fill="#b08d4f" />
-                    <rect x="3" y="10" width="18" height="9" rx="1.5" fill="#8a6a35" />
-                    <rect x="10.4" y="9" width="3.2" height="5" rx="1" fill="#e3ac55" />
+            <div class="bloque-cabecera">
+              <h3>
+                <button
+                  type="button"
+                  class="bloque-boton"
+                  (click)="alternarBloque(bloque.id)"
+                  [attr.aria-expanded]="estaDesplegado(bloque.id)"
+                >
+                  <span class="punto-bloque" [style.background]="bloque.color" aria-hidden="true"></span>
+                  <span class="nombre-bloque">{{ bloque.nombre }}</span>
+                  <span class="conteo-bloque">
+                    {{ cofres.leidasDe(bloque.id) }}/{{ entradasDe(bloque.id).length }}
+                  </span>
+                  <span class="flecha" aria-hidden="true">{{ estaDesplegado(bloque.id) ? '▾' : '›' }}</span>
+                </button>
+              </h3>
+              @if (!cofres.cofreDesbloqueado(bloque.id)) {
+                <span
+                  class="cofre-temario cofre-temario-bloqueado"
+                  role="img"
+                  [attr.aria-label]="
+                    'Cofre del bloque ' +
+                    bloque.nombre +
+                    ' bloqueado: lee sus ' +
+                    entradasDe(bloque.id).length +
+                    ' entradas hasta el final para desbloquearlo'
+                  "
+                  [title]="
+                    'Lee las ' +
+                    entradasDe(bloque.id).length +
+                    ' entradas del bloque para desbloquear su cofre'
+                  "
+                >
+                  <app-cofre-icono />
+                  <svg class="candado" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 10V8a5 5 0 0 1 10 0v2h3v11H4V10h3Zm2.4 0h5.2V8a2.6 2.6 0 1 0-5.2 0v2ZM12 14a2 2 0 0 0-1 3.7V20h2v-2.3A2 2 0 0 0 12 14Z" fill="#f6ecd4" />
                   </svg>
                 </span>
-                <span class="flecha" aria-hidden="true">{{ estaDesplegado(bloque.id) ? '▾' : '›' }}</span>
-              </button>
-            </h3>
+              } @else if (cofres.cofreAbierto(bloque.id)) {
+                <span
+                  class="cofre-temario cofre-temario-abierto"
+                  role="img"
+                  [attr.aria-label]="'Cofre del bloque ' + bloque.nombre + ' ya abierto'"
+                  title="Cofre ya abierto"
+                >
+                  <app-cofre-icono [abierto]="true" />
+                </span>
+              } @else {
+                <button
+                  type="button"
+                  class="cofre-temario"
+                  (click)="abrirCofre(bloque.id, bloque.nombre)"
+                  [attr.aria-label]="
+                    'Abrir el cofre del bloque ' + bloque.nombre + ' y sortear una recompensa'
+                  "
+                  title="Abrir el cofre de este bloque"
+                >
+                  <app-cofre-icono />
+                </button>
+              }
+            </div>
+            <div
+              class="progreso-bloque"
+              role="progressbar"
+              [attr.aria-label]="'Lectura del bloque ' + bloque.nombre"
+              [attr.aria-valuenow]="cofres.leidasDe(bloque.id)"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="entradasDe(bloque.id).length"
+            >
+              <span
+                [style.width.%]="(cofres.leidasDe(bloque.id) / entradasDe(bloque.id).length) * 100"
+                [style.background]="bloque.color"
+              ></span>
+            </div>
             @if (estaDesplegado(bloque.id)) {
               <ol class="lista-entradas">
                 @for (entrada of entradasDe(bloque.id); track entrada.id) {
@@ -138,10 +205,18 @@
                       (click)="cerrarTemario()"
                     >
                       <span class="numero">{{ entrada.numero }}</span>
+                      <app-runa-icono
+                        class="runa-temario"
+                        [trazo]="entrada.runa"
+                        [encendida]="cofres.entradaLeida(entrada.id)"
+                        [color]="bloque.color"
+                      />
                       <span class="titulo-entrada">
                         <small>{{ entrada.version }} ·</small> {{ entrada.titulo }}
                       </span>
-                      <span class="check" aria-label="documentada">✓</span>
+                      @if (cofres.entradaLeida(entrada.id)) {
+                        <span class="check" aria-label="leída">✓</span>
+                      }
                     </a>
                   </li>
                 }
@@ -153,6 +228,16 @@
     </nav>
 
     <div class="temario-pie">
+      <p class="llaves-temario">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path
+            d="M14.5 3a4.5 4.5 0 1 0 4.4 5.6L21 6.5V3h-3.5v2.6l-1.9 1.9A4.5 4.5 0 0 0 14.5 3Zm0 3a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2ZM9.8 11.2 3 18v3h3l1.8-1.8v-2.4h2.4l1.6-1.6-2-2Z"
+            fill="#e3ac55"
+          />
+        </svg>
+        {{ cofres.llaves() }} {{ cofres.llaves() === 1 ? 'llave' : 'llaves' }} ·
+        colección {{ cofres.distintas() }}/{{ cofres.totalRecompensas }}
+      </p>
       <a routerLink="/cueva" class="mini-arcos" (click)="cerrarTemario()">
         <span class="arcos" aria-hidden="true">
           @for (bloque of bloques; track bloque.id) {
@@ -190,7 +275,11 @@
           <p class="kicker">
             <span [style.color]="bloqueActual()?.color" aria-hidden="true">●</span>
             {{ bloqueActual()?.nombre }} · {{ entrada.version }} · {{ entrada.numero }} de {{ total }}
-            <span class="insignia-documentada">✓ Documentada</span>
+            @if (cofres.entradaLeida(entrada.id)) {
+            <span class="insignia-documentada">✓ Leída · runa encendida</span>
+          } @else {
+            <span class="insignia-sin-leer">Sin leer · runa apagada</span>
+          }
           </p>
           <h1>{{ entrada.titular }}</h1>
           <ul class="etiquetas" aria-label="Etiquetas de la entrada">

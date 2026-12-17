@@ -23,7 +23,10 @@ describe('Catálogo de la bitácora', () => {
     const simbolos = new Set(ENTRADAS.map((entrada) => entrada.simbolo));
     expect(rutas.size).toBe(ENTRADAS.length);
     expect(simbolos.size).toBe(ENTRADAS.length);
+    const runas = new Set(ENTRADAS.map((entrada) => entrada.runa));
+    expect(runas.size).toBe(ENTRADAS.length);
     for (const entrada of ENTRADAS) {
+      expect(entrada.runa.length).toBeGreaterThan(8);
       expect(entrada.ruta.startsWith('/bitacora/')).toBe(true);
       expect(entrada.resumen.length).toBeGreaterThan(40);
       expect(entrada.etiquetas.length).toBeGreaterThan(0);

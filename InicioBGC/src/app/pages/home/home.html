@@ -35,7 +35,7 @@
               <span class="punto" [style.background]="bloque.color" aria-hidden="true"></span>
               {{ bloque.nombre }}
               <span class="conteo">
-                {{ entradasDe(bloque.id).length }}/{{ entradasDe(bloque.id).length }}
+                {{ cofres.leidasDe(bloque.id) }}/{{ entradasDe(bloque.id).length }} leídas
               </span>
             </h3>
             <p>{{ bloque.descripcion }}</p>
@@ -44,8 +44,16 @@
                 <li>
                   <a [routerLink]="entrada.ruta">
                     <span class="numero">{{ entrada.numero }}</span>
+                    <app-runa-icono
+                      class="runa-portada"
+                      [trazo]="entrada.runa"
+                      [encendida]="cofres.entradaLeida(entrada.id)"
+                      [color]="bloque.color"
+                    />
                     {{ entrada.version }} · {{ entrada.titulo }}
-                    <span class="check" aria-label="documentada">✓</span>
+                    @if (cofres.entradaLeida(entrada.id)) {
+                      <span class="check" aria-label="leída">✓</span>
+                    }
                   </a>
                 </li>
               }

@@ -54,7 +54,12 @@ CAPTURAS = [
     "v13-oda-positivo", "v13-oda-triste", "v13-oda-movil",
     "v14-portada-ordenador", "v14-entrada-ordenador",
     "v14-cueva-ordenador", "v14-entrada-movil", "v14-cueva-movil",
+    "v14-cofre-abriendose", "v14-coleccion-cofres", "v14-cofre-movil",
 ]
+
+# Imágenes que necesitan transparencia: se embeben como PNG tal cual
+# (la criatura de llama cósmica de la Cueva, sin fondo blanco).
+CAPTURAS_PNG = ["criatura-llama-cosmica"]
 
 HEADER = ("// GENERADO por scripts/generar_imagenes_embebidas.py — no editar a mano.\n"
           "// Imágenes embebidas como data URI porque la subida a GitHub\n"
@@ -143,6 +148,14 @@ def main():
             caps.append((name, previas[name]))
         else:
             raise SystemExit(f"Falta la captura {name} y no estaba embebida")
+    for name in CAPTURAS_PNG:
+        ruta = buscar_captura(name)
+        if ruta is not None:
+            caps.append((name, data_uri_png(ruta)))
+        elif name in previas:
+            caps.append((name, previas[name]))
+        else:
+            raise SystemExit(f"Falta la imagen {name} y no estaba embebida")
     write_module(ruta_caps, "IMAGENES_EMBEBIDAS", caps)
 
 

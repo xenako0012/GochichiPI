@@ -199,6 +199,13 @@
   text-align: right;
 }
 
+.runa-portada {
+  flex-shrink: 0;
+  width: 16px;
+  height: 19px;
+  align-self: center;
+}
+
 .bloque-tarjeta .check {
   margin-left: auto;
   color: #1e6b4f;

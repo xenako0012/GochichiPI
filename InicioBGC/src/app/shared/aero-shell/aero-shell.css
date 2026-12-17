@@ -250,6 +250,99 @@
   flex-shrink: 0;
 }
 
+/* Cofre clicable de cada bloque completado, junto a su cabecera. */
+.bloque-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.bloque-cabecera h3 {
+  flex: 1;
+  min-width: 0;
+}
+
+.cofre-temario {
+  flex-shrink: 0;
+  display: inline-flex;
+  width: 40px;
+  height: 36px;
+  padding: 3px 4px;
+  border: 1.5px solid rgba(227, 172, 85, 0.55);
+  border-radius: 10px;
+  background: rgba(227, 172, 85, 0.12);
+  cursor: pointer;
+}
+
+.cofre-temario app-cofre-icono {
+  width: 100%;
+  height: 100%;
+}
+
+button.cofre-temario:hover {
+  background: rgba(227, 172, 85, 0.28);
+  box-shadow: 0 0 14px rgba(227, 172, 85, 0.45);
+}
+
+.cofre-temario-abierto {
+  border-color: transparent;
+  background: transparent;
+  opacity: 0.75;
+  cursor: default;
+}
+
+.cofre-temario-bloqueado {
+  position: relative;
+  border-color: rgba(246, 236, 212, 0.25);
+  background: rgba(23, 18, 14, 0.45);
+  opacity: 0.72;
+  cursor: default;
+}
+
+.cofre-temario-bloqueado .candado {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 17px;
+  height: 17px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #3d5a9e;
+}
+
+.progreso-bloque {
+  height: 5px;
+  margin: 0.15rem 0.7rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 253, 247, 0.14);
+  overflow: hidden;
+}
+
+.progreso-bloque span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.runa-temario {
+  flex-shrink: 0;
+  width: 17px;
+  height: 20px;
+  align-self: center;
+}
+
+.llaves-temario {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.55rem;
+  padding: 0 0.4rem;
+  color: var(--texto-lateral-suave);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
 .flecha {
   color: var(--texto-lateral-suave);
   width: 1rem;
@@ -427,6 +520,16 @@
   border-radius: 999px;
   background: #1e6b4f;
   color: #fdf6e3;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: 0.78rem;
+}
+
+.insignia-sin-leer {
+  padding: 0.14rem 0.6rem;
+  border: 1px dashed rgba(124, 95, 42, 0.6);
+  border-radius: 999px;
+  color: #7c5f2a;
   letter-spacing: 0.04em;
   text-transform: none;
   font-size: 0.78rem;
