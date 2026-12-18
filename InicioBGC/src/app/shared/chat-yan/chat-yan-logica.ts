@@ -1,5 +1,5 @@
 /**
- * Motor local del chat de Ado: coincidencia por palabras clave.
+ * Motor local del chat de Yan: coincidencia por palabras clave.
  *
  * Normaliza la pregunta (minúsculas, sin diacríticos, sin puntuación) y
  * puntúa cada tema de la base de conocimiento: una palabra clave que
@@ -10,26 +10,26 @@
  * variantes con la misma raíz cuentan (minijuego/minijuegos,
  * evoluciona/evolución, cofre/cofres) sin necesidad de listarlas todas.
  *
- * Si el mejor tema no alcanza el mínimo, Ado no inventa: devuelve el
+ * Si el mejor tema no alcanza el mínimo, Yan no inventa: devuelve el
  * fallback honesto con cara triste y sugiere temas que sí conoce.
  */
 import { ENTRADAS } from '../bitacora-data';
-import type { EstadoOda } from '../oda-estado.service';
-import { FALLBACK_ADO, TEMAS_ADO, type TemaAdo } from './ado-conocimiento';
+import type { EstadoYan } from '../yan-estado.service';
+import { FALLBACK_YAN, TEMAS_YAN, type TemaYan } from './yan-conocimiento';
 
-export interface RespuestaAdo {
+export interface RespuestaYan {
   /** Tema que ha respondido, o null si ha sido el fallback. */
-  tema: TemaAdo | null;
+  tema: TemaYan | null;
   texto: string;
-  expresion: EstadoOda;
-  /** Versión enlazada («V8») y su ruta, si el tema tiene entrada. */
+  expresion: EstadoYan;
+  /** Versión enlazada («4.4») y su ruta, si el tema tiene entrada. */
   entrada: string | null;
   ruta: string | null;
   /** Puntuación del tema ganador (0 en el fallback); útil en pruebas. */
   puntuacion: number;
 }
 
-/** Mínimo para responder: «xp», «cpu» o «ado» ya bastan si son exactos. */
+/** Mínimo para responder: «xp», «cpu» o «yan» ya bastan si son exactos. */
 const PUNTUACION_MINIMA = 2;
 
 /** Minúsculas, sin acentos ni puntuación: «¿Ajedrez?» → «ajedrez». */
@@ -52,8 +52,8 @@ function palabrasDe(texto: string): string[] {
  * Dos palabras coinciden si son iguales o comparten raíz: una es
  * prefijo de la otra, la corta tiene al menos 4 letras y no se llevan
  * más de 3 (evolución/evoluciona, transforma/transformarse,
- * pantalla/pantallas). Las cortas («ado», «cpu», «spa») solo exactas,
- * para que «adoptar» no despierte a Ado.
+ * pantalla/pantallas). Las cortas («yan», «cpu», «spa») solo exactas,
+ * para que «yantar» no despierte a Yan.
  */
 function coinciden(palabra: string, clave: string): boolean {
   if (palabra === clave) return true;
@@ -74,14 +74,14 @@ function puntosClave(clave: string, palabras: readonly string[]): number {
   return 0;
 }
 
-export function buscarRespuesta(pregunta: string): RespuestaAdo {
+export function buscarRespuesta(pregunta: string): RespuestaYan {
   const palabras = palabrasDe(pregunta);
-  let mejor: TemaAdo | null = null;
+  let mejor: TemaYan | null = null;
   let mejorPuntuacion = 0;
   let mejoresClaves = 0;
   let mejorPalabra = 0;
 
-  for (const tema of TEMAS_ADO) {
+  for (const tema of TEMAS_YAN) {
     let puntuacion = 0;
     let claves = 0;
     let palabraLarga = 0;
@@ -113,8 +113,8 @@ export function buscarRespuesta(pregunta: string): RespuestaAdo {
   if (mejor === null || mejorPuntuacion < PUNTUACION_MINIMA) {
     return {
       tema: null,
-      texto: FALLBACK_ADO.respuesta,
-      expresion: FALLBACK_ADO.expresion,
+      texto: FALLBACK_YAN.respuesta,
+      expresion: FALLBACK_YAN.expresion,
       entrada: null,
       ruta: null,
       puntuacion: 0,

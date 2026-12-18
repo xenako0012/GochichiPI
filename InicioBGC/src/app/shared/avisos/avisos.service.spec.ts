@@ -64,8 +64,8 @@ describe('AvisosService', () => {
   });
 
   it('la misma clave sustituye el aviso en vez de apilar copias', () => {
-    servicio.aviso('Te faltan 3 entradas', { clave: 'cofre-origenes' });
-    servicio.aviso('Te faltan 2 entradas', { clave: 'cofre-origenes' });
+    servicio.aviso('Te faltan 3 entradas', { clave: 'chat-yan-vacio' });
+    servicio.aviso('Te faltan 2 entradas', { clave: 'chat-yan-vacio' });
     expect(servicio.avisos()).toHaveLength(1);
     expect(servicio.avisos()[0].mensaje).toBe('Te faltan 2 entradas');
   });

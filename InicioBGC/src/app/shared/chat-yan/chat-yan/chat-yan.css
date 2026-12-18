@@ -1,0 +1,345 @@
+/* Panel «Pregúntale a Yan»: papel crema, cabecera LCD verde agua y
+   borde dorado de consola, junto a Yan en su esquina. */
+:host {
+  display: contents;
+}
+
+.chat-yan {
+  pointer-events: auto;
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 150px));
+  max-height: min(600px, calc(100dvh - 36px));
+  background: var(--papel, #fffaf0);
+  color: var(--tinta, #22352a);
+  border: 3px solid var(--dorado, #c9973f);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 0 0 3px rgba(217, 240, 221, 0.8),
+    0 18px 40px rgba(23, 61, 49, 0.3);
+  overflow: hidden;
+  animation: chat-entra 0.22s ease;
+}
+
+/* Piquito hacia Yan */
+.chat-yan::after {
+  content: '';
+  position: absolute;
+  right: -9px;
+  bottom: 46px;
+  width: 15px;
+  height: 15px;
+  background: var(--papel, #fffaf0);
+  border-top: 3px solid var(--dorado, #c9973f);
+  border-right: 3px solid var(--dorado, #c9973f);
+  transform: rotate(45deg);
+}
+
+@keyframes chat-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.chat-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem 0.7rem;
+  background: linear-gradient(180deg, #eaf6ec, var(--lcd, #d9f0dd));
+  border-bottom: 3px solid var(--dorado-claro, #ecd9a8);
+  color: var(--verde-oscuro, #173d31);
+}
+
+.chat-cabecera h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.chat-cabecera p {
+  margin: 0.15rem 0 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--verde, #2e7d68);
+}
+
+.chat-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.chat-reiniciar {
+  padding: 0.3rem 0.65rem;
+  border: 2px solid var(--verde-claro, #3f9d7a);
+  border-radius: 999px;
+  background: var(--papel, #fffaf0);
+  color: var(--verde-oscuro, #173d31);
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.chat-reiniciar:hover:not(:disabled) {
+  background: var(--lcd, #d9f0dd);
+}
+
+.chat-cerrar {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--verde-claro, #3f9d7a);
+  border-radius: 50%;
+  background: var(--papel, #fffaf0);
+  color: var(--verde-oscuro, #173d31);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chat-cerrar:hover {
+  background: var(--lcd, #d9f0dd);
+}
+
+.chat-mensajes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 0.95rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 120px;
+  background:
+    radial-gradient(circle at 88% 0%, rgba(191, 230, 207, 0.5), transparent 55%),
+    var(--crema, #f7efdb);
+}
+
+.mensaje {
+  max-width: 88%;
+  align-self: flex-start;
+  padding: 0.55rem 0.75rem 0.6rem;
+  background: var(--papel, #fffaf0);
+  border: 2px solid var(--marco-suave, #e8dcbc);
+  border-left: 4px solid var(--verde-claro, #3f9d7a);
+  border-radius: 4px 14px 14px 14px;
+  box-shadow: 0 3px 10px rgba(23, 61, 49, 0.08);
+}
+
+.mensaje-tu {
+  align-self: flex-end;
+  background: var(--verde, #2e7d68);
+  border-color: var(--verde-oscuro, #173d31);
+  border-left: 2px solid var(--verde-oscuro, #173d31);
+  border-right: 4px solid var(--dorado, #c9973f);
+  border-radius: 14px 4px 14px 14px;
+  color: #fffdf5;
+}
+
+.mensaje-autor {
+  margin: 0 0 0.12rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--verde, #2e7d68);
+}
+
+.mensaje-tu .mensaje-autor {
+  color: var(--dorado-claro, #ecd9a8);
+  text-align: right;
+}
+
+.mensaje-texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.mensaje-enlace {
+  display: inline-block;
+  margin-top: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border: 2px solid var(--dorado, #c9973f);
+  border-radius: 999px;
+  background: #fdf6e0;
+  color: var(--dorado-texto, #8a5f1c);
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.mensaje-enlace:hover {
+  background: var(--dorado-claro, #ecd9a8);
+  text-decoration: underline;
+}
+
+.mensaje-pensando .puntos {
+  font-size: 20px;
+  line-height: 0.7;
+  letter-spacing: 0.18em;
+  color: var(--verde, #2e7d68);
+}
+
+.mensaje-pensando .puntos span {
+  animation: chat-punto 0.9s ease-in-out infinite;
+}
+
+.mensaje-pensando .puntos span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.mensaje-pensando .puntos span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes chat-punto {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.chat-sugeridas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.6rem 0.95rem 0.1rem;
+  background: var(--papel, #fffaf0);
+}
+
+.sugerida {
+  padding: 0.32rem 0.65rem;
+  border: 2px solid var(--lcd-2, #bfe6cf);
+  border-radius: 999px;
+  background: var(--lcd, #d9f0dd);
+  color: var(--verde-oscuro, #173d31);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sugerida:hover:not(:disabled) {
+  background: var(--lcd-2, #bfe6cf);
+}
+
+.sugerida:disabled,
+.chat-reiniciar:disabled,
+.chat-enviar:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.chat-formulario {
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.65rem 0.95rem 0.35rem;
+  background: var(--papel, #fffaf0);
+}
+
+.chat-formulario input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.58rem 0.8rem;
+  border: 2px solid var(--marco, #d8c690);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--tinta, #22352a);
+  font: inherit;
+  font-size: 14px;
+}
+
+.chat-formulario input[aria-invalid='true'] {
+  border-color: #b7791f;
+  box-shadow: 0 0 0 3px rgba(183, 121, 31, 0.3);
+}
+
+.chat-enviar {
+  flex-shrink: 0;
+  padding: 0.58rem 1.05rem;
+  border: 2px solid var(--verde-oscuro, #173d31);
+  border-radius: 999px;
+  background: var(--verde, #2e7d68);
+  box-shadow: 0 3px 0 var(--verde-oscuro, #173d31);
+  color: #fffdf5;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.chat-enviar:hover:not(:disabled) {
+  background: var(--verde-claro, #3f9d7a);
+}
+
+.chat-nota {
+  margin: 0;
+  padding: 0.3rem 0.95rem 0.75rem;
+  background: var(--papel, #fffaf0);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--tinta-suave, #47594d);
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chat-yan :focus-visible {
+  outline: 3px solid var(--verde, #2e7d68);
+  outline-offset: 2px;
+}
+
+/* Móvil: panel junto a Yan sin tapar toda la pantalla ni desbordar. */
+@media (max-width: 640px) {
+  .chat-yan {
+    right: calc(100% + 8px);
+    width: calc(100vw - 104px);
+    max-height: calc(100dvh - 96px);
+  }
+
+  .sugerida {
+    padding: 0.26rem 0.55rem;
+    font-size: 11.5px;
+  }
+
+  .chat-yan::after {
+    bottom: 32px;
+  }
+
+  .chat-mensajes {
+    min-height: 0;
+  }
+
+  .mensaje {
+    max-width: 94%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-yan,
+  .mensaje-pensando .puntos span {
+    animation: none;
+  }
+}

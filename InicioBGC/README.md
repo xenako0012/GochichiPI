@@ -1,6 +1,6 @@
 # InicioBGC
 
-Web de documentación del proceso de diseño de RelicPocket, creada con Angular CLI 22 y renderizado SSR. La interfaz inicial usa una dirección visual Frutiger Aero: cielos azules, superficies translúcidas y detalles acuáticos.
+Página de información de **RelicPocket** (base GochichiPI), creada con Angular 22 y renderizado SSR. Desde la versión 7 es una página simple, solo con las actualizaciones del juego: qué es RelicPocket, la lista de actualizaciones agrupada por etapas, el inventario de pantallas y el mapa, y Yan —el gato blanco con gafas rojas— respondiendo dudas en un chat local sin API. Estética del juego: crema, pantalla LCD verde agua y dorado de consola, retro suave.
 
 ## Requisitos
 
@@ -14,7 +14,7 @@ npm install
 npm start
 ```
 
-La aplicación estará disponible en `http://localhost:4200/`.
+La aplicación estará disponible en `http://localhost:4200/`. El chat de Yan también se puede abrir con `http://localhost:4200/?chat=yan`.
 
 ## Compilar y probar
 
@@ -23,23 +23,16 @@ npm run build
 npm test
 ```
 
-La bitácora se escribe a medida que avanza el proyecto y contiene doce entradas numeradas y dos especiales:
+## Numeración de versiones
 
-- **Gochichi - V1** (3 de diciembre de 2026): primera memoria y mock-up de 14 pantallas.
-- **RelicPocket - V2** (10 de diciembre de 2026): nuevo nombre e identidad, consola dorada y accesibilidad cromática.
-- **RelicPocket - V3** (14 de diciembre de 2026): Claro del Bosque, Libro de Bolsillo y las 3 especies.
-- **RelicPocket - V4** (15 de diciembre de 2026): backend con MySQL, sprites y primeros minijuegos.
-- **RelicPocket - V5** (16 de diciembre de 2026): autenticación segura, persistencia y evoluciones.
-- **RelicPocket - V6** (16 de diciembre de 2026): minijuegos en consola aparte y recompensas anti-trampas.
-- **RelicPocket - V7** (16 de diciembre de 2026): verificación, arranque reparado en MariaDB, niveles sin spam y Ajedrez Relic.
-- **RelicPocket - V8** (16 de diciembre de 2026): Ajedrez Hexagonal multijugador para 6 jugadores con salón propio, bots y temporizador.
-- **Especial Party multijugador real** (16 de diciembre de 2026): sesión party autoritativa con personas reales y CPU solo opt-in.
-- **RelicPocket - V9** (16 de diciembre de 2026): catálogo de minijuegos en `/minijuegos`, navegación inferior móvil y récords reales de MySQL.
-- **RelicPocket - V10** (16 de diciembre de 2026): pausa real en los 10 juegos, anti-trampas arcade con nonce en servidor y marcas ajenas retiradas.
-- **RelicPocket - V11** (16 de diciembre de 2026): responsive sin estirar a 390/820/1440 px, canvas con letterboxing LCD, consola sin scroll en móvil, estadísticas en móvil y mapa 16:9.
-- **RelicPocket - V12** (16 de diciembre de 2026): amigos reales con solicitudes y visita al claro, eventos cooperativos con progreso real y recompensa de una sola reclamación, y notificaciones derivadas de hechos reales.
-- **RelicPocket - V13** (16 de diciembre de 2026): rediseño formal retro de InicioBGC (azul marino, crema, rosa azulada y dorado) y Ado, la acompañante chibi original en marco cuadrado con expresiones según el contexto.
-- **Party multijugador real** (entrada especial, 16 de diciembre de 2026): sesión party autoritativa con personas reales, CPU solo opt-in y resultado compartido en MySQL.
-- **Nuevos personajes** (entrada especial, 16 de diciembre de 2026): rediseño de las 3 especies × 3 etapas con sprites originales estilo consola de los 2000 (planta, conejita y pingüino capitán), integrados en claro, selección de huevo, libro, evolución, mapa, salones y party.
+Desde la versión 7 la numeración es jerárquica: la **versión grande (X)** es una etapa, **X.Y** una funcionalidad nueva dentro de la etapa y **X.Y.Z** un cambio pequeño o arreglo. Cada actualización conserva su contenido, sus capturas y su ruta `/bitacora/...`; junto al número nuevo se muestra el antiguo («antes V14»). El catálogo único vive en `src/app/shared/bitacora-data.ts` y la tabla de equivalencias está en la entrada de la versión 7.
 
-Cada entrada tiene su página de detalle en `/bitacora/...` con capturas reales guardadas en `public/documentos/imagenes/`; las entradas V1-V4 conservan además su PDF fuente en `public/documentos/` como material complementario.
+- **1 · La propuesta** (antes V1): Gochichi en papel, mock-up de 14 pantallas.
+- **2 · Nace RelicPocket** (antes V2): nombre nuevo, consola dorada, landing y MySQL.
+- **3 · El claro y el libro** (antes V3): el hogar de la mascota y el libro de bolsillo.
+- **4 · El juego completo** (antes V4): backend con MySQL, sprites y minijuegos; debajo, 4.1 seguridad y evoluciones, 4.2 consola y anti-trampas, 4.3 progresión y ajedrez clásico, 4.4 ajedrez hexagonal para 6, 4.5 party multijugador real, 4.6 nuevos personajes, 4.7 catálogo y móvil (4.7.1 pausa y anti-trampas, 4.7.2 responsive) y 4.8 amigos y eventos reales.
+- **5 · La documentación se ordena** (antes V13): identidad propia; debajo, 5.1 temario y Cueva con cofres y runas, 5.2 avisos de colores y 5.3 inventario de pantallas y mapa.
+- **6 · Nuevas apariencias** (antes V17): escarabajo, conejo-flor y medusa con forma suprema; debajo, 6.1 el chat local de la acompañante.
+- **7 · Página de información y Yan** (nueva): InicioBGC simple, sin Cueva ni gamificación, con la numeración jerárquica y el chat «Pregúntale a Yan».
+
+Las capturas viajan embebidas en el código como data URI (`src/app/imagenes-embebidas*.ts`, generados por `../scripts/generar_imagenes_embebidas.py`) porque la subida a GitHub disponible solo admite texto; el avatar de Yan va igual en `src/app/shared/yan-avatar.ts`.

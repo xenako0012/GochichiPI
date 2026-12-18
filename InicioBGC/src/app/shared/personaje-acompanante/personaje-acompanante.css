@@ -1,231 +1,273 @@
+/* Yan en su esquina: marco de consola dorada con pantalla LCD y el
+   avatar pixel art flotando dentro. Animaciones solo con CSS. */
 :host {
   position: fixed;
-  right: 14px;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
-  z-index: 70;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+}
+
+.yan-caja {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.yan-bocadillo {
+  margin-bottom: 8px;
+  padding: 0.32rem 0.75rem;
+  border: 2px solid var(--dorado, #c9973f);
+  border-radius: 999px;
+  background: var(--papel, #fffaf0);
+  color: var(--verde-oscuro, #173d31);
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(169, 120, 36, 0.35);
+  animation: yan-bocadillo 3.6s ease-in-out infinite;
   pointer-events: none;
-  --mirada-x: 0px;
-  --mirada-y: 0px;
-  --cabeza-giro: 0deg;
-  --cabeza-x: 0px;
-  --posicion-x: 0px;
 }
 
-.acompanante-caja {
-  position: relative;
-  width: 132px;
-  transform: translateX(var(--posicion-x));
-  will-change: transform;
-}
-
-.acompanante-boton {
-  pointer-events: auto;
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.acompanante-boton:focus-visible,
-.ocultar-acompanante:focus-visible,
-.mostrar-acompanante:focus-visible {
-  outline: 3px solid var(--rosa-azul-oscura, #3d5a9e);
-  outline-offset: 2px;
-}
-
-/* Marco cuadrado elegante, como una foto enmarcada que acompaña al hacer scroll */
-.marco {
-  display: block;
-  position: relative;
-  padding: 7px;
-  background: linear-gradient(145deg, #2b3d68, #16233f 55%, #1f3057);
-  border: 1px solid #b08d4f;
-  border-radius: 6px;
-  box-shadow:
-    inset 0 0 0 2px #16233f,
-    inset 0 0 0 3px #d9c08a,
-    0 12px 26px rgba(16, 26, 48, 0.35);
-}
-
-.acompanante-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  border: 1px solid #d9c08a;
-  border-radius: 2px;
-}
-
-.placa {
-  display: block;
-  margin-top: 5px;
-  padding: 1px 0 2px;
-  text-align: center;
-  font-family: var(--font-serif, Georgia, serif);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.42em;
-  text-indent: 0.42em;
-  color: #e9d9ae;
-}
-
-/* En estado normal Ado se asoma por el borde inferior del marco */
-.retrato {
-  transform: translateY(44px);
-  transition: transform 0.45s ease;
-}
-
-svg:not([data-estado='normal']) .retrato {
-  transform: translateY(4px);
-}
-
-.cabeza {
-  transform-box: fill-box;
-  transform-origin: 50% 88%;
-  transform: translateX(var(--cabeza-x)) rotate(var(--cabeza-giro));
-}
-
-.mirada {
-  transform: translate(var(--mirada-x), var(--mirada-y));
-}
-
-.ojos-turquesa {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  transition: transform 0.07s ease;
-}
-
-.parpadeando .ojos-turquesa {
-  transform: scaleY(0.08);
-}
-
-/* Expresiones por estado: solo se ve la del estado activo */
-.ojos,
-.boca,
-.cejas,
-.manos-borde,
-.pulgar,
-.palitos {
-  display: none;
-}
-
-svg[data-estado='normal'] .ojos-turquesa,
-svg[data-estado='bien'] .ojos-turquesa,
-svg[data-estado='respondiendo'] .ojos-punto,
-svg[data-estado='positivo'] .ojos-estrella,
-svg[data-estado='triste'] .ojos-llorosos,
-svg[data-estado='normal'] .boca-normal,
-svg[data-estado='respondiendo'] .boca-respondiendo,
-svg[data-estado='bien'] .boca-bien,
-svg[data-estado='positivo'] .boca-positivo,
-svg[data-estado='triste'] .boca-triste,
-svg[data-estado='normal'] .cejas-normal,
-svg[data-estado='respondiendo'] .cejas-normal,
-svg[data-estado='bien'] .cejas-emocion,
-svg[data-estado='positivo'] .cejas-emocion,
-svg[data-estado='triste'] .cejas-triste,
-svg[data-estado='normal'] .manos-borde,
-svg[data-estado='bien'] .pulgar,
-svg[data-estado='positivo'] .palitos {
-  display: block;
-}
-
-svg[data-estado='positivo'] .palitos {
-  animation: oda-palitos 0.5s ease-in-out infinite alternate;
-  transform-box: fill-box;
-  transform-origin: 50% 90%;
-}
-
-@keyframes oda-palitos {
-  from {
-    transform: rotate(-2.5deg);
-  }
-  to {
-    transform: rotate(2.5deg);
-  }
-}
-
-/* Desplazamiento suave del marco cuando pasea por el borde inferior */
-.caminando .retrato {
-  animation: oda-balanceo 0.56s ease-in-out infinite;
-}
-
-@keyframes oda-balanceo {
+@keyframes yan-bocadillo {
   0%,
   100% {
-    translate: 0 0;
+    transform: translateY(0);
   }
   50% {
-    translate: 0 -3px;
+    transform: translateY(-4px);
   }
 }
 
+.yan-boton {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
 
-.ocultar-acompanante {
-  pointer-events: auto;
+/* Carcasa dorada de consola con la pantalla LCD verde agua */
+.yan-marco {
+  display: block;
+  width: 92px;
+  height: 92px;
+  padding: 7px;
+  border-radius: 22px 22px 30px 22px;
+  background: linear-gradient(160deg, #e9c25e, var(--dorado, #c9973f) 60%, #a97824);
+  border: 3px solid #8a5f1c;
+  box-shadow:
+    0 5px 0 rgba(138, 95, 28, 0.55),
+    0 14px 28px rgba(23, 61, 49, 0.28);
+  animation: yan-flota 3.6s ease-in-out infinite;
+  transition: transform 0.15s ease;
+}
+
+.yan-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 15px 15px 22px 15px;
+  border: 3px solid var(--verde-oscuro, #173d31);
+  background: #fff;
+  image-rendering: pixelated;
+  /* Parpadeo: un achatado brevísimo cada pocos segundos */
+  animation: yan-parpadeo 4.8s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+.yan-placa {
+  padding: 1px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--verde-oscuro, #173d31);
+  background: var(--lcd, #d9f0dd);
+  color: var(--verde-oscuro, #173d31);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+/* Salto al pasar el ratón o al enfocar con teclado */
+.yan-boton:hover .yan-marco,
+.yan-boton:focus-visible .yan-marco {
+  animation: yan-salto 0.55s ease;
+}
+
+@keyframes yan-flota {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1deg);
+  }
+}
+
+@keyframes yan-parpadeo {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.93);
+  }
+  97% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes yan-salto {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  35% {
+    transform: translateY(-16px) scale(0.96, 1.05);
+  }
+  65% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+/* ===== Estados al responder ===== */
+/* Pensando: saltitos cortos y rápidos */
+.estado-respondiendo .yan-marco {
+  animation: yan-pensando 0.5s ease-in-out infinite;
+}
+
+@keyframes yan-pensando {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+
+/* Bien: salto alegre con giro leve */
+.estado-bien .yan-marco {
+  animation: yan-celebra 0.8s ease infinite;
+}
+
+@keyframes yan-celebra {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  40% {
+    transform: translateY(-18px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(0) scale(1.05, 0.93);
+  }
+}
+
+/* Positivo: brillo dorado y balanceo */
+.estado-positivo .yan-marco {
+  animation: yan-brillo 1.4s ease-in-out infinite;
+}
+
+@keyframes yan-brillo {
+  0%,
+  100% {
+    transform: translateY(-3px) rotate(-2deg);
+    box-shadow:
+      0 5px 0 rgba(138, 95, 28, 0.55),
+      0 0 0 4px rgba(233, 194, 94, 0.35),
+      0 14px 28px rgba(23, 61, 49, 0.28);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+    box-shadow:
+      0 5px 0 rgba(138, 95, 28, 0.55),
+      0 0 0 9px rgba(233, 194, 94, 0.18),
+      0 14px 28px rgba(23, 61, 49, 0.28);
+  }
+}
+
+/* Triste: agachado, quieto y sin color */
+.estado-triste .yan-marco {
+  animation: none;
+  transform: translateY(5px) rotate(-2deg) scale(1, 0.96);
+}
+
+.estado-triste .yan-img {
+  animation: none;
+  filter: grayscale(0.65) brightness(0.96);
+}
+
+.ocultar-yan {
   position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 26px;
-  height: 26px;
+  top: -6px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 1px solid var(--dorado, #b08d4f);
-  background: var(--papel, #fffdf7);
-  color: var(--tinta, #16233f);
+  border: 2px solid var(--marco, #d8c690);
+  background: var(--papel, #fffaf0);
+  color: var(--tinta-suave, #47594d);
   font-size: 15px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 3px 8px rgba(16, 26, 48, 0.22);
-  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 
-.ocultar-acompanante:hover {
-  background: var(--crema, #f7f1e3);
+.yan-caja:hover .ocultar-yan,
+.ocultar-yan:focus-visible {
+  opacity: 1;
 }
 
-.mostrar-acompanante {
-  pointer-events: auto;
-  padding: 0.45rem 0.8rem;
+.mostrar-yan {
+  padding: 0.5rem 1rem;
   border-radius: 999px;
-  border: 1px solid var(--marino, #1b2a52);
-  background: var(--papel, #fffdf7);
-  color: var(--tinta, #16233f);
-  font-size: 12px;
-  font-weight: 700;
+  border: 2px solid var(--marco, #d8c690);
+  background: var(--papel, #fffaf0);
+  color: var(--tinta, #22352a);
+  font: inherit;
+  font-weight: 750;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(16, 26, 48, 0.2);
+  box-shadow: 0 3px 0 var(--marco-suave, #e8dcbc);
 }
 
-.mostrar-acompanante:hover {
-  background: var(--crema, #f7f1e3);
+.mostrar-yan:hover {
+  background: var(--lcd, #d9f0dd);
 }
 
-/* En móvil, marco pequeño sin tapar el contenido */
 @media (max-width: 640px) {
   :host {
-    right: 8px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    right: 10px;
+    bottom: 10px;
   }
 
-  .acompanante-caja {
-    width: 84px;
+  .yan-marco {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px 18px 24px 18px;
   }
 
-  .placa {
-    font-size: 9px;
+  .yan-bocadillo {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .retrato,
-  .ojos-turquesa {
-    transition: none;
-  }
-
-  .caminando .retrato,
-  svg[data-estado='positivo'] .palitos {
+  .yan-marco,
+  .yan-img,
+  .yan-bocadillo,
+  .estado-respondiendo .yan-marco,
+  .estado-bien .yan-marco,
+  .estado-positivo .yan-marco {
     animation: none;
   }
 }

@@ -70,6 +70,8 @@ CAPTURAS = [
     "v17-claro-movil",
     "v18-chat-ordenador", "v18-chat-no-sabe-ordenador",
     "v18-chat-movil",
+    "v19-portada-ordenador", "v19-actualizaciones-ordenador",
+    "v19-chat-yan-ordenador", "v19-portada-movil",
 ]
 
 # Imágenes que necesitan transparencia: se embeben como PNG tal cual
@@ -123,7 +125,7 @@ def buscar_captura(name):
     """Busca el PNG fuente de una captura de InicioBGC.
 
     Primero en public/documentos/imagenes y, si no está, en
-    InicioBGC/capturas-v13, capturas-v14, capturas-v15, capturas-v16, capturas-v17 o capturas-v18 (capturas fuente sin versionar).
+    InicioBGC/capturas-v13, capturas-v14, capturas-v15, capturas-v16, capturas-v17, capturas-v18 o capturas-v19 (capturas fuente sin versionar).
     """
     for carpeta in (os.path.join(ROOT, "InicioBGC", "public", "documentos",
                                  "imagenes"),
@@ -132,14 +134,47 @@ def buscar_captura(name):
                     os.path.join(ROOT, "InicioBGC", "capturas-v15"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v16"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v17"),
-                    os.path.join(ROOT, "InicioBGC", "capturas-v18")):
+                    os.path.join(ROOT, "InicioBGC", "capturas-v18"),
+                    os.path.join(ROOT, "InicioBGC", "capturas-v19")):
         ruta = os.path.join(carpeta, name + ".png")
         if os.path.exists(ruta):
             return ruta
     return None
 
 
+def generar_avatar_yan():
+    """Avatar de Yan (gato blanco con gafas rojas) embebido como data URI.
+
+    Fuente: InicioBGC/capturas-v19/yan-avatar.webp (sin versionar, como
+    las demás capturas fuente). Se reduce a 512 px y se re-codifica en
+    WebP para que el módulo de texto pese poco. Si la fuente no está,
+    se conserva el módulo ya generado.
+    """
+    ruta_modulo = os.path.join(ROOT, "InicioBGC", "src", "app", "shared",
+                               "yan-avatar.ts")
+    ruta_fuente = os.path.join(ROOT, "InicioBGC", "capturas-v19",
+                               "yan-avatar.webp")
+    if not os.path.exists(ruta_fuente):
+        if os.path.exists(ruta_modulo):
+            print(ruta_modulo, "conservado (sin fuente)")
+            return
+        raise SystemExit("Falta el avatar de Yan y no estaba embebido")
+    img = Image.open(ruta_fuente).convert("RGB")
+    if img.width > 512:
+        img = img.resize((512, round(img.height * 512 / img.width)),
+                         Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, "WEBP", quality=82, method=6)
+    uri = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+    with open(ruta_modulo, "w", encoding="utf-8") as f:
+        f.write(HEADER)
+        f.write("// Avatar de Yan: gato blanco pixel art con gafas rojas.\n")
+        f.write(f'export const YAN_AVATAR = "{uri}";\n')
+    print(ruta_modulo, os.path.getsize(ruta_modulo), "bytes")
+
+
 def main():
+    generar_avatar_yan()
     ruta_pets = os.path.join(ROOT, "GochichiPI", "src", "assets",
                              "petSpritesData.ts")
     previas = entradas_existentes(ruta_pets)

@@ -11,45 +11,45 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AvisosService } from '../../avisos/avisos.service';
-import { OdaEstadoService } from '../../oda-estado.service';
-import { PREGUNTAS_SUGERIDAS, SALUDO_ADO } from '../ado-conocimiento';
-import { buscarRespuesta } from '../chat-ado-logica';
+import { YanEstadoService } from '../../yan-estado.service';
+import { PREGUNTAS_SUGERIDAS, SALUDO_YAN } from '../yan-conocimiento';
+import { buscarRespuesta } from '../chat-yan-logica';
 
 interface MensajeChat {
   id: number;
-  de: 'ado' | 'tu';
+  de: 'yan' | 'tu';
   texto: string;
-  /** Enlace «Lo cuento en la VX →» cuando la respuesta tiene entrada. */
+  /** Enlace «Lo cuento en la X.Y →» cuando la respuesta tiene entrada. */
   entrada: string | null;
   ruta: string | null;
 }
 
 /**
- * Chat local de Ado (V18), junto a su marco en InicioBGC.
+ * Chat local «Pregúntale a Yan» (versión 7), junto a Yan en InicioBGC.
  *
- * Al pulsar a Ado se abre este panel: saludo, preguntas sugeridas
- * pulsables y campo de texto. Ado «piensa» un instante con ojos de
- * punto y responde solo desde su base de conocimiento
- * (ado-conocimiento.ts) con la expresión del tema y enlace a la
- * entrada que lo respalda; si no sabe, fallback honesto y cara
- * triste. Sin API ni conexión: funciona también sin internet el día
+ * Al pulsar a Yan (o el botón de la cabecera) se abre este panel:
+ * saludo, preguntas sugeridas pulsables y campo de texto. Yan
+ * «piensa» un instante dando saltitos y responde solo desde su base
+ * de conocimiento (yan-conocimiento.ts) con el estado del tema y
+ * enlace a la actualización que lo respalda, con la numeración
+ * jerárquica; si no sabe, fallback honesto y se agacha. Sin API ni conexión: funciona también sin internet el día
  * de la defensa. Campo vacío = aviso amarillo de los de colores.
  *
- * Accesible: foco al campo al abrir (y de vuelta a Ado al cerrar,
+ * Accesible: foco al campo al abrir (y de vuelta a Yan al cerrar,
  * eso lo hace el componente padre), Esc cierra, conversación con
  * aria-live y movimiento reducido respetado.
  */
 @Component({
-  selector: 'app-chat-ado',
+  selector: 'app-chat-yan',
   imports: [RouterLink],
-  templateUrl: './chat-ado.html',
-  styleUrl: './chat-ado.css',
+  templateUrl: './chat-yan.html',
+  styleUrl: './chat-yan.css',
 })
-export class ChatAdo {
+export class ChatYan {
   readonly abierto = input(false);
   readonly cerrar = output<void>();
 
-  private readonly oda = inject(OdaEstadoService);
+  private readonly yan = inject(YanEstadoService);
   private readonly avisos = inject(AvisosService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -58,7 +58,7 @@ export class ChatAdo {
 
   protected readonly sugeridas = PREGUNTAS_SUGERIDAS;
   protected readonly mensajes = signal<readonly MensajeChat[]>([
-    { id: 0, de: 'ado', texto: SALUDO_ADO, entrada: null, ruta: null },
+    { id: 0, de: 'yan', texto: SALUDO_YAN, entrada: null, ruta: null },
   ]);
   protected readonly texto = signal('');
   protected readonly pensando = signal(false);
@@ -94,10 +94,10 @@ export class ChatAdo {
     const limpia = pregunta.trim();
     if (limpia === '') {
       this.campoInvalido.set(true);
-      this.oda.mostrar('triste', 2600);
+      this.yan.mostrar('triste', 2600);
       this.avisos.aviso('Escribe una pregunta o pulsa una de las sugeridas.', {
-        titulo: 'Pregúntale a Ado',
-        clave: 'chat-ado-vacio',
+        titulo: 'Pregúntale a Yan',
+        clave: 'chat-yan-vacio',
         duracionMs: 5000,
       });
       this.campo()?.nativeElement.focus();
@@ -107,30 +107,30 @@ export class ChatAdo {
     this.texto.set('');
     this.anadir({ de: 'tu', texto: limpia, entrada: null, ruta: null });
     this.pensando.set(true);
-    this.oda.mostrar('respondiendo', 60000);
+    this.yan.mostrar('respondiendo', 60000);
 
     const respuesta = buscarRespuesta(limpia);
-    // Un instante de «pensando» con ojos de punto; con movimiento
+    // Un instante de «pensando» dando saltitos; con movimiento
     // reducido, respuesta casi inmediata.
     const espera = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 700;
     this.temporizador = setTimeout(() => {
       this.pensando.set(false);
       this.anadir({
-        de: 'ado',
+        de: 'yan',
         texto: respuesta.texto,
         entrada: respuesta.entrada,
         ruta: respuesta.ruta,
       });
-      this.oda.mostrar(respuesta.expresion, 5200);
+      this.yan.mostrar(respuesta.expresion, 5200);
       this.campo()?.nativeElement.focus();
     }, espera);
   }
 
   protected reiniciar(): void {
     if (this.pensando()) return;
-    this.mensajes.set([{ id: 0, de: 'ado', texto: SALUDO_ADO, entrada: null, ruta: null }]);
+    this.mensajes.set([{ id: 0, de: 'yan', texto: SALUDO_YAN, entrada: null, ruta: null }]);
     this.siguienteId = 1;
-    this.oda.mostrar('bien', 3200);
+    this.yan.mostrar('bien', 3200);
     this.campo()?.nativeElement.focus();
   }
 

@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Documentación RelicPocket',
+    title: 'RelicPocket · información y actualizaciones | InicioBGC',
     loadComponent: () => import('./pages/home/home').then((page) => page.Home),
   },
   {
@@ -112,9 +112,15 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/relicpocket-v18/relicpocket-v18').then((page) => page.RelicPocketV18),
   },
   {
+    path: 'bitacora/relicpocket-v19',
+    title: 'RelicPocket 7 · Página de información y Yan | InicioBGC',
+    loadComponent: () => import('./pages/relicpocket-v19/relicpocket-v19').then((page) => page.RelicPocketV19),
+  },
+  {
+    // La Cueva se retiró en la 7: los enlaces antiguos van a la portada.
     path: 'cueva',
-    title: 'Cueva de las Reliquias | Documentación RelicPocket',
-    loadComponent: () => import('./pages/cueva/cueva').then((page) => page.Cueva),
+    redirectTo: '',
+    pathMatch: 'full',
   },
   {
     path: '**',

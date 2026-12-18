@@ -1,8 +1,8 @@
 import { ENTRADAS } from '../bitacora-data';
-import { PREGUNTAS_SUGERIDAS, TEMAS_ADO } from './ado-conocimiento';
-import { buscarRespuesta, normalizarTexto } from './chat-ado-logica';
+import { PREGUNTAS_SUGERIDAS, TEMAS_YAN } from './yan-conocimiento';
+import { buscarRespuesta, normalizarTexto } from './chat-yan-logica';
 
-describe('Chat local de Ado: normalización', () => {
+describe('Chat local de Yan: normalización', () => {
   it('quita mayúsculas, acentos y puntuación', () => {
     expect(normalizarTexto('¿Cómo funciona el AJEDREZ?')).toBe('como funciona el ajedrez');
     expect(normalizarTexto('¡Bufé Frenético!')).toBe('bufe frenetico');
@@ -11,18 +11,19 @@ describe('Chat local de Ado: normalización', () => {
   });
 });
 
-describe('Chat local de Ado: preguntas sugeridas', () => {
+describe('Chat local de Yan: preguntas sugeridas', () => {
   it('cada sugerida responde su tema con enlace a la entrada correcta', () => {
     const esperado: Record<string, { tema: string; entrada: string }> = {
-      '¿Qué es RelicPocket?': { tema: 'que-es-relicpocket', entrada: 'V2' },
-      '¿Qué minijuegos hay?': { tema: 'minijuegos', entrada: 'V9' },
+      '¿Qué es RelicPocket?': { tema: 'que-es-relicpocket', entrada: '2' },
+      '¿Qué minijuegos hay?': { tema: 'minijuegos', entrada: '4.7' },
       '¿Cómo funciona el ajedrez de 6 jugadores?': {
         tema: 'ajedrez-hexagonal',
-        entrada: 'V8',
+        entrada: '4.4',
       },
-      '¿Cómo sube de nivel mi mascota?': { tema: 'subir-de-nivel', entrada: 'V7' },
-      '¿Qué es la Cueva de las Reliquias?': { tema: 'cueva', entrada: 'V14' },
-      '¿Con qué tecnologías está hecho?': { tema: 'tecnologias', entrada: 'V4' },
+      '¿Cómo sube de nivel mi mascota?': { tema: 'subir-de-nivel', entrada: '4.3' },
+      '¿Cuántas pantallas tiene el juego?': { tema: 'inventario-pantallas', entrada: '5.3' },
+      '¿Cómo van las versiones?': { tema: 'versiones', entrada: '7' },
+      '¿Con qué tecnologías está hecho?': { tema: 'tecnologias', entrada: '4' },
     };
     for (const pregunta of PREGUNTAS_SUGERIDAS) {
       const respuesta = buscarRespuesta(pregunta);
@@ -35,7 +36,7 @@ describe('Chat local de Ado: preguntas sugeridas', () => {
   });
 });
 
-describe('Chat local de Ado: variantes y sinónimos', () => {
+describe('Chat local de Yan: variantes y sinónimos', () => {
   const casos: readonly (readonly [string, string])[] = [
     // Sin acentos, sin interrogantes, en minúsculas o gritando.
     ['que es relicpocket', 'que-es-relicpocket'],
@@ -59,36 +60,39 @@ describe('Chat local de Ado: variantes y sinónimos', () => {
     ['eventos cooperativos', 'amigos-eventos'],
     ['puedo hacer trampas con la pausa', 'pausa-anti-trampas'],
     ['que es la cueva', 'cueva'],
-    ['quien es la guardiana de llama cosmica', 'cueva'],
-    ['como consigo llaves para los cofres', 'cofres-llaves-runas'],
+    ['que paso con la cueva y la llama cosmica', 'cueva'],
+    ['donde estan los cofres y las llaves', 'cofres-llaves-runas'],
     ['probabilidades de la recompensa legendaria', 'cofres-llaves-runas'],
     ['que significan los avisos de colores', 'avisos-colores'],
-    ['quien eres, ado?', 'quien-es-ado'],
+    ['quien eres, yan?', 'quien-es-yan'],
     ['quien ha hecho el juego', 'autora'],
     ['es de belen?', 'autora'],
     ['con que esta hecho, react o angular', 'tecnologias'],
     ['usa mysql y socket?', 'tecnologias'],
     ['que es iniciobgc', 'que-es-iniciobgc'],
-    ['como uso el temario y el buscador', 'navegar-bitacora'],
+    ['como navego por las actualizaciones', 'navegar-bitacora'],
     ['cuantas pantallas tiene el juego', 'inventario-pantallas'],
     ['el mapa de navegacion', 'inventario-pantallas'],
-    ['hola ado', 'saludo'],
+    ['hola yan', 'saludo'],
     ['muchas gracias', 'gracias'],
     ['como funciona tu chat, eres una ia?', 'chat-local'],
+    ['que significa la version 4.7', 'versiones'],
+    ['como va la numeracion jerarquica', 'versiones'],
+    ['donde esta el mapa', 'inventario-pantallas'],
   ];
 
   it.each(casos)('«%s» → %s', (pregunta, tema) => {
     expect(buscarRespuesta(pregunta).tema?.id).toBe(tema);
   });
 
-  it('la expresión acompaña al tema (estrellas, pulgar, triste)', () => {
+  it('el estado acompaña al tema (positivo, bien, triste)', () => {
     expect(buscarRespuesta('ajedrez de 6 jugadores').expresion).toBe('positivo');
     expect(buscarRespuesta('¿qué es RelicPocket?').expresion).toBe('bien');
     expect(buscarRespuesta('¿cuál es la capital de Francia?').expresion).toBe('triste');
   });
 });
 
-describe('Chat local de Ado: cuando no sabe, no inventa', () => {
+describe('Chat local de Yan: cuando no sabe, no inventa', () => {
   it.each([
     '¿cuál es la capital de Francia?',
     '¿qué tiempo hace hoy en Avilés?',
@@ -108,11 +112,11 @@ describe('Chat local de Ado: cuando no sabe, no inventa', () => {
   });
 });
 
-describe('Base de conocimiento de Ado', () => {
-  it('tiene 22 temas con id único y respuestas en su voz', () => {
-    expect(TEMAS_ADO.length).toBe(22);
-    expect(new Set(TEMAS_ADO.map((tema) => tema.id)).size).toBe(TEMAS_ADO.length);
-    for (const tema of TEMAS_ADO) {
+describe('Base de conocimiento de Yan', () => {
+  it('tiene 23 temas con id único y respuestas en su voz', () => {
+    expect(TEMAS_YAN.length).toBe(23);
+    expect(new Set(TEMAS_YAN.map((tema) => tema.id)).size).toBe(TEMAS_YAN.length);
+    for (const tema of TEMAS_YAN) {
       expect(tema.palabrasClave.length, tema.id).toBeGreaterThan(0);
       expect(tema.respuesta.length, tema.id).toBeGreaterThan(30);
     }
@@ -120,7 +124,7 @@ describe('Base de conocimiento de Ado', () => {
 
   it('cada entrada enlazada existe en la bitácora', () => {
     const versiones = new Set(ENTRADAS.map((entrada) => entrada.version));
-    for (const tema of TEMAS_ADO) {
+    for (const tema of TEMAS_YAN) {
       if (tema.entrada !== null) {
         expect(versiones.has(tema.entrada), `${tema.id} → ${tema.entrada}`).toBe(true);
       }
@@ -128,7 +132,7 @@ describe('Base de conocimiento de Ado', () => {
   });
 
   it('la pregunta canónica de cada tema se responde a sí misma', () => {
-    for (const tema of TEMAS_ADO) {
+    for (const tema of TEMAS_YAN) {
       expect(buscarRespuesta(tema.pregunta).tema?.id, tema.pregunta).toBe(tema.id);
     }
   });

@@ -1,138 +1,175 @@
-<app-aero-shell activeSection="inicio" motto="temario y Cueva de las Reliquias">
+<app-aero-shell activeSection="inicio" motto="información y actualizaciones de RelicPocket">
   <div class="portada">
-    <header class="portada-hero">
-      <p class="kicker">Bitácora · {{ total }} entradas en 4 bloques</p>
-      <h1>Documentación de RelicPocket</h1>
-      <ul class="etiquetas" aria-label="Etiquetas">
-        <li>mascota virtual</li>
-        <li>minijuegos</li>
-        <li>multijugador real</li>
-        <li>Belén Gutiérrez</li>
-      </ul>
-      <section class="caja-resumen" aria-labelledby="resumen-portada">
-        <h2 id="resumen-portada">Resumen</h2>
-        <p>
-          <strong>InicioBGC</strong> es la bitácora viva de <strong>RelicPocket</strong>
-          (base GochichiPI): cada versión del juego queda contada con fechas reales,
-          capturas y decisiones de diseño. Desde la V14 se lee como un
-          <strong>temario</strong> —bloques a la izquierda, página crema en el centro—
-          y se colecciona en la <strong>Cueva de las Reliquias</strong>.
+    <header class="hero">
+      <div class="hero-texto">
+        <p class="kicker">RelicPocket · juego de mascota virtual</p>
+        <h1>Tu mascota vive en una consola dorada</h1>
+        <p class="hero-resumen">
+          <strong>RelicPocket</strong> es el juego de <strong>Belén Gutiérrez</strong>: cuidas a tu
+          criatura en el claro, juegas minijuegos sola o con amigas —party y ajedrez hexagonal
+          para 6, con personas reales— y todo tu progreso se guarda de verdad en MySQL.
+          <strong>InicioBGC</strong> es su página de información: aquí están solo las
+          actualizaciones del juego, contadas versión a versión con capturas reales.
         </p>
-      </section>
-      <div class="acciones">
-        <a [routerLink]="primera.ruta" class="boton-principal">Empezar por la V1 ›</a>
-        <a routerLink="/cueva" class="boton-cueva">⌒ Ir a la Cueva de las Reliquias</a>
+        <div class="acciones">
+          <a [routerLink]="ultima.ruta" class="boton-principal">
+            Última actualización: {{ ultima.version }} ›
+          </a>
+          <a routerLink="/" fragment="actualizaciones" class="boton-suave">Ver todas</a>
+          <a routerLink="/bitacora/relicpocket-v16" class="boton-suave">Pantallas y mapa</a>
+        </div>
+        <ul class="datos" aria-label="Datos del juego">
+          <li><strong>14</strong> pantallas</li>
+          <li><strong>3</strong> especies con forma suprema</li>
+          <li><strong>6</strong> jugadores en el ajedrez hexagonal</li>
+          <li><strong>{{ total }}</strong> actualizaciones contadas</li>
+        </ul>
       </div>
+      <aside class="tarjeta-yan" aria-labelledby="yan-titulo">
+        <img
+          [src]="avatarYan"
+          width="512"
+          height="512"
+          alt="Yan, gato blanco pixel art con gafas rojas"
+          class="yan-avatar"
+        />
+        <h2 id="yan-titulo">Hola, soy Yan</h2>
+        <p>
+          El gato de las gafas rojas. Pregúntame por el juego, los minijuegos o cualquier
+          versión: respondo desde esta misma página, sin inventar.
+        </p>
+        <button type="button" class="boton-principal" (click)="yan.abrirChat()">
+          Pregúntale a Yan
+        </button>
+      </aside>
     </header>
 
-    <section aria-labelledby="bloques-titulo">
-      <h2 id="bloques-titulo" class="titulo-seccion">Los cuatro bloques</h2>
-      <div class="bloques">
-        @for (bloque of bloques; track bloque.id) {
-          <article class="bloque-tarjeta">
-            <span class="bloque-arco" [style.background]="bloque.color" aria-hidden="true"></span>
-            <h3>
-              <span class="punto" [style.background]="bloque.color" aria-hidden="true"></span>
-              {{ bloque.nombre }}
-              <span class="conteo">
-                {{ cofres.leidasDe(bloque.id) }}/{{ entradasDe(bloque.id).length }} leídas
+    <section aria-labelledby="ultimas-titulo">
+      <h2 id="ultimas-titulo" class="titulo-seccion">Últimas actualizaciones</h2>
+      <div class="ultimas">
+        @for (entrada of ultimas; track entrada.id) {
+          <article class="ultima-tarjeta">
+            <p class="ultima-kicker">
+              Versión {{ entrada.version }}
+              @if (entrada.antes !== 'Nueva') {
+                · antes {{ entrada.antes }}
+              }
+              · {{ entrada.fecha }}
+            </p>
+            <h3><a [routerLink]="entrada.ruta">{{ entrada.titulo }}</a></h3>
+            <p>{{ entrada.resumen }}</p>
+            <a [routerLink]="entrada.ruta" class="leer">Leer la actualización ›</a>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section id="actualizaciones" aria-labelledby="actualizaciones-titulo" class="actualizaciones">
+      <h2 id="actualizaciones-titulo" class="titulo-seccion">Todas las actualizaciones</h2>
+      <p class="criterio">
+        Numeración jerárquica: la <strong>versión grande (X)</strong> es una etapa, debajo van
+        sus <strong>funcionalidades (X.Y)</strong> y los <strong>arreglos (X.Y.Z)</strong> de
+        cada una. Cada actualización conserva su contenido y sus capturas; junto al número nuevo
+        verás el antiguo («antes V14») para no perder la pista.
+      </p>
+      <div class="buscador">
+        <label for="buscar-actualizacion">Buscar una actualización</label>
+        <input
+          id="buscar-actualizacion"
+          type="search"
+          placeholder="Ajedrez, party, pantallas, 4.7…"
+          autocomplete="off"
+          [value]="busqueda()"
+          (input)="actualizarBusqueda($any($event.target).value)"
+        />
+      </div>
+
+      @if (busqueda().trim()) {
+        @if (resultados().length) {
+          <ol class="lista-resultados">
+            @for (entrada of resultados(); track entrada.id) {
+              <li>
+                <a [routerLink]="entrada.ruta">
+                  <span class="version-chip">{{ entrada.version }}</span>
+                  <span class="resultado-titulo">{{ entrada.titulo }}</span>
+                  <span class="resultado-antes">antes {{ entrada.antes }} · {{ entrada.fecha }}</span>
+                </a>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="sin-resultados">
+            Sin resultados para «{{ busqueda().trim() }}». Prueba con «ajedrez», «party» o
+            «pantallas», o pregúntale a Yan.
+          </p>
+        }
+      } @else {
+        @for (etapa of etapas; track etapa.numero) {
+          <article class="etapa">
+            <header class="etapa-cabecera">
+              <span class="etapa-numero" [style.background]="etapa.color" aria-hidden="true">
+                {{ etapa.numero }}
               </span>
-            </h3>
-            <p>{{ bloque.descripcion }}</p>
-            <ol>
-              @for (entrada of entradasDe(bloque.id); track entrada.id) {
-                <li>
+              <div>
+                <h3>Versión {{ etapa.numero }} · {{ etapa.nombre }}</h3>
+                <p>{{ etapa.descripcion }}</p>
+              </div>
+            </header>
+            <ol class="lista-actualizaciones">
+              @for (entrada of entradasDe(etapa.numero); track entrada.id) {
+                <li [class]="'nivel-' + nivel(entrada)">
                   <a [routerLink]="entrada.ruta">
-                    <span class="numero">{{ entrada.numero }}</span>
-                    <app-runa-icono
-                      class="runa-portada"
-                      [trazo]="entrada.runa"
-                      [encendida]="cofres.entradaLeida(entrada.id)"
-                      [color]="bloque.color"
-                    />
-                    {{ entrada.version }} · {{ entrada.titulo }}
-                    @if (cofres.entradaLeida(entrada.id)) {
-                      <span class="check" aria-label="leída">✓</span>
-                    }
+                    <span class="version-chip">{{ entrada.version }}</span>
+                    <span class="actualizacion-texto">
+                      <strong>{{ entrada.titulo }}</strong>
+                      <small>{{ entrada.resumen }}</small>
+                    </span>
+                    <span class="actualizacion-meta">
+                      @if (entrada.antes !== 'Nueva') {
+                        <span>antes {{ entrada.antes }}</span>
+                      }
+                      <span>{{ entrada.fecha }}</span>
+                    </span>
                   </a>
                 </li>
               }
             </ol>
           </article>
         }
-      </div>
+      }
     </section>
 
-    <section aria-labelledby="ultimas-titulo">
-      <h2 id="ultimas-titulo" class="titulo-seccion">Últimas entradas</h2>
-      <div class="ultimas">
-        @for (entrada of ultimas; track entrada.id) {
-          <article class="ultima-tarjeta">
-            <p class="ultima-kicker">
-              {{ entrada.version }} · {{ entrada.numero }} de {{ total }} · {{ entrada.fecha }}
-            </p>
-            <h3><a [routerLink]="entrada.ruta">{{ entrada.titulo }}</a></h3>
-            <p>{{ entrada.resumen }}</p>
-            <a [routerLink]="entrada.ruta" class="leer">Leer la entrada ›</a>
-          </article>
-        }
-      </div>
-    </section>
-
-    <section aria-labelledby="como-leer-titulo">
-      <h2 id="como-leer-titulo" class="titulo-seccion">Cómo se lee esta bitácora</h2>
-      <div class="como-leer">
-        <div>
-          <h3>Temario a la izquierda</h3>
-          <p>
-            Los bloques se despliegan con su lista numerada y su check de entrada
-            documentada. El buscador encuentra cualquier versión por palabra clave,
-            y los mini arcos de abajo llevan a la Cueva.
-          </p>
-        </div>
-        <div>
-          <h3>Página de concepto</h3>
-          <p>
-            Cada entrada abre con su titular, sus etiquetas y una caja de resumen;
-            a la derecha, el índice «En esta página», y abajo, anterior y siguiente
-            con los puntos de progreso del temario.
-          </p>
-        </div>
-        <div>
-          <h3>Ado, la guardiana</h3>
-          <p>
-            Ado vive en su marco cuadrado y reacciona a la lectura: ojos de estrella
-            al abrir una entrada, pulgar arriba al llegar al final y carita triste
-            si te pierdes. Tócala y te habla.
-          </p>
-        </div>
+    <section aria-labelledby="pantallas-titulo" class="pantallas">
+      <div>
+        <h2 id="pantallas-titulo" class="titulo-seccion">Pantallas y mapa del juego</h2>
+        <p>
+          RelicPocket tiene <strong>14 pantallas reales</strong>, anotadas una a una con su ruta,
+          qué hace cada una, cómo se llega y el mapa de navegación que las conecta.
+        </p>
+        <ul class="pantallas-lista" aria-label="Las 14 pantallas">
+          @for (pantalla of pantallas; track pantalla; let i = $index) {
+            <li><span aria-hidden="true">{{ i + 1 }}</span> {{ pantalla }}</li>
+          }
+        </ul>
+        <a routerLink="/bitacora/relicpocket-v16" class="boton-principal">
+          Ver el inventario y el mapa (5.3) ›
+        </a>
       </div>
     </section>
 
     <section aria-labelledby="sobre-titulo" class="sobre">
-      <div>
-        <h2 id="sobre-titulo" class="titulo-seccion">Sobre el proyecto</h2>
-        <p>
-          <strong>Belén Gutiérrez</strong> · Bitácora viva de diseño web para
-          <strong>RelicPocket</strong>, un juego de mascota virtual con minijuegos y
-          multijugador real, documentado versión a versión hasta febrero.
-          «La desinformación no será la causa si suspendo.»
-        </p>
-        <ul class="stack" aria-label="Tecnologías">
-          <li><strong>Angular 22</strong> · esta documentación</li>
-          <li><strong>React + Vite + TypeScript</strong> · el juego GochichiPI</li>
-          <li><strong>Express + MySQL</strong> · backend y persistencia</li>
-          <li><strong>Socket.IO</strong> · party y ajedrez hexagonal en tiempo real</li>
-        </ul>
-      </div>
-      <figure class="logo-docs">
-        <img
-          ngSrc="/documentos/imagenes/DocsBGC.png"
-          width="1280"
-          height="909"
-          alt="Logotipo DocsBGC de Belén Gutiérrez"
-        />
-      </figure>
+      <h2 id="sobre-titulo" class="titulo-seccion">Sobre el proyecto</h2>
+      <p>
+        Proyecto académico de <strong>Belén Gutiérrez Castellano</strong>, estudiante de 2º de DAM
+        en el CIFP Avilés, con plazo hasta febrero. «La desinformación no será la causa si
+        suspendo.»
+      </p>
+      <ul class="stack" aria-label="Tecnologías">
+        <li><strong>React + Vite + TypeScript</strong> · el juego GochichiPI</li>
+        <li><strong>Express + MySQL</strong> · backend y persistencia</li>
+        <li><strong>Socket.IO</strong> · party y ajedrez hexagonal en tiempo real</li>
+        <li><strong>Angular</strong> · esta página de información</li>
+      </ul>
     </section>
   </div>
 </app-aero-shell>

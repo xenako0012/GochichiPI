@@ -1,130 +1,143 @@
 @import 'tailwindcss';
 
 /* =========================================================
-   INICIOBGC · IDENTIDAD FORMAL RETRO «PAPEL, TINTA Y ROSA AZUL»
-   Azul marino profundo, blanco, crema, rosa azulada y dorado suave.
-   Sustituye la estética Frutiger Aero (burbujas y brillos) por marcos
-   finos, ornamentos de rosa/lazo y tipografía elegante de sistema.
-   Las clases compartidas conservan su nombre histórico (aero-*) para
-   no tocar el contenido de las entradas V1-V11; solo cambia su piel.
+   INICIOBGC · PÁGINA DE INFORMACIÓN DE RELICPOCKET (versión 7)
+   Crema, LCD verde agua y dorado de consola, retro suave:
+   la paleta del juego sin temario oscuro ni gamificación.
+   Las clases compartidas conservan su nombre histórico (aero-*)
+   para no tocar el contenido de las entradas; solo cambia su piel.
    ========================================================= */
 
 @theme {
-  --font-sans: 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Segoe UI', 'Trebuchet MS', 'Helvetica Neue', Arial, ui-sans-serif, system-ui,
+    sans-serif;
   --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
+  --font-mono: 'Courier New', ui-monospace, monospace;
 
-  /* La paleta utilitaria que ya usan las páginas se remapea a la nueva
-     identidad: sky = azul marino/rosa azulada, lime/emerald/amber =
-     dorado suave, cyan/rose/blue/indigo/violet = rosa azulada,
-     slate = tinta azulada. Así todas las entradas cambian de piel sin
-     reescribir su contenido. */
-  --color-sky-50: #faf6ec;
-  --color-sky-100: #eef0f7;
-  --color-sky-200: #d8deee;
-  --color-sky-300: #b9c4e2;
-  --color-sky-400: #8ba3d4;
-  --color-sky-500: #5b7fc4;
-  --color-sky-600: #3d5a9e;
-  --color-sky-700: #2c4478;
-  --color-sky-800: #1f3159;
-  --color-sky-900: #16233f;
-  --color-sky-950: #101a30;
+  /* La paleta utilitaria que ya usan las entradas se remapea a la
+     identidad del juego: sky/cyan/blue/indigo/violet = verde agua
+     LCD, lime/emerald = verde consola, amber = dorado, rose =
+     rojo de las gafas de Yan, slate = tinta verdosa. Así todas las
+     entradas cambian de piel sin reescribir su contenido. */
+  --color-sky-50: #f2f8ec;
+  --color-sky-100: #e2f1dc;
+  --color-sky-200: #c4e5c8;
+  --color-sky-300: #9fd3ae;
+  --color-sky-400: #6cb98c;
+  --color-sky-500: #43996e;
+  --color-sky-600: #2e7d68;
+  --color-sky-700: #256452;
+  --color-sky-800: #1d4f42;
+  --color-sky-900: #173d31;
+  --color-sky-950: #102a21;
 
-  --color-lime-50: #faf3e3;
-  --color-lime-100: #f3e8cf;
-  --color-lime-200: #ead9ae;
-  --color-lime-300: #d9c08a;
-  --color-lime-400: #c4a566;
-  --color-lime-500: #b08d4f;
-  --color-lime-600: #96733c;
-  --color-lime-700: #7c5f2a;
-  --color-lime-800: #5f4820;
-  --color-lime-900: #46351a;
-  --color-lime-950: #2e2210;
+  --color-lime-50: #f4f9e8;
+  --color-lime-100: #e6f2cd;
+  --color-lime-200: #cfe6a4;
+  --color-lime-300: #aed47a;
+  --color-lime-400: #8abd55;
+  --color-lime-500: #699e3d;
+  --color-lime-600: #4f7d2e;
+  --color-lime-700: #3d6126;
+  --color-lime-800: #2f4b20;
+  --color-lime-900: #243a1a;
+  --color-lime-950: #14220e;
 
-  --color-emerald-50: #faf3e3;
-  --color-emerald-100: #f3e8cf;
-  --color-emerald-200: #ead9ae;
-  --color-emerald-300: #d9c08a;
-  --color-emerald-400: #c4a566;
-  --color-emerald-500: #b08d4f;
-  --color-emerald-600: #96733c;
-  --color-emerald-700: #7c5f2a;
-  --color-emerald-800: #5f4820;
-  --color-emerald-900: #46351a;
-  --color-emerald-950: #2e2210;
+  --color-emerald-50: #effaf1;
+  --color-emerald-100: #d9f0dd;
+  --color-emerald-200: #bfe6cf;
+  --color-emerald-300: #93d3ae;
+  --color-emerald-400: #5fb889;
+  --color-emerald-500: #3f9d7a;
+  --color-emerald-600: #2e7d68;
+  --color-emerald-700: #256452;
+  --color-emerald-800: #1d4f42;
+  --color-emerald-900: #173d31;
+  --color-emerald-950: #102a21;
 
-  --color-amber-50: #faf3e3;
-  --color-amber-100: #f3e8cf;
-  --color-amber-200: #ead9ae;
-  --color-amber-300: #d9c08a;
-  --color-amber-400: #c4a566;
-  --color-amber-500: #b08d4f;
-  --color-amber-600: #96733c;
-  --color-amber-700: #7c5f2a;
-  --color-amber-800: #5f4820;
-  --color-amber-900: #46351a;
-  --color-amber-950: #2e2210;
+  --color-amber-50: #fdf6e0;
+  --color-amber-100: #f9ebc0;
+  --color-amber-200: #f2d98d;
+  --color-amber-300: #e9c25e;
+  --color-amber-400: #dca93c;
+  --color-amber-500: #c9973f;
+  --color-amber-600: #a97824;
+  --color-amber-700: #8a5f1c;
+  --color-amber-800: #6e4c1a;
+  --color-amber-900: #553b16;
+  --color-amber-950: #33230c;
 
-  --color-cyan-50: #eef2fb;
-  --color-cyan-100: #dbe4f7;
-  --color-cyan-200: #bccdea;
-  --color-cyan-300: #93aede;
-  --color-cyan-400: #6d8cc9;
-  --color-cyan-500: #4c6cb0;
-  --color-cyan-600: #3d5a9e;
-  --color-cyan-700: #2c4478;
-  --color-cyan-800: #1f3159;
-  --color-cyan-900: #16233f;
-  --color-cyan-950: #101a30;
+  --color-cyan-50: #effaf1;
+  --color-cyan-100: #d9f0dd;
+  --color-cyan-200: #bfe6cf;
+  --color-cyan-300: #93d3ae;
+  --color-cyan-400: #5fb889;
+  --color-cyan-500: #3f9d7a;
+  --color-cyan-600: #2e7d68;
+  --color-cyan-700: #256452;
+  --color-cyan-800: #1d4f42;
+  --color-cyan-900: #173d31;
+  --color-cyan-950: #102a21;
 
-  --color-rose-50: #eef2fb;
-  --color-rose-100: #dbe4f7;
-  --color-rose-200: #bccdea;
-  --color-rose-300: #93aede;
-  --color-rose-400: #6d8cc9;
-  --color-rose-500: #4c6cb0;
-  --color-rose-600: #3d5a9e;
-  --color-rose-700: #2c4478;
-  --color-rose-800: #1f3159;
-  --color-rose-900: #27396b;
-  --color-rose-950: #101a30;
+  --color-rose-50: #fdf3ec;
+  --color-rose-100: #f9e2d4;
+  --color-rose-200: #f2c3ab;
+  --color-rose-300: #e79a7d;
+  --color-rose-400: #d96f52;
+  --color-rose-500: #c2503e;
+  --color-rose-600: #a53e30;
+  --color-rose-700: #863227;
+  --color-rose-800: #66261f;
+  --color-rose-900: #4a1c17;
+  --color-rose-950: #2c100d;
 
-  --color-blue-50: #eef2fb;
-  --color-blue-100: #dbe4f7;
-  --color-blue-200: #bccdea;
-  --color-blue-300: #93aede;
-  --color-blue-400: #6d8cc9;
-  --color-blue-500: #4c6cb0;
-  --color-blue-600: #3d5a9e;
-  --color-blue-700: #2c4478;
-  --color-blue-800: #1f3159;
-  --color-blue-900: #16233f;
-  --color-blue-950: #101a30;
+  --color-blue-50: #effaf1;
+  --color-blue-100: #d9f0dd;
+  --color-blue-200: #bfe6cf;
+  --color-blue-300: #93d3ae;
+  --color-blue-400: #5fb889;
+  --color-blue-500: #3f9d7a;
+  --color-blue-600: #2e7d68;
+  --color-blue-700: #256452;
+  --color-blue-800: #1d4f42;
+  --color-blue-900: #173d31;
+  --color-blue-950: #102a21;
 
-  --color-indigo-50: #eef2fb;
-  --color-indigo-100: #dbe4f7;
-  --color-indigo-200: #bccdea;
-  --color-indigo-300: #93aede;
-  --color-indigo-400: #6d8cc9;
-  --color-indigo-500: #4c6cb0;
-  --color-indigo-600: #3d5a9e;
-  --color-indigo-700: #2c4478;
-  --color-indigo-800: #1f3159;
-  --color-indigo-900: #16233f;
-  --color-indigo-950: #101a30;
+  --color-indigo-50: #effaf1;
+  --color-indigo-100: #d9f0dd;
+  --color-indigo-200: #bfe6cf;
+  --color-indigo-300: #93d3ae;
+  --color-indigo-400: #5fb889;
+  --color-indigo-500: #3f9d7a;
+  --color-indigo-600: #2e7d68;
+  --color-indigo-700: #256452;
+  --color-indigo-800: #1d4f42;
+  --color-indigo-900: #173d31;
+  --color-indigo-950: #102a21;
 
-  --color-slate-50: #f6f4ee;
-  --color-slate-100: #ece9e0;
-  --color-slate-200: #d8deee;
-  --color-slate-300: #b9c4e2;
-  --color-slate-400: #7d8cb3;
-  --color-slate-500: #5a6a8f;
-  --color-slate-600: #46587c;
-  --color-slate-700: #33456b;
-  --color-slate-800: #223354;
-  --color-slate-900: #16233f;
-  --color-slate-950: #101a30;
+  --color-violet-50: #effaf1;
+  --color-violet-100: #d9f0dd;
+  --color-violet-200: #bfe6cf;
+  --color-violet-300: #93d3ae;
+  --color-violet-400: #5fb889;
+  --color-violet-500: #3f9d7a;
+  --color-violet-600: #2e7d68;
+  --color-violet-700: #256452;
+  --color-violet-800: #1d4f42;
+  --color-violet-900: #173d31;
+  --color-violet-950: #102a21;
+
+  --color-slate-50: #f6f3ea;
+  --color-slate-100: #ece7d8;
+  --color-slate-200: #d8d2bd;
+  --color-slate-300: #b9b294;
+  --color-slate-400: #8a9478;
+  --color-slate-500: #5f7263;
+  --color-slate-600: #47594d;
+  --color-slate-700: #36463c;
+  --color-slate-800: #27352c;
+  --color-slate-900: #1a261f;
+  --color-slate-950: #101a14;
 }
 
 :root {
@@ -136,20 +149,23 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Tokens de la identidad formal retro */
-  --tinta: #16233f;
-  --marino: #1b2a52;
-  --marino-2: #27396b;
-  --rosa-azul: #5b7fc4;
-  --rosa-azul-oscura: #3d5a9e;
-  --rosa-clara: #dbe4f7;
-  --crema: #f7f1e3;
-  --papel: #fffdf7;
-  --dorado: #b08d4f;
-  --dorado-texto: #7c5f2a;
-  --dorado-claro: #d9c08a;
-  --marco: #93a5cc;
-  --marco-suave: #c3cde6;
+  /* Tokens de la identidad RelicPocket */
+  --tinta: #22352a;
+  --tinta-suave: #47594d;
+  --crema: #f7efdb;
+  --crema-2: #f1e5c8;
+  --papel: #fffaf0;
+  --lcd: #d9f0dd;
+  --lcd-2: #bfe6cf;
+  --verde: #2e7d68;
+  --verde-oscuro: #173d31;
+  --verde-claro: #3f9d7a;
+  --dorado: #c9973f;
+  --dorado-texto: #8a5f1c;
+  --dorado-claro: #ecd9a8;
+  --marco: #d8c690;
+  --marco-suave: #e8dcbc;
+  --rojo-yan: #c2503e;
 }
 
 * {
@@ -166,24 +182,24 @@ body {
 
 body {
   min-width: 320px;
-  background: var(--crema);
+  background:
+    radial-gradient(1100px 480px at 85% -120px, rgba(191, 230, 207, 0.55), transparent 65%),
+    radial-gradient(900px 420px at -10% 0%, rgba(236, 217, 168, 0.5), transparent 60%),
+    var(--crema);
 }
 
-/* Titulares con serif elegante de sistema; el cuerpo queda en sans
-   legible para los textos pequeños de la bitácora. */
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
-  letter-spacing: 0.01em;
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
 }
 
 ::selection {
-  background: var(--rosa-clara);
-  color: var(--tinta);
+  background: var(--lcd-2);
+  color: var(--verde-oscuro);
 }
 
-/* Scrollbar fina de tinta y dorado */
 ::-webkit-scrollbar {
   width: 11px;
   height: 11px;
@@ -194,263 +210,15 @@ h3 {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--marino-2);
+  background: var(--verde);
   border-radius: 999px;
   border: 2px solid var(--crema);
 }
 
 /* =========================================================
-   SISTEMA COMPARTIDO DE MARCOS FORMALES (antes ventanas Aero)
+   SISTEMA COMPARTIDO DE LAS ENTRADAS (antes ventanas Aero,
+   después marcos formales; hoy secciones de lectura crema)
    ========================================================= */
-.aero-winbox,
-.aero-winbox-lime {
-  background: var(--papel);
-  border: 1px solid var(--marino);
-  border-radius: 3px;
-  box-shadow:
-    inset 0 0 0 3px var(--papel),
-    inset 0 0 0 4px var(--dorado-claro),
-    0 10px 28px rgba(16, 26, 48, 0.14);
-  overflow: hidden;
-}
-
-.aero-winbar-blue,
-.aero-winbar-green {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 34px;
-  padding: 6px 10px 6px 14px;
-  background: linear-gradient(180deg, var(--marino-2) 0%, var(--marino) 100%);
-  border-bottom: 2px solid var(--dorado);
-  color: var(--crema);
-  font-family: var(--font-serif);
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  user-select: none;
-}
-
-.aero-winbar-green {
-  background: linear-gradient(180deg, #31457e 0%, var(--marino-2) 100%);
-}
-
-/* Los antiguos botones de ventana se leen como pequeños rombos
-   ornamentales de dorado sobre marino. */
-.aero-winctrls {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.aero-winbtn,
-.aero-winbtn-green {
-  width: 15px;
-  height: 15px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  line-height: 1;
-  color: var(--dorado-claro);
-  border: 1px solid var(--dorado);
-  transform: rotate(45deg);
-  background: rgba(247, 241, 227, 0.08);
-}
-
-.aero-dashed-hr {
-  border: 0;
-  border-top: 1px solid var(--dorado-claro);
-  box-shadow: 0 3px 0 -2px var(--marco-suave);
-  margin: 0.9rem 0;
-}
-
-/* Botones formales: filete fino, sin brillo cristalino */
-.aero-gloss-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.46rem 1.05rem;
-  border-radius: 2px;
-  border: 1px solid var(--marino);
-  background: var(--papel);
-  box-shadow: inset 0 0 0 2px var(--papel), inset 0 0 0 3px var(--dorado-claro);
-  color: var(--tinta);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.aero-gloss-btn:hover {
-  background: var(--crema);
-  color: var(--marino-2);
-}
-
-.aero-gloss-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.48rem 1.15rem;
-  border-radius: 2px;
-  border: 1px solid var(--tinta);
-  background: var(--marino);
-  box-shadow: inset 0 0 0 2px var(--marino), inset 0 0 0 3px var(--dorado);
-  color: var(--crema);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.aero-gloss-btn-primary:hover {
-  background: var(--marino-2);
-}
-
-.aero-badge-lime,
-.aero-badge-sky {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--dorado);
-  background: var(--crema);
-  color: var(--dorado-texto);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-}
-
-.aero-badge-sky {
-  border-color: var(--marco);
-  background: #eef2fb;
-  color: var(--marino-2);
-}
-
-.aero-lcd-font {
-  font-family: var(--font-serif);
-  letter-spacing: 0.04em;
-}
-
-.aero-font-display {
-  font-family: var(--font-serif);
-}
-
-/* =========================================================
-   REASIGNACIÓN DE COLORES ARBITRARIOS HEREDADOS
-   Las plantillas V1-V11 usan clases con hexadecimales celestes y
-   lima de la etapa Aero. Se reasignan aquí, por grupo, sin tocar
-   su contenido. Se conservan a propósito los colores que son
-   contenido documental (muestrarios de paletas antiguas, pantalla
-   LCD de la consola) porque forman parte de lo que cada entrada
-   cuenta.
-   ========================================================= */
-
-/* Marcos celestes -> filete azul grisáceo */
-[class*='border-[#8cc4e2]'],
-[class*='border-[#bde0f2]'],
-[class*='border-[#b9d9ea]'],
-[class*='border-[#cde8f7]'],
-[class*='border-[#cbe6f5]'],
-[class*='border-[#bfe0f2]'],
-[class*='border-[#a9d5ec]'],
-[class*='border-[#88c2e2]'],
-[class*='border-[#c5e5f6]'],
-[class*='border-[#a5d3ea]'] {
-  border-color: var(--marco) !important;
-}
-
-/* Fondos casi blancos azulados -> papel */
-[class*='bg-[#f8fdff]'],
-[class*='bg-[#f4fbff]'],
-[class*='bg-[#f7fcff]'],
-[class*='bg-[#f9fdff]'],
-[class*='bg-[#f1faff]'] {
-  background-color: var(--papel) !important;
-}
-
-/* Cabeceras degradadas de entrada -> crema, blanco y rosa clara */
-[class*='from-[#effaff]'] {
-  background-image: linear-gradient(
-    90deg,
-    var(--crema) 0%,
-    #ffffff 52%,
-    #e8ecf7 100%
-  ) !important;
-}
-
-[class*='from-[#f3fbff]'] {
-  background-image: linear-gradient(180deg, var(--papel) 0%, var(--crema) 100%) !important;
-}
-
-/* Titulares azul petróleo -> tinta marino */
-[class*='text-[#0b3e66]'] {
-  color: var(--tinta) !important;
-}
-
-/* Acentos lima/verde de interfaz -> dorado y crema */
-[class*='border-[#9fd474]'],
-[class*='border-[#a5d86e]'],
-[class*='border-[#a8d876]'],
-[class*='border-[#a6d973]'],
-[class*='border-[#8cc85a]'] {
-  border-color: var(--dorado) !important;
-}
-
-[class*='bg-[#f3fde4]'],
-[class*='bg-[#f4fce8]'],
-[class*='bg-[#ebfbe0]'] {
-  background-color: var(--crema) !important;
-}
-
-[class*='text-[#27660a]'],
-[class*='text-[#275e0a]'],
-[class*='text-[#224710]'],
-[class*='text-[#1c5e05]'],
-[class*='text-[#1c7b08]'],
-[class*='text-[#2b6b12]'] {
-  color: var(--dorado-texto) !important;
-}
-
-/* Foco visible AA sobre papel y sobre marino */
-button:focus-visible,
-a:focus-visible,
-summary:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--rosa-azul-oscura);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html,
-  body {
-    scroll-behavior: auto;
-  }
-}
-
-/* =========================================================
-   V14 · TEMARIO Y CUEVA DE LAS RELIQUIAS
-   Sin nav superior: temario lateral oscuro y página crema.
-   Las entradas V1-V13 conservan su contenido; sus antiguas
-   «cajitas» (aero-winbox) se aplanan a secciones de lectura:
-   la barra de ventana pasa a titular de capítulo y la primera
-   sección cede el titular y el resumen al hero del marco.
-   ========================================================= */
-
-body {
-  background: #f6ecd4;
-}
-
 .aero-winbox,
 .aero-winbox-lime {
   background: transparent;
@@ -460,6 +228,7 @@ body {
   overflow: visible;
 }
 
+/* La barra de ventana de cada sección se lee como titular de capítulo */
 .aero-winbar-blue,
 .aero-winbar-green {
   display: block;
@@ -467,8 +236,9 @@ body {
   margin: 2.4rem 0 0.9rem;
   padding: 0 0 0.55rem;
   background: transparent;
-  border-bottom: 2px solid rgba(176, 141, 79, 0.45);
-  color: #241a10;
+  border-bottom: 3px solid var(--lcd-2);
+  box-shadow: 0 3px 0 -1px var(--dorado-claro);
+  color: var(--verde-oscuro);
   font-family: var(--font-sans);
   font-size: clamp(1.35rem, 2.6vw, 1.8rem);
   font-weight: 850;
@@ -480,6 +250,97 @@ body {
 
 .aero-winctrls {
   display: none;
+}
+
+.aero-dashed-hr {
+  border: 0;
+  border-top: 2px dashed var(--marco);
+  margin: 0.9rem 0;
+}
+
+/* Botones retro suaves: pastilla crema con borde dorado */
+.aero-gloss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  border: 2px solid var(--marco);
+  background: var(--papel);
+  box-shadow: 0 2px 0 var(--marco-suave);
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.aero-gloss-btn:hover {
+  background: var(--lcd);
+  transform: translateY(-1px);
+}
+
+.aero-gloss-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  border: 2px solid var(--verde-oscuro);
+  background: var(--verde);
+  box-shadow: 0 3px 0 var(--verde-oscuro);
+  color: #fffdf5;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.aero-gloss-btn-primary:hover {
+  background: var(--verde-claro);
+  transform: translateY(-1px);
+}
+
+.aero-badge-lime,
+.aero-badge-sky {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--dorado);
+  background: #fdf6e0;
+  color: var(--dorado-texto);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.aero-badge-sky {
+  border-color: var(--verde-claro);
+  background: var(--lcd);
+  color: var(--verde-oscuro);
+}
+
+/* Etiquetas tipo pantalla LCD */
+.aero-lcd-font {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.aero-font-display {
+  font-family: var(--font-sans);
 }
 
 /* Contenido de una entrada: medida de lectura y texto mayor */
@@ -500,6 +361,11 @@ body {
 .contenido-pagina.es-entrada img {
   max-width: 100%;
   height: auto;
+  border-radius: 14px;
+}
+
+.contenido-pagina.es-entrada figure {
+  margin-inline: 0;
 }
 
 /* La primera sección es la cabecera antigua: el hero del marco ya
@@ -522,39 +388,93 @@ body {
   background: transparent !important;
 }
 
-/* Botones e insignias heredados, en la paleta crema/marino */
-.aero-gloss-btn {
-  border-radius: 999px;
-  border-color: rgba(124, 95, 42, 0.55);
-  background: #fdf6e3;
-  box-shadow: none;
-  color: #2b2118;
-  font-size: 14px;
-  padding: 0.55rem 1.2rem;
+/* =========================================================
+   REASIGNACIÓN DE COLORES ARBITRARIOS HEREDADOS
+   Las plantillas antiguas usan clases con hexadecimales celestes
+   y lima de etapas anteriores. Se reasignan aquí, por grupo, sin
+   tocar su contenido. Se conservan a propósito los colores que
+   son contenido documental (muestrarios de paletas antiguas,
+   pantalla LCD de la consola).
+   ========================================================= */
+
+/* Marcos celestes -> marco dorado suave */
+[class*='border-[#8cc4e2]'],
+[class*='border-[#bde0f2]'],
+[class*='border-[#b9d9ea]'],
+[class*='border-[#cde8f7]'],
+[class*='border-[#cbe6f5]'],
+[class*='border-[#bfe0f2]'],
+[class*='border-[#a9d5ec]'],
+[class*='border-[#88c2e2]'],
+[class*='border-[#c5e5f6]'],
+[class*='border-[#a5d3ea]'] {
+  border-color: var(--marco) !important;
 }
 
-.aero-gloss-btn:hover {
-  background: #f2c879;
-  color: #2b2118;
+/* Fondos casi blancos azulados -> papel */
+[class*='bg-[#f8fdff]'],
+[class*='bg-[#f4fbff]'],
+[class*='bg-[#f7fcff]'],
+[class*='bg-[#f9fdff]'],
+[class*='bg-[#f1faff]'] {
+  background-color: var(--papel) !important;
 }
 
-.aero-gloss-btn-primary {
-  border-radius: 999px;
-  border-color: #2c4478;
-  background: #3d5a9e;
-  box-shadow: none;
-  color: #fdf6e3;
-  font-size: 14px;
-  padding: 0.55rem 1.2rem;
+/* Cabeceras degradadas de entrada -> crema, papel y LCD */
+[class*='from-[#effaff]'] {
+  background-image: linear-gradient(
+    90deg,
+    var(--crema) 0%,
+    var(--papel) 52%,
+    var(--lcd) 100%
+  ) !important;
 }
 
-.aero-gloss-btn-primary:hover {
-  background: #2c4478;
+[class*='from-[#f3fbff]'] {
+  background-image: linear-gradient(180deg, var(--papel) 0%, var(--crema) 100%) !important;
 }
 
-.aero-badge-lime,
-.aero-badge-sky {
-  border-radius: 999px;
-  font-size: 12.5px;
-  padding: 4px 12px;
+/* Titulares azul petróleo -> tinta verde oscura */
+[class*='text-[#0b3e66]'] {
+  color: var(--verde-oscuro) !important;
+}
+
+/* Acentos lima/verde de interfaz -> dorado y crema */
+[class*='border-[#9fd474]'],
+[class*='border-[#a5d86e]'],
+[class*='border-[#a8d876]'],
+[class*='border-[#a6d973]'],
+[class*='border-[#8cc85a]'] {
+  border-color: var(--dorado) !important;
+}
+
+[class*='bg-[#f3fde4]'],
+[class*='bg-[#f4fce8]'],
+[class*='bg-[#ebfbe0]'] {
+  background-color: var(--lcd) !important;
+}
+
+[class*='text-[#27660a]'],
+[class*='text-[#275e0a]'],
+[class*='text-[#224710]'],
+[class*='text-[#1c5e05]'],
+[class*='text-[#1c7b08]'],
+[class*='text-[#2b6b12]'] {
+  color: var(--verde-oscuro) !important;
+}
+
+/* Foco visible AA */
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
 }

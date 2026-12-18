@@ -1,0 +1,83 @@
+:host {
+  display: block;
+}
+
+.captura {
+  margin: 1.2rem 0;
+}
+
+.captura img {
+  width: 100%;
+  border: 2px solid var(--marco);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(23, 61, 49, 0.16);
+}
+
+.captura figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.92rem;
+  color: var(--tinta-suave);
+}
+
+.captura-movil {
+  max-width: 380px;
+}
+
+/* Tabla de equivalencias de la renumeración */
+.tabla-scroll {
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 2px solid var(--marco);
+  border-radius: 16px;
+  background: var(--papel);
+}
+
+table.equivalencias {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.equivalencias caption {
+  text-align: left;
+  padding: 0.8rem 1rem 0.4rem;
+  font-weight: 800;
+  color: var(--verde-oscuro);
+}
+
+.equivalencias th,
+.equivalencias td {
+  padding: 0.5rem 1rem;
+  text-align: left;
+  border-top: 1.5px solid var(--marco-suave);
+  vertical-align: top;
+}
+
+.equivalencias thead th {
+  border-top: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--verde);
+}
+
+.equivalencias td.version {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--verde-oscuro);
+}
+
+.equivalencias tr.etapa td {
+  background: var(--lcd);
+  font-weight: 750;
+}
+
+.equivalencias tr.funcionalidad td:first-child {
+  padding-left: 1.8rem;
+}
+
+.equivalencias tr.arreglo td:first-child {
+  padding-left: 2.6rem;
+}
