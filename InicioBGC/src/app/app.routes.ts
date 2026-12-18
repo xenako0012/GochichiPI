@@ -127,6 +127,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/relicpocket-v21/relicpocket-v21').then((page) => page.RelicPocketV21),
   },
   {
+    path: 'bitacora/relicpocket-v22',
+    title: 'RelicPocket 8.1 · Las casas, de la misma rama pixel art | InicioBGC',
+    loadComponent: () => import('./pages/relicpocket-v22/relicpocket-v22').then((page) => page.RelicPocketV22),
+  },
+  {
     // La Cueva se retiró en la 7: los enlaces antiguos van a la portada.
     path: 'cueva',
     redirectTo: '',

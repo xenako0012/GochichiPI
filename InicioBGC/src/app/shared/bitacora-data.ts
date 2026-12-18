@@ -33,7 +33,8 @@ export type SeccionId =
   | 'v18'
   | 'v19'
   | 'v20'
-  | 'v21';
+  | 'v21'
+  | 'v22';
 
 /**
  * Etapa = versión grande (X). Debajo cuelgan sus funcionalidades (X.Y)
@@ -53,7 +54,7 @@ export interface Etapa {
 
 export interface Entrada {
   id: Exclude<SeccionId, 'inicio' | 'error'>;
-  /** Posición en la bitácora (1..23). */
+  /** Posición en la bitácora (1..24). */
   numero: number;
   /** Versión jerárquica: «4» etapa, «4.7» funcionalidad, «4.7.1» arreglo. */
   version: string;
@@ -423,6 +424,20 @@ export const ENTRADAS: readonly Entrada[] = [
     etiquetas: ['poblado pixel art', 'casas cerradas', 'animaciones'],
     fecha: '18 de diciembre de 2026',
   },
+  {
+    id: 'v22',
+    numero: 24,
+    version: '8.1',
+    antes: 'Nueva',
+    titulo: 'Las casas, de la misma rama pixel art',
+    titular: 'RelicPocket 8.1 · las casas, de la misma rama pixel art',
+    ruta: '/bitacora/relicpocket-v22',
+    resumen:
+      'Todas las casas del poblado salen ahora del mismo dibujante pixel art —tejado a dos aguas con tejas, chimenea, vigas y zócalo de piedra; solo cambia el color—, el huerto queda entero junto a Tu Casa sin que la casa se vea encima, y todo lo que tiene altura se dibuja ordenado por profundidad: quien está detrás queda tapado y quien está delante tapa.',
+    etiquetas: ['casas pixel art', 'capas por profundidad', 'huerto'],
+    fecha: '18 de diciembre de 2026',
+  },
+
 ];
 
 export function etapaDe(entrada: Entrada): Etapa {

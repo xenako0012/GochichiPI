@@ -34,7 +34,7 @@ export const CORE_BUILDINGS: ReadonlyArray<{
 }> = [
   { id: "home", x: 0.235, y: 0.34, doorX: 0.245, doorY: 0.45, labelOffsetPx: 30 },
   { id: "market", x: 0.49, y: 0.29, doorX: 0.49, doorY: 0.39, labelOffsetPx: 28 },
-  { id: "flowers", x: 0.47, y: 0.71, doorX: 0.46, doorY: 0.79, labelOffsetPx: 33 },
+  { id: "flowers", x: 0.47, y: 0.685, doorX: 0.46, doorY: 0.765, labelOffsetPx: 33 },
   { id: "plaza", x: 0.835, y: 0.51, doorX: 0.77, doorY: 0.57, labelOffsetPx: 31 },
 ];
 

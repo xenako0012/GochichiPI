@@ -52,6 +52,7 @@ import {
 } from "../utils/gameStorage";
 import { ForestSoundFX } from "../utils/retroSound";
 import { getItemImageSrc } from "../utils/itemSprites";
+import { forestPetHitbox, petHitboxContains } from "../utils/petHitbox";
 
 type HeaderModalKind = "eventos" | "creditos" | "notificaciones" | "cuenta" | null;
 
@@ -620,8 +621,9 @@ export function PetPage() {
 
   const handleCanvasClick = (nx: number, ny: number) => {
     const pet = runtimeRef.current.pet;
-    const distToPet = Math.hypot(nx - pet.x, ny - pet.y);
-    if (distToPet < 0.11) {
+    // Caricias: la hitbox es el sprite visible (cabeza incluida),
+    // y tiene prioridad sobre troncos, flores y setas de detrás.
+    if (petHitboxContains(forestPetHitbox(pet, selectedEgg.id, petStage), nx, ny)) {
       triggerCareAction("mimar", true);
       return;
     }

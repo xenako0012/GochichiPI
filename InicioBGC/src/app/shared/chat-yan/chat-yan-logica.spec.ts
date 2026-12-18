@@ -119,7 +119,7 @@ describe('Chat local de Yan: cuando no sabe, no inventa', () => {
 
 describe('Base de conocimiento de Yan', () => {
   it('tiene 25 temas con id único y respuestas en su voz', () => {
-    expect(TEMAS_YAN.length).toBe(25);
+    expect(TEMAS_YAN.length).toBe(26);
     expect(new Set(TEMAS_YAN.map((tema) => tema.id)).size).toBe(TEMAS_YAN.length);
     for (const tema of TEMAS_YAN) {
       expect(tema.palabrasClave.length, tema.id).toBeGreaterThan(0);
