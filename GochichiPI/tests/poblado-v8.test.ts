@@ -69,6 +69,10 @@ test("Poblado v8: canvas con tiles, fuente, farolas y reduced-motion", () => {
   assert.match(canvas, /drawClosedCottage/);
   assert.match(canvas, /drawFountainBasin/);
   assert.match(canvas, /drawLamp/);
+  // Árboles con tronco grueso, vetas, nudo y raíces; pino con el mismo tronco.
+  assert.match(canvas, /drawTreeTrunk/);
+  assert.match(canvas, /raíces que se abren/);
+  assert.match(canvas, /drawTreeTrunk\(c, cx, cy, 1, 3\)/);
   assert.match(canvas, /prefers-reduced-motion/);
   assert.match(canvas, /moveWithCollisions/);
   // Otros jugadores: interpolación y cartel con nombre.
