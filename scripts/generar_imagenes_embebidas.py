@@ -94,6 +94,7 @@ CAPTURAS = [
     "v20-fruta-libro-antes", "v20-fruta-libro-despues",
     "v21-poblado-antes", "v21-poblado-despues",
     "v21-poblado-casa-cerrada", "v21-poblado-movil",
+    "v22-casas-antes", "v22-casas-despues", "v22-casa-huerto",
 ]
 
 # Imágenes que necesitan transparencia: se embeben como PNG tal cual
@@ -147,7 +148,7 @@ def buscar_captura(name):
     """Busca el PNG fuente de una captura de InicioBGC.
 
     Primero en public/documentos/imagenes y, si no está, en
-    InicioBGC/capturas-v13, capturas-v14, capturas-v15, capturas-v16, capturas-v17, capturas-v18, capturas-v19, capturas-v20 o capturas-v21 (capturas fuente sin versionar).
+    InicioBGC/capturas-v13, capturas-v14, capturas-v15, capturas-v16, capturas-v17, capturas-v18, capturas-v19, capturas-v20, capturas-v21 o capturas-v22 (capturas fuente sin versionar).
     """
     for carpeta in (os.path.join(ROOT, "InicioBGC", "public", "documentos",
                                  "imagenes"),
@@ -159,7 +160,8 @@ def buscar_captura(name):
                     os.path.join(ROOT, "InicioBGC", "capturas-v18"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v19"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v20"),
-                    os.path.join(ROOT, "InicioBGC", "capturas-v21")):
+                    os.path.join(ROOT, "InicioBGC", "capturas-v21"),
+                    os.path.join(ROOT, "InicioBGC", "capturas-v22")):
         ruta = os.path.join(carpeta, name + ".png")
         if os.path.exists(ruta):
             return ruta

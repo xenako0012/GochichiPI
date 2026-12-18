@@ -1,0 +1,139 @@
+<app-aero-shell activeSection="v22" motto="versión 8.1 · las casas, de la misma rama pixel art">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v22-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 8.1 · Las casas, de la misma rama pixel art</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span> <a routerLink="/" class="hover:underline">Inicio</a> / RelicPocket 8.1 </span>
+          <span class="aero-badge-lime"
+            >18 de diciembre de 2026 · Rama yan/casas-poblado-v8-1</span
+          >
+        </div>
+        <h1 id="v22-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket 8.1 · las casas, de la misma rama pixel art
+        </h1>
+        <p>
+          Belén miró el poblado de la versión 8 y vio dos cosas: cada casa parecía de un juego
+          distinto —tejados planos, tejados a dos aguas, un molino de otro estilo— y
+          <strong>Tu Casa se veía encima del huerto</strong>. Esta subversión lo arregla: ahora
+          todas las casas salen del <strong>mismo dibujante pixel art</strong>, el huerto queda
+          entero a su lado sin solapes, y todo lo que tiene altura se dibuja
+          <strong>ordenado por profundidad</strong>, como en los pueblos de consola portátil.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v21" class="aero-gloss-btn">← Ver la 8</a>
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Ver todas las actualizaciones</a
+          >
+          <span class="aero-badge-lime">✓ Casas unificadas</span>
+          <span class="aero-badge-sky">✓ Capas por profundidad</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v22-casas">
+      <div class="aero-winbar-green">
+        <span id="v22-casas">1 · Un solo estilo de casa para todo el pueblo</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Tu Casa, las casas Azul, Rosa y Ámbar, las de las amigas y la tienda de flores se
+          dibujan ahora con la <strong>misma casa pixel art</strong>: tejado a dos aguas
+          escalonado con bandas de teja, juntas y cumbrera, chimenea de ladrillo con caperuza,
+          paredes crema con vigas de madera, zócalo de piedra, puerta de tablones con escalón y
+          ventanas con cruceta, brillo y jardinera. Solo cambian el color del tejado y los
+          detalles: la buhardilla de Tu Casa, la guirnalda de las cerradas y el escaparate con
+          macetas de Flores. El puesto del mercado y el molino de la plaza se redibujaron con el
+          mismo contorno, la misma madera y la misma piedra, para que nada desentone con los
+          árboles, los puentes ni la mascota.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v22-casas-antes']"
+            alt="El poblado antes de la 8.1: cada casa con un tejado distinto y Tu Casa encima del huerto"
+            loading="lazy"
+          />
+          <figcaption>
+            Antes: tejados planos y a dos aguas mezclados, y la pared de Tu Casa tapando el
+            borde del huerto.
+          </figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v22-casas-despues']"
+            alt="El poblado en la 8.1: todas las casas con el mismo tejado a dos aguas pixel art y el huerto libre junto a Tu Casa"
+            loading="lazy"
+          />
+          <figcaption>
+            Después: el mismo estilo de casa en todo el pueblo —solo cambia el color del
+            tejado— y el huerto entero, sin nada encima.
+          </figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v22-casa-huerto']"
+            alt="Zoom de la Casa Azul, el huerto vallado y Tu Casa, ya sin solaparse"
+            loading="lazy"
+          />
+          <figcaption>
+            Zoom de la zona: Casa Azul, huerto vallado con su puertecita y Tu Casa, cada uno en
+            su sitio.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v22-capas">
+      <div class="aero-winbar-blue">
+        <span id="v22-capas">2 · Capas por profundidad: nada encima de lo que no debe</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          El poblado se dibujaba como una foto fija con la mascota siempre encima de todo, así
+          que podía pasear sobre tejados y copas. Ahora el <strong>suelo</strong> —hierba,
+          caminos, río, tableros de puente, huerto y parcelas— va aparte, y todo lo que tiene
+          altura se ordena cada fotograma por la <strong>Y de su base</strong>: casas, árboles,
+          pinos, farolas, fuente, vallas, la barandilla cercana de los puentes, las casas de
+          amigas, las demás jugadoras y tu mascota. Quien está detrás queda tapado y quien está
+          delante tapa, sin solapes imposibles. De paso, el huerto se mudó entero al oeste de Tu
+          Casa —antes su borde este quedaba bajo la pared— y la tienda de flores se separó un
+          poco de la Casa Ámbar, cuyo tejado ya no recibe el carro de flores encima.
+        </p>
+        <p>
+          Y la <strong>hitbox de caricias</strong> por fin coincide con el sprite visible: en
+          el claro era un círculo fijo que dejaba fuera la cabeza y las alas de las etapas
+          grandes —tocar ahí movía a la mascota en vez de acariciarla—; ahora la zona de toque
+          es el rectángulo del sprite en cada etapa, con prioridad sobre troncos, flores y
+          setas, y en el poblado tocar a tu mascota también da caricias sin que ningún edificio
+          de detrás le robe el toque. La revisión adversarial de Yan comprobó los bordes: la etiqueta de la Casa Azul ya no
+          pisa el huerto, la buhardilla de Tu Casa no parece un ojo, la mascota queda tapada por
+          la copa al pasar detrás de un árbol y la barandilla cercana del puente le tapa los
+          pies al cruzar. Queda como estaba a propósito: las casas cerradas siguen cerradas
+          hasta que tengan interior, y los carteles con nombre de otras jugadoras se dibujan
+          siempre legibles por encima del pueblo.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <a routerLink="/bitacora/relicpocket-v21" class="aero-gloss-btn">La 8: el poblado pixel art</a>
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Todas las actualizaciones</a
+          >
+        </div>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

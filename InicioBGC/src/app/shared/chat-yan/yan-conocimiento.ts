@@ -451,6 +451,24 @@ export const TEMAS_YAN: readonly TemaYan[] = [
     expresion: 'positivo',
   },
   {
+    id: 'casas-capas',
+    pregunta: '¿Qué pasó con las casas y el huerto?',
+    palabrasClave: [
+      'casas del poblado',
+      'estetica de las casas',
+      'tejados',
+      'huerto',
+      'casa encima del huerto',
+      'capas',
+      'profundidad',
+      'solapes',
+    ],
+    respuesta:
+      'En la 8.1 todas las casas del poblado salen del mismo dibujante pixel art —tejado a dos aguas con tejas, chimenea, vigas y zócalo de piedra; solo cambia el color del tejado— y el huerto quedó entero junto a Tu Casa, sin que la casa se vea encima. Además todo lo que tiene altura se dibuja ordenado por profundidad: si tu mascota pasa detrás de un árbol o una casa, queda tapada como debe.',
+    entrada: '8.1',
+    expresion: 'positivo',
+  },
+  {
     id: 'saludo',
     pregunta: 'Hola',
     palabrasClave: [

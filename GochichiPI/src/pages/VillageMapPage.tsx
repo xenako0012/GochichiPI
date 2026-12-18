@@ -675,6 +675,10 @@ export function VillageMapPage() {
             onHoverChange={setHoveredId}
             onReachTarget={handleReachTarget}
             onClosedHouse={handleClosedHouse}
+            onPetTap={() => {
+              ForestSoundFX.love(soundEnabled);
+              setToast({ icon: "💚", text: `Acaricias a ${myPetName}. ¡Se sonroja feliz!` });
+            }}
             onBroadcastMove={handleBroadcastMove}
           />
 
@@ -708,7 +712,7 @@ export function VillageMapPage() {
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => commandWalkTo("flowers", "FLORES Y OBJETOS")}
               className={`village-map-label${hoveredId === "flowers" ? " hovered" : ""}`}
-              style={{ left: "47%", top: "82.5%" }}
+              style={{ left: "48.5%", top: "79.5%" }}
             >
               FLORES Y OBJETOS
             </button>
@@ -732,7 +736,7 @@ export function VillageMapPage() {
                 onMouseLeave={() => setHoveredId(null)}
                 onClick={() => commandWalkToClosedHouse(house)}
                 className={`village-map-label${hoveredId === house.id ? " hovered" : ""}`}
-                style={{ left: `${house.x * 100}%`, top: `${(house.y + 0.085) * 100}%` }}
+                style={{ left: `${(house.x - (house.id === "casa-azul" ? 0.018 : 0)) * 100}%`, top: `${(house.y + 0.085) * 100}%` }}
                 aria-label={`${house.name}, aún cerrada`}
               >
                 {house.name.toUpperCase()} 🔒

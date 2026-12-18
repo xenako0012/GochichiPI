@@ -24,6 +24,7 @@ import {
   type ClosedHouse,
 } from "../utils/villageWorld";
 import { getPetSpriteSheetSrc, PET_SPRITE_FRAME_COUNT } from "../utils/petSprites";
+import { petHitboxContains, villagePetHitbox } from "../utils/petHitbox";
 
 interface VillageCanvasProps {
   eggId: EggId;
@@ -37,6 +38,8 @@ interface VillageCanvasProps {
   onReachTarget: (targetId: VillageTargetId) => void;
   /** Tocar a la puerta de una casa aún cerrada (v8): la página avisa. */
   onClosedHouse?: (house: ClosedHouse) => void;
+  /** Tocar a tu mascota en el poblado (8.1): caricias, sin caminar. */
+  onPetTap?: () => void;
   onBroadcastMove?: (x: number, y: number) => void;
 }
 
@@ -241,7 +244,7 @@ function drawFenceH(c: CanvasRenderingContext2D, x1: number, x2: number, y: numb
  * agua, sombra sobre la corriente y rampas de tierra en las entradas
  * para enlazar con el camino de cada orilla.
  */
-function drawBridge(c: CanvasRenderingContext2D, bridge: Bridge) {
+function drawBridge(c: CanvasRenderingContext2D, bridge: Bridge, part: "base" | "nearRail" = "base") {
   const { cx, cy, length: len, width: wid } = bridge;
   c.save();
   c.translate(cx, cy);
@@ -250,6 +253,18 @@ function drawBridge(c: CanvasRenderingContext2D, bridge: Bridge) {
     c.fillStyle = col;
     c.fillRect(Math.round(u), Math.round(v), Math.round(w), Math.round(h));
   };
+  if (part === "nearRail") {
+    const vRail = wid / 2 - 1;
+    lr(-len / 2, vRail, len, 2, "#6e4230");
+    lr(-len / 2, vRail, len, 1, "#a36849");
+    for (let u = -len / 2 + 1; u <= len / 2 - 3; u += 10) {
+      lr(u, vRail - 1, 3, 4, "#18181b");
+      lr(u, vRail - 1, 3, 1, "#d4966a");
+      lr(u, vRail, 3, 2, "#8c563b");
+    }
+    c.restore();
+    return;
+  }
   // Sombra del tablero sobre el agua, desplazada hacia el sureste.
   lr(-len / 2 + 3, -wid / 2 + 5, len, wid, "rgba(13, 42, 67, 0.35)");
   // Pilotes en el agua y vigas bajo el tablero.
@@ -284,7 +299,9 @@ function drawBridge(c: CanvasRenderingContext2D, bridge: Bridge) {
   }
   // Barandillas: larguero a cada lado con luz arriba y postes con
   // caperuza clara; el centro del tablero queda libre para pasar.
-  for (const side of [-1, 1]) {
+  // La cercana se dibuja como objeto ordenado por Y (8.1), para que
+  // tape los pies de la mascota al cruzar, como en consola portátil.
+  for (const side of [-1]) {
     const vRail = side < 0 ? -wid / 2 - 1 : wid / 2 - 1;
     lr(-len / 2, vRail, len, 2, "#6e4230");
     lr(-len / 2, vRail, len, 1, "#a36849");
@@ -297,94 +314,242 @@ function drawBridge(c: CanvasRenderingContext2D, bridge: Bridge) {
   c.restore();
 }
 
-function drawTuCasaBuilding(c: CanvasRenderingContext2D, cx: number, cy: number) {
-  fillRect(c, cx - 22, cy + 12, 44, 6, "rgba(24, 24, 27, 0.35)");
-  fillRect(c, cx - 14, cy - 24, 6, 12, "#18181b");
-  fillRect(c, cx - 13, cy - 23, 4, 10, "#8d99ae");
-  fillRect(c, cx - 21, cy - 12, 42, 14, "#18181b");
-  fillRect(c, cx - 17, cy - 17, 34, 6, "#18181b");
-  fillRect(c, cx - 13, cy - 20, 26, 4, "#18181b");
-  fillRect(c, cx - 12, cy - 19, 24, 3, "#68b858");
-  fillRect(c, cx - 16, cy - 16, 32, 5, "#4c9143");
-  fillRect(c, cx - 20, cy - 11, 40, 11, "#367034");
-  fillRect(c, cx + 4, cy - 13, 8, 8, "#18181b");
-  fillRect(c, cx + 5, cy - 12, 6, 6, "#f5f3eb");
-  fillRect(c, cx + 7, cy - 10, 2, 3, "#ffd166");
-  fillRect(c, cx - 18, cy, 36, 15, "#18181b");
-  fillRect(c, cx - 17, cy, 34, 14, "#f5f3eb");
-  fillRect(c, cx - 17, cy, 2, 14, "#6e4230");
-  fillRect(c, cx + 15, cy, 2, 14, "#6e4230");
-  fillRect(c, cx - 2, cy, 2, 14, "#6e4230");
-  fillRect(c, cx - 17, cy + 6, 34, 2, "#6e4230");
-  fillRect(c, cx - 11, cy + 4, 6, 10, "#593322");
-  fillRect(c, cx - 10, cy + 5, 4, 9, "#8c563b");
-  fillRect(c, cx - 7, cy + 9, 1, 1, "#f2c94c");
-  fillRect(c, cx + 4, cy + 3, 7, 5, "#18181b");
-  fillRect(c, cx + 5, cy + 4, 5, 3, "#ffd166");
+/**
+ * Casa pixel art del poblado (8.1): un único dibujante para todas las
+ * casas —Tu Casa, las cerradas, las de amigas y Flores— para que todo
+ * el pueblo se vea de la misma rama de pixel art y nada desentone:
+ * tejado a dos aguas escalonado con tejas y cumbrera, chimenea de
+ * ladrillo, paredes crema con vigas de madera, zócalo de piedra,
+ * puerta de tablones con escalón y ventanas con cruceta, brillo y
+ * jardinera. Solo cambian el color del tejado y los detalles.
+ * `cy` es la línea del alero; la base queda en cy+18.
+ */
+interface PixelHouseStyle {
+  roofMain: string;
+  roofLight: string;
+  roofDark: string;
+  wall?: string;
+  /** Desplazamiento horizontal de la puerta. */
+  doorDx?: number;
+  chimneySide?: -1 | 1;
+  dormer?: boolean;
+  wreath?: boolean;
+  shopWindow?: boolean;
 }
 
-function drawMercadoBuilding(c: CanvasRenderingContext2D, cx: number, cy: number) {
-  fillRect(c, cx - 23, cy + 11, 46, 5, "rgba(24, 24, 27, 0.35)");
-  fillRect(c, cx - 20, cy - 12, 40, 24, "#18181b");
-  fillRect(c, cx - 19, cy - 11, 38, 22, "#7c4d34");
-  fillRect(c, cx - 22, cy - 14, 44, 11, "#18181b");
-  for (let i = 0; i < 7; i += 1) {
-    fillRect(c, cx - 21 + i * 6, cy - 13, 6, 9, i % 2 === 0 ? "#f77f00" : "#fcf6bd");
+function drawPixelHouse(c: CanvasRenderingContext2D, cx: number, cy: number, style: PixelHouseStyle) {
+  const OUT = "#18181b";
+  const WOOD = "#6e4230";
+  const wall = style.wall ?? "#fdf6e3";
+  const doorDx = style.doorDx ?? 0;
+  // Sombra en el suelo, contenida bajo la casa (no invade el huerto).
+  c.fillStyle = "rgba(26, 56, 30, 0.30)";
+  c.beginPath();
+  c.ellipse(cx + 2, cy + 19, 23, 3.5, 0, 0, Math.PI * 2);
+  c.fill();
+  // Chimenea de ladrillo con caperuza; el tejado tapa su base.
+  const chx = cx + (style.chimneySide ?? 1) * 12;
+  fillRect(c, chx - 3, cy - 27, 7, 13, OUT);
+  fillRect(c, chx - 2, cy - 26, 5, 11, "#b5654d");
+  fillRect(c, chx - 2, cy - 22, 5, 1, "#8c4634");
+  fillRect(c, chx - 2, cy - 18, 5, 1, "#8c4634");
+  fillRect(c, chx, cy - 26, 1, 11, "rgba(24,24,27,0.25)");
+  fillRect(c, chx - 4, cy - 29, 9, 3, OUT);
+  fillRect(c, chx - 3, cy - 28, 7, 1, "#8d99ae");
+  // Paredes crema con sombra a la derecha y vigas de madera.
+  fillRect(c, cx - 18, cy - 1, 36, 19, OUT);
+  fillRect(c, cx - 17, cy, 34, 17, wall);
+  fillRect(c, cx + 12, cy, 5, 17, "rgba(120, 84, 50, 0.16)");
+  fillRect(c, cx - 17, cy, 34, 2, WOOD);
+  fillRect(c, cx - 17, cy, 2, 17, WOOD);
+  fillRect(c, cx + 15, cy, 2, 17, WOOD);
+  // Zócalo de piedra con juntas.
+  fillRect(c, cx - 17, cy + 14, 34, 3, "#8d99ae");
+  for (let sx = cx - 13; sx < cx + 16; sx += 7) fillRect(c, sx, cy + 14, 1, 3, "#6b7a8d");
+  fillRect(c, cx - 17, cy + 14, 34, 1, "#aeb9c6");
+  // Tejado escalonado: filas que se ensanchan de la cumbrera al
+  // alero, con bandas de teja, juntas alternas y luz a la izquierda.
+  const roofRows: Array<[number, number]> = [
+    [-23, 18], [-20, 24], [-17, 30], [-14, 36], [-11, 41], [-8, 45], [-5, 47],
+  ];
+  roofRows.forEach(([dy, w], row) => {
+    fillRect(c, cx - w / 2 - 1, cy + dy, w + 2, 4, OUT);
+    fillRect(c, cx - w / 2, cy + dy, w, 3, row % 2 === 0 ? style.roofMain : style.roofDark);
+    fillRect(c, cx - w / 2, cy + dy, Math.round(w * 0.38), 1, style.roofLight);
+    fillRect(c, cx + Math.round(w * 0.28), cy + dy, Math.round(w * 0.22), 3, "rgba(24,24,27,0.14)");
+    for (let tx = cx - w / 2 + 4 + (row % 2) * 3; tx < cx + w / 2 - 2; tx += 6) {
+      fillRect(c, tx, cy + dy + 1, 1, 2, "rgba(24,24,27,0.28)");
+    }
+  });
+  // Cumbrera y alero con fascia de madera y sombra sobre la pared.
+  fillRect(c, cx - 10, cy - 25, 20, 3, OUT);
+  fillRect(c, cx - 9, cy - 24, 18, 2, style.roofLight);
+  fillRect(c, cx - 24, cy - 2, 48, 2, OUT);
+  fillRect(c, cx - 23, cy - 2, 46, 1, WOOD);
+  fillRect(c, cx - 17, cy + 2, 34, 1, "rgba(24,24,27,0.18)");
+  // Buhardilla opcional centrada en el tejado.
+  if (style.dormer) {
+    fillRect(c, cx - 6, cy - 15, 12, 10, OUT);
+    fillRect(c, cx - 5, cy - 14, 10, 8, wall);
+    fillRect(c, cx - 7, cy - 17, 14, 3, OUT);
+    fillRect(c, cx - 6, cy - 16, 12, 2, style.roofDark);
+    fillRect(c, cx - 3, cy - 12, 6, 6, OUT);
+    fillRect(c, cx - 2, cy - 11, 4, 4, "#bfe8f5");
+    fillRect(c, cx - 2, cy - 11, 1, 2, "#ffffff");
+    fillRect(c, cx - 1, cy - 11, 1, 4, WOOD);
   }
-  fillRect(c, cx - 18, cy + 1, 36, 10, "#a36849");
-  fillRect(c, cx - 16, cy - 1, 10, 5, "#d62828");
-  fillRect(c, cx - 15, cy - 2, 3, 2, "#ff595e");
-  fillRect(c, cx - 4, cy - 1, 10, 5, "#f77f00");
-  fillRect(c, cx - 3, cy - 2, 3, 2, "#fcbf49");
-  fillRect(c, cx + 8, cy - 1, 9, 5, "#479c4d");
-  fillRect(c, cx + 9, cy - 2, 3, 2, "#9b5de5");
-  fillRect(c, cx + 21, cy + 3, 6, 8, "#18181b");
-  fillRect(c, cx + 22, cy + 4, 4, 6, "#8c563b");
+  // Ventana con cruceta, brillo y jardinera de flores.
+  const drawWindow = (wx: number, wy: number, w = 8, h = 7) => {
+    fillRect(c, wx - 1, wy - 1, w + 2, h + 2, OUT);
+    fillRect(c, wx, wy, w, h, "#bfe8f5");
+    fillRect(c, wx + 1, wy + 1, 2, 3, "#ffffff");
+    fillRect(c, wx + Math.floor(w / 2), wy, 1, h, WOOD);
+    fillRect(c, wx, wy + Math.floor(h / 2), w, 1, WOOD);
+    fillRect(c, wx - 1, wy + h + 1, w + 2, 2, "#c26d38");
+    fillRect(c, wx, wy + h, 2, 1, "#ff8fab");
+    fillRect(c, wx + w - 2, wy + h, 2, 1, "#ffd166");
+    fillRect(c, wx + Math.floor(w / 2) - 1, wy + h, 2, 1, "#479c4d");
+  };
+  if (style.shopWindow) {
+    // Escaparate ancho de la tienda de flores, con macetas dentro.
+    fillRect(c, cx - 15, cy + 3, 17, 10, OUT);
+    fillRect(c, cx - 14, cy + 4, 15, 8, "#ffe9a8");
+    fillRect(c, cx - 13, cy + 5, 3, 3, "#ffffff");
+    for (let px = cx - 13; px <= cx - 3; px += 5) {
+      fillRect(c, px, cy + 9, 3, 3, "#c26d38");
+      fillRect(c, px, cy + 7, 3, 2, px % 10 === 0 ? "#ffd166" : "#ff758f");
+    }
+    drawWindow(cx + 10, cy + 4, 6, 6);
+  } else {
+    if (doorDx <= 0) drawWindow(cx + 7, cy + 4);
+    if (doorDx >= 0) drawWindow(cx - 15, cy + 4);
+    if (doorDx === 0) drawWindow(cx - 15, cy + 4);
+  }
+  // Puerta de tablones con arco escalonado, pomo y escalón de piedra.
+  const dx = cx + doorDx;
+  fillRect(c, dx - 5, cy + 3, 10, 15, OUT);
+  fillRect(c, dx - 3, cy + 2, 6, 2, OUT);
+  fillRect(c, dx - 4, cy + 4, 8, 13, "#8c563b");
+  fillRect(c, dx - 3, cy + 3, 6, 2, "#8c563b");
+  fillRect(c, dx - 1, cy + 4, 1, 13, "#6e4230");
+  fillRect(c, dx - 4, cy + 8, 8, 1, "#6e4230");
+  fillRect(c, dx + 2, cy + 10, 2, 2, "#f2c94c");
+  fillRect(c, dx - 6, cy + 17, 12, 2, "#8d99ae");
+  fillRect(c, dx - 6, cy + 17, 12, 1, "#aeb9c6");
+  if (style.wreath) {
+    fillRect(c, dx - 3, cy + 4, 6, 2, "#3d8c46");
+    fillRect(c, dx - 3, cy + 6, 2, 2, "#3d8c46");
+    fillRect(c, dx + 1, cy + 6, 2, 2, "#3d8c46");
+    fillRect(c, dx - 2, cy + 4, 1, 1, "#ff758f");
+    fillRect(c, dx + 1, cy + 5, 1, 1, "#ffd166");
+  }
+}
+
+function drawTuCasaBuilding(c: CanvasRenderingContext2D, cx: number, cy: number) {
+  drawPixelHouse(c, cx, cy, {
+    roofMain: "#4c9143", roofLight: "#79cc66", roofDark: "#367034",
+    doorDx: -8, chimneySide: -1, dormer: true,
+  });
+}
+
+/** Puesto del mercado: mismo contorno y madera que las casas. */
+function drawMercadoBuilding(c: CanvasRenderingContext2D, cx: number, cy: number) {
+  const OUT = "#18181b";
+  c.fillStyle = "rgba(26, 56, 30, 0.30)";
+  c.beginPath();
+  c.ellipse(cx + 2, cy + 16, 24, 3.5, 0, 0, Math.PI * 2);
+  c.fill();
+  // Fondo del puesto y postes.
+  fillRect(c, cx - 19, cy - 6, 38, 20, OUT);
+  fillRect(c, cx - 18, cy - 5, 36, 18, "#7c4d34");
+  fillRect(c, cx - 18, cy - 5, 36, 3, "rgba(24,24,27,0.35)");
+  // Toldo a rayas con festón, como las tejas de las casas.
+  fillRect(c, cx - 23, cy - 16, 46, 11, OUT);
+  for (let i = 0; i < 8; i += 1) {
+    fillRect(c, cx - 22 + i * 6, cy - 15, 6, 8, i % 2 === 0 ? "#f77f00" : "#fcf6bd");
+    fillRect(c, cx - 22 + i * 6, cy - 15, 6, 2, i % 2 === 0 ? "#ffa94d" : "#ffffff");
+    fillRect(c, cx - 21 + i * 6, cy - 7, 4, 2, i % 2 === 0 ? "#e06f00" : "#efe3a1");
+  }
+  fillRect(c, cx - 23, cy - 17, 46, 2, OUT);
+  fillRect(c, cx - 20, cy - 6, 3, 20, "#593322");
+  fillRect(c, cx + 17, cy - 6, 3, 20, "#593322");
+  // Mostrador de tablones con género en cajas.
+  fillRect(c, cx - 19, cy + 5, 38, 9, OUT);
+  fillRect(c, cx - 18, cy + 6, 36, 7, "#a36849");
+  for (let px = cx - 12; px < cx + 18; px += 9) fillRect(c, px, cy + 6, 1, 7, "#8c563b");
+  const crates: Array<[number, string, string]> = [
+    [-16, "#d62828", "#ff595e"], [-5, "#f77f00", "#fcbf49"], [6, "#479c4d", "#9b5de5"],
+  ];
+  crates.forEach(([ox, main, hi]) => {
+    fillRect(c, cx + ox, cy, 10, 6, OUT);
+    fillRect(c, cx + ox + 1, cy + 1, 8, 4, main);
+    fillRect(c, cx + ox + 2, cy - 1, 3, 2, hi);
+    fillRect(c, cx + ox + 6, cy - 1, 2, 2, hi);
+  });
+  // Caja de madera junto al puesto.
+  fillRect(c, cx + 21, cy + 7, 7, 7, OUT);
+  fillRect(c, cx + 22, cy + 8, 5, 5, "#c2855e");
+  fillRect(c, cx + 22, cy + 10, 5, 1, "#8c563b");
 }
 
 function drawFloresBuilding(c: CanvasRenderingContext2D, cx: number, cy: number) {
-  fillRect(c, cx - 22, cy + 13, 46, 5, "rgba(24, 24, 27, 0.35)");
-  fillRect(c, cx - 20, cy - 14, 40, 14, "#18181b");
-  fillRect(c, cx - 16, cy - 18, 32, 5, "#18181b");
-  fillRect(c, cx - 15, cy - 17, 30, 4, "#e05a47");
-  fillRect(c, cx - 19, cy - 13, 38, 11, "#bd3e2e");
-  fillRect(c, cx - 15, cy - 14, 8, 9, "#479c4d");
-  fillRect(c, cx - 13, cy - 12, 2, 2, "#ff758f");
-  fillRect(c, cx - 10, cy - 9, 2, 2, "#ffd166");
-  fillRect(c, cx - 18, cy - 1, 36, 15, "#18181b");
-  fillRect(c, cx - 17, cy - 1, 34, 14, "#faf3dd");
-  fillRect(c, cx + 2, cy + 3, 7, 10, "#6e4230");
-  fillRect(c, cx - 13, cy + 2, 11, 7, "#18181b");
-  fillRect(c, cx - 12, cy + 3, 9, 5, "#ffd166");
-  fillRect(c, cx - 15, cy + 10, 14, 4, "#c26d38");
-  fillRect(c, cx - 14, cy + 8, 12, 2, "#ff758f");
-  fillRect(c, cx + 11, cy + 10, 6, 4, "#c26d38");
-  fillRect(c, cx + 12, cy + 8, 4, 2, "#ffd166");
-  fillRect(c, cx - 31, cy + 5, 11, 6, "#18181b");
-  fillRect(c, cx - 30, cy + 6, 9, 4, "#a36849");
-  fillRect(c, cx - 30, cy + 3, 9, 3, "#ff758f");
-  fillRect(c, cx - 28, cy + 2, 3, 2, "#ffd166");
-  fillRect(c, cx - 29, cy + 11, 3, 3, "#4a2b20");
-  fillRect(c, cx - 23, cy + 11, 3, 3, "#4a2b20");
+  drawPixelHouse(c, cx, cy, {
+    roofMain: "#cf4836", roofLight: "#f07a5f", roofDark: "#b53828",
+    doorDx: 8, chimneySide: 1, shopWindow: true,
+  });
+  // Macetas de flores junto a la puerta, sin invadir la casa vecina.
+  for (const ox of [-16, 14]) {
+    fillRect(c, cx + ox, cy + 14, 6, 5, "#18181b");
+    fillRect(c, cx + ox + 1, cy + 15, 4, 3, "#c26d38");
+    fillRect(c, cx + ox, cy + 12, 6, 3, "#479c4d");
+    fillRect(c, cx + ox + 1, cy + 11, 2, 2, "#ff758f");
+    fillRect(c, cx + ox + 4, cy + 12, 2, 2, "#ffd166");
+  }
 }
 
+/** Molino de la plaza: torre cónica, tejado y anexo como las casas. */
 function drawPlazaWindmill(c: CanvasRenderingContext2D, cx: number, cy: number) {
-  fillRect(c, cx - 18, cy + 14, 38, 6, "rgba(24, 24, 27, 0.35)");
-  fillRect(c, cx - 11, cy - 23, 22, 9, "#18181b");
-  fillRect(c, cx - 8, cy - 27, 16, 5, "#18181b");
-  fillRect(c, cx - 4, cy - 30, 8, 4, "#18181b");
-  fillRect(c, cx - 3, cy - 29, 6, 3, "#e05a47");
-  fillRect(c, cx - 7, cy - 26, 14, 4, "#cf4836");
-  fillRect(c, cx - 10, cy - 22, 20, 7, "#b53828");
-  fillRect(c, cx - 12, cy - 14, 24, 29, "#18181b");
-  fillRect(c, cx - 11, cy - 14, 22, 28, "#e8e2d5");
-  fillRect(c, cx + 4, cy - 14, 7, 28, "#cfc7b6");
-  fillRect(c, cx + 10, cy + 1, 12, 14, "#18181b");
-  fillRect(c, cx + 11, cy + 2, 10, 12, "#f5f3eb");
-  fillRect(c, cx + 10, cy - 3, 13, 5, "#bd3e2e");
-  fillRect(c, cx - 4, cy + 5, 8, 10, "#593322");
-  fillRect(c, cx - 3, cy + 6, 6, 9, "#8c563b");
-  fillRect(c, cx - 2, cy - 6, 4, 5, "#ffd166");
+  const OUT = "#18181b";
+  c.fillStyle = "rgba(26, 56, 30, 0.30)";
+  c.beginPath();
+  c.ellipse(cx + 2, cy + 19, 22, 3.5, 0, 0, Math.PI * 2);
+  c.fill();
+  // Anexo lateral con tejado de teja.
+  fillRect(c, cx + 9, cy + 3, 13, 15, OUT);
+  fillRect(c, cx + 10, cy + 4, 11, 13, "#fdf6e3");
+  fillRect(c, cx + 8, cy, 15, 4, OUT);
+  fillRect(c, cx + 9, cy + 1, 13, 2, "#cf4836");
+  fillRect(c, cx + 13, cy + 8, 5, 5, OUT);
+  fillRect(c, cx + 14, cy + 9, 3, 3, "#bfe8f5");
+  // Torre que se estrecha hacia arriba, con sombra lateral.
+  const towerRows: Array<[number, number]> = [
+    [-16, 20], [-8, 22], [0, 24], [8, 26],
+  ];
+  towerRows.forEach(([dy, w]) => {
+    fillRect(c, cx - w / 2 - 1, cy + dy, w + 2, 9, OUT);
+    fillRect(c, cx - w / 2, cy + dy, w, 8, "#f5f3eb");
+    fillRect(c, cx + w / 2 - 6, cy + dy, 6, 8, "rgba(120, 84, 50, 0.18)");
+  });
+  fillRect(c, cx - 13, cy + 15, 26, 3, "#8d99ae");
+  for (let sx = cx - 9; sx < cx + 12; sx += 7) fillRect(c, sx, cy + 15, 1, 3, "#6b7a8d");
+  // Tejado cónico escalonado con cumbrera.
+  const capRows: Array<[number, number]> = [[-27, 10], [-24, 16], [-21, 22], [-18, 26]];
+  capRows.forEach(([dy, w], row) => {
+    fillRect(c, cx - w / 2 - 1, cy + dy, w + 2, 4, OUT);
+    fillRect(c, cx - w / 2, cy + dy, w, 3, row % 2 === 0 ? "#cf4836" : "#b53828");
+    fillRect(c, cx - w / 2, cy + dy, Math.round(w * 0.38), 1, "#f07a5f");
+  });
+  fillRect(c, cx - 2, cy - 30, 4, 3, OUT);
+  fillRect(c, cx - 1, cy - 29, 2, 2, "#f2c94c");
+  // Ventanita y puerta de tablones como las de las casas.
+  fillRect(c, cx - 3, cy - 8, 7, 7, OUT);
+  fillRect(c, cx - 2, cy - 7, 5, 5, "#ffd166");
+  fillRect(c, cx, cy - 7, 1, 5, "#6e4230");
+  fillRect(c, cx - 5, cy + 5, 10, 13, OUT);
+  fillRect(c, cx - 4, cy + 6, 8, 11, "#8c563b");
+  fillRect(c, cx - 1, cy + 6, 1, 11, "#6e4230");
+  fillRect(c, cx + 2, cy + 11, 2, 2, "#f2c94c");
+  fillRect(c, cx - 6, cy + 17, 12, 2, "#8d99ae");
 }
 
 /** Farolas del poblado (v8): poste de día, halo cálido de noche. */
@@ -401,53 +566,31 @@ function drawLamp(c: CanvasRenderingContext2D, cx: number, cy: number) {
   fillRect(c, cx - 1, cy - 22, 2, 2, "#37474f");
 }
 
-/** Casa bonita aún cerrada (v8): tejado de colores, valla, flores y cartel. */
+/** Casa aún cerrada (v8): la misma casa pixel art, con valla y cartel. */
 function drawClosedCottage(c: CanvasRenderingContext2D, house: ClosedHouse) {
   const cx = Math.round(house.x * PW);
   const cy = Math.round(house.y * PH);
-  fillRect(c, cx - 24, cy + 16, 48, 5, "rgba(24, 24, 27, 0.32)");
-  // Chimenea y tejado a dos aguas escalonado, como consola portátil.
-  fillRect(c, cx + 11, cy - 25, 6, 11, "#18181b");
-  fillRect(c, cx + 12, cy - 24, 4, 9, "#a1887f");
-  fillRect(c, cx - 22, cy - 12, 44, 13, "#18181b");
-  fillRect(c, cx - 18, cy - 17, 36, 6, "#18181b");
-  fillRect(c, cx - 13, cy - 21, 26, 5, "#18181b");
-  fillRect(c, cx - 12, cy - 20, 24, 3, house.roofLight);
-  fillRect(c, cx - 17, cy - 16, 34, 4, house.roofLight);
-  fillRect(c, cx - 21, cy - 11, 42, 10, house.roofMain);
-  for (let tx = cx - 19; tx <= cx + 16; tx += 6) {
-    fillRect(c, tx, cy - 6, 4, 1, "rgba(24, 24, 27, 0.28)");
+  const darkById: Record<ClosedHouse["id"], string> = {
+    "casa-azul": "#245a8f", "casa-rosa": "#b23a52", "casa-ambar": "#a35f14",
+  };
+  drawPixelHouse(c, cx, cy, {
+    roofMain: house.roofMain, roofLight: house.roofLight,
+    roofDark: darkById[house.id], wall: house.wall,
+    doorDx: 0, chimneySide: house.id === "casa-azul" ? -1 : 1, wreath: true,
+  });
+  // Valla baja y flores delante, sin salirse de su parcela.
+  drawFenceH(c, cx - 22, cx - 8, cy + 23);
+  drawFenceH(c, cx + 8, cx + 20, cy + 23);
+  for (let fx = cx - 19; fx <= cx + 18; fx += 5) {
+    if (Math.abs(fx - cx) < 7) continue;
+    fillRect(c, fx, cy + 20, 2, 2, fx % 10 === 0 ? "#ffd166" : "#ff8fab");
+    fillRect(c, fx, cy + 22, 1, 2, "#3d8c46");
   }
-  // Paredes, vigas y puerta cerrada con guirnalda.
-  fillRect(c, cx - 18, cy, 36, 17, "#18181b");
-  fillRect(c, cx - 17, cy, 34, 16, house.wall);
-  fillRect(c, cx - 17, cy, 2, 16, "#6e4230");
-  fillRect(c, cx + 15, cy, 2, 16, "#6e4230");
-  fillRect(c, cx - 4, cy + 3, 8, 13, "#593322");
-  fillRect(c, cx - 3, cy + 4, 6, 12, "#8c563b");
-  fillRect(c, cx + 1, cy + 9, 1, 1, "#f2c94c");
-  fillRect(c, cx - 3, cy + 3, 6, 2, "#3d8c46");
-  fillRect(c, cx - 2, cy + 3, 1, 1, "#ff758f");
-  fillRect(c, cx + 1, cy + 4, 1, 1, "#ffd166");
-  // Ventanas con macetas.
-  for (const ox of [-13, 7]) {
-    fillRect(c, cx + ox, cy + 3, 7, 6, "#18181b");
-    fillRect(c, cx + ox + 1, cy + 4, 5, 4, "#bfe8f5");
-    fillRect(c, cx + ox, cy + 9, 7, 2, "#c26d38");
-    fillRect(c, cx + ox + 1, cy + 8, 2, 1, "#ff758f");
-    fillRect(c, cx + ox + 4, cy + 8, 2, 1, "#ffd166");
-  }
-  // Valla baja y flores delante; cartelito junto a la puerta.
-  drawFenceH(c, cx - 23, cx - 7, cy + 20);
-  drawFenceH(c, cx + 7, cx + 23, cy + 20);
-  for (let fx = cx - 20; fx <= cx + 19; fx += 5) {
-    if (Math.abs(fx - cx) < 6) continue;
-    fillRect(c, fx, cy + 17, 2, 2, fx % 10 === 0 ? "#ffd166" : "#ff8fab");
-  }
-  fillRect(c, cx + 8, cy + 12, 2, 7, "#4a2b20");
-  fillRect(c, cx + 5, cy + 8, 9, 5, "#18181b");
-  fillRect(c, cx + 6, cy + 9, 7, 3, "#e6cba1");
-  fillRect(c, cx + 8, cy + 10, 3, 1, "#593322");
+  // Cartelito junto a la puerta.
+  fillRect(c, cx + 9, cy + 14, 2, 7, "#4a2b20");
+  fillRect(c, cx + 6, cy + 10, 9, 5, "#18181b");
+  fillRect(c, cx + 7, cy + 11, 7, 3, "#e6cba1");
+  fillRect(c, cx + 9, cy + 12, 3, 1, "#593322");
 }
 
 /** Fuente de la plaza: pila de piedra; los chorros se animan por frame. */
@@ -463,7 +606,14 @@ function drawFountainBasin(c: CanvasRenderingContext2D, cx: number, cy: number) 
   fillRect(c, cx - 1, cy - 15, 2, 3, "#ffd166");
 }
 
-function buildStaticWorld(c: CanvasRenderingContext2D) {
+/**
+ * Suelo del poblado (8.1): hierba, caminos, río, tableros de puente,
+ * glorieta, plaza, huerto y parcelas. Todo lo que tiene altura
+ * —casas, árboles, farolas, mascotas— se dibuja cada fotograma
+ * ordenado por su base Y (profundidad), para que nada se vea encima
+ * de lo que tiene delante ni la mascota atraviese tejados.
+ */
+function buildGroundWorld(c: CanvasRenderingContext2D) {
   // Suelo por tiles de hierba 15×15 (32×18) en damero suave, estilo
   // pueblo de consola portátil: dos verdes y detalle determinista por
   // tile (matitas y florecillas), sin assets ni marcas.
@@ -580,16 +730,21 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
   fillRect(c, 405, 174, 18, 9, "#8c563b");
   fillRect(c, 407, 175, 14, 6, "#e63946");
 
-  // Huerto vallado junto a Tu Casa
-  fillRect(c, 68, 96, 36, 22, "#69432d");
+  // Huerto vallado junto a Tu Casa, entero al oeste de la casa:
+  // su borde este (x=88) queda libre de la pared (x=95) y del
+  // alero (x=90), para que la casa nunca se vea encima del huerto.
+  fillRect(c, 57, 97, 32, 22, "#5c3a26");
+  fillRect(c, 58, 98, 30, 20, "#69432d");
   for (let row = 0; row < 3; row += 1) {
-    for (let col = 0; col < 5; col += 1) {
-      fillRect(c, 72 + col * 6, 99 + row * 6, 4, 3, "#479c4d");
-      fillRect(c, 73 + col * 6, 98 + row * 6, 2, 2, row === 1 ? "#ff9f1c" : "#7ad16b");
+    fillRect(c, 59, 100 + row * 6, 28, 2, "#7c4d34");
+    for (let col = 0; col < 4; col += 1) {
+      fillRect(c, 61 + col * 7, 99 + row * 6, 4, 3, "#479c4d");
+      fillRect(c, 62 + col * 7, 98 + row * 6, 2, 2, row === 1 ? "#ff9f1c" : "#7ad16b");
     }
   }
-  drawFenceH(c, 67, 105, 96);
-  drawFenceH(c, 67, 105, 118);
+  drawFenceH(c, 56, 89, 97);
+  drawFenceH(c, 56, 68, 119);
+  drawFenceH(c, 76, 89, 119);
 
   // Carteles de parcelas de amigos
   FRIEND_PLOTS.forEach((p) => {
@@ -605,14 +760,33 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
     fillRect(c, pxX - 3, pxY - 7, 6, 1, "#5c3624");
   });
 
-  drawTuCasaBuilding(c, Math.round(0.235 * PW), Math.round(0.34 * PH));
-  drawMercadoBuilding(c, Math.round(0.49 * PW), Math.round(0.29 * PH));
-  drawFloresBuilding(c, Math.round(0.47 * PW), Math.round(0.71 * PH));
-  drawPlazaWindmill(c, Math.round(0.835 * PW), Math.round(0.51 * PH));
+// Arriate de flores del sur (suelo bajo, sin altura).
+  for (let fx = 232; fx <= 268; fx += 6) {
+    fillRect(c, fx, 222, 3, 3, fx % 12 === 0 ? "#ff758f" : "#ffd166");
+    fillRect(c, fx + 1, 225, 1, 3, "#3d8c46");
+  }
+  fillRect(c, 228, 228, 46, 3, "#69432d");
+}
 
-  // Casa del árbol y bosque perimetral
+/** Objeto del poblado con altura: se ordena por la Y de su base. */
+interface VillageObject {
+  baseY: number;
+  draw: (c: CanvasRenderingContext2D, t: number, reducedMotion: boolean) => void;
+}
+
+const FOREST_TREES: Array<[number, number, number]> = [
+  [24, 40, 1.1], [62, 38, 1.15], [105, 37, 1.1], [142, 38, 1.05],
+  [215, 37, 1.1], [262, 38, 1.15], [305, 37, 1.05], [395, 37, 1.1], [448, 40, 1.15],
+  [18, 82, 1.1], [20, 145, 1.15], [26, 215, 1.2], [58, 248, 1.15],
+  [458, 95, 1.15], [462, 165, 1.15], [452, 232, 1.2], [278, 176, 0.95],
+];
+const PINES: Array<[number, number]> = [
+  [42, 68], [80, 52], [358, 34], [426, 72], [435, 124], [304, 238], [44, 181], [425, 218],
+];
+
+/** Casa del árbol: copa grande con casita, plataforma y escalera. */
+function drawTreeHouse(c: CanvasRenderingContext2D) {
   drawPixelTree(c, 174, 78, 1.45);
-  // Casita de madera encajada en la copa, con tejado y ventana.
   fillRect(c, 164, 40, 21, 4, "#18181b");
   fillRect(c, 166, 37, 17, 4, "#18181b");
   fillRect(c, 167, 38, 15, 3, "#6e4230");
@@ -623,55 +797,105 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
   fillRect(c, 167, 52, 15, 1, "#8c563b");
   fillRect(c, 172, 47, 5, 6, "#18181b");
   fillRect(c, 173, 48, 3, 4, "#ffd166");
-  // Plataforma de tablones bajo la casita, apoyada en la copa.
   fillRect(c, 162, 57, 25, 3, "#18181b");
   fillRect(c, 163, 57, 23, 2, "#8c563b");
   for (let px = 166; px <= 182; px += 4) fillRect(c, px, 57, 1, 2, "#5c3624");
-  // Escalera de cuerda desde la casita hasta el tronco.
   fillRect(c, 171, 57, 1, 14, "#593322");
   fillRect(c, 176, 57, 1, 14, "#593322");
   for (let ry = 59; ry <= 69; ry += 3) fillRect(c, 171, ry, 6, 1, "#c2855e");
+}
 
-  const forestTrees: Array<[number, number, number]> = [
-    [24, 40, 1.1], [62, 38, 1.15], [105, 37, 1.1], [142, 38, 1.05],
-    [215, 37, 1.1], [262, 38, 1.15], [305, 37, 1.05], [395, 37, 1.1], [448, 40, 1.15],
-    [18, 82, 1.1], [20, 145, 1.15], [26, 215, 1.2], [58, 248, 1.15],
-    [458, 95, 1.15], [462, 165, 1.15], [452, 232, 1.2], [278, 176, 0.95],
-  ];
-  forestTrees.forEach(([tx, ty, sc], i) => drawPixelTree(c, tx, ty, sc, i));
-
-  const pines: Array<[number, number]> = [
-    [42, 68], [80, 52], [358, 34], [426, 72], [435, 124], [304, 238], [44, 181], [425, 218],
-  ];
-  pines.forEach(([pxX, pxY]) => drawPineTree(c, pxX, pxY));
-
-  drawBush(c, 154, 155, true);
-  drawBush(c, 224, 148, true);
-  drawBush(c, 365, 198, true);
-  drawBush(c, 326, 106, false);
-
-  // Vallas de los jardines y arriates de flores (v8).
-  drawFenceH(c, 352, 404, 216);
-  drawFenceH(c, 36, 92, 138);
-  for (let fx = 232; fx <= 268; fx += 6) {
-    fillRect(c, fx, 222, 3, 3, fx % 12 === 0 ? "#ff758f" : "#ffd166");
-    fillRect(c, fx + 1, 225, 1, 3, "#3d8c46");
+/** Aspas del molino, con la base del molino para ordenar por Y. */
+function drawWindmillBlades(c: CanvasRenderingContext2D, t: number, reducedMotion: boolean) {
+  const wx = Math.round(0.835 * PW);
+  const wy = Math.round(0.51 * PH) - 14;
+  c.save();
+  c.translate(wx, wy);
+  c.rotate(reducedMotion ? 0.4 : t * 0.65);
+  for (let a = 0; a < 4; a += 1) {
+    c.rotate(Math.PI / 2);
+    fillRect(c, -1, -22, 2, 22, "#4a2b20");
+    fillRect(c, 1, -20, 5, 14, "#f5f3eb");
+    fillRect(c, 1, -20, 5, 1, "#18181b");
+    fillRect(c, 5, -20, 1, 14, "#18181b");
   }
-  fillRect(c, 228, 228, 46, 3, "#69432d");
+  c.restore();
+  fillRect(c, wx - 2, wy - 2, 4, 4, "#18181b");
+  fillRect(c, wx - 1, wy - 1, 2, 2, "#f2c94c");
+}
 
-  // Casas nuevas aún cerradas, farolas y fuente de la plaza (v8). Van
-  // después del bosque para que ningún árbol las tape.
-  CLOSED_HOUSES.forEach((house) => drawClosedCottage(c, house));
-  LAMPS.forEach(([lx, ly]) => drawLamp(c, lx, ly));
-  drawFountainBasin(c, 341, 184);
+/** Chorros de la fuente (quietos con reduced-motion). */
+function drawFountainJets(c: CanvasRenderingContext2D, t: number, reducedMotion: boolean) {
+  for (let j = -1; j <= 1; j += 1) {
+    const arc = reducedMotion ? 6 : 6 + Math.round(Math.sin(t * 6 + j * 2) * 2);
+    fillRect(c, 341 + j * 5 - 1, 184 - 14 - arc, 2, arc, "#8ad8f8");
+    fillRect(c, 341 + j * 7 - 1, 184 - 8, 2, 2, "#ffffff");
+  }
+}
 
-  // Tocón con anillos, lejos de los árboles para que no parezca un
-  // tronco saliendo de lado de ninguno.
-  fillRect(c, 96, 238, 12, 7, "#18181b");
-  fillRect(c, 97, 239, 10, 5, "#7c4d34");
-  fillRect(c, 97, 237, 10, 3, "#18181b");
-  fillRect(c, 98, 238, 8, 2, "#d4966a");
-  fillRect(c, 100, 238, 4, 1, "#a36849");
+/**
+ * Todo lo que tiene altura en el poblado, con la Y de su base:
+ * casas, árboles, pinos, arbustos, farolas, fuente, vallas,
+ * barandillas cercanas de los puentes y el tocón. La mascota y las
+ * jugadoras remotas se insertan en esta misma lista al dibujar.
+ */
+function villageObjects(): VillageObject[] {
+  const core = (id: string) => CORE_BUILDINGS.find((b) => b.id === id)!;
+  const at = (b: { x: number; y: number }) => [Math.round(b.x * PW), Math.round(b.y * PH)] as const;
+  const [homeX, homeY] = at(core("home"));
+  const [marketX, marketY] = at(core("market"));
+  const [flowersX, flowersY] = at(core("flowers"));
+  const [plazaX, plazaY] = at(core("plaza"));
+  return [
+    { baseY: homeY + 19, draw: (c) => drawTuCasaBuilding(c, homeX, homeY) },
+    { baseY: marketY + 16, draw: (c) => drawMercadoBuilding(c, marketX, marketY) },
+    { baseY: flowersY + 19, draw: (c) => drawFloresBuilding(c, flowersX, flowersY) },
+    {
+      baseY: plazaY + 19,
+      draw: (c, t, rm) => { drawPlazaWindmill(c, plazaX, plazaY); drawWindmillBlades(c, t, rm); },
+    },
+    ...CLOSED_HOUSES.map((house) => ({
+      baseY: Math.round(house.y * PH) + 24,
+      draw: (c: CanvasRenderingContext2D) => drawClosedCottage(c, house),
+    })),
+    { baseY: 82, draw: (c) => drawTreeHouse(c) },
+    ...FOREST_TREES.map(([tx, ty, sc], i) => ({
+      baseY: ty + 4,
+      draw: (c: CanvasRenderingContext2D) => drawPixelTree(c, tx, ty, sc, i),
+    })),
+    ...PINES.map(([pxX, pxY]) => ({
+      baseY: pxY + 4,
+      draw: (c: CanvasRenderingContext2D) => drawPineTree(c, pxX, pxY),
+    })),
+    { baseY: 158, draw: (c) => drawBush(c, 154, 155, true) },
+    { baseY: 151, draw: (c) => drawBush(c, 224, 148, true) },
+    { baseY: 201, draw: (c) => drawBush(c, 365, 198, true) },
+    { baseY: 109, draw: (c) => drawBush(c, 326, 106, false) },
+    ...LAMPS.map(([lx, ly]) => ({
+      baseY: ly + 5,
+      draw: (c: CanvasRenderingContext2D) => drawLamp(c, lx, ly),
+    })),
+    {
+      baseY: 193,
+      draw: (c, t, rm) => { drawFountainBasin(c, 341, 184); drawFountainJets(c, t, rm); },
+    },
+    { baseY: 217, draw: (c) => drawFenceH(c, 352, 404, 216) },
+    { baseY: 139, draw: (c) => drawFenceH(c, 36, 92, 138) },
+    ...BRIDGES.map((bridge) => ({
+      baseY: bridge.cy + 11,
+      draw: (c: CanvasRenderingContext2D) => drawBridge(c, bridge, "nearRail"),
+    })),
+    {
+      baseY: 245,
+      draw: (c) => {
+        fillRect(c, 96, 238, 12, 7, "#18181b");
+        fillRect(c, 97, 239, 10, 5, "#7c4d34");
+        fillRect(c, 97, 237, 10, 3, "#18181b");
+        fillRect(c, 98, 238, 8, 2, "#d4966a");
+        fillRect(c, 100, 238, 4, 1, "#a36849");
+      },
+    },
+  ];
 }
 
 function drawFriendCottage(
@@ -681,20 +905,19 @@ function drawFriendCottage(
   friend: VillageFriendPlot,
   t: number,
 ) {
-  fillRect(c, cx - 18, cy + 10, 36, 5, "rgba(24, 24, 27, 0.35)");
-  fillRect(c, cx - 17, cy - 10, 34, 11, "#18181b");
-  fillRect(c, cx - 13, cy - 14, 26, 5, "#18181b");
-  fillRect(c, cx - 12, cy - 13, 24, 4, friend.roofLight);
-  fillRect(c, cx - 16, cy - 9, 32, 9, friend.roofMain);
-  fillRect(c, cx - 15, cy, 30, 12, "#18181b");
-  fillRect(c, cx - 14, cy, 28, 11, "#f5f3eb");
-  fillRect(c, cx - 3, cy + 3, 6, 8, "#7c4d34");
-  fillRect(c, cx - 11, cy + 3, 5, 4, "#ffd166");
-  fillRect(c, cx + 6, cy + 3, 5, 4, "#ffd166");
+  // La misma casa pixel art que el resto, un pelín más pequeña.
+  c.save();
+  c.translate(cx, cy + 18);
+  c.scale(0.85, 0.85);
+  drawPixelHouse(c, 0, -18, {
+    roofMain: friend.roofMain, roofLight: friend.roofLight,
+    roofDark: friend.roofMain, doorDx: 0, chimneySide: 1,
+  });
+  c.restore();
 
-  const pxX = cx + 18;
+  const pxX = cx + 20;
   const bounce = Math.abs(Math.sin(t * 4 + cx)) * 2;
-  const pxY = Math.round(cy + 7 - bounce);
+  const pxY = Math.round(cy + 12 - bounce);
   fillRect(c, pxX - 3, pxY - 2, 6, 5, "#18181b");
   fillRect(c, pxX - 2, pxY - 1, 4, 3, friend.petColor);
   fillRect(c, pxX - 2, pxY - 4, 1, 2, friend.petColor);
@@ -820,6 +1043,7 @@ export function VillageCanvas({
   onHoverChange,
   onReachTarget,
   onClosedHouse,
+  onPetTap,
   onBroadcastMove,
 }: VillageCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -869,7 +1093,8 @@ export function VillageCanvas({
 
     sctx.imageSmoothingEnabled = false;
     fctx.imageSmoothingEnabled = false;
-    buildStaticWorld(sctx);
+    buildGroundWorld(sctx);
+    const staticObjects = villageObjects();
 
     const resize = () => {
       const rect = parentEl.getBoundingClientRect();
@@ -965,94 +1190,7 @@ export function VillageCanvas({
       const p = propsRef.current;
       const rt = runtimeRef.current;
 
-      fctx.clearRect(0, 0, PW, PH);
-      fctx.drawImage(staticCanvas, 0, 0);
-
-      // Aspas giratorias del molino en Plaza Salones
-      const wx = Math.round(0.835 * PW);
-      const wy = Math.round(0.51 * PH) - 14;
       const reducedMotion = Boolean(reducedMotionQuery?.matches);
-      fctx.save();
-      fctx.translate(wx, wy);
-      fctx.rotate(reducedMotion ? 0.4 : t * 0.65);
-      for (let a = 0; a < 4; a += 1) {
-        fctx.rotate(Math.PI / 2);
-        fillRect(fctx, -1, -22, 2, 22, "#4a2b20");
-        fillRect(fctx, 1, -20, 5, 14, "#f5f3eb");
-        fillRect(fctx, 1, -20, 5, 1, "#18181b");
-        fillRect(fctx, 5, -20, 1, 14, "#18181b");
-      }
-      fctx.restore();
-      fillRect(fctx, wx - 2, wy - 2, 4, 4, "#18181b");
-      fillRect(fctx, wx - 1, wy - 1, 2, 2, "#f2c94c");
-
-      // Humo de la chimenea de Tu Casa
-      if (!reducedMotion && Math.random() < dt * 2.4) {
-        smokePuffs.push({
-          x: Math.round(0.235 * PW) - 11,
-          y: Math.round(0.34 * PH) - 25,
-          life: 2.2,
-          max: 2.2,
-        });
-      }
-      for (let i = smokePuffs.length - 1; i >= 0; i -= 1) {
-        const s = smokePuffs[i];
-        s.life -= dt;
-        s.y -= dt * 9;
-        s.x += Math.sin(t * 3 + i) * dt * 4;
-        if (s.life <= 0) {
-          smokePuffs.splice(i, 1);
-          continue;
-        }
-        const alpha = (s.life / s.max) * 0.7;
-        fctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        fctx.fillRect(Math.round(s.x), Math.round(s.y), s.life < 1 ? 3 : 2, s.life < 1 ? 3 : 2);
-      }
-
-      // Destellos del río
-      const riverGlints: Array<[number, number]> = [
-        [402, 48], [352, 82], [312, 114], [268, 150], [210, 174], [135, 218],
-      ];
-      riverGlints.forEach(([gx, gy], idx) => {
-        if (Math.sin(t * 4.5 + idx * 1.3) > 0.1) {
-          fillRect(fctx, gx + Math.sin(t * 2 + idx) * 2, gy, 4, 1, "#ffffff");
-        }
-      });
-
-      // Chorros de la fuente de la plaza (quietos con reduced-motion).
-      for (let j = -1; j <= 1; j += 1) {
-        const arc = reducedMotion ? 6 : 6 + Math.round(Math.sin(t * 6 + j * 2) * 2);
-        fillRect(fctx, 341 + j * 5 - 1, 184 - 14 - arc, 2, arc, "#8ad8f8");
-        fillRect(fctx, 341 + j * 7 - 1, 184 - 8, 2, 2, "#ffffff");
-      }
-
-      // Casas de amigos reales de tu salón
-      FRIEND_PLOTS.forEach((plot, idx) => {
-        const friend = p.friends[idx];
-        if (friend) {
-          drawFriendCottage(fctx, Math.round(plot.x * PW), Math.round(plot.y * PH), friend, t);
-        }
-      });
-
-      // Anillo resaltado al pasar el ratón
-      if (p.hoveredId) {
-        const closed = CLOSED_HOUSES.find((h) => h.id === p.hoveredId);
-        if (closed) {
-          fctx.strokeStyle = "#ffd166";
-          fctx.lineWidth = 2;
-          fctx.beginPath();
-          fctx.ellipse(closed.x * PW, (closed.y + 0.05) * PH, 26, 12, 0, 0, Math.PI * 2);
-          fctx.stroke();
-        }
-        const b = CORE_BUILDINGS.find((item) => item.id === p.hoveredId);
-        if (b) {
-          fctx.strokeStyle = "#ffd166";
-          fctx.lineWidth = 2;
-          fctx.beginPath();
-          fctx.ellipse(b.x * PW, (b.y + 0.04) * PH, 25, 12, 0, 0, Math.PI * 2);
-          fctx.stroke();
-        }
-      }
 
       // Movimiento por teclado WASD / Flechas o por clic con waypoints
       let kdx = 0;
@@ -1148,17 +1286,104 @@ export function VillageCanvas({
         sm.moving = Math.hypot(rw.x - sm.x, rw.y - sm.y) > 0.004;
         if (Math.abs(sm.x - prevX) > 0.0004) sm.facing = sm.x > prevX ? 1 : -1;
         if (sm.moving && !reducedMotion) sm.phase += dt * 9;
+      }
+      for (const id of remoteSmooth.keys()) {
+        if (!seenRemote.has(id)) remoteSmooth.delete(id);
+      }
+
+      // Dibujo por profundidad (8.1): suelo, y encima todo lo que
+      // tiene altura ordenado por la Y de su base —casas, árboles,
+      // farolas, casas de amigas, jugadoras remotas y tu mascota—,
+      // para que quien está detrás quede tapado y quien está delante
+      // tape, sin solapes imposibles.
+      fctx.clearRect(0, 0, PW, PH);
+      fctx.drawImage(staticCanvas, 0, 0);
+
+      // Destellos del río
+      const riverGlints: Array<[number, number]> = [
+        [402, 48], [352, 82], [312, 114], [268, 150], [210, 174], [135, 218],
+      ];
+      riverGlints.forEach(([gx, gy], idx) => {
+        if (Math.sin(t * 4.5 + idx * 1.3) > 0.1) {
+          fillRect(fctx, gx + Math.sin(t * 2 + idx) * 2, gy, 4, 1, "#ffffff");
+        }
+      });
+
+      // Anillo resaltado al pasar el ratón
+      if (p.hoveredId) {
+        const closed = CLOSED_HOUSES.find((h) => h.id === p.hoveredId);
+        if (closed) {
+          fctx.strokeStyle = "#ffd166";
+          fctx.lineWidth = 2;
+          fctx.beginPath();
+          fctx.ellipse(closed.x * PW, (closed.y + 0.05) * PH, 26, 12, 0, 0, Math.PI * 2);
+          fctx.stroke();
+        }
+        const b = CORE_BUILDINGS.find((item) => item.id === p.hoveredId);
+        if (b) {
+          fctx.strokeStyle = "#ffd166";
+          fctx.lineWidth = 2;
+          fctx.beginPath();
+          fctx.ellipse(b.x * PW, (b.y + 0.04) * PH, 25, 12, 0, 0, Math.PI * 2);
+          fctx.stroke();
+        }
+      }
+
+      const bx = Math.round(rt.x * PW);
+      const hop = reducedMotion ? 0 : moving ? Math.abs(Math.sin(walkPhase * 2)) * 2 : 0;
+      const entities: VillageObject[] = [
+        ...staticObjects,
+        ...FRIEND_PLOTS.flatMap((plot, idx) => {
+          const friend = p.friends[idx];
+          if (!friend) return [];
+          const fx = Math.round(plot.x * PW);
+          const fy = Math.round(plot.y * PH);
+          return [{
+            baseY: fy + 16,
+            draw: (c: CanvasRenderingContext2D, tt: number) => drawFriendCottage(c, fx, fy, friend, tt),
+          }];
+        }),
+        ...[...remoteSmooth.entries()].flatMap(([userId, sm]) => {
+          const rw = p.remoteWalkers.find((w) => w.userId === userId);
+          if (!rw) return [];
+          return [{
+            baseY: Math.round(sm.y * PH),
+            draw: (c: CanvasRenderingContext2D, tt: number, rm: boolean) =>
+              drawVillagePet(
+                c,
+                Math.round(sm.x * PW),
+                Math.round(sm.y * PH),
+                rw.eggId,
+                rm ? 0 : sm.moving ? Math.floor(sm.phase) : Math.floor(tt * 2),
+                sm.facing,
+                23,
+              ),
+          }];
+        }),
+        {
+          baseY: Math.round(rt.y * PH),
+          draw: (c: CanvasRenderingContext2D, tt: number, rm: boolean) =>
+            drawVillagePet(
+              c,
+              bx,
+              Math.round(rt.y * PH - hop),
+              p.eggId,
+              rm ? 0 : moving ? Math.floor(walkPhase) : Math.floor(tt * 2.2),
+              facing,
+              24,
+            ),
+        },
+      ];
+      entities
+        .sort((a, b) => a.baseY - b.baseY)
+        .forEach((entity) => entity.draw(fctx, t, reducedMotion));
+
+      // Carteles con nombre de otras jugadoras, siempre legibles.
+      for (const rw of p.remoteWalkers) {
+        const sm = remoteSmooth.get(rw.userId);
+        if (!sm) continue;
         const rwx = Math.round(sm.x * PW);
         const rwy = Math.round(sm.y * PH);
-        drawVillagePet(
-          fctx,
-          rwx,
-          rwy,
-          rw.eggId,
-          reducedMotion ? 0 : sm.moving ? Math.floor(sm.phase) : Math.floor(t * 2),
-          sm.facing,
-          23,
-        );
         const tag = (rw.username || rw.petName || "").slice(0, 14);
         if (tag) {
           fctx.font = "bold 6px monospace";
@@ -1169,29 +1394,36 @@ export function VillageCanvas({
           fctx.fillText(tag, rwx, rwy - 27);
         }
       }
-      for (const id of remoteSmooth.keys()) {
-        if (!seenRemote.has(id)) remoteSmooth.delete(id);
-      }
 
-      // Tu mascota: hoja pixel art caminando o en idle, girada al andar.
-      const bx = Math.round(rt.x * PW);
-      const hop = reducedMotion ? 0 : moving ? Math.abs(Math.sin(walkPhase * 2)) * 2 : 0;
-      drawVillagePet(
-        fctx,
-        bx,
-        Math.round(rt.y * PH - hop),
-        p.eggId,
-        reducedMotion ? 0 : moving ? Math.floor(walkPhase) : Math.floor(t * 2.2),
-        facing,
-        24,
-      );
+      // Humo de la chimenea de Tu Casa
+      if (!reducedMotion && Math.random() < dt * 2.4) {
+        smokePuffs.push({
+          x: Math.round(0.235 * PW) - 11,
+          y: Math.round(0.34 * PH) - 25,
+          life: 2.2,
+          max: 2.2,
+        });
+      }
+      for (let i = smokePuffs.length - 1; i >= 0; i -= 1) {
+        const s = smokePuffs[i];
+        s.life -= dt;
+        s.y -= dt * 9;
+        s.x += Math.sin(t * 3 + i) * dt * 4;
+        if (s.life <= 0) {
+          smokePuffs.splice(i, 1);
+          continue;
+        }
+        const alpha = (s.life / s.max) * 0.7;
+        fctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        fctx.fillRect(Math.round(s.x), Math.round(s.y), s.life < 1 ? 3 : 2, s.life < 1 ? 3 : 2);
+      }
 
       // Atmósfera Día vs Noche
       if (p.nightMode) {
         fillRect(fctx, 0, 0, PW, PH, "rgba(13, 22, 42, 0.44)");
         const lights: Array<[number, number, number]> = [
           [0.235 * PW, 0.34 * PH + 5, 16],
-          [0.47 * PW, 0.71 * PH + 5, 16],
+          [0.47 * PW, 0.685 * PH + 5, 16],
           [0.835 * PW, 0.51 * PH + 5, 18],
         ];
         LAMPS.forEach(([lx, ly]) => lights.push([lx, ly - 15, 15]));
@@ -1279,8 +1511,14 @@ export function VillageCanvas({
         const rect = e.currentTarget.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
         const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
-        const hit = hitTest(nx, ny);
         const rt = runtimeRef.current;
+        // Tu mascota primero (8.1): tocar su sprite da caricias y
+        // ningún edificio de detrás le roba el toque.
+        if (onPetTap && petHitboxContains(villagePetHitbox(rt, eggId), nx, ny)) {
+          onPetTap();
+          return;
+        }
+        const hit = hitTest(nx, ny);
         ForestSoundFX.blip(soundEnabled);
 
         const closedHit = CLOSED_HOUSES.find((h) => h.id === hit);

@@ -187,3 +187,49 @@ test("Poblado v8: la ruta a una puerta rodea los edificios por el sur", () => {
     prev = pt;
   }
 });
+
+test("Poblado 8.1: casas de la misma rama pixel art y capas por Y", () => {
+  const canvas = readFileSync(
+    new URL("../src/components/VillageCanvas.tsx", import.meta.url),
+    "utf8",
+  );
+  // Un único dibujante de casas para Tu Casa, cerradas, amigas y Flores.
+  assert.match(canvas, /function drawPixelHouse/);
+  assert.match(canvas, /misma rama de pixel art/);
+  assert.ok((canvas.match(/drawPixelHouse\(c,/g) ?? []).length >= 4);
+  // El huerto queda entero al oeste de Tu Casa, sin solape.
+  assert.match(canvas, /la casa nunca se vea encima del huerto/);
+  assert.doesNotMatch(canvas, /fillRect\(c, 68, 96, 36, 22/);
+  // Profundidad: suelo aparte y objetos ordenados por la base Y,
+  // con la mascota y las remotas en la misma lista.
+  assert.match(canvas, /function buildGroundWorld/);
+  assert.match(canvas, /function villageObjects/);
+  assert.match(canvas, /\.sort\(\(a, b\) => a\.baseY - b\.baseY\)/);
+  assert.match(canvas, /nearRail/);
+});
+
+test("Hitbox 8.1: tocar el sprite da caricias, alrededor no", async () => {
+  const { forestPetHitbox, villagePetHitbox, petHitboxContains } = await import(
+    "../src/utils/petHitbox.js"
+  );
+  const pet = { x: 0.5, y: 0.62 };
+  for (const stage of [1, 2, 3]) {
+    const box = forestPetHitbox(pet, "huevo3", stage);
+    // Centro, cabeza (arriba del todo) y pies: dentro.
+    assert.equal(petHitboxContains(box, 0.5, 0.62), true, `etapa ${stage} centro`);
+    assert.equal(petHitboxContains(box, 0.5, box.top + 0.01), true, `etapa ${stage} cabeza`);
+    assert.equal(petHitboxContains(box, 0.5, box.bottom - 0.005), true, `etapa ${stage} pies`);
+    // Lejos a los lados y por encima de la cabeza: fuera (no roba
+    // toques a troncos, flores ni setas de alrededor).
+    assert.equal(petHitboxContains(box, box.left - 0.03, 0.62), false);
+    assert.equal(petHitboxContains(box, box.right + 0.03, 0.62), false);
+    assert.equal(petHitboxContains(box, 0.5, box.top - 0.03), false);
+  }
+  // La etapa suprema es más alta: su hitbox crece con el sprite.
+  assert.ok(forestPetHitbox(pet, "huevo3", 3).top < forestPetHitbox(pet, "huevo3", 1).top);
+  // En el poblado, tocar la mascota también es su sprite visible.
+  const vbox = villagePetHitbox({ x: 0.25, y: 0.45 }, "huevo3");
+  assert.equal(petHitboxContains(vbox, 0.25, 0.42), true);
+  assert.equal(petHitboxContains(vbox, 0.25, 0.34), false);
+  assert.equal(petHitboxContains(vbox, 0.3, 0.44), false);
+});
