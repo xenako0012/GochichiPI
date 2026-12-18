@@ -51,6 +51,7 @@ import {
   savePocketState,
 } from "../utils/gameStorage";
 import { ForestSoundFX } from "../utils/retroSound";
+import { getItemImageSrc } from "../utils/itemSprites";
 
 type HeaderModalKind = "eventos" | "creditos" | "notificaciones" | "cuenta" | null;
 
@@ -250,6 +251,10 @@ export function PetPage() {
                     id: item.id,
                     name: item.name,
                     icon: item.icon,
+                    // El catálogo de MySQL no trae imagen ni energía:
+                    // sin esto el libro caía al emoji y la fruta no se veía.
+                    imageSrc: getItemImageSrc(item.id),
+                    energy: prev.snacks.find((s) => s.id === item.id)?.energy,
                     count: invMap.get(item.id)?.quantity ?? 0,
                     price: item.price,
                     hunger: item.hunger_boost,

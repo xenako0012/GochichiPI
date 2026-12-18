@@ -4,6 +4,7 @@ import { getRealtimeSocket } from "../services/socket";
 import type { EggId } from "../types/game";
 import type { MinigameId, MinigameResult } from "../types/minigames";
 import type { PartySessionView } from "../types/partySession";
+import { getItemImageSrc } from "../utils/itemSprites";
 import { ForestSoundFX } from "../utils/retroSound";
 import {
   PartyMinigameRouter,
@@ -690,7 +691,7 @@ export function MinigameOverlay({
       return img;
     };
     const spriteMap = {
-      berries: loadImg("/items/baya_roja.png"),
+      berries: loadImg(getItemImageSrc("baya_roja")),
       drops: loadImg("/items/manzana_claro.png"),
       acorns: loadImg("/items/platano_dulce.png"),
     };
@@ -854,7 +855,12 @@ export function MinigameOverlay({
             ctx.save();
             ctx.translate(ix, iy);
             ctx.rotate(Math.sin(t * 3 + item.sway) * 0.16);
-            ctx.drawImage(sprite, -20, -20, 40, 40);
+            // Proporción natural dentro de 40x40 (contain): forzar el
+            // cuadrado estiraba la manzana (95x106) y el plátano (98x93).
+            const escala = Math.min(40 / sprite.naturalWidth, 40 / sprite.naturalHeight);
+            const ancho = sprite.naturalWidth * escala;
+            const alto = sprite.naturalHeight * escala;
+            ctx.drawImage(sprite, -ancho / 2, -alto / 2, ancho, alto);
             ctx.restore();
           } else {
             ctx.fillStyle = item.kind === "acorns" ? "#facc15" : "#e63946";
@@ -1257,7 +1263,7 @@ export function MinigameOverlay({
 
             <div className="forest-card px-4 py-2 font-pixel-ui text-[10px] flex items-center gap-3">
               <span className="inline-flex items-center gap-1">
-                <img src="/items/baya_roja.png" alt="Fresas" className="w-4 h-4 object-contain" />
+                <img src={getItemImageSrc("baya_roja")} alt="Fresas" className="w-4 h-4 object-contain" />
                 {recipeCounts.berries}/8
               </span>
               <span className="inline-flex items-center gap-1">

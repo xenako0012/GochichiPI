@@ -20,6 +20,7 @@ import base64
 import io
 import os
 import re
+from collections import deque
 
 from PIL import Image
 
@@ -29,6 +30,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # nuevas de GochichiPI/public/evolutions/ (subidas por Belen a main) y se
 # sirven como archivos públicos desde petSprites.ts, sin embeber.
 PETS = ["brotito", "orejitas", "cometin"]
+
+# Sprites de objeto cuyo PNG público trae restos de otra imagen pegados
+# (640x556 sin recortar, con fragmentos de fondo alrededor del dibujo).
+# Se limpian al generar (ver limpiar_sprite_con_restos) y se embeben;
+# el resto de items ya son PNG limpios y se sirven desde public/items/.
+ITEMS_LIMPIOS = ["baya_roja", "pastel_musgo"]
 
 CAPTURAS = [
     "v5-evolucion-claro-etapa2",
@@ -72,6 +79,7 @@ CAPTURAS = [
     "v18-chat-movil",
     "v19-portada-ordenador", "v19-actualizaciones-ordenador",
     "v19-chat-yan-ordenador", "v19-portada-movil",
+    "v20-fruta-libro-antes", "v20-fruta-libro-despues",
 ]
 
 # Imágenes que necesitan transparencia: se embeben como PNG tal cual
@@ -125,7 +133,7 @@ def buscar_captura(name):
     """Busca el PNG fuente de una captura de InicioBGC.
 
     Primero en public/documentos/imagenes y, si no está, en
-    InicioBGC/capturas-v13, capturas-v14, capturas-v15, capturas-v16, capturas-v17, capturas-v18 o capturas-v19 (capturas fuente sin versionar).
+    InicioBGC/capturas-v13, capturas-v14, capturas-v15, capturas-v16, capturas-v17, capturas-v18, capturas-v19 o capturas-v20 (capturas fuente sin versionar).
     """
     for carpeta in (os.path.join(ROOT, "InicioBGC", "public", "documentos",
                                  "imagenes"),
@@ -135,11 +143,76 @@ def buscar_captura(name):
                     os.path.join(ROOT, "InicioBGC", "capturas-v16"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v17"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v18"),
-                    os.path.join(ROOT, "InicioBGC", "capturas-v19")):
+                    os.path.join(ROOT, "InicioBGC", "capturas-v19"),
+                    os.path.join(ROOT, "InicioBGC", "capturas-v20")):
         ruta = os.path.join(carpeta, name + ".png")
         if os.path.exists(ruta):
             return ruta
     return None
+
+
+def limpiar_sprite_con_restos(path):
+    """Quita los restos de fondo de un sprite y lo deja como el resto.
+
+    baya_roja.png y pastel_musgo.png llegaron sin recortar (640x556) con
+    fragmentos de otra imagen pegados alrededor del dibujo. El dibujo
+    tiene contorno oscuro cerrado, así que se rellena desde el borde sin
+    cruzar píxeles oscuros opacos (el contorno): todo lo alcanzado es
+    resto y se vuelve transparente; lo encerrado por el contorno se
+    conserva tal cual. Después se recorta, se reduce a 160 px de lado
+    mayor con margen de 4 (como los demás items) y se cuantiza a 256
+    colores para que el data URI pese poco.
+    """
+    img = Image.open(path).convert("RGBA")
+    w, h = img.size
+    px = img.load()
+    barrera = bytearray(w * h)
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a > 100 and (r + g + b) / 3 < 90:
+                barrera[y * w + x] = 1
+    exterior = bytearray(w * h)
+    cola = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            i = y * w + x
+            if not barrera[i] and not exterior[i]:
+                exterior[i] = 1
+                cola.append(i)
+    for y in range(h):
+        for x in (0, w - 1):
+            i = y * w + x
+            if not barrera[i] and not exterior[i]:
+                exterior[i] = 1
+                cola.append(i)
+    while cola:
+        i = cola.popleft()
+        x, y = i % w, i // w
+        for j in (i - 1 if x > 0 else -1, i + 1 if x < w - 1 else -1,
+                  i - w if y > 0 else -1, i + w if y < h - 1 else -1):
+            if j >= 0 and not barrera[j] and not exterior[j]:
+                exterior[j] = 1
+                cola.append(j)
+    limpio = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    salida = limpio.load()
+    for y in range(h):
+        for x in range(w):
+            if not exterior[y * w + x]:
+                salida[x, y] = px[x, y]
+    limpio = limpio.crop(limpio.getchannel("A").getbbox())
+    escala = 152 / max(limpio.size)
+    limpio = limpio.resize(
+        (max(1, round(limpio.width * escala)),
+         max(1, round(limpio.height * escala))), Image.LANCZOS)
+    lienzo = Image.new("RGBA", (limpio.width + 8, limpio.height + 8),
+                       (0, 0, 0, 0))
+    lienzo.paste(limpio, (4, 4), limpio)
+    buf = io.BytesIO()
+    lienzo.quantize(colors=256, method=Image.FASTOCTREE).save(
+        buf, "PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(
+        buf.getvalue()).decode()
 
 
 def generar_avatar_yan():
@@ -189,6 +262,21 @@ def main():
         else:
             raise SystemExit(f"Falta el sprite {name} y no estaba embebido")
     write_module(ruta_pets, "PET_SPRITE_DATA", pets)
+
+    ruta_items = os.path.join(ROOT, "GochichiPI", "src", "assets",
+                              "itemSpritesData.ts")
+    previas = entradas_existentes(ruta_items)
+    items = []
+    for name in ITEMS_LIMPIOS:
+        ruta = os.path.join(ROOT, "GochichiPI", "public", "items",
+                            name + ".png")
+        if os.path.exists(ruta):
+            items.append((name, limpiar_sprite_con_restos(ruta)))
+        elif name in previas:
+            items.append((name, previas[name]))
+        else:
+            raise SystemExit(f"Falta el sprite {name} y no estaba embebido")
+    write_module(ruta_items, "ITEM_SPRITE_DATA", items)
 
     ruta_caps = os.path.join(ROOT, "InicioBGC", "src", "app",
                              "imagenes-embebidas.ts")

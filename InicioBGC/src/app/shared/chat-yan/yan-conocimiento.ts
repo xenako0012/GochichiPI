@@ -409,6 +409,27 @@ export const TEMAS_YAN: readonly TemaYan[] = [
     expresion: 'positivo',
   },
   {
+    id: 'fruta-limpia',
+    pregunta: '¿Qué pasó con la fruta?',
+    palabrasClave: [
+      'fruta',
+      'baya',
+      'fresa',
+      'pastelito',
+      'pastel',
+      'manzana',
+      'platano',
+      'comida del libro',
+      'sprites de comida',
+      'imagenes de la fruta',
+      'recoleccion',
+    ],
+    respuesta:
+      'La baya y el pastelito traían restos de otra imagen pegados y sin recortar, la fruta de Recolección se estiraba a cuadrado y el libro, con sesión iniciada, enseñaba emojis en vez de los sprites. En la 7.1 quedó todo limpio y con su proporción natural. Yo lo revisé con las gafas puestas.',
+    entrada: '7.1',
+    expresion: 'positivo',
+  },
+  {
     id: 'saludo',
     pregunta: 'Hola',
     palabrasClave: [

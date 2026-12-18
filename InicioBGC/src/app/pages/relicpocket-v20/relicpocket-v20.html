@@ -1,0 +1,150 @@
+<app-aero-shell activeSection="v20" motto="versión 7.1 · la fruta, limpia y sin estirar">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v20-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 7.1 · La fruta, limpia y sin estirar</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span> <a routerLink="/" class="hover:underline">Inicio</a> / RelicPocket 7.1 </span>
+          <span class="aero-badge-lime"
+            >18 de diciembre de 2026 · Rama yan/fruta-imagenes</span
+          >
+        </div>
+        <h1 id="v20-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket 7.1 · la fruta, limpia y sin estirar
+        </h1>
+        <p>
+          Arreglo pequeño dentro de la etapa 7, pero de los que se ven: la
+          <strong>baya del claro</strong> y el <strong>pastelito dulce</strong> traían
+          <strong>restos de otra imagen pegados</strong> alrededor del dibujo —sus PNG eran de
+          640×556 sin recortar, mientras el resto de objetos son sprites pequeños ya recortados
+          con su margen—, la fruta de <strong>Recolección Cooperativa</strong> se dibujaba
+          forzada a cuadrado y se estiraba, y en el <strong>libro</strong>, con sesión iniciada,
+          la comida se enseñaba con <strong>emojis</strong> en vez de con sus sprites. Yan lo
+          revisó todo con las gafas puestas y queda limpio.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v19" class="aero-gloss-btn">← Ver la 7</a>
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Ver todas las actualizaciones</a
+          >
+          <span class="aero-badge-lime">✓ Sin restos de fondo</span>
+          <span class="aero-badge-sky">✓ Proporción natural</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v20-causa">
+      <div class="aero-winbar-green">
+        <span id="v20-causa">1 · La causa: dos sprites sin recortar y un libro con emojis</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Al abrir los PNG se veía claro: <code>baya_roja.png</code> y
+          <code>pastel_musgo.png</code> conservaban trozos del fondo de la imagen de la que
+          salieron —fragmentos claros, un rectángulo marrón, manchas cian— pegados al contorno
+          del dibujo, y mucha transparencia alrededor, así que la baya se veía pequeña y sucia
+          en el libro, en el bufé y cayendo en Recolección. La manzana, el plátano y la cesta
+          estaban limpios; su problema era otro: en Recolección se dibujaban en un cuadrado de
+          40×40 sin respetar su proporción (la manzana es 95×106 y el plátano 98×93), y salían
+          estirados. Y la revisión destapó un tercer fallo: al sincronizar el libro y el claro
+          con el servidor, el catálogo de MySQL no trae la imagen de cada comida y el código no
+          la reponía, así que con sesión iniciada —el caso normal— el libro caía al emoji y los
+          sprites de comida ni se veían.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v20-fruta-libro-antes']"
+            alt="Libro de bolsillo antes del arreglo: la comida se muestra con emojis en vez de con sus sprites"
+            loading="lazy"
+          />
+          <figcaption>
+            Antes, en el libro con sesión iniciada: emojis en lugar de los sprites de comida,
+            porque la sincronización con el servidor perdía la imagen de cada snack.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v20-arreglo">
+      <div class="aero-winbar-blue">
+        <span id="v20-arreglo">2 · El arreglo: sprites limpios y proporción respetada</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          La baya y el pastelito se limpian recortando por su propio contorno oscuro: todo lo
+          que queda fuera del dibujo se vuelve transparente y el sprite queda recortado, a
+          160&nbsp;px de lado mayor con margen de 4, como el resto de objetos. Como la subida a
+          GitHub disponible solo admite texto, las dos imágenes limpias viajan
+          <strong>embebidas como data URI</strong> en el código —igual que los sprites base de
+          las mascotas y las capturas de esta página— y un único ayudante,
+          <code>getItemImageSrc</code>, decide qué imagen toca en cada sitio: la limpia embebida
+          para la baya y el pastelito, y el archivo público de siempre para los demás. Lo usan
+          el libro y la tienda, el claro, el mercado del mapa, el bufé frenético y Recolección,
+          donde además la fruta ahora se dibuja <strong>con su proporción natural</strong>
+          dentro del hueco de 40×40, sin estirar la manzana ni el plátano. La sincronización
+          con el servidor ya no pierde la imagen (ni la energía) de cada comida.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v20-fruta-libro-despues']"
+            alt="Libro de bolsillo después del arreglo: cada comida con su sprite, la baya y el pastelito limpios y sin restos"
+            loading="lazy"
+          />
+          <figcaption>
+            Después, el mismo libro: cada comida con su sprite real, y la baya y el pastelito
+            limpios, recortados y al mismo tamaño que el resto.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v20-verificacion">
+      <div class="aero-winbar-green">
+        <span id="v20-verificacion">3 · Verificación y revisión adversarial de Yan</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Desde esta versión, Yan hace además de <strong>revisor adversarial</strong> en cada
+          actualización: antes de subirla busca regresiones, casos borde e imágenes que sigan
+          sin respetarse en otros sitios. En esta repasó el claro (el snack se dibuja a píxeles
+          a propósito y la cesta también, sin estirar), el libro y la tienda, el bufé, la
+          recolección, el mercado y las decoraciones del mapa y los avisos (sin imágenes de
+          fruta). Encontró y corrigió el libro con emojis y la energía que se perdía al
+          sincronizar; dejó anotado que los PNG públicos de la baya y el pastelito siguen con
+          restos en el repositorio —no se pueden sustituir por esta vía de subida— pero ya
+          ningún sitio del juego los usa. La comprobación fue con el juego en marcha contra
+          MariaDB de prueba: capturas reales antes y después en el mismo libro, Recolección con
+          la fruta cayendo limpia y sin estirar, y lint, tipos, pruebas y construcciones de
+          GochichiPI e InicioBGC en verde. Yan, además, ya sabe contar qué pasó con la fruta si
+          se le pregunta en su chat.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <a routerLink="/bitacora/relicpocket-v19" class="aero-gloss-btn">La 7: página y Yan</a>
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Todas las actualizaciones</a
+          >
+        </div>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

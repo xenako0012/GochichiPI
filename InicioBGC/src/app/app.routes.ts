@@ -117,6 +117,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/relicpocket-v19/relicpocket-v19').then((page) => page.RelicPocketV19),
   },
   {
+    path: 'bitacora/relicpocket-v20',
+    title: 'RelicPocket 7.1 · La fruta, limpia y sin estirar | InicioBGC',
+    loadComponent: () => import('./pages/relicpocket-v20/relicpocket-v20').then((page) => page.RelicPocketV20),
+  },
+  {
     // La Cueva se retiró en la 7: los enlaces antiguos van a la portada.
     path: 'cueva',
     redirectTo: '',
