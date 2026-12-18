@@ -4,6 +4,7 @@ import { getRealtimeSocket } from "../services/socket";
 import type { EggId } from "../types/game";
 import type { MinigameId, MinigameResult } from "../types/minigames";
 import type { PartySessionView } from "../types/partySession";
+import { getItemImageSrc } from "../utils/itemSprites";
 import { ForestSoundFX } from "../utils/retroSound";
 import { PetSprite } from "./PetSprite";
 
@@ -958,7 +959,7 @@ function CalderoBoomGame({
    3. BUFÉ FRENÉTICO (COCINA CON MODO FIEBRE ×2 + MARCADOR DE SALÓN EN VIVO)
    ============================================================================ */
 const BUFFET_STATIONS = [
-  { id: "baya_roja", name: "Baya del Claro", icon: "/items/baya_roja.png", x: 0, y: 0 },
+  { id: "baya_roja", name: "Baya del Claro", icon: getItemImageSrc("baya_roja"), x: 0, y: 0 },
   { id: "manzana_claro", name: "Manzana", icon: "/items/manzana_claro.png", x: 3, y: 0 },
   { id: "platano_dulce", name: "Plátano", icon: "/items/platano_dulce.png", x: 0, y: 2 },
   { id: "burger_estrella", name: "Burger", icon: "/items/burger_estrella.png", x: 3, y: 2 },
@@ -988,7 +989,7 @@ function BuffetFrenzyGame({
   const [holding, setHolding] = useState<string | null>(null);
   const [playerPos, setPlayerPos] = useState({ x: 1, y: 1 });
   const [helperPos, setHelperPos] = useState({ x: 2, y: 1 });
-  const [order, setOrder] = useState({ id: "baya_roja", name: "Baya del Claro", icon: "/items/baya_roja.png" });
+  const [order, setOrder] = useState({ id: "baya_roja", name: "Baya del Claro", icon: getItemImageSrc("baya_roja") });
   const [banner, setBanner] = useState("¡Recoge el ingrediente pedido y llévalo al MOSTRADOR!");
 
   const feverActive = streak >= 2;

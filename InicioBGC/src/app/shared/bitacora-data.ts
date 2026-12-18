@@ -31,7 +31,8 @@ export type SeccionId =
   | 'v16'
   | 'v17'
   | 'v18'
-  | 'v19';
+  | 'v19'
+  | 'v20';
 
 /**
  * Etapa = versión grande (X). Debajo cuelgan sus funcionalidades (X.Y)
@@ -51,7 +52,7 @@ export interface Etapa {
 
 export interface Entrada {
   id: Exclude<SeccionId, 'inicio' | 'error'>;
-  /** Posición en la bitácora (1..21). */
+  /** Posición en la bitácora (1..22). */
   numero: number;
   /** Versión jerárquica: «4» etapa, «4.7» funcionalidad, «4.7.1» arreglo. */
   version: string;
@@ -108,7 +109,8 @@ export const ETAPAS: readonly Etapa[] = [
   {
     numero: '7',
     nombre: 'Página de información y Yan',
-    descripcion: 'InicioBGC simple, sin gamificación, con Yan respondiendo desde la bitácora.',
+    descripcion:
+      'InicioBGC simple, sin gamificación, con Yan respondiendo desde la bitácora, y la fruta del juego limpia y sin estirar.',
     color: '#b97f26',
   },
 ];
@@ -385,6 +387,19 @@ export const ENTRADAS: readonly Entrada[] = [
     resumen:
       'InicioBGC deja de ser un temario con Cueva, cofres y runas y pasa a ser la página de información simple de RelicPocket: qué es el juego, sus actualizaciones de la 1 a la 7 legibles con sus capturas, el inventario de pantallas y el mapa a un toque, y Yan —el gato blanco de las gafas rojas— respondiendo en el chat local «Pregúntale a Yan», sin API y sin inventar.',
     etiquetas: ['página de información', 'Yan', 'chat local'],
+    fecha: '18 de diciembre de 2026',
+  },
+  {
+    id: 'v20',
+    numero: 22,
+    version: '7.1',
+    antes: 'Nueva',
+    titulo: 'La fruta, limpia y sin estirar',
+    titular: 'RelicPocket 7.1 · la fruta, limpia y sin estirar',
+    ruta: '/bitacora/relicpocket-v20',
+    resumen:
+      'La baya y el pastelito traían restos de otra imagen pegados y sin recortar, la fruta de Recolección se estiraba a cuadrado y, con sesión iniciada, el libro enseñaba emojis en vez de los sprites de comida. Todo limpio: sprites recortados con su proporción en el libro, el bufé y Recolección.',
+    etiquetas: ['sprites de comida', 'proporción natural', 'libro'],
     fecha: '18 de diciembre de 2026',
   },
 ];

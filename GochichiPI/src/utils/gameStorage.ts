@@ -1,3 +1,4 @@
+import { getItemImageSrc } from "./itemSprites.js";
 import {
   STARTER_EGGS,
   type PocketBookState,
@@ -136,7 +137,7 @@ export function createDefaultPocketState(eggId: StarterEggSelection["eggId"] = "
         id: "baya_roja",
         name: "Baya del Claro",
         icon: "🍓",
-        imageSrc: "/items/baya_roja.png",
+        imageSrc: getItemImageSrc("baya_roja"),
         count: 4,
         price: 15,
         hunger: 15,
@@ -196,7 +197,7 @@ export function createDefaultPocketState(eggId: StarterEggSelection["eggId"] = "
         id: "pastel_musgo",
         name: "Pastelito Dulce",
         icon: "🍰",
-        imageSrc: "/items/pastel_musgo.png",
+        imageSrc: getItemImageSrc("pastel_musgo"),
         count: 2,
         price: 30,
         hunger: 25,

@@ -79,6 +79,9 @@ describe('Chat local de Yan: variantes y sinónimos', () => {
     ['que significa la version 4.7', 'versiones'],
     ['como va la numeracion jerarquica', 'versiones'],
     ['donde esta el mapa', 'inventario-pantallas'],
+    ['que paso con la fruta', 'fruta-limpia'],
+    ['la baya se veia rara', 'fruta-limpia'],
+    ['el pastelito tenia restos', 'fruta-limpia'],
   ];
 
   it.each(casos)('«%s» → %s', (pregunta, tema) => {
@@ -113,8 +116,8 @@ describe('Chat local de Yan: cuando no sabe, no inventa', () => {
 });
 
 describe('Base de conocimiento de Yan', () => {
-  it('tiene 23 temas con id único y respuestas en su voz', () => {
-    expect(TEMAS_YAN.length).toBe(23);
+  it('tiene 24 temas con id único y respuestas en su voz', () => {
+    expect(TEMAS_YAN.length).toBe(24);
     expect(new Set(TEMAS_YAN.map((tema) => tema.id)).size).toBe(TEMAS_YAN.length);
     for (const tema of TEMAS_YAN) {
       expect(tema.palabrasClave.length, tema.id).toBeGreaterThan(0);
