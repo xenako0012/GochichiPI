@@ -10,13 +10,17 @@ import {
 } from "../types/village";
 import { ForestSoundFX } from "../utils/retroSound";
 import {
+  BRIDGES,
   CLOSED_HOUSES,
+  RIVER_POINTS,
   STATIC_COLLIDERS,
   closedHouseAtDoor,
   closedHouseAtPoint,
   friendColliders,
   moveWithCollisions,
   routeToDoor,
+  routeToPoint,
+  type Bridge,
   type ClosedHouse,
 } from "../utils/villageWorld";
 import { getPetSpriteSheetSrc, PET_SPRITE_FRAME_COUNT } from "../utils/petSprites";
@@ -67,48 +71,43 @@ function pxRect(
 }
 
 /**
- * Tronco vertical y centrado bajo la copa, dibujado por código:
- * se ensancha hacia la base, corteza con luz a la izquierda y sombra
- * a la derecha, vetas, un nudo y raíces que se abren sobre la hierba.
- * `half` es el semiancho en la base (5 en el árbol de copa, 4 en el
- * pino). La copa se dibuja después y tapa la parte alta, así el
- * tronco parece entrar en ella y nunca sale de lado.
+ * Tronco vertical y estrecho bajo la copa, dibujado por código:
+ * casi recto, con una ligera abertura en la base, corteza con luz a
+ * la izquierda y sombra a la derecha, vetas, un nudo y dos raíces
+ * cortas y discretas sobre la hierba (nada de falda ancha). `half`
+ * es el semiancho en la base (4 en el árbol de copa, 3 en el pino).
+ * La copa se dibuja después y tapa la parte alta, así el tronco
+ * parece entrar en ella.
  */
 function drawTreeTrunk(c: CanvasRenderingContext2D, cx: number, cy: number, s: number, half: number) {
   const r = (dx: number, dy: number, w: number, h: number, col: string) =>
     pxRect(c, cx, cy, s, dx, dy, w, h, col);
   const OUT = "#18181b";
   const BARK = "#7a4a32";
-  // Sombra suave sobre la hierba; las raíces van encima.
-  c.fillStyle = "rgba(26, 56, 30, 0.35)";
+  // Sombra suave y pequeña sobre la hierba; las raíces van encima.
+  c.fillStyle = "rgba(26, 56, 30, 0.32)";
   c.beginPath();
-  c.ellipse(cx, cy + 5 * s, (half + 8) * s, 3 * s, 0, 0, Math.PI * 2);
+  c.ellipse(cx, cy + 4 * s, (half + 5) * s, 2.5 * s, 0, 0, Math.PI * 2);
   c.fill();
-  // Silueta vertical: estrecho arriba, ancho en la base, con raíces
-  // escalonadas a ambos lados del centro.
-  r(-half + 2, -16, (half - 2) * 2, 6, OUT);
-  r(-half + 1, -11, (half - 1) * 2, 6, OUT);
-  r(-half, -6, half * 2, 7, OUT);
-  r(-half - 1, -1, (half + 1) * 2, 4, OUT);
-  r(-half - 4, 1, 5, 2, OUT);
-  r(-half - 6, 2, 4, 2, OUT);
-  r(half - 1, 1, 5, 2, OUT);
-  r(half + 2, 2, 4, 2, OUT);
+  // Silueta casi recta: un píxel más ancha en la base que arriba,
+  // con dos raíces cortas a los lados y una puntita central.
+  r(-half + 1, -16, (half - 1) * 2, 13, OUT);
+  r(-half, -4, half * 2, 7, OUT);
+  r(-half - 2, 1, 4, 2, OUT);
+  r(half - 2, 1, 4, 2, OUT);
+  r(-1, 2, 2, 1, OUT);
   // Corteza interior siguiendo la misma silueta.
-  r(-half + 3, -15, (half - 3) * 2, 5, BARK);
-  r(-half + 2, -10, (half - 2) * 2, 5, BARK);
-  r(-half + 1, -5, (half - 1) * 2, 6, BARK);
-  r(-half, 0, half * 2, 2, BARK);
-  r(-half - 3, 2, 3, 1, BARK);
-  r(half + 1, 2, 3, 1, BARK);
+  r(-half + 2, -15, (half - 2) * 2, 12, BARK);
+  r(-half + 1, -3, (half - 1) * 2, 5, BARK);
+  r(-half - 1, 2, 2, 1, BARK);
+  r(half - 1, 2, 2, 1, BARK);
   // Volumen: luz a la izquierda, sombra a la derecha.
-  r(-half + 2, -10, 2, 11, "#a36849");
-  r(-half + 2, -9, 1, 7, "#c2855e");
-  r(half - 3, -10, 2, 11, "#593322");
-  // Vetas verticales y un nudo con su centro oscuro.
-  r(-1, -8, 1, 5, "#4a2b20");
-  r(1, -3, 1, 3, "#4a2b20");
-  r(-2, -5, 1, 3, "#d4966a");
+  r(-half + 2, -13, 1, 14, "#a36849");
+  r(-half + 2, -12, 1, 6, "#c2855e");
+  r(half - 3, -13, 1, 14, "#593322");
+  // Vetas verticales cortas y un nudo con su centro oscuro.
+  r(0, -9, 1, 4, "#4a2b20");
+  r(-1, -3, 1, 3, "#d4966a");
   r(0, -6, 2, 2, "#4a2b20");
   r(0, -6, 1, 1, "#2b1812");
 }
@@ -130,68 +129,85 @@ function pxCircle(
   c.fill();
 }
 
+/** Tonos de copa del bosque: verde de siempre, amarillento y oscuro. */
+const TREE_PALETTES = [
+  { base: "#357a40", light: "#479c4d", hi: "#5bb558", top: "#7ad16b", shadow: "#2b6638", deep: "#225434" },
+  { base: "#3d8c46", light: "#54ab5e", hi: "#7ad16b", top: "#a4e07a", shadow: "#2e7040", deep: "#256b36" },
+  { base: "#2e7040", light: "#3d8c4d", hi: "#54ab5e", top: "#7ad16b", shadow: "#225434", deep: "#1e4d2c" },
+] as const;
+
 /**
- * Árbol del poblado: copa grande, redonda y orgánica hecha de
- * racimos circulares con volumen (luz arriba a la izquierda, sombra
- * abajo y a la derecha, contorno oscuro como el resto del pueblo),
- * sobre el tronco vertical centrado de drawTreeTrunk. Proporción de
- * la referencia: la copa manda, unas tres veces el ancho del tronco.
+ * Árbol del poblado: copa redonda y orgánica hecha de racimos
+ * circulares con volumen (luz arriba a la izquierda, sombra abajo
+ * y a la derecha, contorno oscuro como el resto del pueblo), sobre
+ * el tronco vertical estrecho de drawTreeTrunk. Cada árbol usa una
+ * de las tres paletas para que el bosque no parezca clonado, sin
+ * crecer sobre caminos, casas ni etiquetas.
  */
-function drawPixelTree(c: CanvasRenderingContext2D, cx: number, cy: number, s = 1) {
-  drawTreeTrunk(c, cx, cy, s, 5);
+function drawPixelTree(c: CanvasRenderingContext2D, cx: number, cy: number, s = 1, variant = 0) {
+  const pal = TREE_PALETTES[variant % TREE_PALETTES.length];
+  drawTreeTrunk(c, cx, cy, s, 4);
   // Ramas cortas que suben del tronco y entran en la copa.
   const r = (dx: number, dy: number, w: number, h: number, col: string) =>
     pxRect(c, cx, cy, s, dx, dy, w, h, col);
-  r(-6, -15, 3, 3, "#18181b");
-  r(3, -15, 3, 3, "#18181b");
-  r(-5, -15, 2, 2, "#593322");
-  r(4, -15, 2, 2, "#593322");
+  r(-5, -15, 3, 3, "#18181b");
+  r(2, -15, 3, 3, "#18181b");
+  r(-4, -15, 2, 2, "#593322");
+  r(3, -15, 2, 2, "#593322");
   // Racimos de la copa: [dx, dy, radio]. Contorno primero, relleno
   // después, para que la silueta sea una sola masa redonda.
   const clusters: Array<[number, number, number]> = [
-    [-9, -22, 7], [0, -27, 9], [9, -22, 7],
-    [-7, -16, 6], [7, -16, 6], [0, -19, 8],
+    [-8, -21, 6], [0, -26, 8], [8, -21, 6],
+    [-6, -15, 5], [6, -15, 5], [0, -18, 7],
   ];
   clusters.forEach(([dx, dy, rad]) => pxCircle(c, cx, cy, s, dx, dy, rad + 1, "#18181b"));
-  clusters.forEach(([dx, dy, rad]) => pxCircle(c, cx, cy, s, dx, dy, rad, "#357a40"));
+  clusters.forEach(([dx, dy, rad]) => pxCircle(c, cx, cy, s, dx, dy, rad, pal.base));
   // Sombra abajo y a la derecha, luz arriba a la izquierda.
-  pxCircle(c, cx, cy, s, 7, -16, 5, "#2b6638");
-  pxCircle(c, cx, cy, s, 0, -13, 5, "#2b6638");
-  pxCircle(c, cx, cy, s, -5, -25, 6, "#479c4d");
-  pxCircle(c, cx, cy, s, -8, -20, 4, "#479c4d");
-  pxCircle(c, cx, cy, s, -6, -27, 3.5, "#5bb558");
-  pxCircle(c, cx, cy, s, -2, -30, 2.5, "#7ad16b");
+  pxCircle(c, cx, cy, s, 6, -15, 4.5, pal.shadow);
+  pxCircle(c, cx, cy, s, 0, -12, 4.5, pal.shadow);
+  pxCircle(c, cx, cy, s, -4, -24, 5.5, pal.light);
+  pxCircle(c, cx, cy, s, -7, -19, 3.5, pal.light);
+  pxCircle(c, cx, cy, s, -5, -26, 3, pal.hi);
+  pxCircle(c, cx, cy, s, -2, -29, 2, pal.top);
   // Moteado de hojas: claros en la luz, oscuros en la sombra.
   const speckles: Array<[number, number, string]> = [
-    [-11, -24, "#7ad16b"], [-4, -21, "#5bb558"], [3, -26, "#5bb558"],
-    [10, -20, "#2b6638"], [-12, -18, "#479c4d"], [5, -14, "#225434"],
-    [-6, -14, "#2b6638"], [12, -25, "#357a40"], [0, -16, "#225434"],
+    [-10, -23, pal.top], [-3, -20, pal.hi], [3, -25, pal.hi],
+    [9, -19, pal.shadow], [-11, -17, pal.light], [4, -13, pal.deep],
+    [-5, -13, pal.shadow], [11, -24, pal.base], [0, -15, pal.deep],
+    [-8, -27, pal.hi], [7, -28, pal.light],
   ];
   speckles.forEach(([dx, dy, col]) => r(dx, dy, 2, 1, col));
 }
 
 function drawPineTree(c: CanvasRenderingContext2D, cx: number, cy: number) {
-  // Mismo tronco vertical con raíces que el árbol de copa, algo más
-  // fino; la copa triangular escalonada lo tapa por arriba.
-  drawTreeTrunk(c, cx, cy, 1, 4);
+  // Mismo tronco vertical estrecho que el árbol de copa, algo más
+  // fino; la copa triangular escalonada y densa lo tapa por arriba.
+  drawTreeTrunk(c, cx, cy, 1, 3);
   const tiers = [
-    { y: -12, w: 26, col: "#225434" },
-    { y: -18, w: 21, col: "#2e6e42" },
-    { y: -24, w: 16, col: "#3d8c4d" },
-    { y: -30, w: 11, col: "#54ab5e" },
+    { y: -12, w: 28, col: "#225434" },
+    { y: -18, w: 23, col: "#2e6e42" },
+    { y: -24, w: 18, col: "#3d8c4d" },
+    { y: -30, w: 12, col: "#54ab5e" },
   ];
-  tiers.forEach((t) => {
-    // Triángulo escalonado por filas: ancho abajo, punta arriba.
+  tiers.forEach((t, tier) => {
+    // Triángulo escalonado por filas: ancho abajo, punta arriba,
+    // con los pisos solapados para que no se vea ralo.
     for (let row = 0; row < 9; row += 1) {
-      const w = Math.round(t.w * (1 - row / 14));
+      const w = Math.round(t.w * (1 - row / 15));
       fillRect(c, cx - w / 2 - 1, cy + t.y + row, w + 2, 1, "#18181b");
       fillRect(c, cx - w / 2, cy + t.y + row, w, 1, t.col);
     }
-    // Sombra a la derecha y luz a la izquierda, como la copa redonda.
-    fillRect(c, cx + t.w / 2 - 5, cy + t.y + 5, 3, 2, "rgba(20, 46, 28, 0.45)");
+    // Agujas: sombra a la derecha, luz a la izquierda y puntas
+    // colgando en el borde inferior de cada piso.
+    fillRect(c, cx + t.w / 2 - 6, cy + t.y + 5, 3, 2, "rgba(20, 46, 28, 0.45)");
     fillRect(c, cx - t.w / 2 + 2, cy + t.y + 6, 2, 1, "#7ad16b");
+    fillRect(c, cx - 2 + tier, cy + t.y + 4, 2, 1, "rgba(20, 46, 28, 0.4)");
+    for (let nx = -t.w / 2 + 3; nx < t.w / 2 - 2; nx += 5) {
+      fillRect(c, cx + nx, cy + t.y + 8, 2, 1, t.col);
+    }
   });
   fillRect(c, cx - 1, cy - 34, 2, 4, "#54ab5e");
+  fillRect(c, cx - 1, cy - 34, 1, 2, "#7ad16b");
 }
 
 function drawBush(c: CanvasRenderingContext2D, cx: number, cy: number, hasFlowers = false) {
@@ -217,19 +233,68 @@ function drawFenceH(c: CanvasRenderingContext2D, x1: number, x2: number, y: numb
   }
 }
 
-function drawBridge(c: CanvasRenderingContext2D, cx: number, cy: number) {
-  fillRect(c, cx - 17, cy - 9, 34, 18, "#18181b");
-  fillRect(c, cx - 16, cy - 8, 32, 16, "#8c563b");
-  for (let px = cx - 14; px <= cx + 13; px += 4) {
-    fillRect(c, px, cy - 6, 3, 12, "#b87a56");
-    fillRect(c, px + 3, cy - 6, 1, 12, "#5c3624");
+/**
+ * Puente de madera pixel art sobre el río, orientado según el camino
+ * que lo cruza (la geometría vive en villageWorld y es la misma que
+ * usan las colisiones): tablero de tablones transversales con veta y
+ * luz, barandillas con postes a los dos lados, vigas y pilotes en el
+ * agua, sombra sobre la corriente y rampas de tierra en las entradas
+ * para enlazar con el camino de cada orilla.
+ */
+function drawBridge(c: CanvasRenderingContext2D, bridge: Bridge) {
+  const { cx, cy, length: len, width: wid } = bridge;
+  c.save();
+  c.translate(cx, cy);
+  c.rotate((bridge.angleDeg * Math.PI) / 180);
+  const lr = (u: number, v: number, w: number, h: number, col: string) => {
+    c.fillStyle = col;
+    c.fillRect(Math.round(u), Math.round(v), Math.round(w), Math.round(h));
+  };
+  // Sombra del tablero sobre el agua, desplazada hacia el sureste.
+  lr(-len / 2 + 3, -wid / 2 + 5, len, wid, "rgba(13, 42, 67, 0.35)");
+  // Pilotes en el agua y vigas bajo el tablero.
+  for (const pu of [-len / 4, len / 4]) {
+    lr(pu - 2, -wid / 2 - 3, 4, 4, "#18181b");
+    lr(pu - 1, -wid / 2 - 2, 2, 2, "#4a2b20");
+    lr(pu - 2, wid / 2 - 1, 4, 4, "#18181b");
+    lr(pu - 1, wid / 2, 2, 2, "#4a2b20");
   }
-  fillRect(c, cx - 16, cy - 9, 32, 2, "#5c3624");
-  fillRect(c, cx - 16, cy + 7, 32, 2, "#5c3624");
-  [-15, -5, 5, 14].forEach((ox) => {
-    fillRect(c, cx + ox, cy - 11, 2, 4, "#d4966a");
-    fillRect(c, cx + ox, cy + 6, 2, 4, "#d4966a");
-  });
+  lr(-len / 2, -wid / 2 - 2, len, 2, "#4a2b20");
+  lr(-len / 2, wid / 2, len, 2, "#4a2b20");
+  // Rampas de tierra y piedra en las dos entradas, sobre el camino.
+  for (const side of [-1, 1]) {
+    const u0 = side < 0 ? -len / 2 - 8 : len / 2;
+    lr(u0, -wid / 2 - 1, 8, wid + 2, "#7c5d41");
+    lr(u0 + (side < 0 ? 1 : 0), -wid / 2, 7, wid, "#d9b98b");
+    lr(u0 + 2, -4, 3, 2, "#c9a876");
+    lr(u0 + 3, 3, 3, 2, "#efdcba");
+  }
+  // Tablero: contorno y tablones transversales con junta oscura,
+  // veta y un borde de luz; los del centro, más claros (comba).
+  lr(-len / 2 - 1, -wid / 2 - 1, len + 2, wid + 2, "#18181b");
+  const plankCols = ["#c98d5f", "#b87a56", "#d4966a", "#c08254"];
+  let plank = 0;
+  for (let u = -len / 2 + 1; u < len / 2 - 2; u += 5, plank += 1) {
+    const centre = Math.abs(u) < len / 5;
+    lr(u, -wid / 2 + 1, 4, wid - 2, centre ? "#dca26e" : plankCols[plank % plankCols.length]);
+    lr(u, -wid / 2 + 1, 4, 1, "#eec08a");
+    lr(u, wid / 2 - 2, 4, 1, "#8c563b");
+    lr(u + 1 + (plank % 3), -3 + (plank % 4), 1, 3, "rgba(92, 54, 36, 0.55)");
+    lr(u + 4, -wid / 2 + 1, 1, wid - 2, "#5c3624");
+  }
+  // Barandillas: larguero a cada lado con luz arriba y postes con
+  // caperuza clara; el centro del tablero queda libre para pasar.
+  for (const side of [-1, 1]) {
+    const vRail = side < 0 ? -wid / 2 - 1 : wid / 2 - 1;
+    lr(-len / 2, vRail, len, 2, "#6e4230");
+    lr(-len / 2, vRail, len, 1, "#a36849");
+    for (let u = -len / 2 + 1; u <= len / 2 - 3; u += 10) {
+      lr(u, vRail - 1, 3, 4, "#18181b");
+      lr(u, vRail - 1, 3, 1, "#d4966a");
+      lr(u, vRail, 3, 2, "#8c563b");
+    }
+  }
+  c.restore();
 }
 
 function drawTuCasaBuilding(c: CanvasRenderingContext2D, cx: number, cy: number) {
@@ -427,9 +492,13 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
     [[0, 105], [65, 118], [118, 122], [175, 130], [235, 112], [295, 96], [335, 62], [355, 0]],
     [[118, 122], [118, 105]],
     [[235, 112], [235, 96]],
-    [[65, 118], [85, 165], [140, 200], [220, 215], [305, 205], [345, 162], [395, 152]],
-    [[235, 112], [285, 130], [345, 162]],
-    [[295, 96], [335, 76]],
+    [[65, 118], [85, 165], [112, 186], [128, 194], [164, 213], [220, 215], [305, 205], [345, 162], [395, 152]],
+    [[235, 112], [262, 118], [307, 147], [345, 162]],
+    // Al puente norte y, ya en la orilla este, sendero hasta la plaza.
+    [[295, 96], [338, 60], [362, 46]],
+    [[395, 78], [410, 92], [416, 118], [405, 145], [395, 152]],
+    // Del puente sur a la puerta de la Casa Ámbar bordeando la orilla.
+    [[164, 213], [160, 240], [192, 250]],
   ];
 
   const strokePath = (width: number, color: string) => {
@@ -462,9 +531,7 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
     }
   });
 
-  const riverPts: Array<[number, number]> = [
-    [435, 0], [410, 45], [360, 75], [315, 112], [275, 145], [225, 168], [160, 195], [115, 240], [95, 270],
-  ];
+  const riverPts = RIVER_POINTS;
   const strokeRiver = (width: number, color: string) => {
     c.strokeStyle = color;
     c.lineWidth = width;
@@ -480,9 +547,7 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
   strokeRiver(15, "#58b4e3");
   strokeRiver(7, "#8ad8f8");
 
-  drawBridge(c, 378, 63);
-  drawBridge(c, 296, 128);
-  drawBridge(c, 155, 197);
+  BRIDGES.forEach((bridge) => drawBridge(c, bridge));
 
   // Glorieta central de flores
   fillRect(c, 178, 122, 36, 20, "#18181b");
@@ -558,6 +623,10 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
   fillRect(c, 167, 52, 15, 1, "#8c563b");
   fillRect(c, 172, 47, 5, 6, "#18181b");
   fillRect(c, 173, 48, 3, 4, "#ffd166");
+  // Plataforma de tablones bajo la casita, apoyada en la copa.
+  fillRect(c, 162, 57, 25, 3, "#18181b");
+  fillRect(c, 163, 57, 23, 2, "#8c563b");
+  for (let px = 166; px <= 182; px += 4) fillRect(c, px, 57, 1, 2, "#5c3624");
   // Escalera de cuerda desde la casita hasta el tronco.
   fillRect(c, 171, 57, 1, 14, "#593322");
   fillRect(c, 176, 57, 1, 14, "#593322");
@@ -567,12 +636,12 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
     [24, 40, 1.1], [62, 38, 1.15], [105, 37, 1.1], [142, 38, 1.05],
     [215, 37, 1.1], [262, 38, 1.15], [305, 37, 1.05], [395, 37, 1.1], [448, 40, 1.15],
     [18, 82, 1.1], [20, 145, 1.15], [26, 215, 1.2], [58, 248, 1.15],
-    [458, 95, 1.15], [462, 165, 1.15], [452, 232, 1.2], [295, 162, 0.95],
+    [458, 95, 1.15], [462, 165, 1.15], [452, 232, 1.2], [278, 176, 0.95],
   ];
-  forestTrees.forEach(([tx, ty, sc]) => drawPixelTree(c, tx, ty, sc));
+  forestTrees.forEach(([tx, ty, sc], i) => drawPixelTree(c, tx, ty, sc, i));
 
   const pines: Array<[number, number]> = [
-    [42, 68], [80, 52], [375, 42], [426, 72], [435, 124], [304, 238], [44, 181], [425, 218],
+    [42, 68], [80, 52], [358, 34], [426, 72], [435, 124], [304, 238], [44, 181], [425, 218],
   ];
   pines.forEach(([pxX, pxY]) => drawPineTree(c, pxX, pxY));
 
@@ -1236,9 +1305,14 @@ export function VillageCanvas({
           rt.pendingAction = hit as VillageTargetId;
           rt.pendingClosedHouseId = null;
         } else {
-          rt.waypoints = [];
-          rt.targetX = Math.max(0.08, Math.min(0.92, nx));
-          rt.targetY = Math.max(0.18, Math.min(0.9, ny));
+          const target = {
+            x: Math.max(0.08, Math.min(0.92, nx)),
+            y: Math.max(0.18, Math.min(0.9, ny)),
+          };
+          const route = routeToPoint(rt, target);
+          rt.waypoints = route.slice(1);
+          rt.targetX = route[0]?.x ?? target.x;
+          rt.targetY = route[0]?.y ?? target.y;
           rt.pendingAction = null;
           rt.pendingClosedHouseId = null;
         }

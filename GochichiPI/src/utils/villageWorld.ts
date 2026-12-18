@@ -105,16 +105,116 @@ export function friendColliders(friendCount: number): Collider[] {
 const PET_RADIUS_X = 0.012;
 const PET_RADIUS_Y = 0.02;
 
+/** Mundo en píxeles del canvas (480×270): río y puentes viven ahí. */
+export const WORLD_W = 480;
+export const WORLD_H = 270;
+
+/** Eje del río en píxeles, de noreste a suroeste (lo dibuja el canvas). */
+export const RIVER_POINTS: ReadonlyArray<readonly [number, number]> = [
+  [435, 0], [410, 45], [360, 75], [315, 112], [275, 145],
+  [225, 168], [160, 195], [115, 240], [95, 270],
+];
+
+export interface Bridge {
+  id: "puente-norte" | "puente-central" | "puente-sur";
+  /** Centro, ángulo del eje (grados, 0 = este) y tamaño, en píxeles. */
+  cx: number;
+  cy: number;
+  angleDeg: number;
+  length: number;
+  width: number;
+  /** Puntos del camino al llegar desde la orilla oeste / este. */
+  westRoute: ReadonlyArray<readonly [number, number]>;
+  eastRoute: ReadonlyArray<readonly [number, number]>;
+}
+
+/**
+ * Los tres puentes de madera sobre el río, orientados según el camino
+ * que los cruza y casi perpendiculares a la corriente: el norte baja
+ * en diagonal al sendero de la orilla este, el central sigue el camino
+ * del mercado a la plaza y el sur enlaza con el camino de las flores
+ * sin meterse en la Casa Ámbar. El dibujo y las colisiones comparten
+ * esta geometría para que lo que se ve sea lo que se pisa.
+ */
+export const BRIDGES: readonly Bridge[] = [
+  {
+    id: "puente-norte",
+    cx: 380, cy: 63, angleDeg: 45, length: 42, width: 16,
+    westRoute: [[150, 108], [215, 104], [245, 110], [295, 96], [338, 60], [350, 34]],
+    eastRoute: [[410, 92], [365, 125]],
+  },
+  {
+    id: "puente-central",
+    cx: 290, cy: 133, angleDeg: 38, length: 44, width: 16,
+    westRoute: [[150, 108], [215, 104], [245, 110]],
+    eastRoute: [[324, 160]],
+  },
+  {
+    id: "puente-sur",
+    cx: 146, cy: 203, angleDeg: 28, length: 42, width: 16,
+    westRoute: [[118, 140], [112, 186]],
+    eastRoute: [[164, 213], [160, 246], [238, 252]],
+  },
+];
+
+/** Coordenadas locales de un punto en un puente: u a lo largo, v a lo ancho. */
+function bridgeLocal(bridge: Bridge, px: number, py: number): { u: number; v: number } {
+  const rad = (bridge.angleDeg * Math.PI) / 180;
+  const dx = px - bridge.cx;
+  const dy = py - bridge.cy;
+  return {
+    u: dx * Math.cos(rad) + dy * Math.sin(rad),
+    v: -dx * Math.sin(rad) + dy * Math.cos(rad),
+  };
+}
+
+/** Distancia en píxeles de un punto al eje del río. */
+function riverDistance(px: number, py: number): number {
+  let best = Infinity;
+  for (let i = 0; i < RIVER_POINTS.length - 1; i += 1) {
+    const [ax, ay] = RIVER_POINTS[i];
+    const [bx, by] = RIVER_POINTS[i + 1];
+    const abx = bx - ax;
+    const aby = by - ay;
+    const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / (abx * abx + aby * aby)));
+    best = Math.min(best, Math.hypot(px - (ax + abx * t), py - (ay + aby * t)));
+  }
+  return best;
+}
+
+/**
+ * ¿Bloquea el río este punto (en píxeles)? El agua no se pisa fuera de
+ * los puentes; sobre un puente se camina por el centro del tablero y
+ * las barandillas de los lados tampoco se atraviesan.
+ */
+function riverBlocked(px: number, py: number): boolean {
+  for (const bridge of BRIDGES) {
+    const { u, v } = bridgeLocal(bridge, px, py);
+    if (Math.abs(u) <= bridge.length / 2 && Math.abs(v) > 6.5 && Math.abs(v) <= 9.5) {
+      return true; // barandilla
+    }
+    if (Math.abs(u) <= bridge.length / 2 + 2 && Math.abs(v) <= 6.5) {
+      return false; // tablero del puente
+    }
+  }
+  return riverDistance(px, py) < 11.5;
+}
+
 export function isBlocked(
   x: number,
   y: number,
   colliders: readonly Collider[],
 ): boolean {
-  return colliders.some(
-    (c) =>
-      Math.abs(x - c.x) < c.halfW + PET_RADIUS_X &&
-      Math.abs(y - c.y) < c.halfH + PET_RADIUS_Y,
-  );
+  if (
+    colliders.some(
+      (c) =>
+        Math.abs(x - c.x) < c.halfW + PET_RADIUS_X &&
+        Math.abs(y - c.y) < c.halfH + PET_RADIUS_Y,
+    )
+  ) {
+    return true;
+  }
+  return riverBlocked(x * WORLD_W, y * WORLD_H);
 }
 
 /**
@@ -168,15 +268,110 @@ export function closedHouseAtPoint(
 }
 
 /**
- * Ruta hasta una puerta rodeando por el sur: baja a un carril libre
- * bajo los edificios, cruza en horizontal y sube hasta la puerta.
- * Sin esto, con colisiones la mascota se quedaba pegada a la primera
- * pared que cruzaba la línea recta (p. ej. Tu Casa camino a la Azul).
+ * ¿Se puede ir en línea recta sin pisar edificios ni el río? Se
+ * perdonan los primeros y últimos píxeles: las puertas están pegadas
+ * al borde de su colisionador y salir de una no debe contar como
+ * atravesar la pared.
+ */
+function segmentFree(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+): boolean {
+  const distPx = Math.hypot((b.x - a.x) * WORLD_W, (b.y - a.y) * WORLD_H);
+  // Parcelas de amigas como si estuvieran ocupadas: la ruta vale
+  // igual haya vecinas o no, sin meterse en su casita.
+  const colliders = [...STATIC_COLLIDERS, ...friendColliders(3)];
+  for (let k = 1; k < 40; k += 1) {
+    const t = k / 40;
+    if (t * distPx < 10 || (1 - t) * distPx < 10) continue;
+    const x = a.x + (b.x - a.x) * t;
+    const y = a.y + (b.y - a.y) * t;
+    if (isBlocked(x, y, colliders)) return false;
+  }
+  return true;
+}
+
+/**
+ * Puntos del camino por los que la mascota sabe ir: cruces de caminos,
+ * entradas y salidas de los puentes y carriles libres junto a las
+ * casas. Las rutas se buscan sobre este grafo (arista = tramo recto
+ * sin edificios ni río), así cruzar al otro lado siempre pasa por un
+ * puente y nunca se queda pegada a una pared o a la orilla.
+ */
+const ROUTE_NODES_PX: ReadonlyArray<readonly [number, number]> = [
+  // Orilla oeste: caminos del norte y del sur.
+  [72, 162], [118, 140], [118, 205], [150, 108], [215, 104], [245, 110],
+  [295, 96], [338, 60],
+  // Orilla este: sendero del norte, plaza y carril del sur.
+  [365, 125], [370, 108], [395, 98], [410, 92], [432, 81], [408, 216], [345, 205], [305, 230],
+  [238, 252],
+  // Entradas, centros y salidas de los tres puentes.
+  ...BRIDGES.flatMap((bridge) => [
+    ...bridge.westRoute,
+    [bridge.cx, bridge.cy] as const,
+    ...bridge.eastRoute,
+  ]),
+];
+
+/** Ruta por el grafo de caminos; null si no hay camino recto a tramos. */
+function graphRoute(
+  start: { x: number; y: number },
+  target: { x: number; y: number },
+): Array<{ x: number; y: number }> | null {
+  const nodes = [
+    start,
+    ...ROUTE_NODES_PX.map(([px, py]) => ({ x: px / WORLD_W, y: py / WORLD_H })),
+    target,
+  ];
+  const goal = nodes.length - 1;
+  const dist = new Array<number>(nodes.length).fill(Infinity);
+  const prev = new Array<number>(nodes.length).fill(-1);
+  const done = new Array<boolean>(nodes.length).fill(false);
+  dist[0] = 0;
+  for (;;) {
+    let u = -1;
+    for (let i = 0; i < nodes.length; i += 1) {
+      if (!done[i] && (u === -1 || dist[i] < dist[u])) u = i;
+    }
+    if (u === -1 || dist[u] === Infinity || u === goal) break;
+    done[u] = true;
+    for (let v = 0; v < nodes.length; v += 1) {
+      if (v === u || done[v]) continue;
+      const w = Math.hypot(nodes[v].x - nodes[u].x, nodes[v].y - nodes[u].y);
+      if (dist[u] + w >= dist[v]) continue;
+      if (!segmentFree(nodes[u], nodes[v])) continue;
+      dist[v] = dist[u] + w;
+      prev[v] = u;
+    }
+  }
+  if (dist[goal] === Infinity) return null;
+  const points: Array<{ x: number; y: number }> = [];
+  for (let at = goal; at > 0; at = prev[at]) points.unshift(nodes[at]);
+  return points;
+}
+
+/** Ruta a un punto del mapa cruzando el río por un puente si hace falta. */
+export function routeToPoint(
+  start: { x: number; y: number },
+  target: { x: number; y: number },
+): Array<{ x: number; y: number }> {
+  if (segmentFree(start, target)) return [target];
+  return graphRoute(start, target) ?? [target];
+}
+
+/**
+ * Ruta hasta una puerta por los caminos del poblado: rodea edificios,
+ * cruza el río por el puente que menos rodea y llega a la puerta sin
+ * quedarse pegada a una pared ni a la orilla. Si el grafo no encuentra
+ * camino (p. ej. la mascota está en un rincón raro), cae al carril
+ * por el sur de siempre.
  */
 export function routeToDoor(
   start: { x: number; y: number },
   door: { x: number; y: number },
 ): Array<{ x: number; y: number }> {
+  const routed = graphRoute(start, door);
+  if (routed) return routed;
   const laneY = Math.max(0.55, Math.min(0.92, Math.max(start.y, door.y) + 0.1));
   const points = [
     { x: start.x, y: laneY },
