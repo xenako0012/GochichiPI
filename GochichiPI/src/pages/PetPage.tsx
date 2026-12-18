@@ -222,7 +222,7 @@ export function PetPage() {
         if (petRes.pet) {
           const syncedSelection = hydrateStarterSelectionFromServer(petRes.pet);
           setSavedSelection(syncedSelection);
-          setPetStage((Math.min(4, Math.max(1, petRes.pet.stage ?? 1)) as PetStage));
+          setPetStage((Math.min(3, Math.max(1, petRes.pet.stage ?? 1)) as PetStage));
           setPetLevel(Math.max(1, petRes.pet.level ?? 1));
           setPetXp(Math.max(0, petRes.pet.xp ?? 0));
           setUnlockedUpgrades(petRes.upgrades ?? petRes.pet.upgrades ?? []);
@@ -412,7 +412,7 @@ export function PetPage() {
     }
     if (typeof payload.xp === "number") setPetXp(payload.xp);
     if (typeof payload.stage === "number") {
-      const nextSt = Math.min(4, Math.max(1, payload.stage)) as PetStage;
+      const nextSt = Math.min(3, Math.max(1, payload.stage)) as PetStage;
       setPetStage(nextSt);
       if (payload.evolvedFromStage && payload.evolvedFromStage < nextSt) {
         ForestSoundFX.love(soundEnabled);
@@ -422,7 +422,7 @@ export function PetPage() {
           "¡Evolución!",
         );
         setEvolutionCelebration({
-          fromStage: Math.min(4, Math.max(1, payload.evolvedFromStage)) as PetStage,
+          fromStage: Math.min(3, Math.max(1, payload.evolvedFromStage)) as PetStage,
           toStage: nextSt,
         });
       }
@@ -919,7 +919,7 @@ export function PetPage() {
                       02 · HÁBITAT EN VIVO
                     </span>
                     <span className="text-[10px] font-pixel-ui opacity-75">
-                      CLARO DEL BOSQUE · NV. {String(petLevel).padStart(2, "0")} · ETAPA {petStage}/4 ({currentEvoForm.formName.toUpperCase()})
+                      CLARO DEL BOSQUE · NV. {String(petLevel).padStart(2, "0")} · ETAPA {petStage}/3 ({currentEvoForm.formName.toUpperCase()})
                     </span>
                   </div>
                   <h1 className="font-pixel-title text-xs sm:text-sm md:text-base tracking-wide mt-1.5 leading-snug">
@@ -1113,7 +1113,7 @@ export function PetPage() {
                       </span>
                     </div>
                     <div className="text-[9px] tracking-wider uppercase opacity-75 mt-0.5 truncate">
-                      {currentEvoForm.formName.toUpperCase()} · ETAPA {petStage}/4
+                      {currentEvoForm.formName.toUpperCase()} · ETAPA {petStage}/3
                     </div>
                     <div className="mt-1 w-full h-1.5 rounded-full bg-black/15 overflow-hidden">
                       <div

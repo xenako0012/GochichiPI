@@ -106,21 +106,19 @@ export function EvolutionDrawerModal({
           </div>
         </div>
 
-        {/* Árbol visual de las 4 etapas con vista previa */}
+        {/* Árbol visual de las 3 etapas con vista previa */}
         <div>
           <div className="font-pixel-ui text-xs font-bold uppercase tracking-wider mb-2">
-            ÁRBOL DE FORMAS (VISTA PREVIA)
+            ÁRBOL DE FORMAS (VISTA PREVIA · 3 ETAPAS)
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {line.map((form) => {
               const effectiveMinLevel =
                 form.stage === 2 && hasDew
                   ? 2
                   : form.stage === 3 && hasCrown
                     ? 5
-                    : form.stage === 4 && hasCrown
-                      ? 9
-                      : form.minLevel;
+                    : form.minLevel;
               const isCurrent = form.stage === stage;
               const isUnlocked = form.stage <= stage;
               const isNextPreview = form.stage === stage + 1;
@@ -136,7 +134,7 @@ export function EvolutionDrawerModal({
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-pixel-ui text-[10px] font-bold px-2 py-0.5 rounded border border-[var(--hud-border)] bg-black/5">
-                      ETAPA {form.stage}/4 · NV.{effectiveMinLevel}+
+                      ETAPA {form.stage}/3 · NV.{effectiveMinLevel}+
                     </span>
                     <span className="font-pixel-ui text-[10px] font-bold text-[var(--hud-accent)]">
                       {isCurrent
@@ -144,8 +142,8 @@ export function EvolutionDrawerModal({
                         : isUnlocked
                           ? "✓ SUPERADA"
                           : isNextPreview
-                            ? form.stage === 4 ? "★ FORMA SUPREMA" : "👁 PRÓXIMA FORMA"
-                            : "🔒 RELIQUIA"}
+                            ? form.stage === 3 ? "★ FORMA SUPREMA" : "👁 PRÓXIMA FORMA"
+                            : "🔒 SUPREMA"}
                     </span>
                   </div>
 

@@ -17,21 +17,21 @@ export interface PetSpecies {
   greeting: string;
 }
 
-// Cada huevo da lugar a una criatura con forma propia: brote→escarabajo, conejita→conejo-flor o pingüino→medusa.
+// Cada huevo nace directamente en la primera de sus 3 etapas pixel-art: escarabajo, conejo-flor o medusa.
 export const PET_SPECIES: Record<EggId, PetSpecies> = {
   huevo1: {
-    name: "Brotito",
-    trait: "Brote verde que madura en escarabajo acorazado de cuernos dorados",
-    greeting: "¡HOLA, SOY BROTE!",
+    name: "Florabrote",
+    trait: "Escarabajo verde acorazado de cuernos dorados y alas translúcidas",
+    greeting: "¡LISTO PARA EL CLARO!",
   },
   huevo2: {
-    name: "Orejitas",
-    trait: "Conejita que florece en coneja de pétalos rojos y flores naranjas",
+    name: "Lunareja",
+    trait: "Coneja crema envuelta en pétalos rojos y flores naranjas",
     greeting: "¡HOLI ♥!",
   },
   huevo3: {
-    name: "Cometín",
-    trait: "Pingüino azul que se transforma en medusa violeta de la marea lunar",
+    name: "Astrolín",
+    trait: "Medusa violeta y celeste que flota sobre la marea lunar",
     greeting: "¡A EXPLORAR!",
   },
 };

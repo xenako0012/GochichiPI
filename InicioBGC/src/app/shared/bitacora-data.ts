@@ -32,7 +32,8 @@ export type SeccionId =
   | 'v17'
   | 'v18'
   | 'v19'
-  | 'v20';
+  | 'v20'
+  | 'v21';
 
 /**
  * Etapa = versión grande (X). Debajo cuelgan sus funcionalidades (X.Y)
@@ -42,7 +43,7 @@ export type SeccionId =
  * conserva su PR y su ruta; solo cambia cómo se numera y se agrupa.
  */
 export interface Etapa {
-  /** Número de la versión grande: «1»…«7». */
+  /** Número de la versión grande: «1»…«8». */
   numero: string;
   nombre: string;
   descripcion: string;
@@ -52,7 +53,7 @@ export interface Etapa {
 
 export interface Entrada {
   id: Exclude<SeccionId, 'inicio' | 'error'>;
-  /** Posición en la bitácora (1..22). */
+  /** Posición en la bitácora (1..23). */
   numero: number;
   /** Versión jerárquica: «4» etapa, «4.7» funcionalidad, «4.7.1» arreglo. */
   version: string;
@@ -112,6 +113,13 @@ export const ETAPAS: readonly Etapa[] = [
     descripcion:
       'InicioBGC simple, sin gamificación, con Yan respondiendo desde la bitácora, y la fruta del juego limpia y sin estirar.',
     color: '#b97f26',
+  },
+  {
+    numero: '8',
+    nombre: 'El poblado pixel art',
+    descripcion:
+      'Pueblo de consola portátil con tiles, casas aún cerradas y colisiones, y las criaturas en pixel art animado de 3 etapas.',
+    color: '#2f6fb2',
   },
 ];
 
@@ -400,6 +408,19 @@ export const ENTRADAS: readonly Entrada[] = [
     resumen:
       'La baya y el pastelito traían restos de otra imagen pegados y sin recortar, la fruta de Recolección se estiraba a cuadrado y, con sesión iniciada, el libro enseñaba emojis en vez de los sprites de comida. Todo limpio: sprites recortados con su proporción en el libro, el bufé y Recolección.',
     etiquetas: ['sprites de comida', 'proporción natural', 'libro'],
+    fecha: '18 de diciembre de 2026',
+  },
+  {
+    id: 'v21',
+    numero: 23,
+    version: '8',
+    antes: 'Nueva',
+    titulo: 'El poblado pixel art y las criaturas animadas',
+    titular: 'RelicPocket 8 · el poblado pixel art y las criaturas animadas',
+    ruta: '/bitacora/relicpocket-v21',
+    resumen:
+      'El poblado se rehace como pueblo de consola portátil: tiles de hierba, caminos con losas, farolas, fuente y tres casas nuevas aún cerradas que avisan con cariño al tocar a su puerta, con colisiones, caminar animado y otras jugadoras interpoladas con su nombre. Las criaturas pasan al pixel art animado de 4 fotogramas de Belén, en 3 etapas con la suprema al nivel 6.',
+    etiquetas: ['poblado pixel art', 'casas cerradas', 'animaciones'],
     fecha: '18 de diciembre de 2026',
   },
 ];

@@ -41,7 +41,7 @@ test("Evoluciones: multiplicador de XP y progresión sin regresión de etapa", (
   assert.equal(step.evolvedFromStage, 1);
 
   const form = getEvolutionForm("huevo1", step.stage);
-  assert.equal(form.formName, "Florabrote");
+  assert.equal(form.formName, "Arboris");
 });
 
 test("Integración API + MySQL: registro validado, mascota, mejora, evolución, ajustes y anti-abuso", async () => {
@@ -110,7 +110,7 @@ test("Integración API + MySQL: registro validado, mascota, mejora, evolución, 
     assert.ok(upgData.upgrades.includes("amuleto_rocio"));
 
     // La XP principal viene de jugar: dos minijuegos validados en servidor
-    // llevan al Nivel 2 y, con el amuleto, despiertan la Etapa 2 (Florabrote).
+    // llevan al Nivel 2 y, con el amuleto, despiertan la Etapa 2 (Arboris).
     // Repetir cuidados ya no basta (ver phase3-progression).
     let evolvedDetected = false;
     for (let i = 0; i < 3 && !evolvedDetected; i += 1) {
@@ -142,7 +142,7 @@ test("Integración API + MySQL: registro validado, mascota, mejora, evolución, 
       };
       if (gameData.evolvedFromStage === 1 && gameData.pet?.stage === 2) {
         evolvedDetected = true;
-        assert.equal(gameData.pet.formName, "Florabrote");
+        assert.equal(gameData.pet.formName, "Arboris");
       }
     }
     assert.equal(evolvedDetected, true, "La mascota debe evolucionar de Etapa 1 a Etapa 2 en MySQL");

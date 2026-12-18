@@ -5,7 +5,7 @@ import { pool } from "../db.js";
 import { requireAuth, type AuthenticatedRequest } from "../middleware/auth.js";
 import { createRateLimiter } from "../middleware/rateLimit.js";
 import { createNotification } from "../database/notifications.js";
-import { getEvolutionForm } from "../utils/evolution.js";
+import { getEvolutionForm, MAX_PET_STAGE } from "../utils/evolution.js";
 import type { EggId } from "../types/game.js";
 
 /**
@@ -58,7 +58,7 @@ interface SearchRow extends PublicPlayerRow {
 
 function serializePet(row: PublicPlayerRow): PublicPet | null {
   if (!row.pet_name || !row.egg_id) return null;
-  const stage = Math.min(4, Math.max(1, Number(row.stage ?? 1)));
+  const stage = Math.min(MAX_PET_STAGE, Math.max(1, Number(row.stage ?? 1)));
   const form = getEvolutionForm(row.egg_id, stage);
   return {
     name: row.pet_name,

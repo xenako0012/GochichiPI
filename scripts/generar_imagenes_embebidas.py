@@ -26,10 +26,22 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Solo las formas base (etapa 1): las etapas 2-4 son las ilustraciones
-# nuevas de GochichiPI/public/evolutions/ (subidas por Belen a main) y se
-# sirven como archivos públicos desde petSprites.ts, sin embeber.
+# Formas base antiguas (ya no las usa el juego desde la versión 8; se
+# conservan embebidas hasta limpiarlas).
 PETS = ["brotito", "orejitas", "cometin"]
+
+# Sprites pixel art de la versión 8 (rama de Belen): 9 formas estáticas
+# y sus hojas de 4 fotogramas. Viajan embebidos porque la subida a
+# GitHub disponible solo admite texto y no puede sustituir los PNG
+# públicos de public/evolutions/ (que en main siguen siendo las
+# ilustraciones HD). Solo se regeneran si el PNG local ya es pixel art
+# indexado ligero (colorType 3); si es el HD, se conserva el módulo.
+PIXEL_SPRITES = [
+    f"{especie}-{etapa}{sufijo}"
+    for especie in ("escarabajo", "conejo-flor", "medusa")
+    for etapa in ("intermedia", "final", "suprema")
+    for sufijo in ("", "-sheet")
+]
 
 # Sprites de objeto cuyo PNG público trae restos de otra imagen pegados
 # (640x556 sin recortar, con fragmentos de fondo alrededor del dibujo).
@@ -80,6 +92,8 @@ CAPTURAS = [
     "v19-portada-ordenador", "v19-actualizaciones-ordenador",
     "v19-chat-yan-ordenador", "v19-portada-movil",
     "v20-fruta-libro-antes", "v20-fruta-libro-despues",
+    "v21-poblado-antes", "v21-poblado-despues",
+    "v21-poblado-casa-cerrada", "v21-poblado-movil",
 ]
 
 # Imágenes que necesitan transparencia: se embeben como PNG tal cual
@@ -133,7 +147,7 @@ def buscar_captura(name):
     """Busca el PNG fuente de una captura de InicioBGC.
 
     Primero en public/documentos/imagenes y, si no está, en
-    InicioBGC/capturas-v13, capturas-v14, capturas-v15, capturas-v16, capturas-v17, capturas-v18, capturas-v19 o capturas-v20 (capturas fuente sin versionar).
+    InicioBGC/capturas-v13, capturas-v14, capturas-v15, capturas-v16, capturas-v17, capturas-v18, capturas-v19, capturas-v20 o capturas-v21 (capturas fuente sin versionar).
     """
     for carpeta in (os.path.join(ROOT, "InicioBGC", "public", "documentos",
                                  "imagenes"),
@@ -144,7 +158,8 @@ def buscar_captura(name):
                     os.path.join(ROOT, "InicioBGC", "capturas-v17"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v18"),
                     os.path.join(ROOT, "InicioBGC", "capturas-v19"),
-                    os.path.join(ROOT, "InicioBGC", "capturas-v20")):
+                    os.path.join(ROOT, "InicioBGC", "capturas-v20"),
+                    os.path.join(ROOT, "InicioBGC", "capturas-v21")):
         ruta = os.path.join(carpeta, name + ".png")
         if os.path.exists(ruta):
             return ruta
@@ -277,6 +292,28 @@ def main():
         else:
             raise SystemExit(f"Falta el sprite {name} y no estaba embebido")
     write_module(ruta_items, "ITEM_SPRITE_DATA", items)
+
+    ruta_pixel = os.path.join(ROOT, "GochichiPI", "src", "assets",
+                              "petPixelSpritesData.ts")
+    previas = entradas_existentes(ruta_pixel)
+    pixel = []
+    for name in PIXEL_SPRITES:
+        ruta = os.path.join(ROOT, "GochichiPI", "public", "evolutions",
+                            name + ".png")
+        es_pixel = False
+        if os.path.exists(ruta):
+            with open(ruta, "rb") as f:
+                cabecera = f.read(26)
+            es_pixel = len(cabecera) == 26 and cabecera[25] == 3
+        if es_pixel:
+            pixel.append((name, data_uri_png(ruta)))
+        elif name in previas:
+            pixel.append((name, previas[name]))
+        else:
+            raise SystemExit(
+                f"Falta el sprite pixel {name}: ejecuta antes "
+                "GochichiPI/scripts/pixelize-evolutions.mjs")
+    write_module(ruta_pixel, "PET_PIXEL_SPRITE_DATA", pixel)
 
     ruta_caps = os.path.join(ROOT, "InicioBGC", "src", "app",
                              "imagenes-embebidas.ts")

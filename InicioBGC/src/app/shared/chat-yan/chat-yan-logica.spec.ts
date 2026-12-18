@@ -81,6 +81,8 @@ describe('Chat local de Yan: variantes y sinónimos', () => {
     ['donde esta el mapa', 'inventario-pantallas'],
     ['que paso con la fruta', 'fruta-limpia'],
     ['la baya se veia rara', 'fruta-limpia'],
+    ['que hay de nuevo en el poblado', 'poblado-pixel-art'],
+    ['puedo entrar en la casa azul', 'poblado-pixel-art'],
     ['el pastelito tenia restos', 'fruta-limpia'],
   ];
 
@@ -116,8 +118,8 @@ describe('Chat local de Yan: cuando no sabe, no inventa', () => {
 });
 
 describe('Base de conocimiento de Yan', () => {
-  it('tiene 24 temas con id único y respuestas en su voz', () => {
-    expect(TEMAS_YAN.length).toBe(24);
+  it('tiene 25 temas con id único y respuestas en su voz', () => {
+    expect(TEMAS_YAN.length).toBe(25);
     expect(new Set(TEMAS_YAN.map((tema) => tema.id)).size).toBe(TEMAS_YAN.length);
     for (const tema of TEMAS_YAN) {
       expect(tema.palabrasClave.length, tema.id).toBeGreaterThan(0);

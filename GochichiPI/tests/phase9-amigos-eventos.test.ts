@@ -137,7 +137,7 @@ test("Integración: solicitud enviar/aceptar/rechazar, privacidad y visita al cl
     assert.ok(found, "Bruno aparece en la búsqueda");
     assert.equal(found.relation, "none");
     assert.equal(found.pet?.name, "Nebula");
-    assert.equal(found.pet?.formName, "Cometín");
+    assert.equal(found.pet?.formName, "Astrolín");
 
     // No puedes pedirte amistad a ti ni duplicar la solicitud.
     const selfRequest = await fetch(`${API_BASE}/social/friends/request`, {
@@ -225,7 +225,7 @@ test("Integración: solicitud enviar/aceptar/rechazar, privacidad y visita al cl
       friends: Array<{ username: string; pet: { formName: string; level: number } | null }>;
     };
     assert.equal(anaFriendsData.friends.length, 1);
-    assert.equal(anaFriendsData.friends[0].pet?.formName, "Cometín");
+    assert.equal(anaFriendsData.friends[0].pet?.formName, "Astrolín");
 
     // Visita de solo lectura al claro del amigo.
     const visit = await fetch(`${API_BASE}/social/friends/${bruno.userId}/claro`, {

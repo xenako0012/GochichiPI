@@ -59,7 +59,7 @@ const FALLBACK_DATA: LandingDataResponse = {
     id: "fallback-pet-1",
     name: "Chichipón",
     egg_type: "verde",
-    stage: 4,
+    stage: 3,
     level: 12,
     hunger: 85,
     happiness: 95,

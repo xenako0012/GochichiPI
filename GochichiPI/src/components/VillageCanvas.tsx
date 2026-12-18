@@ -9,6 +9,17 @@ import {
   type VillageTargetId,
 } from "../types/village";
 import { ForestSoundFX } from "../utils/retroSound";
+import {
+  CLOSED_HOUSES,
+  STATIC_COLLIDERS,
+  closedHouseAtDoor,
+  closedHouseAtPoint,
+  friendColliders,
+  moveWithCollisions,
+  routeToDoor,
+  type ClosedHouse,
+} from "../utils/villageWorld";
+import { getPetSpriteSheetSrc, PET_SPRITE_FRAME_COUNT } from "../utils/petSprites";
 
 interface VillageCanvasProps {
   eggId: EggId;
@@ -20,6 +31,8 @@ interface VillageCanvasProps {
   runtimeRef: React.MutableRefObject<VillageRuntime>;
   onHoverChange: (id: string | null) => void;
   onReachTarget: (targetId: VillageTargetId) => void;
+  /** Tocar a la puerta de una casa aún cerrada (v8): la página avisa. */
+  onClosedHouse?: (house: ClosedHouse) => void;
   onBroadcastMove?: (x: number, y: number) => void;
 }
 
@@ -191,30 +204,105 @@ function drawPlazaWindmill(c: CanvasRenderingContext2D, cx: number, cy: number) 
   fillRect(c, cx - 2, cy - 6, 4, 5, "#ffd166");
 }
 
+/** Farolas del poblado (v8): poste de día, halo cálido de noche. */
+const LAMPS: Array<[number, number]> = [
+  [150, 108], [262, 96], [338, 140], [196, 196], [322, 196], [92, 158], [428, 128],
+];
+
+function drawLamp(c: CanvasRenderingContext2D, cx: number, cy: number) {
+  fillRect(c, cx - 4, cy + 3, 8, 2, "rgba(26, 56, 30, 0.35)");
+  fillRect(c, cx - 1, cy - 13, 2, 16, "#263238");
+  fillRect(c, cx - 3, cy - 18, 6, 6, "#18181b");
+  fillRect(c, cx - 2, cy - 17, 4, 4, "#ffd166");
+  fillRect(c, cx - 4, cy - 20, 8, 2, "#37474f");
+  fillRect(c, cx - 1, cy - 22, 2, 2, "#37474f");
+}
+
+/** Casa bonita aún cerrada (v8): tejado de colores, valla, flores y cartel. */
+function drawClosedCottage(c: CanvasRenderingContext2D, house: ClosedHouse) {
+  const cx = Math.round(house.x * PW);
+  const cy = Math.round(house.y * PH);
+  fillRect(c, cx - 24, cy + 16, 48, 5, "rgba(24, 24, 27, 0.32)");
+  // Chimenea y tejado a dos aguas escalonado, como consola portátil.
+  fillRect(c, cx + 11, cy - 25, 6, 11, "#18181b");
+  fillRect(c, cx + 12, cy - 24, 4, 9, "#a1887f");
+  fillRect(c, cx - 22, cy - 12, 44, 13, "#18181b");
+  fillRect(c, cx - 18, cy - 17, 36, 6, "#18181b");
+  fillRect(c, cx - 13, cy - 21, 26, 5, "#18181b");
+  fillRect(c, cx - 12, cy - 20, 24, 3, house.roofLight);
+  fillRect(c, cx - 17, cy - 16, 34, 4, house.roofLight);
+  fillRect(c, cx - 21, cy - 11, 42, 10, house.roofMain);
+  for (let tx = cx - 19; tx <= cx + 16; tx += 6) {
+    fillRect(c, tx, cy - 6, 4, 1, "rgba(24, 24, 27, 0.28)");
+  }
+  // Paredes, vigas y puerta cerrada con guirnalda.
+  fillRect(c, cx - 18, cy, 36, 17, "#18181b");
+  fillRect(c, cx - 17, cy, 34, 16, house.wall);
+  fillRect(c, cx - 17, cy, 2, 16, "#6e4230");
+  fillRect(c, cx + 15, cy, 2, 16, "#6e4230");
+  fillRect(c, cx - 4, cy + 3, 8, 13, "#593322");
+  fillRect(c, cx - 3, cy + 4, 6, 12, "#8c563b");
+  fillRect(c, cx + 1, cy + 9, 1, 1, "#f2c94c");
+  fillRect(c, cx - 3, cy + 3, 6, 2, "#3d8c46");
+  fillRect(c, cx - 2, cy + 3, 1, 1, "#ff758f");
+  fillRect(c, cx + 1, cy + 4, 1, 1, "#ffd166");
+  // Ventanas con macetas.
+  for (const ox of [-13, 7]) {
+    fillRect(c, cx + ox, cy + 3, 7, 6, "#18181b");
+    fillRect(c, cx + ox + 1, cy + 4, 5, 4, "#bfe8f5");
+    fillRect(c, cx + ox, cy + 9, 7, 2, "#c26d38");
+    fillRect(c, cx + ox + 1, cy + 8, 2, 1, "#ff758f");
+    fillRect(c, cx + ox + 4, cy + 8, 2, 1, "#ffd166");
+  }
+  // Valla baja y flores delante; cartelito junto a la puerta.
+  drawFenceH(c, cx - 23, cx - 7, cy + 20);
+  drawFenceH(c, cx + 7, cx + 23, cy + 20);
+  for (let fx = cx - 20; fx <= cx + 19; fx += 5) {
+    if (Math.abs(fx - cx) < 6) continue;
+    fillRect(c, fx, cy + 17, 2, 2, fx % 10 === 0 ? "#ffd166" : "#ff8fab");
+  }
+  fillRect(c, cx + 8, cy + 12, 2, 7, "#4a2b20");
+  fillRect(c, cx + 5, cy + 8, 9, 5, "#18181b");
+  fillRect(c, cx + 6, cy + 9, 7, 3, "#e6cba1");
+  fillRect(c, cx + 8, cy + 10, 3, 1, "#593322");
+}
+
+/** Fuente de la plaza: pila de piedra; los chorros se animan por frame. */
+function drawFountainBasin(c: CanvasRenderingContext2D, cx: number, cy: number) {
+  fillRect(c, cx - 16, cy + 8, 32, 4, "rgba(24, 24, 27, 0.3)");
+  fillRect(c, cx - 15, cy - 2, 30, 11, "#18181b");
+  fillRect(c, cx - 14, cy - 1, 28, 9, "#8d99ae");
+  fillRect(c, cx - 12, cy, 24, 6, "#58b4e3");
+  fillRect(c, cx - 10, cy + 1, 8, 2, "#8ad8f8");
+  fillRect(c, cx + 3, cy + 3, 7, 2, "#8ad8f8");
+  fillRect(c, cx - 2, cy - 10, 4, 10, "#6b7a8d");
+  fillRect(c, cx - 5, cy - 12, 10, 3, "#8d99ae");
+  fillRect(c, cx - 1, cy - 15, 2, 3, "#ffd166");
+}
+
 function buildStaticWorld(c: CanvasRenderingContext2D) {
-  fillRect(c, 0, 0, PW, PH, "#59a64e");
-
-  const meadowPatches: Array<[number, number, number, number, string]> = [
-    [115, 95, 95, 55, "#68b858"],
-    [235, 80, 90, 50, "#68b858"],
-    [220, 190, 105, 50, "#68b858"],
-    [390, 145, 75, 55, "#68b858"],
-    [60, 195, 75, 45, "#4c9143"],
-    [330, 55, 70, 40, "#4c9143"],
-  ];
-  meadowPatches.forEach(([x, y, rx, ry, col]) => {
-    c.fillStyle = col;
-    c.beginPath();
-    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    c.fill();
-  });
-
-  for (let i = 0; i < 160; i += 1) {
-    const gx = (i * 73) % PW;
-    const gy = (i * 41) % PH;
-    fillRect(c, gx, gy, 2, 1, "#44853c");
-    fillRect(c, gx + 1, gy - 1, 1, 1, "#79cc66");
-    if (i % 7 === 0) fillRect(c, gx + 3, gy, 2, 2, i % 14 === 0 ? "#ff8fab" : "#ffe066");
+  // Suelo por tiles de hierba 15×15 (32×18) en damero suave, estilo
+  // pueblo de consola portátil: dos verdes y detalle determinista por
+  // tile (matitas y florecillas), sin assets ni marcas.
+  const TILE = 15;
+  for (let ty = 0; ty < PH / TILE; ty += 1) {
+    for (let tx = 0; tx < PW / TILE; tx += 1) {
+      const hash = (tx * 73856093) ^ (ty * 19349663);
+      const base = (tx + ty) % 2 === 0 ? "#5cab52" : "#55a34c";
+      fillRect(c, tx * TILE, ty * TILE, TILE, TILE, hash % 11 === 0 ? "#4c9143" : base);
+      if (hash % 3 === 0) {
+        const gx = tx * TILE + 3 + (Math.abs(hash) % 8);
+        const gy = ty * TILE + 4 + (Math.abs(hash >> 3) % 7);
+        fillRect(c, gx, gy, 2, 1, "#44853c");
+        fillRect(c, gx + 1, gy - 1, 1, 1, "#79cc66");
+      }
+      if (hash % 13 === 0) {
+        const fx = tx * TILE + 4 + (Math.abs(hash >> 5) % 7);
+        const fy = ty * TILE + 4 + (Math.abs(hash >> 7) % 7);
+        fillRect(c, fx, fy, 2, 2, hash % 26 === 0 ? "#ff8fab" : "#ffe066");
+        fillRect(c, fx, fy + 2, 1, 2, "#3d8c46");
+      }
+    }
   }
 
   const pathSegments: Array<Array<[number, number]>> = [
@@ -242,6 +330,19 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
   strokePath(22, "#7c5d41");
   strokePath(19, "#d9b98b");
   strokePath(11, "#e6cba1");
+  // Losas y guijarros sobre la tierra del camino, en píxeles enteros.
+  pathSegments.forEach((pts, seg) => {
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[i + 1];
+      const steps = Math.max(2, Math.floor(Math.hypot(x2 - x1, y2 - y1) / 13));
+      for (let k = 0; k <= steps; k += 1) {
+        const pxX = Math.round(x1 + ((x2 - x1) * k) / steps) + ((k + seg) % 3) - 1;
+        const pxY = Math.round(y1 + ((y2 - y1) * k) / steps) + ((k * 2 + seg) % 3) - 1;
+        fillRect(c, pxX, pxY, 4, 2, (k + seg) % 2 === 0 ? "#c9a876" : "#efdcba");
+      }
+    }
+  });
 
   const riverPts: Array<[number, number]> = [
     [435, 0], [410, 45], [360, 75], [315, 112], [275, 145], [225, 168], [160, 195], [115, 240], [95, 270],
@@ -351,6 +452,21 @@ function buildStaticWorld(c: CanvasRenderingContext2D) {
   drawBush(c, 365, 198, true);
   drawBush(c, 326, 106, false);
 
+  // Vallas de los jardines y arriates de flores (v8).
+  drawFenceH(c, 352, 404, 216);
+  drawFenceH(c, 36, 92, 138);
+  for (let fx = 232; fx <= 268; fx += 6) {
+    fillRect(c, fx, 222, 3, 3, fx % 12 === 0 ? "#ff758f" : "#ffd166");
+    fillRect(c, fx + 1, 225, 1, 3, "#3d8c46");
+  }
+  fillRect(c, 228, 228, 46, 3, "#69432d");
+
+  // Casas nuevas aún cerradas, farolas y fuente de la plaza (v8). Van
+  // después del bosque para que ningún árbol las tape.
+  CLOSED_HOUSES.forEach((house) => drawClosedCottage(c, house));
+  LAMPS.forEach(([lx, ly]) => drawLamp(c, lx, ly));
+  drawFountainBasin(c, 341, 184);
+
   fillRect(c, 64, 226, 24, 9, "#18181b");
   fillRect(c, 65, 227, 22, 7, "#7c4d34");
   fillRect(c, 65, 228, 5, 5, "#2b1812");
@@ -432,6 +548,66 @@ function drawTinyPet(
   fillRect(c, bx + 3, by + 1, 1, 1, "#ff758f");
 }
 
+const villageSheetCache = new Map<string, HTMLImageElement>();
+
+function getVillageSheet(eggId: EggId): HTMLImageElement | null {
+  if (typeof Image === "undefined") return null;
+  const src = getPetSpriteSheetSrc(eggId, 1);
+  let img = villageSheetCache.get(src);
+  if (!img) {
+    img = new Image();
+    img.src = src;
+    villageSheetCache.set(src, img);
+  }
+  return img;
+}
+
+/**
+ * Mascota del poblado con su hoja pixel art de 4 fotogramas: camina con
+ * pasos escalonados y se gira según la dirección; en reposo respira con
+ * el idle. Si la hoja aún no cargó, cae al mini sprite dibujado.
+ */
+function drawVillagePet(
+  c: CanvasRenderingContext2D,
+  bx: number,
+  groundY: number,
+  species: EggId,
+  frame: number,
+  facing: 1 | -1,
+  heightPx: number,
+) {
+  const img = getVillageSheet(species);
+  const ready =
+    img && img.complete && img.naturalWidth > 0 &&
+    img.naturalWidth % PET_SPRITE_FRAME_COUNT === 0;
+  if (!ready) {
+    drawTinyPet(c, bx, groundY, groundY, species);
+    return;
+  }
+  const frameW = img.naturalWidth / PET_SPRITE_FRAME_COUNT;
+  const w = Math.round(heightPx * (frameW / img.naturalHeight));
+  c.fillStyle = "rgba(24, 24, 27, 0.35)";
+  c.beginPath();
+  c.ellipse(bx, groundY + 3, Math.max(6, w * 0.36), 2.5, 0, 0, Math.PI * 2);
+  c.fill();
+  c.save();
+  c.translate(bx, groundY + 2);
+  c.scale(facing, 1);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(
+    img,
+    (frame % PET_SPRITE_FRAME_COUNT) * frameW,
+    0,
+    frameW,
+    img.naturalHeight,
+    -Math.round(w / 2),
+    -heightPx,
+    w,
+    heightPx,
+  );
+  c.restore();
+}
+
 export function VillageCanvas({
   eggId,
   nightMode,
@@ -442,6 +618,7 @@ export function VillageCanvas({
   runtimeRef,
   onHoverChange,
   onReachTarget,
+  onClosedHouse,
   onBroadcastMove,
 }: VillageCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -454,6 +631,7 @@ export function VillageCanvas({
     remoteWalkers,
     hoveredId,
     onReachTarget,
+    onClosedHouse,
     onBroadcastMove,
   });
 
@@ -466,9 +644,10 @@ export function VillageCanvas({
       remoteWalkers,
       hoveredId,
       onReachTarget,
+      onClosedHouse,
       onBroadcastMove,
     };
-  }, [eggId, friends, hoveredId, nightMode, onBroadcastMove, onReachTarget, remoteWalkers, soundEnabled]);
+  }, [eggId, friends, hoveredId, nightMode, onBroadcastMove, onClosedHouse, onReachTarget, remoteWalkers, soundEnabled]);
 
   useEffect(() => {
     const canvasEl = canvasRef.current;
@@ -512,9 +691,16 @@ export function VillageCanvas({
         keysRef.current.add(k);
         runtimeRef.current.waypoints = [];
         runtimeRef.current.pendingAction = null;
+        runtimeRef.current.pendingClosedHouseId = null;
       } else if (k === "enter" || e.code === "Space") {
         // Si está junto a la puerta de un edificio o casa de amigo, entra.
         const rt = runtimeRef.current;
+        const closed = closedHouseAtDoor(rt.x, rt.y);
+        if (closed && propsRef.current.onClosedHouse) {
+          e.preventDefault();
+          propsRef.current.onClosedHouse(closed);
+          return;
+        }
         for (const b of CORE_BUILDINGS) {
           if (Math.hypot(rt.x - b.doorX, rt.y - b.doorY) < 0.085) {
             e.preventDefault();
@@ -555,6 +741,19 @@ export function VillageCanvas({
 
     let stepTimer = 0;
     let broadcastTimer = 0;
+    let facing: 1 | -1 = 1;
+    let walkPhase = 0;
+    let stuckTimer = 0;
+    // Posiciones suavizadas de otros jugadores: el socket avisa cada
+    // ~0,18 s y sin interpolar se teletransportaban a saltos.
+    const remoteSmooth = new Map<
+      string,
+      { x: number; y: number; phase: number; facing: 1 | -1; moving: boolean }
+    >();
+    const reducedMotionQuery =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
     let rafId = 0;
     let lastTs = performance.now();
 
@@ -571,9 +770,10 @@ export function VillageCanvas({
       // Aspas giratorias del molino en Plaza Salones
       const wx = Math.round(0.835 * PW);
       const wy = Math.round(0.51 * PH) - 14;
+      const reducedMotion = Boolean(reducedMotionQuery?.matches);
       fctx.save();
       fctx.translate(wx, wy);
-      fctx.rotate(t * 0.65);
+      fctx.rotate(reducedMotion ? 0.4 : t * 0.65);
       for (let a = 0; a < 4; a += 1) {
         fctx.rotate(Math.PI / 2);
         fillRect(fctx, -1, -22, 2, 22, "#4a2b20");
@@ -586,7 +786,7 @@ export function VillageCanvas({
       fillRect(fctx, wx - 1, wy - 1, 2, 2, "#f2c94c");
 
       // Humo de la chimenea de Tu Casa
-      if (Math.random() < dt * 2.4) {
+      if (!reducedMotion && Math.random() < dt * 2.4) {
         smokePuffs.push({
           x: Math.round(0.235 * PW) - 11,
           y: Math.round(0.34 * PH) - 25,
@@ -618,6 +818,13 @@ export function VillageCanvas({
         }
       });
 
+      // Chorros de la fuente de la plaza (quietos con reduced-motion).
+      for (let j = -1; j <= 1; j += 1) {
+        const arc = reducedMotion ? 6 : 6 + Math.round(Math.sin(t * 6 + j * 2) * 2);
+        fillRect(fctx, 341 + j * 5 - 1, 184 - 14 - arc, 2, arc, "#8ad8f8");
+        fillRect(fctx, 341 + j * 7 - 1, 184 - 8, 2, 2, "#ffffff");
+      }
+
       // Casas de amigos reales de tu salón
       FRIEND_PLOTS.forEach((plot, idx) => {
         const friend = p.friends[idx];
@@ -628,6 +835,14 @@ export function VillageCanvas({
 
       // Anillo resaltado al pasar el ratón
       if (p.hoveredId) {
+        const closed = CLOSED_HOUSES.find((h) => h.id === p.hoveredId);
+        if (closed) {
+          fctx.strokeStyle = "#ffd166";
+          fctx.lineWidth = 2;
+          fctx.beginPath();
+          fctx.ellipse(closed.x * PW, (closed.y + 0.05) * PH, 26, 12, 0, 0, Math.PI * 2);
+          fctx.stroke();
+        }
         const b = CORE_BUILDINGS.find((item) => item.id === p.hoveredId);
         if (b) {
           fctx.strokeStyle = "#ffd166";
@@ -646,32 +861,61 @@ export function VillageCanvas({
       if (keysRef.current.has("w") || keysRef.current.has("arrowup")) kdy -= 1;
       if (keysRef.current.has("s") || keysRef.current.has("arrowdown")) kdy += 1;
 
+      const colliders = [...STATIC_COLLIDERS, ...friendColliders(p.friends.length)];
       let moving = false;
       if (kdx !== 0 || kdy !== 0) {
         const len = Math.hypot(kdx, kdy);
-        rt.x = Math.max(0.06, Math.min(0.94, rt.x + (kdx / len) * 0.24 * dt));
-        rt.y = Math.max(0.16, Math.min(0.9, rt.y + (kdy / len) * 0.24 * dt));
+        const step = moveWithCollisions(
+          rt,
+          (kdx / len) * 0.24 * dt,
+          (kdy / len) * 0.24 * dt,
+          colliders,
+        );
+        if (kdx !== 0) facing = kdx > 0 ? 1 : -1;
+        rt.x = step.x;
+        rt.y = step.y;
         rt.targetX = rt.x;
         rt.targetY = rt.y;
-        moving = true;
+        moving = step.moved;
       } else {
         const dx = rt.targetX - rt.x;
         const dy = rt.targetY - rt.y;
         const dist = Math.hypot(dx, dy);
         if (dist > 0.005) {
-          rt.x += (dx / dist) * Math.min(dist, 0.25 * dt);
-          rt.y += (dy / dist) * Math.min(dist, 0.25 * dt);
-          moving = true;
+          const advance = Math.min(dist, 0.25 * dt);
+          const step = moveWithCollisions(
+            rt,
+            (dx / dist) * advance,
+            (dy / dist) * advance,
+            colliders,
+          );
+          if (Math.abs(dx) > 0.002) facing = dx > 0 ? 1 : -1;
+          rt.x = step.x;
+          rt.y = step.y;
+          moving = step.moved;
+          // Destino tras una pared: si no avanza, se da por llegado al
+          // borde y se sigue con la acción en vez de quedarse clavada.
+          stuckTimer = step.moved ? 0 : stuckTimer + dt;
+          if (stuckTimer > 0.5) {
+            stuckTimer = 0;
+            rt.targetX = rt.x;
+            rt.targetY = rt.y;
+          }
         } else if (rt.waypoints.length > 0) {
           const next = rt.waypoints.shift()!;
           rt.targetX = next.x;
           rt.targetY = next.y;
+        } else if (rt.pendingClosedHouseId) {
+          const house = CLOSED_HOUSES.find((h) => h.id === rt.pendingClosedHouseId);
+          rt.pendingClosedHouseId = null;
+          if (house && p.onClosedHouse) p.onClosedHouse(house);
         } else if (rt.pendingAction) {
           const act = rt.pendingAction;
           rt.pendingAction = null;
           p.onReachTarget(act);
         }
       }
+      if (moving) walkPhase += dt * 9;
 
       if (moving) {
         stepTimer += dt;
@@ -686,18 +930,60 @@ export function VillageCanvas({
         }
       }
 
-      // Otros amigos caminando en tiempo real por el poblado
+      // Otros jugadores en tiempo real: interpolados entre avisos del
+      // socket, con su animación de caminar y cartel con su nombre.
+      const seenRemote = new Set<string>();
       for (const rw of p.remoteWalkers) {
-        const rwx = Math.round(rw.x * PW);
-        const rwy = Math.round(rw.y * PH - Math.abs(Math.sin(t * 6)) * 2);
-        drawTinyPet(fctx, rwx, rwy, Math.round(rw.y * PH), rw.eggId);
+        seenRemote.add(rw.userId);
+        let sm = remoteSmooth.get(rw.userId);
+        if (!sm) {
+          sm = { x: rw.x, y: rw.y, phase: 0, facing: 1, moving: false };
+          remoteSmooth.set(rw.userId, sm);
+        }
+        const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * 7);
+        const prevX = sm.x;
+        sm.x += (rw.x - sm.x) * blend;
+        sm.y += (rw.y - sm.y) * blend;
+        sm.moving = Math.hypot(rw.x - sm.x, rw.y - sm.y) > 0.004;
+        if (Math.abs(sm.x - prevX) > 0.0004) sm.facing = sm.x > prevX ? 1 : -1;
+        if (sm.moving && !reducedMotion) sm.phase += dt * 9;
+        const rwx = Math.round(sm.x * PW);
+        const rwy = Math.round(sm.y * PH);
+        drawVillagePet(
+          fctx,
+          rwx,
+          rwy,
+          rw.eggId,
+          reducedMotion ? 0 : sm.moving ? Math.floor(sm.phase) : Math.floor(t * 2),
+          sm.facing,
+          23,
+        );
+        const tag = (rw.username || rw.petName || "").slice(0, 14);
+        if (tag) {
+          fctx.font = "bold 6px monospace";
+          const tagW = Math.ceil(fctx.measureText(tag).width) + 6;
+          fillRect(fctx, rwx - tagW / 2, rwy - 34, tagW, 9, "rgba(24, 24, 27, 0.72)");
+          fctx.fillStyle = "#fff8e6";
+          fctx.textAlign = "center";
+          fctx.fillText(tag, rwx, rwy - 27);
+        }
+      }
+      for (const id of remoteSmooth.keys()) {
+        if (!seenRemote.has(id)) remoteSmooth.delete(id);
       }
 
-      // Tu mascota caminando
+      // Tu mascota: hoja pixel art caminando o en idle, girada al andar.
       const bx = Math.round(rt.x * PW);
-      const hop = moving ? Math.abs(Math.sin(t * 18)) * 3 : Math.sin(t * 4) * 1;
-      const by = Math.round(rt.y * PH - hop);
-      drawTinyPet(fctx, bx, by, Math.round(rt.y * PH), p.eggId);
+      const hop = reducedMotion ? 0 : moving ? Math.abs(Math.sin(walkPhase * 2)) * 2 : 0;
+      drawVillagePet(
+        fctx,
+        bx,
+        Math.round(rt.y * PH - hop),
+        p.eggId,
+        reducedMotion ? 0 : moving ? Math.floor(walkPhase) : Math.floor(t * 2.2),
+        facing,
+        24,
+      );
 
       // Atmósfera Día vs Noche
       if (p.nightMode) {
@@ -707,6 +993,7 @@ export function VillageCanvas({
           [0.47 * PW, 0.71 * PH + 5, 16],
           [0.835 * PW, 0.51 * PH + 5, 18],
         ];
+        LAMPS.forEach(([lx, ly]) => lights.push([lx, ly - 15, 15]));
         lights.forEach(([lx, ly, rad]) => {
           const g = fctx.createRadialGradient(lx, ly, 1, lx, ly, rad);
           g.addColorStop(0, "rgba(255, 214, 102, 0.48)");
@@ -718,6 +1005,11 @@ export function VillageCanvas({
         });
 
         fireflies.forEach((f) => {
+          if (reducedMotion) {
+            fctx.fillStyle = "rgba(217, 255, 112, 0.8)";
+            fctx.fillRect(Math.round(f.x * PW), Math.round(f.y * PH), 2, 2);
+            return;
+          }
           f.phase += dt * 3;
           f.x += f.vx * dt;
           f.y += f.vy * dt;
@@ -731,11 +1023,11 @@ export function VillageCanvas({
         });
       } else {
         butterflies.forEach((bf, i) => {
-          bf.x += Math.sin(t * 0.8 + i) * dt * 0.025;
-          bf.y += Math.cos(t * 1.2 + i) * dt * 0.02;
+          if (!reducedMotion) bf.x += Math.sin(t * 0.8 + i) * dt * 0.025;
+          if (!reducedMotion) bf.y += Math.cos(t * 1.2 + i) * dt * 0.02;
           const bfx = Math.round(bf.x * PW);
           const bfy = Math.round(bf.y * PH);
-          const w = Math.sin(t * 16 + i) > 0 ? 2 : 1;
+          const w = reducedMotion || Math.sin(t * 16 + i) > 0 ? 2 : 1;
           fillRect(fctx, bfx - w, bfy, w, 2, bf.color);
           fillRect(fctx, bfx + 1, bfy, w, 2, bf.color);
         });
@@ -755,7 +1047,9 @@ export function VillageCanvas({
     };
   }, [runtimeRef]);
 
-  const hitTest = (nx: number, ny: number): VillageTargetId | null => {
+  const hitTest = (nx: number, ny: number): VillageTargetId | ClosedHouse["id"] | null => {
+    const closed = closedHouseAtPoint(nx, ny);
+    if (closed) return closed.id;
     for (const b of CORE_BUILDINGS) {
       if (Math.abs(nx - b.x) < 0.065 && Math.abs(ny - b.y) < 0.075) return b.id;
     }
@@ -788,21 +1082,33 @@ export function VillageCanvas({
         const rt = runtimeRef.current;
         ForestSoundFX.blip(soundEnabled);
 
-        if (hit) {
-          const hub = { x: 0.41, y: 0.46 };
+        const closedHit = CLOSED_HOUSES.find((h) => h.id === hit);
+        if (closedHit) {
+          // Camina hasta la puerta y toca: la página muestra el aviso.
+          const route = routeToDoor(rt, { x: closedHit.doorX, y: closedHit.doorY });
+          rt.waypoints = route.slice(1);
+          rt.targetX = route[0]?.x ?? closedHit.doorX;
+          rt.targetY = route[0]?.y ?? closedHit.doorY;
+          rt.pendingAction = null;
+          rt.pendingClosedHouseId = closedHit.id;
+        } else if (hit) {
+          const hub = { x: 0.41, y: 0.55 };
           const core = CORE_BUILDINGS.find((b) => b.id === hit);
           const door = core
             ? { x: core.doorX, y: core.doorY }
             : FRIEND_PLOTS[Number(hit.split("_")[1])] ?? hub;
-          rt.waypoints = [{ x: door.x, y: door.y }];
-          rt.targetX = hub.x;
-          rt.targetY = hub.y;
-          rt.pendingAction = hit;
+          const route = routeToDoor(rt, door);
+          rt.waypoints = route.slice(1);
+          rt.targetX = route[0]?.x ?? hub.x;
+          rt.targetY = route[0]?.y ?? hub.y;
+          rt.pendingAction = hit as VillageTargetId;
+          rt.pendingClosedHouseId = null;
         } else {
           rt.waypoints = [];
           rt.targetX = Math.max(0.08, Math.min(0.92, nx));
-          rt.targetY = Math.max(0.18, Math.min(0.88, ny));
+          rt.targetY = Math.max(0.18, Math.min(0.9, ny));
           rt.pendingAction = null;
+          rt.pendingClosedHouseId = null;
         }
       }}
     />

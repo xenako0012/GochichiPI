@@ -8,14 +8,15 @@ import {
 } from './bitacora-data';
 
 describe('Catálogo de actualizaciones', () => {
-  it('tiene 22 entradas numeradas en orden, de la 1 a la 7.1', () => {
-    expect(ENTRADAS.length).toBe(22);
+  it('tiene 23 entradas numeradas en orden, de la 1 a la 8', () => {
+    expect(ENTRADAS.length).toBe(23);
     expect(ENTRADAS.map((entrada) => entrada.numero)).toEqual(
-      Array.from({ length: 22 }, (_, i) => i + 1),
+      Array.from({ length: 23 }, (_, i) => i + 1),
     );
     expect(ENTRADAS[0].version).toBe('1');
     expect(ENTRADAS[20].version).toBe('7');
     expect(ENTRADAS[21].version).toBe('7.1');
+    expect(ENTRADAS[22].version).toBe('8');
   });
 
   it('la numeración es jerárquica: X etapa, X.Y funcionalidad, X.Y.Z arreglo', () => {
@@ -43,6 +44,7 @@ describe('Catálogo de actualizaciones', () => {
       '6.1',
       '7',
       '7.1',
+      '8',
     ]);
     // Cada funcionalidad cuelga de una etapa existente y cada arreglo
     // de una funcionalidad existente.
@@ -70,12 +72,13 @@ describe('Catálogo de actualizaciones', () => {
   });
 
   it('agrupa las entradas en siete etapas con la versión grande como título', () => {
-    expect(ETAPAS.map((etapa) => etapa.numero)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+    expect(ETAPAS.map((etapa) => etapa.numero)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
     expect(entradasDeEtapa('1').length).toBe(1);
     expect(entradasDeEtapa('4').length).toBe(11);
     expect(entradasDeEtapa('5').length).toBe(4);
     expect(entradasDeEtapa('6').length).toBe(2);
     expect(entradasDeEtapa('7').length).toBe(2);
+    expect(entradasDeEtapa('8').length).toBe(1);
     const pausa = entradaPorId('v10');
     expect(pausa && etapaDe(pausa).numero).toBe('4');
   });
@@ -96,6 +99,7 @@ describe('Catálogo de actualizaciones', () => {
     expect(entradaPorId('v19')?.version).toBe('7');
     expect(entradaPorId('v19')?.titulo).toContain('Yan');
     expect(entradaPorId('v20')?.version).toBe('7.1');
+    expect(entradaPorId('v21')?.version).toBe('8');
     expect(entradaPorId('v20')?.titulo).toContain('fruta');
     expect(entradaPorId('inicio')).toBeUndefined();
     expect(entradaPorId('error')).toBeUndefined();

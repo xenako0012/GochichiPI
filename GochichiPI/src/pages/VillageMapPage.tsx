@@ -4,6 +4,7 @@ import { PetSprite } from "../components/PetSprite";
 import { MobileNav } from "../components/MobileNav";
 import { useAvisos } from "../components/avisos-context";
 import { VillageCanvas } from "../components/VillageCanvas";
+import { CLOSED_HOUSES, routeToDoor, type ClosedHouse } from "../utils/villageWorld";
 import {
   CORE_BUILDINGS,
   FRIEND_PLOTS,
@@ -383,17 +384,41 @@ export function VillageMapPage() {
 
   const commandWalkTo = (targetId: VillageTargetId, label: string) => {
     ForestSoundFX.blip(soundEnabled);
-    const hub = { x: 0.41, y: 0.46 };
     const core = CORE_BUILDINGS.find((b) => b.id === targetId);
+    const plot = FRIEND_PLOTS[Number(targetId.split("_")[1])];
     const door = core
       ? { x: core.doorX, y: core.doorY }
-      : FRIEND_PLOTS[Number(targetId.split("_")[1])] ?? hub;
+      : plot
+        ? { x: plot.doorX, y: plot.doorY }
+        : { x: 0.41, y: 0.55 };
 
-    runtimeRef.current.waypoints = [{ x: door.x, y: door.y }];
-    runtimeRef.current.targetX = hub.x;
-    runtimeRef.current.targetY = hub.y;
+    const route = routeToDoor(runtimeRef.current, door);
+    runtimeRef.current.waypoints = route.slice(1);
+    runtimeRef.current.targetX = route[0]?.x ?? door.x;
+    runtimeRef.current.targetY = route[0]?.y ?? door.y;
     runtimeRef.current.pendingAction = targetId;
     setToast({ icon: "🐾", text: `${myPetName} camina por el sendero hacia ${label}...` });
+  };
+
+  // Casas nuevas aún cerradas (v8): aviso amable con los avisos de colores.
+  const handleClosedHouse = useCallback(
+    (house: ClosedHouse) => {
+      ForestSoundFX.blip(soundEnabled);
+      avisos.info(house.message, `${house.name} · aún cerrada`);
+      setToast({ icon: "🏠", text: `${house.name}: todavía no se puede entrar.` });
+    },
+    [avisos, soundEnabled],
+  );
+
+  const commandWalkToClosedHouse = (house: ClosedHouse) => {
+    ForestSoundFX.blip(soundEnabled);
+    const route = routeToDoor(runtimeRef.current, { x: house.doorX, y: house.doorY });
+    runtimeRef.current.waypoints = route.slice(1);
+    runtimeRef.current.targetX = route[0]?.x ?? house.doorX;
+    runtimeRef.current.targetY = route[0]?.y ?? house.doorY;
+    runtimeRef.current.pendingAction = null;
+    runtimeRef.current.pendingClosedHouseId = house.id;
+    setToast({ icon: "🐾", text: `${myPetName} camina hacia la ${house.name}...` });
   };
 
   const handleToggleFurniture = (id: string, name: string) => {
@@ -649,6 +674,7 @@ export function VillageMapPage() {
             runtimeRef={runtimeRef}
             onHoverChange={setHoveredId}
             onReachTarget={handleReachTarget}
+            onClosedHouse={handleClosedHouse}
             onBroadcastMove={handleBroadcastMove}
           />
 
@@ -697,6 +723,21 @@ export function VillageMapPage() {
             >
               PLAZA SALONES
             </button>
+
+            {CLOSED_HOUSES.map((house) => (
+              <button
+                key={house.id}
+                type="button"
+                onMouseEnter={() => setHoveredId(house.id)}
+                onMouseLeave={() => setHoveredId(null)}
+                onClick={() => commandWalkToClosedHouse(house)}
+                className={`village-map-label${hoveredId === house.id ? " hovered" : ""}`}
+                style={{ left: `${house.x * 100}%`, top: `${(house.y + 0.085) * 100}%` }}
+                aria-label={`${house.name}, aún cerrada`}
+              >
+                {house.name.toUpperCase()} 🔒
+              </button>
+            ))}
 
             {FRIEND_PLOTS.map((plot, idx) => {
               const friend = friends[idx];

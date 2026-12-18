@@ -14,6 +14,7 @@ import {
   computePetStage,
   getEvolutionForm,
   getNextEvolutionForm,
+  MAX_PET_STAGE,
   PET_UPGRADES,
   xpRequiredForLevel,
   type PetStage,
@@ -69,7 +70,7 @@ async function getUnlockedUpgrades(userId: string): Promise<string[]> {
 }
 
 function serializePet(row: PetRow, upgrades: readonly string[] = []) {
-  const stage = (Math.min(4, Math.max(1, row.stage || 1)) as PetStage);
+  const stage = (Math.min(MAX_PET_STAGE, Math.max(1, row.stage || 1)) as PetStage);
   const currentForm = getEvolutionForm(row.egg_id, stage);
   const nextForm = getNextEvolutionForm(row.egg_id, stage);
 
@@ -96,9 +97,7 @@ function serializePet(row: PetRow, upgrades: readonly string[] = []) {
         ? 2
         : nextForm.stage === 3 && upgrades.includes("corona_reliquia")
           ? 5
-          : nextForm.stage === 4 && upgrades.includes("corona_reliquia")
-            ? 9
-            : nextForm.minLevel
+          : nextForm.minLevel
       : null,
     upgrades,
   };
@@ -131,7 +130,8 @@ router.get("/", requireAuth, async (req: AuthenticatedRequest, res: Response) =>
       Math.floor((Date.now() - new Date(pet.last_updated_at).getTime()) / 60_000),
     );
     const decayTicks = Math.floor(elapsedMinutes / 10);
-    const expectedStage = Math.max(pet.stage || 1, computePetStage(pet.level, upgrades));
+    const clampedStoredStage = Math.min(MAX_PET_STAGE, Math.max(1, pet.stage || 1));
+    const expectedStage = Math.max(clampedStoredStage, computePetStage(pet.level, upgrades));
     const stageChanged = expectedStage !== pet.stage;
 
     if (decayTicks > 0 || stageChanged) {
