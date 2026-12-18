@@ -1,13 +1,18 @@
 import { useEffect, useRef } from "react";
 import type { EggId } from "../types/game";
-import { getPetSpriteSrc, PET_SPRITES } from "../utils/petSprites";
+import {
+  getPetSpriteSheetSrc,
+  getPetSpriteSrc,
+  PET_SPRITE_FRAME_COUNT,
+} from "../utils/petSprites";
 
 export type CanvasPetState = "idle" | "happy" | "eating" | "sleeping";
 export type CanvasParticleType = "heart" | "star" | "water";
 
 export type { ForestDecorations } from "../types/game";
-/** Caché de sprites de personaje precargados para el canvas del claro. */
+/** Caché de sprites estáticos y hojas de animación de 4 frames para el canvas del claro. */
 const petSpriteImages = new Map<string, HTMLImageElement>();
+const petSpriteSheetImages = new Map<string, HTMLImageElement>();
 
 function getPetSpriteImage(eggId: EggId, stage: number): HTMLImageElement | null {
   if (typeof Image === "undefined") return null;
@@ -21,12 +26,21 @@ function getPetSpriteImage(eggId: EggId, stage: number): HTMLImageElement | null
   return img;
 }
 
-// Precarga las 12 formas para que la evolución no parpadee al cambiar.
-if (typeof Image !== "undefined") {
-  (Object.keys(PET_SPRITES) as EggId[]).forEach((eggId) => {
-    [1, 2, 3, 4].forEach((stage) => getPetSpriteImage(eggId, stage));
-  });
+function getPetSpriteSheetImage(eggId: EggId, stage: number): HTMLImageElement | null {
+  if (typeof Image === "undefined") return null;
+  const src = getPetSpriteSheetSrc(eggId, stage);
+  let img = petSpriteSheetImages.get(src);
+  if (!img) {
+    img = new Image();
+    img.src = src;
+    petSpriteSheetImages.set(src, img);
+  }
+  return img;
 }
+
+// Sin precarga ansiosa: antes se descargaban las 9 formas y sus 9 hojas
+// al importar el módulo aunque solo se vea una mascota. Cada sprite se
+// pide al dibujarse y queda en caché para la evolución.
 
 import type { ForestDecorations } from "../types/game";
 
@@ -444,7 +458,7 @@ export function ForestCanvas({
     };
 
     const drawCreature = (t: number, speciesId: EggId, petStage = 1) => {
-      const normalizedStage = Math.min(4, Math.max(1, Math.round(petStage || 1)));
+      const normalizedStage = Math.min(3, Math.max(1, Math.round(petStage || 1)));
       const pet = runtimeRef.current.pet;
       const cx = Math.round(pixelW * pet.x);
       const baseCy = Math.round(pixelH * pet.y);
@@ -455,8 +469,8 @@ export function ForestCanvas({
           : Math.round(Math.sin(t * 4.5) * 1.4);
       const cy = baseCy + idleBounce + Math.round(pet.vy);
 
-      // Sprite de personaje (data URI embebida): crece con la etapa evolutiva.
-      const spriteH = normalizedStage === 4 ? 72 : normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48;
+      // Sprite de personaje en 3 etapas pixel-art (inicial, evolucionada y suprema).
+      const spriteH = normalizedStage === 3 ? 74 : normalizedStage === 2 ? 64 : 56;
       const img = getPetSpriteImage(speciesId, normalizedStage);
       const aspect = img && img.naturalWidth > 0 ? img.naturalWidth / img.naturalHeight : 1;
       const spriteW = Math.round(spriteH * aspect);
@@ -467,13 +481,44 @@ export function ForestCanvas({
       bctx.ellipse(cx, groundY, Math.max(14, spriteW * 0.34), 4, 0, 0, Math.PI * 2);
       bctx.fill();
 
-      // Aura flotante de Guardián Reliquia en Etapa 3 y forma suprema (4)
-      if (normalizedStage >= 3) {
-        for (let k = 0; k < 4; k += 1) {
-          const ang = t * 2.4 + (k * Math.PI) / 2;
-          const ox = Math.round(cx + Math.cos(ang) * (spriteW / 2 + 4));
-          const oy = Math.round(cy - spriteH / 3 + Math.sin(ang * 1.3) * 10);
-          px(ox, oy, 2, 2, k % 2 === 0 ? "#ffd166" : "#fff6cc");
+      // Partículas ambientales pixel-art propias de cada especie (crecen en etapas 2 y 3).
+      // Con movimiento reducido no se pintan: antes seguían orbitando.
+      const reducedMotionParticles =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (pet.state !== "sleeping" && !reducedMotionParticles) {
+        const count = normalizedStage === 3 ? 5 : normalizedStage === 2 ? 3 : 2;
+        for (let k = 0; k < count; k += 1) {
+          if (speciesId === "huevo1") {
+            // Polen ámbar y chispas esmeralda alrededor de los cuernos y élitros del escarabajo
+            const ang = t * 1.9 + (k * Math.PI * 2) / count;
+            const ox = Math.round(cx + Math.cos(ang) * (spriteW * 0.46 + 3));
+            const oy = Math.round(cy - spriteH * 0.42 + Math.sin(ang * 1.4) * 9);
+            px(ox, oy, 2, 2, k % 2 === 0 ? "#ffd166" : "#7ae582");
+          } else if (speciesId === "huevo2") {
+            // Pétalos cálidos cayendo y meciéndose alrededor del conejo-flor
+            const phase = (t * 0.55 + k / count) % 1;
+            const side = k % 2 === 0 ? -1 : 1;
+            const ox = Math.round(
+              cx + side * (spriteW * 0.36 + 3) + Math.sin(t * 3.2 + k * 1.7) * 4,
+            );
+            const oy = Math.round(cy - spriteH * 0.72 + phase * (spriteH * 0.68));
+            px(ox, oy, 2, 1, k % 2 === 0 ? "#ff5a36" : "#ffb703");
+            px(ox + 1, oy + 1, 1, 1, "#e23a34");
+          } else {
+            // Burbujas y estrellas bioluminiscentes ascendiendo junto a la medusa cósmica
+            const phase = (t * 0.5 + k / count) % 1;
+            const side = k % 2 === 0 ? -1 : 1;
+            const ox = Math.round(
+              cx + side * (spriteW * 0.38 + 3) + Math.cos(t * 2.6 + k * 2.1) * 3,
+            );
+            const oy = Math.round(cy - spriteH * 0.15 - phase * (spriteH * 0.62));
+            px(ox, oy, 2, 2, k % 2 === 0 ? "#7fd4f2" : "#e0aaff");
+            if (normalizedStage === 3 && k % 2 === 0) {
+              px(ox, oy, 1, 1, "#ffffff");
+            }
+          }
         }
       }
 
@@ -566,41 +611,84 @@ export function ForestCanvas({
 
 
     /**
-     * Sprite de la mascota dibujado sobre el canvas final (no en el buffer
-     * de baja resolución): así conserva su proporción real también en
-     * pantallas verticales, donde el buffer del claro se estira, y se ve
-     * nítido como sprite de consola. Sombra, aura, Zzz y snack quedan en
-     * el buffer (drawCreature).
+     * Sprite pixel-art de 16 bits animado por fotogramas (hoja de 4 frames)
+     * dibujado sobre el canvas final con nearest-neighbor puro y coordenadas
+     * enteras para que cada bloque de píxeles conserve bordes nítidos.
      */
+    const reducedMotionQuery =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+
     const drawPetSpriteOverlay = (t: number, speciesId: EggId, petStage = 1, night = false) => {
-      const normalizedStage = Math.min(4, Math.max(1, Math.round(petStage || 1)));
-      const img = getPetSpriteImage(speciesId, normalizedStage);
-      if (!img || !img.complete || img.naturalWidth === 0) return;
+      const normalizedStage = Math.min(3, Math.max(1, Math.round(petStage || 1)));
+      const sheetImg = getPetSpriteSheetImage(speciesId, normalizedStage);
+      const staticImg = getPetSpriteImage(speciesId, normalizedStage);
+      const useSheet = Boolean(
+        sheetImg &&
+          sheetImg.complete &&
+          sheetImg.naturalWidth > 0 &&
+          sheetImg.naturalWidth % PET_SPRITE_FRAME_COUNT === 0,
+      );
+      const activeImg = useSheet ? sheetImg : staticImg;
+      if (!activeImg || !activeImg.complete || activeImg.naturalWidth === 0) return;
+
+      const frameW = useSheet
+        ? activeImg.naturalWidth / PET_SPRITE_FRAME_COUNT
+        : activeImg.naturalWidth;
+      const frameH = activeImg.naturalHeight;
+
       const pet = runtimeRef.current.pet;
       const view = viewRef.current;
-      const spriteH = ((normalizedStage === 4 ? 72 : normalizedStage === 3 ? 64 : normalizedStage === 2 ? 56 : 48) / pixelH) * view.h;
-      const spriteW = spriteH * (img.naturalWidth / img.naturalHeight);
-      const idleBounce =
-        pet.state === "sleeping" ? Math.sin(t * 2) * 0.6 : Math.sin(t * 4.5) * 1.4;
-      const groundY =
-        view.y + ((Math.round(pixelH * pet.y) + 14 + idleBounce + pet.vy) / pixelH) * view.h;
-      const cx = view.x + pet.x * view.w;
-      // Micro-movimiento según estado: balanceo alegre, inclinación al
-      // dormir y aplastamiento breve al parpadear. El sprite ya trae cara.
-      const tilt =
-        pet.state === "happy" || pet.state === "eating"
-          ? Math.sin(t * 14) * 0.045
+      const reducedMotion = Boolean(reducedMotionQuery?.matches);
+
+      const frameIdx =
+        !useSheet || reducedMotion
+          ? 0
           : pet.state === "sleeping"
-            ? -0.05 + Math.sin(t * 2) * 0.012
-            : Math.sin(t * 3) * 0.012;
-      const squashY = pet.isBlinking && pet.state !== "sleeping" ? 0.97 : 1;
+            ? Math.floor(t * 1.8) % PET_SPRITE_FRAME_COUNT
+            : pet.state === "happy" || pet.state === "eating"
+              ? Math.floor(t * 8.2) % PET_SPRITE_FRAME_COUNT
+              : Math.floor(t * 4.4) % PET_SPRITE_FRAME_COUNT;
+
+      const basePixelH = normalizedStage === 3 ? 76 : normalizedStage === 2 ? 66 : 56;
+      const spriteH = Math.round((basePixelH / pixelH) * view.h);
+      const spriteW = Math.round(spriteH * (frameW / frameH));
+
+      // Movimiento escalonado a píxeles del buffer para evitar subpíxeles borrosos
+      const steppedHover =
+        reducedMotion || pet.state === "sleeping"
+          ? 0
+          : speciesId === "huevo3"
+            ? Math.round(Math.sin(t * 3.2) * 1.5)
+            : 0;
+      const groundY = Math.round(
+        view.y + ((Math.round(pixelH * pet.y) + 15 + steppedHover + Math.round(pet.vy)) / pixelH) * view.h,
+      );
+      const cx = Math.round(view.x + pet.x * view.w);
+      const squashY = pet.isBlinking && pet.state !== "sleeping" ? 0.96 : 1;
+
       ctx.save();
       ctx.translate(cx, groundY);
-      ctx.rotate(tilt);
-      ctx.scale(1, squashY);
-      if (night) ctx.filter = "brightness(0.78) saturate(0.9)";
+      if (!reducedMotion && (pet.state === "happy" || pet.state === "eating")) {
+        // Balanceo escalonado discreto solo en celebración/comida; en reposo 0 rad para píxeles rectos
+        const stepTilt = Math.round(Math.sin(t * 14)) * 0.035;
+        if (stepTilt !== 0) ctx.rotate(stepTilt);
+      }
+      if (squashY !== 1) ctx.scale(1, squashY);
+      if (night) ctx.filter = "brightness(0.8) saturate(0.92)";
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, -spriteW / 2, -spriteH, spriteW, spriteH);
+      ctx.drawImage(
+        activeImg,
+        frameIdx * frameW,
+        0,
+        frameW,
+        frameH,
+        -Math.round(spriteW / 2),
+        -spriteH,
+        spriteW,
+        spriteH,
+      );
       ctx.restore();
     };
 

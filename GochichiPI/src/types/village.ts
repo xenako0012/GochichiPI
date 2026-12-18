@@ -1,4 +1,4 @@
-import type { EggId } from "./game";
+import type { EggId } from "./game.js";
 
 export interface VillageFriendPlot {
   userId: string;
@@ -57,4 +57,6 @@ export interface VillageRuntime {
   targetY: number;
   waypoints: Array<{ x: number; y: number }>;
   pendingAction: VillageTargetId | null;
+  /** Casa cerrada (v8) a cuya puerta se camina para tocar. */
+  pendingClosedHouseId?: string | null;
 }

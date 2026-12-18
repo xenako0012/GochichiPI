@@ -122,6 +122,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/relicpocket-v20/relicpocket-v20').then((page) => page.RelicPocketV20),
   },
   {
+    path: 'bitacora/relicpocket-v21',
+    title: 'RelicPocket 8 · El poblado pixel art y las criaturas animadas | InicioBGC',
+    loadComponent: () => import('./pages/relicpocket-v21/relicpocket-v21').then((page) => page.RelicPocketV21),
+  },
+  {
     // La Cueva se retiró en la 7: los enlaces antiguos van a la portada.
     path: 'cueva',
     redirectTo: '',

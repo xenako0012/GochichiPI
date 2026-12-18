@@ -404,7 +404,7 @@ export const TEMAS_YAN: readonly TemaYan[] = [
       'apariencias',
     ],
     respuesta:
-      'En la 6 las tres líneas cambiaron de aspecto: escarabajo, conejo-flor mitad polilla y medusa, cada una con su forma intermedia, final y una suprema nueva al nivel 10. Las animaciones las está haciendo Belén en su tablet, así que pronto se moverán con su propio estilo. Yo ya floto, que conste.',
+      'En la 6 las tres líneas cambiaron de aspecto —escarabajo, conejo-flor mitad polilla y medusa— y en la 8 Belén las pasó a pixel art animado de 4 fotogramas, en 3 etapas: inicial, evolucionada y suprema al nivel 6. Se mueven en el claro, en los minijuegos y caminando por el poblado. Yo ya floto, que conste.',
     entrada: '6',
     expresion: 'positivo',
   },
@@ -427,6 +427,27 @@ export const TEMAS_YAN: readonly TemaYan[] = [
     respuesta:
       'La baya y el pastelito traían restos de otra imagen pegados y sin recortar, la fruta de Recolección se estiraba a cuadrado y el libro, con sesión iniciada, enseñaba emojis en vez de los sprites. En la 7.1 quedó todo limpio y con su proporción natural. Yo lo revisé con las gafas puestas.',
     entrada: '7.1',
+    expresion: 'positivo',
+  },
+  {
+    id: 'poblado-pixel-art',
+    pregunta: '¿Qué hay de nuevo en el poblado?',
+    palabrasClave: [
+      'poblado',
+      'mapa del poblado',
+      'casas cerradas',
+      'casa azul',
+      'casa rosa',
+      'casa ambar',
+      'pixel art',
+      'fuente del poblado',
+      'farolas',
+      'colisiones',
+      'entrar en las casas',
+    ],
+    respuesta:
+      'En la 8 el poblado es un pueblo de consola portátil: tiles de hierba, caminos con losas, farolas que se encienden de noche y una fuente con chorros. Hay tres casas nuevas —Azul, Rosa y Ámbar— que aún no se pueden visitar por dentro: camina hasta su puerta, toca y un aviso de colores te lo cuenta. Ya no se atraviesan las paredes, tu mascota camina con su animación pixel art y las demás jugadoras se ven con su nombre. Las casas de siempre siguen abiertas, no te preocupes.',
+    entrada: '8',
     expresion: 'positivo',
   },
   {

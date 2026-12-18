@@ -1,0 +1,208 @@
+<app-aero-shell activeSection="v21" motto="versión 8 · el poblado pixel art y las criaturas animadas">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v21-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 8 · El poblado pixel art y las criaturas animadas</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span> <a routerLink="/" class="hover:underline">Inicio</a> / RelicPocket 8 </span>
+          <span class="aero-badge-lime"
+            >18 de diciembre de 2026 · Rama yan/poblado-pixel-art-v8</span
+          >
+        </div>
+        <h1 id="v21-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket 8 · el poblado pixel art y las criaturas animadas
+        </h1>
+        <p>
+          Etapa nueva y de las bonitas: el <strong>poblado</strong> se rehace como un pueblo de
+          consola portátil de los 2000 —tiles de hierba, caminos de tierra con losas, farolas,
+          vallas, arriates y una fuente con chorros— y estrena tres casas nuevas, la
+          <strong>Azul</strong>, la <strong>Rosa</strong> y la <strong>Ámbar</strong>, que
+          todavía <strong>no se pueden visitar por dentro</strong>: si caminas hasta su puerta y
+          tocas, un aviso de colores te lo cuenta con cariño. Las casas y edificios de siempre
+          (tu casa, el mercado, las flores, la plaza y las parcelas de amigas) siguen funcionando
+          igual. Y las criaturas, con el trabajo que Belén subió en su rama, pasan a
+          <strong>pixel art de 16 bits animado por fotogramas</strong> en todo el juego.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v20" class="aero-gloss-btn">← Ver la 7.1</a>
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Ver todas las actualizaciones</a
+          >
+          <span class="aero-badge-lime">✓ Casas nuevas aún cerradas</span>
+          <span class="aero-badge-sky">✓ Colisiones y caminar animado</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v21-poblado">
+      <div class="aero-winbar-green">
+        <span id="v21-poblado">1 · El poblado: tiles, fuente, farolas y casas cerradas</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          El suelo deja de ser una mancha verde con elipses suaves y pasa a
+          <strong>tiles de hierba de 15×15</strong> en damero de dos verdes, con matitas y
+          florecillas deterministas por tile; los caminos ganan losas y guijarros, y el pueblo se
+          llena de vida pequeña: <strong>farolas</strong> que se encienden de noche,
+          <strong>vallas</strong> de jardín, <strong>arriates</strong> de flores y una
+          <strong>fuente</strong> con chorros animados junto a la plaza. Todo dibujado por código
+          en píxeles enteros, sin assets ni marcas: inspirado en los pueblos de consola portátil,
+          pero original de RelicPocket. Las tres casas nuevas tienen tejado de colores, chimenea,
+          macetas, valla y cartelito; su puerta lleva guirnalda y, al tocar, sale el aviso amable
+          de que aún están en obras, plantando el jardín o guardando reliquias para una próxima
+          versión.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v21-poblado-antes']"
+            alt="El poblado antes de la versión 8: suelo verde liso con manchas suaves y la mascota como mini dibujo"
+            loading="lazy"
+          />
+          <figcaption>
+            Antes: el mismo poblado con el suelo liso y la mascota como mini dibujo de colores.
+          </figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v21-poblado-despues']"
+            alt="El poblado en la versión 8: tiles de hierba, casas Azul, Rosa y Ámbar cerradas, farolas, fuente y la medusa pixel art"
+            loading="lazy"
+          />
+          <figcaption>
+            Después: tiles de hierba, las tres casas cerradas con su candado, farolas, fuente y
+            la medusa ya en pixel art caminando por el pueblo.
+          </figcaption>
+        </figure>
+        <p>
+          Además hay <strong>colisiones</strong> de verdad: ya no se atraviesan las paredes de
+          las casas, los edificios, la fuente ni la glorieta, y al chocar la mascota se desliza
+          pegada a la pared en vez de quedarse clavada. Al pulsar un destino, la ruta rodea los
+          edificios por el sur hasta la puerta —antes, con colisiones, se habría quedado pegada
+          a la primera pared—. El movimiento es suave y con
+          <strong>animación de caminar</strong>: la mascota usa su hoja de 4 fotogramas, se gira
+          según la dirección y en reposo respira con su idle. Las demás jugadoras del salón se
+          siguen viendo en tiempo real, ahora <strong>interpoladas</strong> entre avisos del
+          servidor —sin teletransportarse a saltos—, con su animación de caminar y un cartelito
+          con su nombre. Y si el sistema pide <strong>movimiento reducido</strong>, el molino, el
+          humo, las mariposas, las luciérnagas, los chorros y los fotogramas se quedan quietos.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v21-poblado-casa-cerrada']"
+            alt="La mascota en la puerta de la Casa Azul y el aviso de colores que dice que aún está en obras"
+            loading="lazy"
+          />
+          <figcaption>
+            Tocar a la puerta de la Casa Azul: la mascota llega caminando y el aviso de colores
+            cuenta que aún está en obras.
+          </figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v21-poblado-movil']"
+            alt="El poblado de la versión 8 en el móvil, sin estirar y con la navegación inferior"
+            loading="lazy"
+          />
+          <figcaption>
+            En el móvil el mundo 16:9 se mantiene sin estirar, con sus bandas y la navegación
+            inferior de siempre.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v21-criaturas">
+      <div class="aero-winbar-blue">
+        <span id="v21-criaturas">2 · Las criaturas de Belén: pixel art animado en 3 etapas</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Esta etapa rescata el trabajo que Belén subió en su rama
+          <code>feat/pixel-art-animaciones-criaturas</code>: un conversor propio
+          (<code>pixelize-evolutions.mjs</code>, solo con módulos de Node) que pasa las
+          ilustraciones de las 9 formas a <strong>pixel art indexado ligero</strong> —de
+          0,5–1,9&nbsp;MB a unos pocos KB por sprite— y genera para cada una una
+          <strong>hoja de 4 fotogramas</strong> con la animación de su anatomía: aleteo de
+          élitros y destello de cuernos en el escarabajo, balanceo floral en el conejo-flor y
+          propulsión de campana con tentáculos ondulantes en la medusa. Cada línea pasa a
+          <strong>3 etapas</strong> —inicial, evolucionada y suprema al nivel 6 (5 con la Corona
+          Reliquia)—: la antigua forma base se retira y cada huevo nace ya como Florabrote,
+          Lunareja o Astrolín. Las hojas se animan en el claro, en las tarjetas y modales, en
+          Recolección y en la carrera, y ahora también al caminar por el poblado; el componente
+          de mascota gana modos <strong>idle, caminar y alegría</strong>, con corazones, destellos
+          y burbujas en pixel art, y todo respeta el movimiento reducido.
+        </p>
+        <p>
+          Ojo con el cambio de ritmo, que queda anotado a propósito: la forma suprema llega
+          antes que en la etapa 6 (nivel 6 en vez de 10) y las mascotas ya creadas se recolocan
+          en la etapa que les toca por nivel, sin perder nombre ni progreso. Es la decisión que
+          traía la rama de Belén y se respeta tal cual; si un día se quiere estirar la progresión,
+          se toca en un solo sitio (<code>computePetStage</code>).
+        </p>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v21-revision">
+      <div class="aero-winbar-green">
+        <span id="v21-revision">3 · Revisión adversarial: qué se corrigió y qué queda</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Yan revisó la rama de Belén como revisor adversarial antes de integrarla sobre la
+          <code>main</code> actual (que ya traía la 7.1 de la fruta). Lo bueno se queda entero;
+          lo corregido fue: el <strong>conflicto de imports</strong> con la 7.1 en los
+          minijuegos; varios <strong>topes de etapa 4 olvidados</strong> —la mascota podía
+          quedarse en «etapa 4/3» en la consola y en el claro, la portada enseñaba una suprema de
+          etapa 4 y el libro de amigas contaba «de 4»—; la <strong>precarga ansiosa</strong> de
+          las 18 imágenes al importar dos módulos, se jugaran o no (ahora cada hoja se pide al
+          dibujarse y queda en caché); y el conversor, que sin respaldo HD
+          <strong>degradaba en silencio</strong> si se ejecutaba dos veces, ahora se niega a
+          reprocesar un PNG ya pixelado y lo avisa. En el poblado nuevo, la revisión destapó que
+          la ruta recta a las puertas se quedaba pegada a las paredes con las colisiones —de ahí
+          la ruta que rodea por el sur— y que la Casa Ámbar nacía tapada por el panel de salones,
+          así que se mudó junto al río.
+        </p>
+        <p>
+          Los 18 PNG pixel viajan <strong>embebidos como data URI</strong> en el código, como
+          las capturas de esta página: la subida a GitHub disponible solo admite texto y no
+          puede sustituir los PNG públicos, que en <code>main</code> siguen siendo las
+          ilustraciones HD y ya no se usan; los pixel originales quedan en la rama de Belén y el
+          conversor los regenera cuando se quiera. Queda anotado para después: el
+          <strong>README</strong> del PR #26 aún cuenta 4 etapas y
+          suprema al nivel 10, así que habrá que ponerlo al día al fusionarlo; los sprites base
+          embebidos antiguos ya no se usan pero se conservan en el código hasta limpiarlos; y las
+          casas cerradas esperan su interior en una próxima etapa. La comprobación fue con el
+          juego en marcha: capturas reales antes y después en ordenador y móvil, la puerta cerrada
+          con su aviso, y lint, tipos, pruebas y construcciones de GochichiPI e InicioBGC. Yan ya
+          sabe contar el poblado nuevo si se le pregunta en su chat.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <a routerLink="/bitacora/relicpocket-v20" class="aero-gloss-btn">La 7.1: la fruta</a>
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Todas las actualizaciones</a
+          >
+        </div>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

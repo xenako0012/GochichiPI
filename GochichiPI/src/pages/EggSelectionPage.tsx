@@ -465,17 +465,17 @@ export function EggSelectionPage() {
                     {PET_SPECIES[selectedEgg.id].name}
                   </p>
                   <p className="text-xs leading-relaxed mt-1" style={{ color: "var(--text-muted)" }}>
-                    {PET_SPECIES[selectedEgg.id].trait}. Evolucionará tres veces al subir de nivel, hasta su forma suprema.
+                    {PET_SPECIES[selectedEgg.id].trait}. Evolucionará dos veces al subir de nivel, hasta alcanzar su forma suprema.
                   </p>
                 </div>
               </div>
 
-              {/* Línea evolutiva completa con las nuevas apariencias */}
+              {/* Línea evolutiva completa de 3 etapas en pixel art */}
               <div className="mb-5" aria-label="Línea evolutiva completa">
                 <p className="font-pixel-ui text-[10px] mb-2" style={{ color: "var(--text-muted)" }}>
-                  SU LÍNEA EVOLUTIVA · ETAPA 4 SUPREMA AL NIVEL 10
+                  SU LÍNEA EVOLUTIVA · 3 ETAPAS (FORMA SUPREMA AL NIVEL 6)
                 </p>
-                <ol className="grid grid-cols-4 gap-2 list-none m-0 p-0">
+                <ol className="grid grid-cols-3 gap-2.5 list-none m-0 p-0">
                   {EVOLUTION_LINES[selectedEgg.id].map((form) => (
                     <li
                       key={form.stage}
