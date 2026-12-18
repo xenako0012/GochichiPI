@@ -6,9 +6,8 @@ import { AvisosService } from '../avisos.service';
 
 /**
  * Pila visible de avisos: esquina inferior izquierda, sobre el
- * contenido pero sin tapar a Ado, que vive en su marco cuadrado de
- * la esquina inferior derecha. En móvil la pila deja libre el ancho
- * del marco de Ado.
+ * contenido pero sin tapar a Yan, que flota en la esquina inferior
+ * derecha. En móvil la pila deja libre el ancho de Yan.
  */
 @Component({
   selector: 'app-avisos-pila',

@@ -18,6 +18,10 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'bitacora/relicpocket-v12', renderMode: RenderMode.Server },
   { path: 'bitacora/relicpocket-v13', renderMode: RenderMode.Server },
   { path: 'bitacora/relicpocket-v14', renderMode: RenderMode.Server },
-  { path: 'cueva', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v15', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v16', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v17', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v18', renderMode: RenderMode.Server },
+  { path: 'bitacora/relicpocket-v19', renderMode: RenderMode.Server },
   { path: '**', renderMode: RenderMode.Server },
 ];

@@ -1,0 +1,230 @@
+<app-aero-shell activeSection="v19" motto="versión 7 · página de información y Yan">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v19-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 7 · InicioBGC se reacomoda: información simple y Yan</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span> <a routerLink="/" class="hover:underline">Inicio</a> / RelicPocket 7 </span>
+          <span class="aero-badge-lime"
+            >18 de diciembre de 2026 · Rama yan/iniciobgc-info-yan-v19</span
+          >
+        </div>
+        <h1 id="v19-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket 7 · InicioBGC se reacomoda: información simple y Yan
+        </h1>
+        <p>
+          InicioBGC cambia de papel: deja de ser un temario con Cueva, cofres, runas y progreso de
+          lectura, y pasa a ser la <strong>página de información simple de RelicPocket</strong>.
+          Solo lo que importa para conocer el juego: qué es, sus
+          <strong>actualizaciones versión a versión</strong> con sus capturas, el
+          <strong>inventario de pantallas y el mapa</strong> a un toque desde la cabecera, y
+          <strong>Yan</strong> —el gato blanco pixel art con gafas rojas— flotando en la esquina
+          para responder dudas. La estética es la del juego: <strong>crema, pantalla LCD verde
+          agua y dorado de consola</strong>, retro suave. El juego GochichiPI no se toca en esta
+          versión; esto es solo su página.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v18" class="aero-gloss-btn">← Ver la 6.1</a>
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Ver todas las actualizaciones</a
+          >
+          <span class="aero-badge-lime">✓ Sin gamificación</span>
+          <span class="aero-badge-sky">✓ Yan responde sin API</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v19-numeracion">
+      <div class="aero-winbar-green">
+        <span id="v19-numeracion">1 · Numeración jerárquica: etapas, funcionalidades y arreglos</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Hasta ahora cada actualización era una «V» suelta (V1…V18) y no se veía qué era un
+          cambio grande y qué un arreglo. Desde la 7 el criterio es jerárquico, como en el
+          software de verdad: la <strong>versión grande (X)</strong> es una etapa del proyecto,
+          debajo cuelgan sus <strong>funcionalidades nuevas (X.Y)</strong> y, de cada una, sus
+          <strong>cambios pequeños o arreglos (X.Y.Z)</strong>. Cada actualización sigue siendo la
+          suya —mismo contenido, mismas capturas y misma ruta—; solo cambian el número y la
+          agrupación en la página: la etapa como título y debajo sus mejoras, con sangría según
+          el nivel. Junto a cada número nuevo se muestra el antiguo («antes V14») para no perder
+          la pista, y los enlaces del chat de Yan ya apuntan a la nueva numeración.
+        </p>
+        <div class="tabla-scroll">
+          <table class="equivalencias">
+            <caption>Equivalencias: de la numeración antigua a la jerárquica</caption>
+            <thead>
+              <tr>
+                <th scope="col">Versión</th>
+                <th scope="col">Antes</th>
+                <th scope="col">Actualización</th>
+                <th scope="col">Tipo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="etapa"><td class="version">1</td><td>V1</td><td>Gochichi, la propuesta</td><td>Etapa</td></tr>
+              <tr class="etapa"><td class="version">2</td><td>V2</td><td>RelicPocket y la consola retro</td><td>Etapa</td></tr>
+              <tr class="etapa"><td class="version">3</td><td>V3</td><td>El claro del bosque y el libro</td><td>Etapa</td></tr>
+              <tr class="etapa"><td class="version">4</td><td>V4</td><td>Backend, sprites y minijuegos</td><td>Etapa</td></tr>
+              <tr class="funcionalidad"><td class="version">4.1</td><td>V5</td><td>Seguridad, persistencia y evoluciones</td><td>Funcionalidad</td></tr>
+              <tr class="funcionalidad"><td class="version">4.2</td><td>V6</td><td>Consola portátil y anti-trampas</td><td>Funcionalidad</td></tr>
+              <tr class="funcionalidad"><td class="version">4.3</td><td>V7</td><td>Arranque, niveles y Ajedrez Relic</td><td>Funcionalidad</td></tr>
+              <tr class="funcionalidad"><td class="version">4.4</td><td>V8</td><td>Ajedrez hexagonal para 6</td><td>Funcionalidad</td></tr>
+              <tr class="funcionalidad"><td class="version">4.5</td><td>Especial</td><td>Party multijugador real</td><td>Funcionalidad</td></tr>
+              <tr class="funcionalidad"><td class="version">4.6</td><td>Especial</td><td>Nuevos personajes</td><td>Funcionalidad</td></tr>
+              <tr class="funcionalidad"><td class="version">4.7</td><td>V9</td><td>El catálogo ya existe</td><td>Funcionalidad</td></tr>
+              <tr class="arreglo"><td class="version">4.7.1</td><td>V10</td><td>Pausa real y marcas ajenas fuera</td><td>Arreglo</td></tr>
+              <tr class="arreglo"><td class="version">4.7.2</td><td>V11</td><td>Responsive sin estirar</td><td>Arreglo</td></tr>
+              <tr class="funcionalidad"><td class="version">4.8</td><td>V12</td><td>Amigos y eventos reales</td><td>Funcionalidad</td></tr>
+              <tr class="etapa"><td class="version">5</td><td>V13</td><td>Papel, tinta y una rosa azul</td><td>Etapa</td></tr>
+              <tr class="funcionalidad"><td class="version">5.1</td><td>V14</td><td>Temario y Cueva de las Reliquias (con cofres y runas)</td><td>Funcionalidad</td></tr>
+              <tr class="funcionalidad"><td class="version">5.2</td><td>V15</td><td>Avisos de colores en el juego</td><td>Funcionalidad</td></tr>
+              <tr class="funcionalidad"><td class="version">5.3</td><td>V16</td><td>Inventario de pantallas y mapa</td><td>Funcionalidad</td></tr>
+              <tr class="etapa"><td class="version">6</td><td>V17</td><td>Nuevas apariencias y forma suprema</td><td>Etapa</td></tr>
+              <tr class="funcionalidad"><td class="version">6.1</td><td>V18</td><td>El chat local de la acompañante</td><td>Funcionalidad</td></tr>
+              <tr class="etapa"><td class="version">7</td><td>Nueva</td><td>Página de información y Yan responde</td><td>Etapa</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          La lógica del reparto: la etapa 4 es «el juego completo» (backend y minijuegos) y todo
+          lo que lo hizo jugable y compartido cuelga de ella; la pausa y el responsive son
+          arreglos del catálogo, por eso son 4.7.1 y 4.7.2 y no funcionalidades nuevas. La etapa
+          5 ordena la documentación, la 6 renueva las apariencias con su chat debajo, y la 7 es
+          esta reacomodación.
+        </p>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v19-pagina">
+      <div class="aero-winbar-blue">
+        <span id="v19-pagina">2 · La página, simple: información y actualizaciones</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          La portada abre contando qué es RelicPocket, con sus datos (14 pantallas, 3 especies
+          con forma suprema, ajedrez para 6), las últimas actualizaciones y la lista completa
+          agrupada por etapas con buscador. Debajo, la sección de
+          <strong>pantallas y mapa</strong> lista las 14 pantallas y enlaza al inventario anotado
+          de la 5.3, que también está en la cabecera de todas las páginas. Cada actualización se
+          lee en una columna crema con su resumen en una caja LCD, sus etiquetas, la versión nueva
+          y la antigua, y anterior/siguiente al final. Lo que se retiró: el temario lateral
+          oscuro, la Cueva de las Reliquias (su ruta antigua redirige a la portada), los cofres
+          con sorteo, las llaves, las runas y el progreso de lectura. Lo que se conserva: todo el
+          contenido y las capturas de la 1 a la 6.1, los avisos de colores y el chat local, ahora
+          en voz de Yan.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v19-portada-ordenador']"
+            alt="Portada nueva de InicioBGC en ordenador: titular, datos del juego y la tarjeta de Yan"
+            loading="lazy"
+          />
+          <figcaption>
+            La portada de la 7 en ordenador: qué es RelicPocket, accesos directos y Yan
+            presentándose en su tarjeta LCD.
+          </figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v19-actualizaciones-ordenador']"
+            alt="Lista de actualizaciones agrupada por etapas con numeración jerárquica y sangría"
+            loading="lazy"
+          />
+          <figcaption>
+            Todas las actualizaciones agrupadas por etapas: la versión grande como título y debajo
+            sus funcionalidades y arreglos, con el número antiguo al lado.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v19-yan">
+      <div class="aero-winbar-green">
+        <span id="v19-yan">3 · Yan responde: el gato de las gafas rojas</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          La acompañante anterior se jubila y llega <strong>Yan</strong>, gato blanco pixel art
+          con gafas rojas, en un marco de consola dorada con pantalla LCD. Flota en la esquina,
+          parpadea achatándose un instante, salta si le pasas el ratón y cambia de estado al
+          responder: saltitos mientras piensa, salto alegre si la respuesta sale bien, brillo
+          dorado en positivo y agachado sin color si no sabe algo. Su chat,
+          <strong>«Pregúntale a Yan»</strong>, reutiliza la base de conocimiento local de la 6.1
+          reescrita en su voz —23 temas con palabras clave, sin API ni conexión—, enlaza a la
+          actualización que respalda cada respuesta ya con la numeración jerárquica («Lo cuento en
+          la 4.4») y, si algo no está en su bitácora, lo dice en vez de inventarlo. También sabe
+          explicar qué pasó con la Cueva y los cofres, y cómo van las versiones. Se abre pulsando
+          a Yan, desde el botón de la cabecera o con el enlace <code>?chat=yan</code>.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['v19-chat-yan-ordenador']"
+            alt="Chat «Pregúntale a Yan» abierto junto a Yan, con una respuesta y su enlace a la actualización"
+            loading="lazy"
+          />
+          <figcaption>
+            El chat de Yan en ordenador: pregunta sugerida, respuesta en su voz y enlace a la
+            actualización con la nueva numeración.
+          </figcaption>
+        </figure>
+        <figure class="captura captura-movil">
+          <img
+            [src]="imagenes['v19-portada-movil']"
+            alt="Portada de InicioBGC en móvil, con Yan flotando en la esquina"
+            loading="lazy"
+          />
+          <figcaption>La misma portada en móvil, sin desborde y con Yan en su esquina.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v19-verificacion">
+      <div class="aero-winbar-blue">
+        <span id="v19-verificacion">4 · Verificación</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          La reacomodación se comprobó construyendo InicioBGC, pasando su batería de pruebas
+          (catálogo con la nueva numeración, motor del chat con los enlaces a las versiones
+          jerárquicas, panel de Yan y avisos de colores) y revisando capturas reales de la
+          aplicación en ordenador y en móvil, sin desborde horizontal. Las capturas de esta
+          entrada son de la página en marcha, embebidas como data URI igual que las anteriores,
+          porque la subida a GitHub disponible solo admite texto.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <a routerLink="/bitacora/relicpocket-v16" class="aero-gloss-btn"
+            >Pantallas y mapa (5.3)</a
+          >
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Todas las actualizaciones</a
+          >
+        </div>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>

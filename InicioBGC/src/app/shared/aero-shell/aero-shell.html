@@ -1,396 +1,104 @@
 <a class="skip-link" href="#contenido-portal">Saltar al contenido</a>
 
-<!-- Barra mínima solo en móvil: abre el temario (en ordenador no hay nav superior). -->
-<div class="barra-movil">
-  <button
-    type="button"
-    class="boton-temario"
-    (click)="temarioAbierto.set(true)"
-    [attr.aria-expanded]="temarioAbierto()"
-    aria-controls="temario-lateral"
-  >
-    <span aria-hidden="true">☰</span> Temario
-  </button>
-  <a routerLink="/" class="marca-movil">RelicPocket · InicioBGC</a>
-  <a routerLink="/cueva" class="cueva-movil" aria-label="Ir a la Cueva de las Reliquias">
-    <span aria-hidden="true">⌒</span>
-  </a>
-</div>
-
-@if (temarioAbierto()) {
-  <button
-    type="button"
-    class="velo-temario"
-    aria-label="Cerrar el temario"
-    (click)="cerrarTemario()"
-  ></button>
-}
-
-<div class="marco">
-  <!-- ============ TEMARIO LATERAL ============ -->
-  <aside
-    id="temario-lateral"
-    class="temario"
-    [class.temario-abierto]="temarioAbierto()"
-    aria-label="Temario de la bitácora"
-  >
-    <div class="temario-cabecera">
-      <a routerLink="/" class="marca" (click)="cerrarTemario()">
-        <svg class="marca-rosa" viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M24 30 C14 22 6 24 4 16 C10 12 20 16 24 24 C28 16 38 12 44 16 C42 24 34 22 24 30 Z" fill="#0e1a33" />
-          <path d="M20 30 L16 44 L22 40 L24 46 L26 40 L32 44 L28 30 Z" fill="#27396b" />
-          <g>
-            <circle cx="24" cy="17" r="6" fill="#7d9bd6" />
-            <circle cx="19" cy="20" r="4.5" fill="#9db4e8" />
-            <circle cx="29" cy="20" r="4.5" fill="#5b7fc4" />
-            <circle cx="24" cy="21" r="3.4" fill="#3d5a9e" />
-          </g>
-          <path d="M21.5 19.5 a2.8 2.8 0 1 1 2.8 2.8 a1.8 1.8 0 1 0 -1.8 -1.8" fill="none" stroke="#eef2fb" stroke-width="1.3" stroke-linecap="round" />
-        </svg>
-        <span class="marca-texto">
-          <strong>RelicPocket</strong>
-          <small>InicioBGC · bitácora de Belén Gutiérrez</small>
-        </span>
-      </a>
-      <button type="button" class="cerrar-temario" (click)="cerrarTemario()" aria-label="Cerrar el temario">
-        ✕
+<header class="cabecera">
+  <div class="cabecera-interior">
+    <a routerLink="/" class="marca" aria-label="RelicPocket · InicioBGC, ir a la portada">
+      <span class="marca-consola" aria-hidden="true"><span class="marca-lcd"></span></span>
+      <span class="marca-texto">
+        <strong>RelicPocket</strong>
+        <small>InicioBGC · información del juego</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Secciones de InicioBGC">
+      <a routerLink="/" [class.actual]="activeSection() === 'inicio'">Inicio</a>
+      <a routerLink="/" fragment="actualizaciones">Actualizaciones</a>
+      <a routerLink="/bitacora/relicpocket-v16">Pantallas y mapa</a>
+      <button type="button" class="boton-yan" (click)="yan.abrirChat()">
+        Pregúntale a Yan
       </button>
-    </div>
+    </nav>
+  </div>
+</header>
 
-    <div class="buscador">
-      <label class="sr-only" for="buscar-entrada">Buscar una entrada</label>
-      <span class="buscador-icono" aria-hidden="true">⌕</span>
-      <input
-        id="buscar-entrada"
-        type="search"
-        placeholder="Buscar una entrada…"
-        autocomplete="off"
-        [value]="busqueda()"
-        (input)="actualizarBusqueda($any($event.target).value)"
-        (keydown.enter)="buscarConEnter()"
-      />
-    </div>
-
-    <div class="temario-titulo">
-      <h2>Temario</h2>
-      <span>{{ cofres.totalLeidas() }}/{{ total }} leídas</span>
-    </div>
-    <div
-      class="progreso"
-      role="progressbar"
-      aria-label="Progreso de lectura de la bitácora"
-      [attr.aria-valuenow]="cofres.totalLeidas()"
-      aria-valuemin="0"
-      [attr.aria-valuemax]="total"
-    >
-      <span [style.width.%]="(cofres.totalLeidas() / total) * 100"></span>
-    </div>
-
-    <nav class="temario-lista" aria-label="Entradas de la bitácora por bloques">
-      @if (busqueda().trim()) {
-        @if (resultados().length) {
-          <ol class="lista-entradas lista-resultados">
-            @for (entrada of resultados(); track entrada.id) {
-              <li>
-                <a
-                  [routerLink]="entrada.ruta"
-                  class="enlace-entrada"
-                  [class.actual]="entradaActual()?.id === entrada.id"
-                  [attr.aria-current]="entradaActual()?.id === entrada.id ? 'page' : null"
-                  (click)="cerrarTemario()"
-                >
-                  <span class="numero">{{ entrada.numero }}</span>
-                  <app-runa-icono
-                    class="runa-temario"
-                    [trazo]="entrada.runa"
-                    [encendida]="cofres.entradaLeida(entrada.id)"
-                    [color]="colorBloque(entrada.bloqueId)"
-                  />
-                  <span class="titulo-entrada">{{ entrada.titulo }}</span>
-                  @if (cofres.entradaLeida(entrada.id)) {
-                    <span class="check" aria-label="leída">✓</span>
-                  }
-                </a>
-              </li>
-            }
-          </ol>
-        } @else {
-          <app-aviso
-            class="sin-resultados"
-            tipo="info"
-            titulo="Sin resultados"
-            [mensaje]="
-              'Sin resultados para «' +
-              busqueda().trim() +
-              '». Prueba con otra palabra, como «cofres» o «ajedrez».'
-            "
-            [cerrable]="false"
-          />
+<main id="contenido-portal" class="contenido" tabindex="-1">
+  @if (entradaActual(); as entrada) {
+    <header class="hero-entrada">
+      <p class="kicker">
+        <a routerLink="/" fragment="actualizaciones">Actualizaciones</a>
+        <span aria-hidden="true">›</span>
+        <span>
+          <span [style.color]="etapaActual()?.color" aria-hidden="true">●</span>
+          Etapa {{ etapaActual()?.numero }} · {{ etapaActual()?.nombre }}
+        </span>
+      </p>
+      <h1>{{ entrada.titular }}</h1>
+      <ul class="etiquetas" aria-label="Datos de la entrada">
+        <li class="etiqueta-version">Versión {{ entrada.version }}</li>
+        <li>{{ tipoVersion(entrada) }}</li>
+        @if (entrada.antes !== 'Nueva') {
+          <li>antes {{ entrada.antes }}</li>
         }
+        @for (etiqueta of entrada.etiquetas; track etiqueta) {
+          <li>{{ etiqueta }}</li>
+        }
+        <li>{{ entrada.fecha }}</li>
+      </ul>
+      <section id="resumen-entrada" class="caja-resumen" aria-labelledby="resumen-titulo">
+        <h2 id="resumen-titulo">Resumen</h2>
+        <p>{{ entrada.resumen }}</p>
+      </section>
+    </header>
+  }
+
+  <div class="contenido-pagina" [class.es-entrada]="!!entradaActual()">
+    <ng-content />
+  </div>
+
+  @if (entradaActual(); as entrada) {
+    <nav class="paginacion" aria-label="Actualización anterior y siguiente">
+      @if (anterior(); as previa) {
+        <a [routerLink]="previa.ruta" class="pagina pagina-anterior">
+          <span aria-hidden="true">‹</span>
+          <span>
+            <small>Anterior</small>
+            <strong>{{ previa.version }} · {{ previa.titulo }}</strong>
+          </span>
+        </a>
       } @else {
-        @for (bloque of bloques; track bloque.id) {
-          <section class="bloque" [class.bloque-actual]="bloqueActual()?.id === bloque.id">
-            <div class="bloque-cabecera">
-              <h3>
-                <button
-                  type="button"
-                  class="bloque-boton"
-                  (click)="alternarBloque(bloque.id)"
-                  [attr.aria-expanded]="estaDesplegado(bloque.id)"
-                >
-                  <span class="punto-bloque" [style.background]="bloque.color" aria-hidden="true"></span>
-                  <span class="nombre-bloque">{{ bloque.nombre }}</span>
-                  <span class="conteo-bloque">
-                    {{ cofres.leidasDe(bloque.id) }}/{{ entradasDe(bloque.id).length }}
-                  </span>
-                  <span class="flecha" aria-hidden="true">{{ estaDesplegado(bloque.id) ? '▾' : '›' }}</span>
-                </button>
-              </h3>
-              @if (!cofres.cofreDesbloqueado(bloque.id)) {
-                <button
-                  type="button"
-                  class="cofre-temario cofre-temario-bloqueado"
-                  (click)="abrirCofre(bloque.id, bloque.nombre)"
-                  [attr.aria-label]="
-                    'Cofre del bloque ' +
-                    bloque.nombre +
-                    ' bloqueado: te faltan ' +
-                    (entradasDe(bloque.id).length - cofres.leidasDe(bloque.id)) +
-                    ' entradas por leer hasta el final para desbloquearlo'
-                  "
-                  title="Cofre bloqueado: pulsa para ver cuánto te falta"
-                >
-                  <app-cofre-icono />
-                  <svg class="candado" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M7 10V8a5 5 0 0 1 10 0v2h3v11H4V10h3Zm2.4 0h5.2V8a2.6 2.6 0 1 0-5.2 0v2ZM12 14a2 2 0 0 0-1 3.7V20h2v-2.3A2 2 0 0 0 12 14Z" fill="#f6ecd4" />
-                  </svg>
-                </button>
-              } @else if (cofres.cofreAbierto(bloque.id)) {
-                <button
-                  type="button"
-                  class="cofre-temario cofre-temario-abierto"
-                  (click)="abrirCofre(bloque.id, bloque.nombre)"
-                  [attr.aria-label]="
-                    'Cofre del bloque ' + bloque.nombre + ' ya abierto: pulsa para saber cómo repetir el sorteo'
-                  "
-                  title="Cofre ya abierto"
-                >
-                  <app-cofre-icono [abierto]="true" />
-                </button>
-              } @else {
-                <button
-                  type="button"
-                  class="cofre-temario"
-                  (click)="abrirCofre(bloque.id, bloque.nombre)"
-                  [attr.aria-label]="
-                    'Abrir el cofre del bloque ' + bloque.nombre + ' y sortear una recompensa'
-                  "
-                  title="Abrir el cofre de este bloque"
-                >
-                  <app-cofre-icono />
-                </button>
-              }
-            </div>
-            <div
-              class="progreso-bloque"
-              role="progressbar"
-              [attr.aria-label]="'Lectura del bloque ' + bloque.nombre"
-              [attr.aria-valuenow]="cofres.leidasDe(bloque.id)"
-              aria-valuemin="0"
-              [attr.aria-valuemax]="entradasDe(bloque.id).length"
-            >
-              <span
-                [style.width.%]="(cofres.leidasDe(bloque.id) / entradasDe(bloque.id).length) * 100"
-                [style.background]="bloque.color"
-              ></span>
-            </div>
-            @if (estaDesplegado(bloque.id)) {
-              <ol class="lista-entradas">
-                @for (entrada of entradasDe(bloque.id); track entrada.id) {
-                  <li>
-                    <a
-                      [routerLink]="entrada.ruta"
-                      class="enlace-entrada"
-                      [class.actual]="entradaActual()?.id === entrada.id"
-                      [attr.aria-current]="entradaActual()?.id === entrada.id ? 'page' : null"
-                      (click)="cerrarTemario()"
-                    >
-                      <span class="numero">{{ entrada.numero }}</span>
-                      <app-runa-icono
-                        class="runa-temario"
-                        [trazo]="entrada.runa"
-                        [encendida]="cofres.entradaLeida(entrada.id)"
-                        [color]="bloque.color"
-                      />
-                      <span class="titulo-entrada">
-                        <small>{{ entrada.version }} ·</small> {{ entrada.titulo }}
-                      </span>
-                      @if (cofres.entradaLeida(entrada.id)) {
-                        <span class="check" aria-label="leída">✓</span>
-                      }
-                    </a>
-                  </li>
-                }
-              </ol>
-            }
-          </section>
-        }
+        <span class="pagina pagina-vacia" aria-hidden="true"></span>
+      }
+
+      <a routerLink="/" fragment="actualizaciones" class="todas">
+        Todas las actualizaciones
+        <small>{{ entrada.numero }} de {{ total }}</small>
+      </a>
+
+      @if (siguiente(); as proxima) {
+        <a [routerLink]="proxima.ruta" class="pagina pagina-siguiente">
+          <span>
+            <small>Siguiente</small>
+            <strong>{{ proxima.version }} · {{ proxima.titulo }}</strong>
+          </span>
+          <span aria-hidden="true">›</span>
+        </a>
+      } @else {
+        <a routerLink="/" class="pagina pagina-siguiente">
+          <span>
+            <small>Última actualización</small>
+            <strong>Volver a la portada</strong>
+          </span>
+          <span aria-hidden="true">›</span>
+        </a>
       }
     </nav>
+  }
 
-    <div class="temario-pie">
-      <p class="llaves-temario">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path
-            d="M14.5 3a4.5 4.5 0 1 0 4.4 5.6L21 6.5V3h-3.5v2.6l-1.9 1.9A4.5 4.5 0 0 0 14.5 3Zm0 3a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2ZM9.8 11.2 3 18v3h3l1.8-1.8v-2.4h2.4l1.6-1.6-2-2Z"
-            fill="#e3ac55"
-          />
-        </svg>
-        {{ cofres.llaves() }} {{ cofres.llaves() === 1 ? 'llave' : 'llaves' }} ·
-        colección {{ cofres.distintas() }}/{{ cofres.totalRecompensas }}
-      </p>
-      <a routerLink="/cueva" class="mini-arcos" (click)="cerrarTemario()">
-        <span class="arcos" aria-hidden="true">
-          @for (bloque of bloques; track bloque.id) {
-            <span
-              class="mini-arco"
-              [class.mini-arco-actual]="bloqueActual()?.id === bloque.id"
-              [style.background]="bloque.color"
-            ></span>
-          }
-        </span>
-        <span class="mini-arcos-texto">
-          @if (entradaActual()) {
-            Estás aquí · ir a la Cueva de las Reliquias
-          } @else {
-            Ir a la Cueva de las Reliquias
-          }
-        </span>
-      </a>
-      <button
-        type="button"
-        class="boton-musica"
-        (click)="audio.toggleAmbient()"
-        [attr.aria-pressed]="audio.isPlaying()"
-      >
-        {{ audio.isPlaying() ? '♫ Música sí' : '♫ Música no' }}
-      </button>
-    </div>
-  </aside>
-
-  <!-- ============ CONTENIDO CREMA ============ -->
-  <div class="zona-contenido">
-    <main id="contenido-portal" class="contenido" tabindex="-1">
-      @if (entradaActual(); as entrada) {
-        <header class="hero-entrada">
-          <p class="kicker">
-            <span [style.color]="bloqueActual()?.color" aria-hidden="true">●</span>
-            {{ bloqueActual()?.nombre }} · {{ entrada.version }} · {{ entrada.numero }} de {{ total }}
-            @if (cofres.entradaLeida(entrada.id)) {
-            <span class="insignia-documentada">✓ Leída · runa encendida</span>
-          } @else {
-            <span class="insignia-sin-leer">Sin leer · runa apagada</span>
-          }
-          </p>
-          <h1>{{ entrada.titular }}</h1>
-          <ul class="etiquetas" aria-label="Etiquetas de la entrada">
-            @for (etiqueta of entrada.etiquetas; track etiqueta) {
-              <li>{{ etiqueta }}</li>
-            }
-            <li>{{ entrada.fecha }}</li>
-          </ul>
-          <section id="resumen-entrada" class="caja-resumen" aria-labelledby="resumen-titulo">
-            <h2 id="resumen-titulo">Resumen</h2>
-            <p>{{ entrada.resumen }}</p>
-          </section>
-        </header>
-      }
-
-      <div class="columnas">
-        <div class="contenido-pagina" [class.es-entrada]="!!entradaActual()">
-          <ng-content />
-        </div>
-
-        @if (indice().length > 1) {
-          <aside class="en-esta-pagina" aria-labelledby="indice-titulo">
-            <h2 id="indice-titulo">En esta página</h2>
-            <ol>
-              @for (item of indice(); track item.id) {
-                <li>
-                  <a
-                    [href]="'#' + item.id"
-                    [class.indice-actual]="indiceActivo() === item.id"
-                    [attr.aria-current]="indiceActivo() === item.id ? 'true' : null"
-                  >
-                    {{ item.texto }}
-                  </a>
-                </li>
-              }
-            </ol>
-            @if (entradaActual(); as entrada) {
-              <h2 class="relacionado-titulo">Bloque</h2>
-              <p class="relacionado">
-                <span [style.color]="bloqueActual()?.color" aria-hidden="true">●</span>
-                {{ bloqueActual()?.nombre }} — {{ bloqueActual()?.descripcion }}
-              </p>
-              <a routerLink="/cueva" class="enlace-cueva">Ver su reliquia en la Cueva →</a>
-            }
-          </aside>
-        }
-      </div>
-
-      @if (entradaActual(); as entrada) {
-        <nav class="paginacion" aria-label="Entrada anterior y siguiente">
-          @if (anterior(); as previa) {
-            <a [routerLink]="previa.ruta" class="pagina pagina-anterior">
-              <span aria-hidden="true">‹</span>
-              <span>
-                <small>Anterior</small>
-                <strong>{{ previa.version }} · {{ previa.titulo }}</strong>
-              </span>
-            </a>
-          } @else {
-            <span class="pagina pagina-vacia" aria-hidden="true"></span>
-          }
-
-          <ol class="puntos" aria-label="Progreso en la bitácora">
-            @for (item of entradas; track item.id) {
-              <li>
-                <a
-                  [routerLink]="item.ruta"
-                  class="punto"
-                  [class.punto-actual]="item.id === entrada.id"
-                  [attr.aria-label]="'Entrada ' + item.numero + ': ' + item.titulo"
-                  [attr.aria-current]="item.id === entrada.id ? 'page' : null"
-                ></a>
-              </li>
-            }
-          </ol>
-
-          @if (siguiente(); as proxima) {
-            <a [routerLink]="proxima.ruta" class="pagina pagina-siguiente">
-              <span>
-                <small>Siguiente</small>
-                <strong>{{ proxima.version }} · {{ proxima.titulo }}</strong>
-              </span>
-              <span aria-hidden="true">›</span>
-            </a>
-          } @else {
-            <a routerLink="/cueva" class="pagina pagina-siguiente">
-              <span>
-                <small>Fin del temario</small>
-                <strong>Entrar en la Cueva</strong>
-              </span>
-              <span aria-hidden="true">›</span>
-            </a>
-          }
-        </nav>
-      }
-
-      <footer class="pie">
-        <span>© 2026 RelicPocket · GochichiPI — {{ motto() }}</span>
-        <a routerLink="/cueva">Cueva de las Reliquias</a>
-      </footer>
-    </main>
-  </div>
-</div>
+  <footer class="pie">
+    <span>© 2026 RelicPocket · GochichiPI — {{ motto() }}</span>
+    <span class="pie-enlaces">
+      <a routerLink="/" fragment="actualizaciones">Actualizaciones</a>
+      <a routerLink="/bitacora/relicpocket-v16">Pantallas y mapa</a>
+      <button type="button" class="pie-yan" (click)="yan.abrirChat()">Pregúntale a Yan</button>
+    </span>
+  </footer>
+</main>

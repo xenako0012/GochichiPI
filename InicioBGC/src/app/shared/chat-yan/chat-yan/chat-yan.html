@@ -1,0 +1,99 @@
+@if (abierto()) {
+  <section
+    class="chat-yan"
+    id="chat-yan"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="chat-yan-titulo"
+    (keydown)="alPulsarTecla($event)"
+  >
+    <header class="chat-cabecera">
+      <div>
+        <h2 id="chat-yan-titulo">Pregúntale a Yan</h2>
+        <p>Yan responde desde la bitácora de RelicPocket</p>
+      </div>
+      <div class="chat-acciones">
+        <button
+          type="button"
+          class="chat-reiniciar"
+          (click)="reiniciar()"
+          [disabled]="pensando()"
+          title="Empezar la conversación de nuevo"
+        >
+          Reiniciar
+        </button>
+        <button
+          type="button"
+          class="chat-cerrar"
+          (click)="cerrar.emit()"
+          aria-label="Cerrar el chat de Yan"
+          title="Cerrar (Esc)"
+        >
+          ×
+        </button>
+      </div>
+    </header>
+
+    <div
+      class="chat-mensajes"
+      #lista
+      role="log"
+      aria-live="polite"
+      aria-label="Conversación con Yan"
+    >
+      @for (mensaje of mensajes(); track mensaje.id) {
+        <div class="mensaje" [class.mensaje-tu]="mensaje.de === 'tu'">
+          <p class="mensaje-autor">{{ mensaje.de === 'yan' ? 'Yan' : 'Tú' }}</p>
+          <p class="mensaje-texto">{{ mensaje.texto }}</p>
+          @if (mensaje.entrada && mensaje.ruta) {
+            <a class="mensaje-enlace" [routerLink]="mensaje.ruta" (click)="cerrar.emit()">
+              Lo cuento en la {{ mensaje.entrada }} →
+            </a>
+          }
+        </div>
+      }
+      @if (pensando()) {
+        <div class="mensaje mensaje-pensando" aria-label="Yan está pensando">
+          <p class="mensaje-autor">Yan</p>
+          <p class="mensaje-texto puntos" aria-hidden="true">
+            <span>.</span><span>.</span><span>.</span>
+          </p>
+        </div>
+      }
+    </div>
+
+    <div class="chat-sugeridas" aria-label="Preguntas sugeridas">
+      @for (pregunta of sugeridas; track pregunta) {
+        <button
+          type="button"
+          class="sugerida"
+          (click)="preguntar(pregunta)"
+          [disabled]="pensando()"
+        >
+          {{ pregunta }}
+        </button>
+      }
+    </div>
+
+    <form class="chat-formulario" (submit)="enviar($event)">
+      <label class="solo-lectores" for="chat-yan-campo">Tu pregunta para Yan</label>
+      <input
+        #campo
+        id="chat-yan-campo"
+        type="text"
+        autocomplete="off"
+        maxlength="240"
+        placeholder="Pregunta por el juego, las pantallas…"
+        [value]="texto()"
+        [attr.aria-invalid]="campoInvalido() ? 'true' : null"
+        (input)="alEscribir($event)"
+      />
+      <button type="submit" class="chat-enviar" [disabled]="pensando()">Enviar</button>
+    </form>
+
+    <p class="chat-nota">
+      Chat local, sin API ni conexión: Yan solo sabe lo que hay en su bitácora y, si no lo sabe, lo
+      dice.
+    </p>
+  </section>
+}
