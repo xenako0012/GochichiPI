@@ -6082,3 +6082,122 @@ svg {
   position: relative;
   z-index: 2;
 }
+
+/* =========================================================================
+   SPRITES PIXEL ART 16-BIT Y HOJAS DE ANIMACIÓN DE 4 FOTOGRAMAS
+   ========================================================================= */
+@keyframes pet-sheet-frames {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes pet-pixel-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7%;
+  }
+}
+
+@keyframes pet-pixel-munch {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4%;
+  }
+}
+
+@keyframes pet-pixel-hover {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4%;
+  }
+}
+
+@keyframes pet-pixel-badge-pop {
+  0%,
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  50% {
+    translate: 0 -14%;
+    opacity: 0.92;
+  }
+}
+
+.pet-pixel-viewport {
+  position: relative;
+  overflow: hidden;
+  width: min(100cqw, calc(100cqh * var(--pet-aspect, 1)));
+  height: min(100cqh, calc(100cqw / var(--pet-aspect, 1)));
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(16, 24, 32, 0.34));
+  transform-origin: 50% 100%;
+}
+
+.pet-pixel-motion--cheerful {
+  animation: pet-pixel-hop 0.48s steps(2, end) infinite;
+}
+
+.pet-pixel-motion--feed {
+  animation: pet-pixel-munch 0.54s steps(2, end) infinite;
+}
+
+.pet-pixel-motion--medusa {
+  animation: pet-pixel-hover 1.1s steps(2, end) infinite;
+}
+
+.pet-pixel-strip {
+  display: block;
+  width: 400%;
+  max-width: none;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  pointer-events: none;
+  animation: pet-sheet-frames 0.92s steps(4, end) infinite;
+}
+
+.pet-pixel-strip--cheerful {
+  animation-duration: 0.48s;
+}
+
+.pet-pixel-strip--feed {
+  animation-duration: 0.54s;
+}
+
+.pet-pixel-strip--clean {
+  animation-duration: 0.58s;
+}
+
+.pet-pixel-strip--sleep {
+  animation-duration: 1.85s;
+}
+
+.pet-pixel-badge {
+  image-rendering: pixelated;
+  animation: pet-pixel-badge-pop 0.72s steps(2, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-pixel-strip,
+  .pet-pixel-motion--cheerful,
+  .pet-pixel-motion--feed,
+  .pet-pixel-motion--medusa,
+  .pet-pixel-badge {
+    animation: none !important;
+  }
+}
+

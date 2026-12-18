@@ -1,9 +1,9 @@
 import type { EggId } from "../types/game.js";
 
-export type PetStage = 1 | 2 | 3 | 4;
+export type PetStage = 1 | 2 | 3;
 
-/** Etapa máxima: la forma suprema (etapa 4). */
-export const MAX_PET_STAGE = 4;
+/** Etapa máxima: cada especie cuenta con 3 etapas (1 inicial, 2 evolucionada y 3 suprema). */
+export const MAX_PET_STAGE = 3;
 
 export interface EvolutionFormInfo {
   stage: PetStage;
@@ -52,143 +52,108 @@ export const PET_UPGRADES: readonly PetUpgradeDefinition[] = [
     xpBonusPercent: 50,
     instantXp: 40,
     description:
-      "Reliquia ancestral: +40 XP inmediatos, +50% XP adicional, desbloquea la Etapa 3 desde el Nivel 5 y la forma suprema (Etapa 4) desde el Nivel 9.",
-    badge: "+40 XP · ETAPA 3 NV.5 · SUPREMA NV.9",
+      "Reliquia ancestral: +40 XP inmediatos, +50% XP adicional y desbloquea la Forma Suprema (Etapa 3) desde el Nivel 5.",
+    badge: "+40 XP · SUPREMA NV.5",
   },
 ];
 
 /**
- * Líneas evolutivas (nuevas apariencias de diciembre de 2026): las formas
- * intermedia, final y suprema de cada especie son las ilustraciones que
- * Belen subió a `GochichiPI/public/evolutions/` y SUSTITUYEN a las
- * anteriores. Mapeo: escarabajo verde → línea de Brotito (huevo verde),
- * conejo-flor rojo → línea de Orejitas (huevo rosa) y medusa azul/violeta
- * → línea de Cometín (huevo azul). La forma base (etapa 1) se conserva,
- * porque la carpeta no trae base nueva, y la suprema es la nueva etapa 4.
- * Los nombres de especie/etapa se mantienen; solo la etapa 4 estrena nombre.
+ * Líneas evolutivas de 3 etapas en Pixel Art de 16 bits animado:
+ * se retira la antigua primera etapa y cada huevo recorre directamente
+ * sus tres nuevas apariencias (Etapa 1 inicial → Etapa 2 → Etapa 3 Suprema):
+ * - Huevo Verde (`huevo1`): Escarabajo (Florabrote → Arboris → Arboris Supremo)
+ * - Huevo Rosa (`huevo2`): Conejo-Flor (Lunareja → Celestina → Celestina Suprema)
+ * - Huevo Azul (`huevo3`): Medusa (Astrolín → Cosmorion → Cosmorion Supremo)
  */
 export const EVOLUTION_LINES: Record<
   EggId,
-  readonly [EvolutionFormInfo, EvolutionFormInfo, EvolutionFormInfo, EvolutionFormInfo]
+  readonly [EvolutionFormInfo, EvolutionFormInfo, EvolutionFormInfo]
 > = {
   huevo1: [
     {
       stage: 1,
-      formName: "Brotito",
-      title: "Etapa 1 · Brote Tierno",
+      formName: "Florabrote",
+      title: "Etapa 1 · Escarabajo del Claro",
       minLevel: 1,
-      summary: "Pequeña criatura planta verde cuyas dos hojitas vibran con la brisa del claro.",
-      visualChange: "Cuerpo redondo compacto, barriga crema y dos hojas jóvenes sobre la cabeza.",
+      summary: "Joven escarabajo verde acorazado de cuernos dorados y alas blancas translúcidas.",
+      visualChange: "Caparazón verde brillante, cuerno bifurcado con puntas doradas, visor oscuro y alas blancas.",
     },
     {
       stage: 2,
-      formName: "Florabrote",
-      title: "Etapa 2 · Escarabajo del Claro",
+      formName: "Arboris",
+      title: "Etapa 2 · Guardián Acorazado",
       minLevel: 3,
-      summary: "El brote madura en un escarabajo verde acorazado de cuernos dorados y alas translúcidas.",
-      visualChange: "Caparazón verde brillante, cuerno bifurcado con puntas doradas, pecho crema y alas blancas.",
+      summary: "Escarabajo guardián de élitros largos y cuernos dorados ramificados que protege el claro.",
+      visualChange: "Élitros verde oscuro como capa, cuernos ramificados y coraza crema con franjas doradas.",
     },
     {
       stage: 3,
-      formName: "Arboris",
-      title: "Etapa 3 · Guardián Acorazado",
-      minLevel: 6,
-      summary: "Escarabajo guardián de élitros largos y cuernos ramificados que protege el claro.",
-      visualChange: "Élitros verde oscuro hasta el suelo, cuernos como ramas y coraza crema con franjas doradas.",
-    },
-    {
-      stage: 4,
       formName: "Arboris Supremo",
-      title: "Etapa 4 · Forma Suprema del Bosque",
-      minLevel: 10,
-      summary: "Forma suprema del Huevo Verde: escarabajo ancestral coronado de cuernos y hojas.",
-      visualChange: "Corona de cuernos verdes y dorados, melena de hojas y coraza con gema ámbar en el pecho.",
+      title: "Etapa 3 · Forma Suprema del Bosque",
+      minLevel: 6,
+      summary: "Forma suprema del Huevo Verde: escarabajo ancestral coronado de cuernos dorados y hojas.",
+      visualChange: "Corona de cinco cuernos verdes y dorados, melena de hojas y gema ámbar luminosa en el pecho.",
     },
   ],
   huevo2: [
     {
       stage: 1,
-      formName: "Orejitas",
-      title: "Etapa 1 · Conejita del Claro",
+      formName: "Lunareja",
+      title: "Etapa 1 · Coneja Flor",
       minLevel: 1,
-      summary: "Conejita rosa sociable de orejas caídas y lazo amarillo de la suerte.",
-      visualChange: "Orejas caídas rosas, lazo amarillo y hocico blanco.",
+      summary: "Conejita crema envuelta en una corola viva de pétalos rojos y naranjas.",
+      visualChange: "Orejas erguidas con puntas cálidas, melena de pétalos rojos y ojos celestes expresivos.",
     },
     {
       stage: 2,
-      formName: "Lunareja",
-      title: "Etapa 2 · Coneja Flor",
+      formName: "Celestina",
+      title: "Etapa 2 · Emperatriz Floral",
       minLevel: 3,
-      summary: "Florece como coneja crema envuelta en pétalos rojos y naranjas de flor gigante.",
-      visualChange: "Orejas erguidas crema, melena de pétalos rojos y ojos grandes de mirada tímida.",
+      summary: "Coneja floral de pétalos ardientes con dos flores naranjas coronando sus largas orejas.",
+      visualChange: "Pétalos rojos más largos, flores naranjas de cinco pétalos sobre las orejas y pétalos flotantes.",
     },
     {
       stage: 3,
-      formName: "Celestina",
-      title: "Etapa 3 · Emperatriz Floral",
-      minLevel: 6,
-      summary: "Coneja floral de pétalos en llamas con flores naranjas coronando sus orejas.",
-      visualChange: "Pétalos rojos más largos, dos flores naranjas sobre las orejas y patitas crema.",
-    },
-    {
-      stage: 4,
       formName: "Celestina Suprema",
-      title: "Etapa 4 · Forma Suprema Floral",
-      minLevel: 10,
-      summary: "Forma suprema del Huevo Rosa: bailarina coneja con vestido de pétalos y corona de flores.",
-      visualChange: "Orejas larguísimas caídas, vestido de pétalos rojos y naranjas y flores en las manos.",
+      title: "Etapa 3 · Forma Suprema Floral",
+      minLevel: 6,
+      summary: "Forma suprema del Huevo Rosa: guardiana floral con grandes alas y vestido de pétalos rojos y dorados.",
+      visualChange: "Alas altas de pétalos en llamas, flores naranjas abiertas en las orejas y falda de pétalos flotantes.",
     },
   ],
   huevo3: [
     {
       stage: 1,
-      formName: "Cometín",
-      title: "Etapa 1 · Pingüino Estelar",
-      minLevel: 1,
-      summary: "Pequeño pingüino azul con cresta de estrella dorada y bufanda naranja.",
-      visualChange: "Pingüino redondo azul y blanco, estrella en la cresta y bufanda naranja.",
-    },
-    {
-      stage: 2,
       formName: "Astrolín",
-      title: "Etapa 2 · Medusa de la Marea",
-      minLevel: 3,
-      summary: "Se transforma en medusa azul y violeta de campana translúcida y tentáculos como olas.",
+      title: "Etapa 1 · Medusa de la Marea",
+      minLevel: 1,
+      summary: "Joven medusa azul y violeta de campana translúcida y tentáculos que ondulan como olas.",
       visualChange: "Campana violeta brillante, cabello-tentáculo azul celeste y corazón rosa en la frente.",
     },
     {
-      stage: 3,
+      stage: 2,
       formName: "Cosmorion",
-      title: "Etapa 3 · Medusa Celeste",
-      minLevel: 6,
-      summary: "Medusa elegante de melena ondulada azul y violeta que flota como una marea tranquila.",
-      visualChange: "Tentáculos largos azul y lila, campana violeta y lazo celeste en el pecho.",
+      title: "Etapa 2 · Medusa Celeste",
+      minLevel: 3,
+      summary: "Medusa esbelta con cristal de corazón celeste en el pecho y melena ondulada azul y lila.",
+      visualChange: "Tentáculos largos azul e índigo, campana violeta luminosa y cristal de corazón celeste.",
     },
     {
-      stage: 4,
+      stage: 3,
       formName: "Cosmorion Supremo",
-      title: "Etapa 4 · Forma Suprema Lunar",
-      minLevel: 10,
-      summary: "Forma suprema del Huevo Azul: medusa lunar rodeada por una media luna dorada y medusitas.",
-      visualChange: "Media luna dorada con estrellas, campana estrellada y tentáculos azul, lila y rosa.",
+      title: "Etapa 3 · Forma Suprema Lunar",
+      minLevel: 6,
+      summary: "Forma suprema del Huevo Azul: medusa cósmica de campana estrellada, burbujas y destellos lunares.",
+      visualChange: "Campana galáctica con estrellas y media luna dorada de destellos, ojos estrellados y tentáculos cósmicos.",
     },
   ],
 };
 
 /**
- * Curva de nivel creciente (rediseño de diciembre de 2026): subir de nivel
- * cuesta cada vez más XP. Antes eran 100 XP planos por nivel y mimar sin
- * parar permitía evolucionar en minutos.
- *
- * XP para pasar del nivel N al N+1: 100 + (N-1)*50
- *   Nv.1→2: 100 · Nv.2→3: 150 · Nv.3→4: 200 · Nv.4→5: 250 · Nv.5→6: 300
- * Acumulado: Etapa 2 (Nv.3) = 250 XP · Etapa 3 (Nv.6) = 1000 XP ·
- * Etapa 4 suprema (Nv.10) = 2200 XP (Nv.9 = 1750 XP con Corona Reliquia).
- *
- * Ritmo estimado de juego normal (4 minijuegos ≈ 100 XP + cuidados ≈ 30 XP
- * al día): Etapa 2 en unos 2 días, Etapa 3 en unos 7-8 días y la forma
- * suprema (Nv.10) en unas dos semanas y media, alcanzable de sobra antes
- * de febrero sin poder forzarlo repitiendo una sola acción.
+ * Curva de nivel creciente: XP para pasar del nivel N al N+1 = 100 + (N-1)*50.
+ * - Etapa 1 (inicial): Nivel 1
+ * - Etapa 2: Nivel 3 (Nivel 2 con Amuleto de Rocío)
+ * - Etapa 3 Suprema: Nivel 6 (Nivel 5 con Corona Reliquia)
  */
 export function xpRequiredForLevel(level: number): number {
   return 100 + (Math.max(1, Math.floor(level)) - 1) * 50;
@@ -207,11 +172,9 @@ export function computePetStage(level: number, unlockedUpgrades: readonly string
   const hasRelicCrown = unlockedUpgrades.includes("corona_reliquia");
   const hasDewAmulet = unlockedUpgrades.includes("amuleto_rocio");
 
-  const stage4Level = hasRelicCrown ? 9 : 10;
   const stage3Level = hasRelicCrown ? 5 : 6;
   const stage2Level = hasDewAmulet ? 2 : 3;
 
-  if (level >= stage4Level) return 4;
   if (level >= stage3Level) return 3;
   if (level >= stage2Level) return 2;
   return 1;
@@ -252,7 +215,7 @@ export function applyXpGain(params: {
     level += 1;
   }
 
-  const prevStage = (Math.min(MAX_PET_STAGE, Math.max(1, params.currentStage || 1)) as PetStage);
+  const prevStage = Math.min(MAX_PET_STAGE, Math.max(1, params.currentStage || 1)) as PetStage;
   const nextStage = Math.max(prevStage, computePetStage(level, upgrades)) as PetStage;
 
   return {

@@ -1149,7 +1149,7 @@ export function MinigameConsolePage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between font-pixel-ui text-[10px] font-bold">
                       <span>
-                        {petName.toUpperCase()} · NV.{effectivePetLevel} (ETAPA {effectivePetStage}/4)
+                        {petName.toUpperCase()} · NV.{effectivePetLevel} (ETAPA {effectivePetStage}/3)
                       </span>
                       <span>{effectivePetXp}/{xpRequiredForLevel(effectivePetLevel)} XP</span>
                     </div>

@@ -914,7 +914,7 @@ export function PetPage() {
                       02 · HÁBITAT EN VIVO
                     </span>
                     <span className="text-[10px] font-pixel-ui opacity-75">
-                      CLARO DEL BOSQUE · NV. {String(petLevel).padStart(2, "0")} · ETAPA {petStage}/4 ({currentEvoForm.formName.toUpperCase()})
+                      CLARO DEL BOSQUE · NV. {String(petLevel).padStart(2, "0")} · ETAPA {petStage}/3 ({currentEvoForm.formName.toUpperCase()})
                     </span>
                   </div>
                   <h1 className="font-pixel-title text-xs sm:text-sm md:text-base tracking-wide mt-1.5 leading-snug">
@@ -1108,7 +1108,7 @@ export function PetPage() {
                       </span>
                     </div>
                     <div className="text-[9px] tracking-wider uppercase opacity-75 mt-0.5 truncate">
-                      {currentEvoForm.formName.toUpperCase()} · ETAPA {petStage}/4
+                      {currentEvoForm.formName.toUpperCase()} · ETAPA {petStage}/3
                     </div>
                     <div className="mt-1 w-full h-1.5 rounded-full bg-black/15 overflow-hidden">
                       <div

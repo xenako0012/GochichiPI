@@ -4,6 +4,11 @@ import { getRealtimeSocket } from "../services/socket";
 import type { EggId } from "../types/game";
 import type { MinigameId, MinigameResult } from "../types/minigames";
 import type { PartySessionView } from "../types/partySession";
+import {
+  getPetSpriteSheetSrc,
+  PET_SPRITE_FRAME_COUNT,
+  PET_SPRITES,
+} from "../utils/petSprites";
 import { ForestSoundFX } from "../utils/retroSound";
 import {
   PartyMinigameRouter,
@@ -40,6 +45,26 @@ const PET_PALETTES: Record<EggId, { body: string; shade: string; accent: string 
   huevo2: { body: "#e2483d", shade: "#a82c26", accent: "#f59e42" },
   huevo3: { body: "#6d5bd0", shade: "#453a8f", accent: "#7fd4f2" },
 };
+
+const minigameSheetCache = new Map<string, HTMLImageElement>();
+
+function getMinigamePetSheet(eggId: EggId, stage = 1): HTMLImageElement | null {
+  if (typeof Image === "undefined") return null;
+  const src = getPetSpriteSheetSrc(eggId, stage);
+  let img = minigameSheetCache.get(src);
+  if (!img) {
+    img = new Image();
+    img.src = src;
+    minigameSheetCache.set(src, img);
+  }
+  return img;
+}
+
+if (typeof Image !== "undefined") {
+  (Object.keys(PET_SPRITES) as EggId[]).forEach((id) => {
+    [1, 2, 3].forEach((st) => getMinigamePetSheet(id, st));
+  });
+}
 
 const MUSHROOM_NODES = [
   { idx: 0, key: "1", symbol: "✦", label: "Destello", color: "#38bdf8", glow: "rgba(56, 189, 248, 0.55)", freq: 523.25 },
@@ -553,71 +578,67 @@ export function MinigameOverlay({
 
         const blinkHide = st.invulnTimer > 0 && Math.floor(st.invulnTimer * 18) % 2 === 0;
         if (!blinkHide) {
+          const sheetImg = getMinigamePetSheet(eggId, stage);
+          const hasSheet = Boolean(
+            sheetImg &&
+              sheetImg.complete &&
+              sheetImg.naturalWidth > 0 &&
+              sheetImg.naturalWidth % PET_SPRITE_FRAME_COUNT === 0,
+          );
+
           ctx.save();
-          ctx.translate(petX, py);
-          if (st.spinTimer > 0) {
-            ctx.rotate(((0.56 - st.spinTimer) / 0.56) * Math.PI * 2);
-          } else if (!isAirborne) {
-            ctx.rotate(0.08 + Math.sin(st.runPhase) * 0.05);
+          if (hasSheet && sheetImg) {
+            const frameW = sheetImg.naturalWidth / PET_SPRITE_FRAME_COUNT;
+            const frameH = sheetImg.naturalHeight;
+            const frameIdx = isAirborne
+              ? 2
+              : Math.floor(Math.abs(st.runPhase * 1.15)) % PET_SPRITE_FRAME_COUNT;
+            const drawH = stage >= 3 ? 74 : stage === 2 ? 66 : 60;
+            const drawW = Math.round(drawH * (frameW / frameH));
+            const footY = Math.round(groundY + st.petY - bob);
+
+            ctx.translate(petX, Math.round(footY - drawH * 0.45));
+            if (st.spinTimer > 0) {
+              ctx.rotate(((0.56 - st.spinTimer) / 0.56) * Math.PI * 2);
+            } else if (isAirborne) {
+              ctx.rotate(-0.08);
+            }
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(
+              sheetImg,
+              frameIdx * frameW,
+              0,
+              frameW,
+              frameH,
+              -Math.round(drawW / 2),
+              -Math.round(drawH * 0.55),
+              drawW,
+              drawH,
+            );
           } else {
-            ctx.rotate(-0.12);
-          }
+            ctx.translate(petX, py);
+            if (st.spinTimer > 0) {
+              ctx.rotate(((0.56 - st.spinTimer) / 0.56) * Math.PI * 2);
+            } else if (!isAirborne) {
+              ctx.rotate(0.08 + Math.sin(st.runPhase) * 0.05);
+            } else {
+              ctx.rotate(-0.12);
+            }
 
-          // Patita trasera
-          ctx.fillStyle = "#111827";
-          ctx.fillRect(Math.round(-14 - stride * 9), 11, 13, 10);
-          ctx.fillStyle = palette.shade;
-          ctx.fillRect(Math.round(-12 - stride * 9), 13, 9, 6);
-
-          // Cuerpo redondeado con contorno oscuro
-          ctx.fillStyle = "#111827";
-          ctx.fillRect(-21, -18, 42, 34);
-          ctx.fillStyle = palette.body;
-          ctx.fillRect(-18, -15, 36, 28);
-
-          // Patita delantera alterna en movimiento
-          ctx.fillStyle = "#111827";
-          ctx.fillRect(Math.round(2 + stride * 10), 11, 14, 10);
-          ctx.fillStyle = palette.accent;
-          ctx.fillRect(Math.round(4 + stride * 10), 13, 10, 6);
-
-          // Bracito balanceándose
-          ctx.fillStyle = palette.body;
-          ctx.fillRect(Math.round(-10 + stride * 6), 0, 9, 8);
-
-          // Rasgos por especie
-          if (eggId === "huevo1") {
             ctx.fillStyle = "#111827";
-            ctx.fillRect(-2, -25, 4, 8);
-            ctx.fillStyle = palette.accent;
-            ctx.fillRect(-12, -27, 10, 5);
-            ctx.fillRect(2, -27, 10, 5);
-          } else if (eggId === "huevo2") {
+            ctx.fillRect(Math.round(-14 - stride * 9), 11, 13, 10);
+            ctx.fillStyle = palette.shade;
+            ctx.fillRect(Math.round(-12 - stride * 9), 13, 9, 6);
+
+            ctx.fillStyle = "#111827";
+            ctx.fillRect(-21, -18, 42, 34);
             ctx.fillStyle = palette.body;
-            ctx.fillRect(-13, -30, 8, 13);
-            ctx.fillRect(4, -30, 8, 13);
-            ctx.fillStyle = palette.accent;
-            ctx.fillRect(-5, -18, 10, 5);
-          } else {
-            ctx.fillStyle = palette.accent;
-            ctx.fillRect(-2, -27, 4, 9);
-            ctx.fillRect(-6, -31, 12, 6);
-            ctx.fillRect(-16, 4, 32, 6);
-          }
+            ctx.fillRect(-18, -15, 36, 28);
 
-          // Ojos expresivos y mejillas
-          ctx.fillStyle = "#111827";
-          ctx.fillRect(4, -8, 5, 7);
-          ctx.fillRect(13, -8, 5, 7);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(5, -7, 2, 2);
-          ctx.fillRect(14, -7, 2, 2);
-          ctx.fillStyle = "#fb7185";
-          ctx.fillRect(0, 0, 5, 3);
-          ctx.fillRect(15, 0, 5, 3);
-          if (isAirborne) {
             ctx.fillStyle = "#111827";
-            ctx.fillRect(9, 1, 5, 4);
+            ctx.fillRect(Math.round(2 + stride * 10), 11, 14, 10);
+            ctx.fillStyle = palette.accent;
+            ctx.fillRect(Math.round(4 + stride * 10), 13, 10, 6);
           }
 
           ctx.restore();
@@ -862,7 +883,7 @@ export function MinigameOverlay({
           }
         }
 
-        // Mascotas animadas con zancada elástica y cesta tejida
+        // Mascotas en pixel art 16-bit animadas por fotogramas con cesta tejida delante
         const drawCollector = (
           nx: number,
           phase: number,
@@ -870,6 +891,7 @@ export function MinigameOverlay({
           shade: string,
           accent: string,
           species: EggId,
+          collectorStage: number,
         ) => {
           const cx = Math.round(nx * W);
           const cy = Math.round(groundY - 22);
@@ -877,45 +899,61 @@ export function MinigameOverlay({
           ctx.fillStyle = "rgba(0,0,0,0.25)";
           ctx.fillRect(cx - 20, groundY - 2, 40, 6);
 
-          // Patitas
-          ctx.fillStyle = "#111827";
-          ctx.fillRect(Math.round(cx - 14 - stride * 6), cy + 12, 12, 9);
-          ctx.fillRect(Math.round(cx + 2 + stride * 6), cy + 12, 12, 9);
-          ctx.fillStyle = shade;
-          ctx.fillRect(Math.round(cx - 12 - stride * 6), cy + 14, 8, 5);
-          ctx.fillStyle = accent;
-          ctx.fillRect(Math.round(cx + 4 + stride * 6), cy + 14, 8, 5);
+          const sheetImg = getMinigamePetSheet(species, collectorStage);
+          const hasSheet = Boolean(
+            sheetImg &&
+              sheetImg.complete &&
+              sheetImg.naturalWidth > 0 &&
+              sheetImg.naturalWidth % PET_SPRITE_FRAME_COUNT === 0,
+          );
 
-          // Cuerpo
-          ctx.fillStyle = "#111827";
-          ctx.fillRect(cx - 21, cy - 18, 42, 34);
-          ctx.fillStyle = body;
-          ctx.fillRect(cx - 18, cy - 15, 36, 28);
-
-          if (species === "huevo1") {
-            ctx.fillStyle = accent;
-            ctx.fillRect(cx - 11, cy - 25, 10, 5);
-            ctx.fillRect(cx + 1, cy - 25, 10, 5);
+          if (hasSheet && sheetImg) {
+            const frameW = sheetImg.naturalWidth / PET_SPRITE_FRAME_COUNT;
+            const frameH = sheetImg.naturalHeight;
+            const frameIdx = Math.floor(Math.abs(phase * 1.1) + t * 4.2) % PET_SPRITE_FRAME_COUNT;
+            const drawH = collectorStage >= 3 ? 70 : collectorStage === 2 ? 64 : 58;
+            const drawW = Math.round(drawH * (frameW / frameH));
+            const bobY = Math.round(Math.abs(stride) * 2);
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(
+              sheetImg,
+              frameIdx * frameW,
+              0,
+              frameW,
+              frameH,
+              cx - Math.round(drawW / 2),
+              groundY - drawH - bobY + 2,
+              drawW,
+              drawH,
+            );
+            ctx.restore();
           } else {
+            ctx.fillStyle = "#111827";
+            ctx.fillRect(Math.round(cx - 14 - stride * 6), cy + 12, 12, 9);
+            ctx.fillRect(Math.round(cx + 2 + stride * 6), cy + 12, 12, 9);
+            ctx.fillStyle = shade;
+            ctx.fillRect(Math.round(cx - 12 - stride * 6), cy + 14, 8, 5);
+            ctx.fillStyle = accent;
+            ctx.fillRect(Math.round(cx + 4 + stride * 6), cy + 14, 8, 5);
+
+            ctx.fillStyle = "#111827";
+            ctx.fillRect(cx - 21, cy - 18, 42, 34);
             ctx.fillStyle = body;
-            ctx.fillRect(cx - 12, cy - 28, 7, 12);
-            ctx.fillRect(cx + 5, cy - 28, 7, 12);
+            ctx.fillRect(cx - 18, cy - 15, 36, 28);
           }
 
-          // Ojos y cesta delante
+          // Cesta tejida pixel art delante de las manitas
           ctx.fillStyle = "#111827";
-          ctx.fillRect(cx - 9, cy - 8, 4, 6);
-          ctx.fillRect(cx + 5, cy - 8, 4, 6);
-          ctx.fillStyle = "#111827";
-          ctx.fillRect(cx - 20, cy + 1, 40, 17);
+          ctx.fillRect(cx - 20, cy + 2, 40, 16);
           ctx.fillStyle = "#b87a4b";
-          ctx.fillRect(cx - 17, cy + 4, 34, 12);
+          ctx.fillRect(cx - 17, cy + 5, 34, 11);
           ctx.fillStyle = "#754c29";
-          ctx.fillRect(cx - 17, cy + 4, 34, 4);
+          ctx.fillRect(cx - 17, cy + 5, 34, 4);
         };
 
-        drawCollector(st.p1x, st.phase1, palette.body, palette.shade, palette.accent, eggId);
-        drawCollector(st.p2x, st.phase2, "#e2483d", "#a82c26", "#f59e42", "huevo2");
+        drawCollector(st.p1x, st.phase1, palette.body, palette.shade, palette.accent, eggId, stage);
+        drawCollector(st.p2x, st.phase2, "#e2483d", "#a82c26", "#f59e42", "huevo2", Math.min(3, stage));
 
         ctx.font = "bold 16px monospace";
         ctx.textAlign = "center";
