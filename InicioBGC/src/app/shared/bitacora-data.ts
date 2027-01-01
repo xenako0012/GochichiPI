@@ -34,7 +34,8 @@ export type SeccionId =
   | 'v19'
   | 'v20'
   | 'v21'
-  | 'v22';
+  | 'v22'
+  | 'v23';
 
 /**
  * Etapa = versión grande (X). Debajo cuelgan sus funcionalidades (X.Y)
@@ -121,6 +122,13 @@ export const ETAPAS: readonly Etapa[] = [
     descripcion:
       'Pueblo de consola portátil con tiles, casas aún cerradas y colisiones, y las criaturas en pixel art animado de 3 etapas.',
     color: '#2f6fb2',
+  },
+  {
+    numero: '9',
+    nombre: 'La aldea granja',
+    descripcion:
+      'El poblado gana cultivos y una oveja con pixel art CC0 de Kenney acreditado en Créditos, día y noche, y Vida Aldea: cultivo, pesca, interior, eventos y NPC.',
+    color: '#4c9143',
   },
 ];
 
@@ -436,6 +444,20 @@ export const ENTRADAS: readonly Entrada[] = [
       'Todas las casas del poblado salen ahora del mismo dibujante pixel art —tejado a dos aguas con tejas, chimenea, vigas y zócalo de piedra; solo cambia el color—, el huerto queda entero junto a Tu Casa sin que la casa se vea encima, y todo lo que tiene altura se dibuja ordenado por profundidad: quien está detrás queda tapado y quien está delante tapa.',
     etiquetas: ['casas pixel art', 'capas por profundidad', 'huerto'],
     fecha: '18 de diciembre de 2026',
+  },
+
+  {
+    id: 'v23',
+    numero: 25,
+    version: '9',
+    antes: 'Nueva',
+    titulo: 'La aldea granja, de día y de noche',
+    titular: 'RelicPocket 9 · la aldea granja, de día y de noche',
+    ruta: '/bitacora/relicpocket-v23',
+    resumen:
+      'El poblado se acerca a una aldea granja de día y de noche, con pixel art CC0 de Kenney en Créditos y Vida Aldea adaptada de la mini web Aldea Bruma de Gemini: cultivo en MySQL, pesca, interior editable, eventos por fecha y NPC con diálogo, solo con las animaciones necesarias y sin vídeo.',
+    etiquetas: ['aldea granja', 'día y noche', 'créditos CC0'],
+    fecha: '31 de diciembre de 2026',
   },
 
 ];

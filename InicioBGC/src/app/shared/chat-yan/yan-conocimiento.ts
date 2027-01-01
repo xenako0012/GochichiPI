@@ -469,6 +469,15 @@ export const TEMAS_YAN: readonly TemaYan[] = [
     expresion: 'positivo',
   },
   {
+    id: 'aldea-granja',
+    pregunta: '¿Qué es la aldea granja de la versión 9?',
+    palabrasClave: ['aldea granja', 'granja', 'cultivos', 'kenney', 'creditos', 'dia y noche'],
+    respuesta:
+      'En la 9 el poblado se acerca a una aldea granja: cultivos en el huerto, oveja, girasoles, colmena y cajas de semillas, y la misma escena de día y de noche con farolas y luciérnagas. Parte del pixel art es de Tiny Town y Tiny Farm de Kenney, licencia CC0, y está explicado en el apartado Créditos del poblado. En Vida Aldea se puede cultivar en 12 parcelas guardadas en MySQL, pescar como minijuego, editar el interior, ver eventos según la fecha y hablar con NPC; los vecinos de verdad son las personas usuarias.',
+    entrada: '9',
+    expresion: 'positivo',
+  },
+  {
     id: 'saludo',
     pregunta: 'Hola',
     palabrasClave: [

@@ -249,11 +249,19 @@ export async function ensureDatabaseSchema(): Promise<void> {
     CREATE TABLE IF NOT EXISTS user_houses (
       user_id CHAR(36) NOT NULL,
       furniture_json TEXT NOT NULL,
+      layout_json TEXT NULL,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (user_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}
   `);
 
+  const [layoutCol] = await pool.query<ColumnRow[]>(`SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='user_houses' AND COLUMN_NAME='layout_json'`);
+  if (!layoutCol[0]) await pool.query(`ALTER TABLE user_houses ADD COLUMN layout_json TEXT NULL`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS village_plots (user_id CHAR(36) NOT NULL, slot INT NOT NULL, crop_id VARCHAR(32) NULL, planted_at TIMESTAMP NULL, watered_at TIMESTAMP NULL, PRIMARY KEY(user_id,slot)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS village_catches (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, user_id CHAR(36) NOT NULL, fish_label VARCHAR(80) NOT NULL, coins INT NOT NULL DEFAULT 0, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(id), KEY idx_catch_user_day(user_id,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS village_npc_friendship (user_id CHAR(36) NOT NULL, npc_id VARCHAR(32) NOT NULL, points INT NOT NULL DEFAULT 0, last_talk_at TIMESTAMP NULL, PRIMARY KEY(user_id,npc_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=${userCollation}`);
+  const [talkCol] = await pool.query<ColumnRow[]>(`SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='village_npc_friendship' AND COLUMN_NAME='last_talk_at'`);
+  if (!talkCol[0]) await pool.query(`ALTER TABLE village_npc_friendship ADD COLUMN last_talk_at TIMESTAMP NULL`);
   // 4. Ajustes de usuario, mejoras/evolución, récords de minijuegos y partidas de Ajedrez Relic.
   await pool.query(`
     CREATE TABLE IF NOT EXISTS user_settings (

@@ -132,6 +132,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/relicpocket-v22/relicpocket-v22').then((page) => page.RelicPocketV22),
   },
   {
+    path: 'bitacora/relicpocket-v23',
+    title: 'RelicPocket 9 · La aldea granja, de día y de noche | InicioBGC',
+    loadComponent: () => import('./pages/relicpocket-v23/relicpocket-v23').then((page) => page.RelicPocketV23),
+  },
+  {
     // La Cueva se retiró en la 7: los enlaces antiguos van a la portada.
     path: 'cueva',
     redirectTo: '',

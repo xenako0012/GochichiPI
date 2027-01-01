@@ -25,6 +25,7 @@ import {
 } from "../utils/villageWorld";
 import { getPetSpriteSheetSrc, PET_SPRITE_FRAME_COUNT } from "../utils/petSprites";
 import { petHitboxContains, villagePetHitbox } from "../utils/petHitbox";
+import { KENNEY_TILES_SRC } from "../assets/kenneyTilesData";
 
 interface VillageCanvasProps {
   eggId: EggId;
@@ -78,7 +79,7 @@ function pxRect(
  * casi recto, con una ligera abertura en la base, corteza con luz a
  * la izquierda y sombra a la derecha, vetas, un nudo y dos raíces
  * cortas y discretas sobre la hierba (nada de falda ancha). `half`
- * es el semiancho en la base (4 en el árbol de copa, 3 en el pino).
+ * es el semiancho en la base (4 en todos los árboles del poblado).
  * La copa se dibuja después y tapa la parte alta, así el tronco
  * parece entrar en ella.
  */
@@ -132,12 +133,27 @@ function pxCircle(
   c.fill();
 }
 
+/** Tonos de una copa: base, luz, brillo, cima, sombra y fondo. */
+interface TreePalette {
+  base: string;
+  light: string;
+  hi: string;
+  top: string;
+  shadow: string;
+  deep: string;
+}
+
 /** Tonos de copa del bosque: verde de siempre, amarillento y oscuro. */
-const TREE_PALETTES = [
+const TREE_PALETTES: TreePalette[] = [
   { base: "#357a40", light: "#479c4d", hi: "#5bb558", top: "#7ad16b", shadow: "#2b6638", deep: "#225434" },
   { base: "#3d8c46", light: "#54ab5e", hi: "#7ad16b", top: "#a4e07a", shadow: "#2e7040", deep: "#256b36" },
   { base: "#2e7040", light: "#3d8c4d", hi: "#54ab5e", top: "#7ad16b", shadow: "#225434", deep: "#1e4d2c" },
-] as const;
+];
+
+/** Verde más oscuro y azulado de conífera, para los pinos. */
+const PINE_PALETTE: TreePalette = {
+  base: "#1f5c3a", light: "#2e7040", hi: "#3d8c4d", top: "#54ab5e", shadow: "#17452c", deep: "#123620",
+};
 
 /**
  * Árbol del poblado: copa redonda y orgánica hecha de racimos
@@ -147,8 +163,15 @@ const TREE_PALETTES = [
  * de las tres paletas para que el bosque no parezca clonado, sin
  * crecer sobre caminos, casas ni etiquetas.
  */
-function drawPixelTree(c: CanvasRenderingContext2D, cx: number, cy: number, s = 1, variant = 0) {
-  const pal = TREE_PALETTES[variant % TREE_PALETTES.length];
+function drawPixelTree(
+  c: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  s = 1,
+  variant = 0,
+  palette?: TreePalette,
+) {
+  const pal = palette ?? TREE_PALETTES[variant % TREE_PALETTES.length];
   drawTreeTrunk(c, cx, cy, s, 4);
   // Ramas cortas que suben del tronco y entran en la copa.
   const r = (dx: number, dy: number, w: number, h: number, col: string) =>
@@ -182,37 +205,15 @@ function drawPixelTree(c: CanvasRenderingContext2D, cx: number, cy: number, s = 
   speckles.forEach(([dx, dy, col]) => r(dx, dy, 2, 1, col));
 }
 
+/**
+ * Pino del poblado: misma forma que el resto de árboles —copa
+ * redonda de racimos y el mismo tronco—, solo con el verde oscuro
+ * de conífera. Antes era una pirámide escalonada con puntas que
+ * desentonaba con el bosque; ahora todos se leen igual de forma.
+ */
 function drawPineTree(c: CanvasRenderingContext2D, cx: number, cy: number) {
-  // Mismo tronco vertical estrecho que el árbol de copa, algo más
-  // fino; la copa triangular escalonada y densa lo tapa por arriba.
-  drawTreeTrunk(c, cx, cy, 1, 3);
-  const tiers = [
-    { y: -12, w: 28, col: "#225434" },
-    { y: -18, w: 23, col: "#2e6e42" },
-    { y: -24, w: 18, col: "#3d8c4d" },
-    { y: -30, w: 12, col: "#54ab5e" },
-  ];
-  tiers.forEach((t, tier) => {
-    // Triángulo escalonado por filas: ancho abajo, punta arriba,
-    // con los pisos solapados para que no se vea ralo.
-    for (let row = 0; row < 9; row += 1) {
-      const w = Math.round(t.w * (1 - row / 15));
-      fillRect(c, cx - w / 2 - 1, cy + t.y + row, w + 2, 1, "#18181b");
-      fillRect(c, cx - w / 2, cy + t.y + row, w, 1, t.col);
-    }
-    // Agujas: sombra a la derecha, luz a la izquierda y puntas
-    // colgando en el borde inferior de cada piso.
-    fillRect(c, cx + t.w / 2 - 6, cy + t.y + 5, 3, 2, "rgba(20, 46, 28, 0.45)");
-    fillRect(c, cx - t.w / 2 + 2, cy + t.y + 6, 2, 1, "#7ad16b");
-    fillRect(c, cx - 2 + tier, cy + t.y + 4, 2, 1, "rgba(20, 46, 28, 0.4)");
-    for (let nx = -t.w / 2 + 3; nx < t.w / 2 - 2; nx += 5) {
-      fillRect(c, cx + nx, cy + t.y + 8, 2, 1, t.col);
-    }
-  });
-  fillRect(c, cx - 1, cy - 34, 2, 4, "#54ab5e");
-  fillRect(c, cx - 1, cy - 34, 1, 2, "#7ad16b");
+  drawPixelTree(c, cx, cy, 1.05, 0, PINE_PALETTE);
 }
-
 function drawBush(c: CanvasRenderingContext2D, cx: number, cy: number, hasFlowers = false) {
   // Arbusto redondo de racimos, sin esquinas cuadradas.
   const clusters: Array<[number, number, number]> = [[-5, -2, 4], [0, -4, 5], [5, -2, 4]];
@@ -400,6 +401,13 @@ function drawPixelHouse(c: CanvasRenderingContext2D, cx: number, cy: number, sty
   }
   // Ventana con cruceta, brillo y jardinera de flores.
   const drawWindow = (wx: number, wy: number, w = 8, h = 7) => {
+    // Toldito a rayas sobre la ventana, como en las casas de
+    // referencia que pasó Belen (inspiración, dibujo propio).
+    fillRect(c, wx - 2, wy - 3, w + 4, 2, OUT);
+    for (let ax = wx - 1; ax < wx + w + 1; ax += 2) {
+      fillRect(c, ax, wy - 2, 1, 1, style.roofMain);
+      fillRect(c, ax + 1, wy - 2, 1, 1, "#fff6e5");
+    }
     fillRect(c, wx - 1, wy - 1, w + 2, h + 2, OUT);
     fillRect(c, wx, wy, w, h, "#bfe8f5");
     fillRect(c, wx + 1, wy + 1, 2, 3, "#ffffff");
@@ -434,6 +442,11 @@ function drawPixelHouse(c: CanvasRenderingContext2D, cx: number, cy: number, sty
   fillRect(c, dx - 1, cy + 4, 1, 13, "#6e4230");
   fillRect(c, dx - 4, cy + 8, 8, 1, "#6e4230");
   fillRect(c, dx + 2, cy + 10, 2, 2, "#f2c94c");
+  // Farolillo colgante junto a la puerta: de noche se suma al
+  // resplandor de las farolas del poblado.
+  fillRect(c, dx + 6, cy + 2, 1, 3, OUT);
+  fillRect(c, dx + 5, cy + 5, 3, 4, OUT);
+  fillRect(c, dx + 6, cy + 6, 1, 2, "#ffe66d");
   fillRect(c, dx - 6, cy + 17, 12, 2, "#8d99ae");
   fillRect(c, dx - 6, cy + 17, 12, 1, "#aeb9c6");
   if (style.wreath) {
@@ -768,6 +781,44 @@ function buildGroundWorld(c: CanvasRenderingContext2D) {
   fillRect(c, 228, 228, 46, 3, "#69432d");
 }
 
+
+/**
+ * Tiles externos CC0 de Kenney (Tiny Town filas 0-10, Tiny Farm
+ * filas 11-21; ver assets/kenneyTilesData.ts y el apartado Créditos
+ * del poblado). Se dibujan a 16 px por tile, sin suavizado, y si la
+ * hoja aún no cargó simplemente no aparecen ese fotograma: el resto
+ * del poblado es dibujo propio y nunca depende de ella.
+ */
+let kenneySheet: HTMLImageElement | null = null;
+function getKenneySheet(): HTMLImageElement | null {
+  if (typeof Image === "undefined") return null;
+  if (!kenneySheet) {
+    kenneySheet = new Image();
+    kenneySheet.src = KENNEY_TILES_SRC;
+  }
+  return kenneySheet.complete && kenneySheet.naturalWidth > 0 ? kenneySheet : null;
+}
+
+/** Tile suelto de Kenney centrado en (cx, baseY): su base pisa ahí. */
+function drawKenneyTile(
+  c: CanvasRenderingContext2D,
+  band: "town" | "farm",
+  index: number,
+  cx: number,
+  baseY: number,
+  scale = 1.4,
+) {
+  const img = getKenneySheet();
+  if (!img) return;
+  const sx = (index % 12) * 16;
+  const sy = (band === "farm" ? 176 : 0) + Math.floor(index / 12) * 16;
+  const size = Math.round(16 * scale);
+  c.save();
+  c.imageSmoothingEnabled = false;
+  c.drawImage(img, sx, sy, 16, 16, Math.round(cx - size / 2), Math.round(baseY - size), size, size);
+  c.restore();
+}
+
 /** Objeto del poblado con altura: se ordena por la Y de su base. */
 interface VillageObject {
   baseY: number;
@@ -867,7 +918,7 @@ function villageObjects(): VillageObject[] {
       baseY: pxY + 4,
       draw: (c: CanvasRenderingContext2D) => drawPineTree(c, pxX, pxY),
     })),
-    { baseY: 158, draw: (c) => drawBush(c, 154, 155, true) },
+    { baseY: 168, draw: (c) => drawBush(c, 154, 155, true) },
     { baseY: 151, draw: (c) => drawBush(c, 224, 148, true) },
     { baseY: 201, draw: (c) => drawBush(c, 365, 198, true) },
     { baseY: 109, draw: (c) => drawBush(c, 326, 106, false) },
@@ -881,6 +932,26 @@ function villageObjects(): VillageObject[] {
     },
     { baseY: 217, draw: (c) => drawFenceH(c, 352, 404, 216) },
     { baseY: 139, draw: (c) => drawFenceH(c, 36, 92, 138) },
+    // Cultivos Kenney CC0 sobre los surcos del huerto (Tiny Farm):
+    // tomate, zanahoria, col, brotes y trigo. Van como objetos y no en
+    // el suelo estático para que aparezcan en cuanto cargue la hoja.
+    ...[42, 66, 44, 67, 54, 43, 65, 56].map((tile, i) => ({
+      baseY: 106 + Math.floor(i / 4) * 9,
+      draw: (c: CanvasRenderingContext2D) =>
+        drawKenneyTile(c, "farm" as const, tile, 64 + (i % 4) * 7, 106 + Math.floor(i / 4) * 9, 0.5),
+    })),
+    // Decoración granja Kenney CC0 (Tiny Town / Tiny Farm), ordenada
+    // por su base como el resto y a la escala del poblado: la puerta
+    // de una casa mide 15 px, así que ningún tile de 16 px se dibuja
+    // por encima de su tamaño natural. Sin personas ni gallinas.
+    { baseY: 168, draw: (c: CanvasRenderingContext2D) => drawKenneyTile(c, "farm", 120, 438, 168, 0.95) },
+    { baseY: 202, draw: (c: CanvasRenderingContext2D) => drawKenneyTile(c, "town", 94, 258, 202, 0.8) },
+    { baseY: 232, draw: (c: CanvasRenderingContext2D) => drawKenneyTile(c, "farm", 83, 288, 232, 0.85) },
+    { baseY: 240, draw: (c: CanvasRenderingContext2D) => drawKenneyTile(c, "farm", 83, 304, 240, 0.75) },
+    { baseY: 128, draw: (c: CanvasRenderingContext2D) => drawKenneyTile(c, "town", 83, 258, 128, 0.8) },
+    { baseY: 100, draw: (c: CanvasRenderingContext2D) => drawKenneyTile(c, "farm", 8, 266, 100, 0.8) },
+    { baseY: 100, draw: (c: CanvasRenderingContext2D) => drawKenneyTile(c, "farm", 9, 282, 100, 0.8) },
+    { baseY: 94, draw: (c: CanvasRenderingContext2D) => drawKenneyTile(c, "farm", 72, 204, 94, 0.8) },
     ...BRIDGES.map((bridge) => ({
       baseY: bridge.cy + 11,
       draw: (c: CanvasRenderingContext2D) => drawBridge(c, bridge, "nearRail"),

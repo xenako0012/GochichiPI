@@ -1,0 +1,89 @@
+<app-aero-shell activeSection="v23" motto="versión 9 · la aldea granja, de día y de noche">
+  <div class="space-y-3">
+    <section class="aero-winbox" aria-labelledby="v23-title">
+      <div class="aero-winbar-blue">
+        <span>Versión 9 · La aldea granja, de día y de noche</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn"></span><span class="aero-winbtn"></span
+          ><span class="aero-winbtn"></span>
+        </span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold mb-3">
+          <span> <a routerLink="/" class="hover:underline">Inicio</a> / RelicPocket 9 </span>
+          <span class="aero-badge-lime">31 de diciembre de 2026 · Rama yan/aldea-granja-v9</span>
+        </div>
+        <h1 id="v23-title" class="aero-font-display text-3xl sm:text-4xl font-extrabold m-0">
+          RelicPocket 9 · la aldea granja, de día y de noche
+        </h1>
+        <p>
+          Belén pidió que el poblado se acercara a una <strong>aldea granja</strong> y que el pixel
+          art dejara de ser cutre. La versión 9 trae cultivos en el huerto, una oveja, girasoles, colmena y carteles y cajas de semillas junto al
+          mercado, con tolditos y farolillo en las casas. La misma aldea se ve
+          <strong>de día y de noche</strong> con el botón Día / Noche: de noche se encienden
+          farolas y ventanas y salen las luciérnagas.
+        </p>
+        <figure class="captura">
+          <img
+            [src]="imagenes['aldea-dia']"
+            alt="Captura real del poblado de día con cultivos, oveja y cajas de semillas"
+          />
+          <figcaption>La aldea de día, captura real del juego en marcha.</figcaption>
+        </figure>
+        <figure class="captura">
+          <img
+            [src]="imagenes['aldea-noche']"
+            alt="Captura real del poblado de noche con farolas encendidas y luciérnagas"
+          />
+          <figcaption>La misma aldea de noche, con farolas y luciérnagas.</figcaption>
+        </figure>
+        <div class="flex flex-wrap items-center gap-2 pt-3">
+          <a routerLink="/bitacora/relicpocket-v22" class="aero-gloss-btn">← Ver la 8.1</a>
+          <a routerLink="/" fragment="actualizaciones" class="aero-gloss-btn-primary"
+            >Ver todas las actualizaciones</a
+          >
+          <span class="aero-badge-lime">Aldea granja</span>
+          <span class="aero-badge-sky">Día y noche</span>
+          <span class="aero-badge-lime">Apartado Créditos</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="aero-winbox" aria-labelledby="v23-creditos">
+      <div class="aero-winbar-green">
+        <span id="v23-creditos">Material externo, con su apartado Créditos</span>
+        <span class="aero-winctrls" aria-hidden="true">
+          <span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span
+          ><span class="aero-winbtn aero-winbtn-green"></span>
+        </span>
+      </div>
+      <div class="p-4">
+        <p>
+          Parte del pixel art nuevo es externo y se dice sin esconderlo: los cultivos, la
+          la oveja, los girasoles, la colmena y los carteles y las cajas
+          son de los packs <strong>Tiny Town</strong> y <strong>Tiny Farm</strong> de
+          <strong>Kenney</strong> (kenney.nl), con licencia <strong>CC0 1.0</strong>, dominio
+          público. El crédito no es obligatorio con CC0, pero Belén pidió que todo lo externo
+          estuviera en un apartado <strong>Créditos</strong> explicando dónde se usa, y así quedó
+          en el poblado: botón Créditos con qué es, de quién es, su licencia, la fuente y en qué
+          pantallas se usa. Las casas, el río, los puentes, las mascotas y el resto del poblado
+          siguen siendo dibujo propio; las referencias de casas e interiores que pasó Belén
+          sirvieron solo de inspiración para los tolditos y el farolillo, sin copiarlas.
+        </p>
+        <p>
+          La vida de la aldea se adaptó desde la mini web de prueba Aldea Bruma hecha con
+          Gemini en la cuenta de Belén: cultivo jugable en 12 parcelas guardadas en MySQL,
+          pesca como minijuego del río, interior editable guardado, eventos según la fecha
+          (aurora boreal, lluvia de estrellas, cerezos en flor y festival del claro) y NPC
+          con diálogo, mientras los vecinos de verdad siguen siendo las personas usuarias.
+          La tienda, la venta y los encargos siguen en el libro. Del vídeo de transición de
+          Gemini no se usó nada: Belén pidió solo las animaciones necesarias, y esas van
+          dentro del juego, sin vídeo: diálogo letra a letra que se completa tocando,
+          cultivos que se mecen, ondas y pez que salta al pescar y entrada suave de cada
+          escena, todo respetando el movimiento reducido del sistema.
+        </p>
+      </div>
+    </section>
+  </div>
+</app-aero-shell>
