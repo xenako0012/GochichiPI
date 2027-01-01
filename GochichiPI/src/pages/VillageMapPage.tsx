@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { PetSprite } from "../components/PetSprite";
 import { MobileNav } from "../components/MobileNav";
 import { useAvisos } from "../components/avisos-context";
+import { VillageLifePanel } from "../components/VillageLifePanel";
 import { VillageCanvas } from "../components/VillageCanvas";
 import { CLOSED_HOUSES, routeToDoor, type ClosedHouse } from "../utils/villageWorld";
 import {
@@ -40,9 +41,10 @@ import {
   savePocketState,
 } from "../utils/gameStorage";
 import { ForestSoundFX } from "../utils/retroSound";
+import { KENNEY_CREDIT } from "../assets/kenneyTilesData";
 
 type MapStage = "overworld" | "zoom" | "interior";
-type VillageModalKind = "market" | "flowers" | "plaza" | "salones" | null;
+type VillageModalKind = "market" | "flowers" | "plaza" | "salones" | "creditos" | "vida" | null;
 
 interface SelectedHouseInfo {
   userId: string;
@@ -647,6 +649,15 @@ export function VillageMapPage() {
             SALONES ({friends.length} AMIGOS)
           </button>
 
+          <button type="button" onClick={() => setOpenModal("vida")} className="village-neo-btn px-3 py-1.5 text-[10px] sm:text-[11px] tracking-wider">VIDA ALDEA</button>
+          <button
+            type="button"
+            onClick={() => setOpenModal("creditos")}
+            className="village-neo-btn px-3 py-1.5 text-[10px] sm:text-[11px] tracking-wider"
+          >
+            CRÉDITOS
+          </button>
+
           <button
             type="button"
             onClick={() => navigate("/mascota")}
@@ -1067,7 +1078,7 @@ export function VillageMapPage() {
           }}
           className="fixed inset-0 z-30 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="village-neo-panel w-full max-w-lg p-4 sm:p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto">
+          <div className={`village-neo-panel w-full ${openModal === "vida" ? "max-w-3xl" : "max-w-lg"} p-4 sm:p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto`}>
             <div className="flex items-start justify-between gap-3 border-b-[2.5px] border-[#18181b] pb-2">
               <div>
                 <div className="text-[9px] font-bold tracking-widest uppercase text-[#1c6b74]">
@@ -1077,7 +1088,11 @@ export function VillageMapPage() {
                       ? "JARDINERÍA Y DISEÑO"
                       : openModal === "plaza"
                         ? "MOLINO DEL RÍO · ACTIVIDADES"
-                        : "MULTIJUGADOR CON CÓDIGO"}
+                        : openModal === "vida"
+                          ? "CULTIVO, PESCA, INTERIOR, EVENTOS Y NPC"
+                          : openModal === "creditos"
+                            ? "MATERIAL EXTERNO DEL POBLADO"
+                          : "MULTIJUGADOR CON CÓDIGO"}
                 </div>
                 <h2 className="font-pixel-ui font-bold text-sm sm:text-base mt-0.5">
                   {openModal === "market"
@@ -1086,7 +1101,11 @@ export function VillageMapPage() {
                       ? "FLORES Y OBJETOS"
                       : openModal === "plaza"
                         ? "PLAZA SALONES Y MINIJUEGOS"
-                        : "TUS SALONES Y PARCELAS"}
+                        : openModal === "vida"
+                          ? "VIDA DE LA ALDEA"
+                          : openModal === "creditos"
+                            ? "CRÉDITOS"
+                          : "TUS SALONES Y PARCELAS"}
                 </h2>
               </div>
               <button
@@ -1098,6 +1117,7 @@ export function VillageMapPage() {
               </button>
             </div>
 
+            {openModal === "vida" && <VillageLifePanel friends={friends} />}
             {openModal === "market" && (
               <div className="flex flex-col gap-2.5 text-xs">
                 <div className="village-neo-card px-3 py-2 flex justify-between items-center">
@@ -1185,6 +1205,35 @@ export function VillageMapPage() {
                     </button>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {openModal === "creditos" && (
+              <div className="flex flex-col gap-2.5 text-xs">
+                <p>
+                  Casi todo RelicPocket es dibujo y código propios. Cuando se usa
+                  algo externo, se explica aquí qué es, de quién es, su licencia
+                  y dónde se usa.
+                </p>
+                <div className="village-neo-card p-3 flex flex-col gap-1.5">
+                  <div className="font-bold">{KENNEY_CREDIT.title}</div>
+                  <div>
+                    <strong>Licencia:</strong> {KENNEY_CREDIT.license}
+                  </div>
+                  <div>
+                    <strong>Fuente:</strong> {KENNEY_CREDIT.source}
+                  </div>
+                  <div>
+                    <strong>Dónde se usa:</strong> {KENNEY_CREDIT.usage}
+                  </div>
+                  <div className="font-bold pt-2">Base de vida de la aldea: Aldea Bruma, mini web de prueba hecha con Gemini</div>
+                  <div>
+                    <strong>Dónde se usa:</strong> como base adaptada del panel Vida Aldea
+                    (cultivo, pesca, interior, eventos y diálogo de NPC). El código del juego
+                    es propio y no se usa ningún vídeo de transición: solo las animaciones
+                    necesarias dentro del juego.
+                  </div>
+                </div>
               </div>
             )}
 

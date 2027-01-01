@@ -15,6 +15,7 @@ import minigamesRoutes from "./routes/minigames.routes.js";
 import petRoutes from "./routes/pet.routes.js";
 import pocketRoutes from "./routes/pocket.routes.js";
 import roomsRoutes from "./routes/rooms.routes.js";
+import villageRoutes from "./routes/village.routes.js";
 import socialRoutes from "./routes/social.routes.js";
 
 // Carga variables de entorno (.env) antes de inicializar rutas y base de datos.
@@ -53,6 +54,7 @@ app.use("/api/minigames", minigamesRoutes);
 app.use("/api/chess", chessRoutes);
 app.use("/api/hex-chess", hexChessRoutes);
 app.use("/api/social", socialRoutes);
+app.use("/api/village", villageRoutes);
 
 const httpServer = createServer(app);
 initSocketServer(httpServer, CORS_ORIGIN);

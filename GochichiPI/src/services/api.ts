@@ -857,3 +857,13 @@ export function markNotificationsReadOnServer(): Promise<{ unreadCount: number }
     body: JSON.stringify({}),
   });
 }
+
+import type { Plot } from '../utils/villageLife';
+export interface VillageLifeResponse{plots:Plot[];npc:Record<string,number>;layout:Record<string,{x:number;y:number;r:number}>}
+export interface VillagePlotResponse{plots:Plot[];coins?:number;message?:string}
+export interface VillageFishingResponse{label:string;coins:number;message:string}
+export const fetchVillageLife=()=>apiRequest<VillageLifeResponse>("/village");
+export const villagePlotAction=(slot:number,action:string,cropId?:string)=>apiRequest<VillagePlotResponse>(`/village/plots/${slot}/${action}`,{method:"POST",body:JSON.stringify({cropId})});
+export const villageFishing=(position:number)=>apiRequest<VillageFishingResponse>("/village/fishing",{method:"POST",body:JSON.stringify({position})});
+export const villageNpcTalk=(id:string)=>apiRequest<{npcId:string;points:number}>(`/village/npc/${id}/talk`,{method:"POST"});
+export const saveVillageLayout=(layout:Record<string,{x:number;y:number;r:number}>)=>apiRequest<{layout:Record<string,{x:number;y:number;r:number}>}>("/village/interior-layout",{method:"PUT",body:JSON.stringify({layout})});

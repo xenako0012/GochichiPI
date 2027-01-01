@@ -71,11 +71,13 @@ test("Poblado v8: canvas con tiles, fuente, farolas y reduced-motion", () => {
   assert.match(canvas, /drawClosedCottage/);
   assert.match(canvas, /drawFountainBasin/);
   assert.match(canvas, /drawLamp/);
-  // Árboles con tronco estrecho, vetas, nudo y raíces discretas;
-  // pino denso con el mismo tronco, algo más fino.
+  // Árboles con tronco estrecho, vetas, nudo y raíces discretas.
+  // El pino tiene la misma forma de copa redonda que el resto,
+  // solo con el verde oscuro de conífera: nada de pirámide rara.
   assert.match(canvas, /drawTreeTrunk/);
   assert.match(canvas, /cortas y discretas/);
-  assert.match(canvas, /drawTreeTrunk\(c, cx, cy, 1, 3\)/);
+  assert.match(canvas, /misma forma que el resto de árboles/);
+  assert.match(canvas, /drawPixelTree\(c, cx, cy, 1\.05, 0, PINE_PALETTE\)/);
   // Copa redonda de racimos con tres tonos sobre tronco vertical;
   // nada de tronco caído que parezca una tabla saliendo de lado.
   assert.match(canvas, /copa redonda y orgánica/);
